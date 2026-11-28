@@ -21,3 +21,14 @@ Rules: only numbers read from the tool on the day; no estimates or predictions.
 - **Fees, documents and form editions do not come from this tool.** They live in `src/lib/form-facts.ts`. Each month, open the USCIS Fee Schedule (https://www.uscis.gov/g-1055, the PDF's footer shows its edition date) and each form's uscis.gov page ("Edition Date"), and update the rows, `FEE_SCHEDULE_EDITION` and `FORM_FACTS_CHECKED` together. Never estimate a fee.
 - Case status pages are in `src/lib/statuses.ts` (`STATUSES_UPDATED`). Recheck them when USCIS changes its mail, biometrics, RFE or appeals guidance.
 
+
+## Field office facts (address and area served)
+
+Each field office page has an "About the … field office" section: the address, the counties and places the office serves, its district and the number of ZIP codes assigned to it. These come from the CSV that USCIS's own field office locator loads, not from the processing-times tool.
+
+1. Open https://www.uscis.gov/about-us/find-a-uscis-office/field-offices and look at the network requests: the page loads `/sites/default/files/document/data/field_office_by_zip-<MM-DD-YYYY>.csv` (about 6 MB, one row per ZIP code). Download that file. Keep it out of the repo.
+2. Run `node scripts/office-facts.mjs <path to the csv> <YYYY-MM-DD from the file name>`. It rewrites `src/lib/office-facts-data.json` for every office that has a page in the newest snapshot.
+3. If the script stops with "No locator office for: …", the two USCIS sources name that office differently. Add the pair to `CODE_FOR` in the script and run it again.
+4. Run `npx next build` and open two or three office pages.
+
+Recheck when USCIS publishes a newer file (the date in the file name changes) or adds an office to the processing-times tool. County names are shown as USCIS spells them, apart from the few fixes in `FIX` in the script. A county split between two offices is listed under both, which is why the page says "all or part of".
