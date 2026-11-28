@@ -1,0 +1,3198 @@
+{
+ "source": "2026-08-28",
+ "offices": {
+  "agana-gu": {
+   "code": "AGA",
+   "name": "Guam",
+   "street": "770 East Sunset Boulevard, Suite 185",
+   "city": "Barrigada",
+   "state": "GU",
+   "zip": "96913",
+   "district": "Seattle",
+   "zips": 23,
+   "countyCount": 7,
+   "states": [
+    [
+     "MP",
+     3
+    ],
+    [
+     "FM",
+     1
+    ],
+    [
+     "GU",
+     1
+    ],
+    [
+     "MH",
+     1
+    ],
+    [
+     "PW",
+     1
+    ]
+   ],
+   "counties": [
+    "Guam|GU",
+    "Federated States of Micronesia|FM",
+    "Marshall Islands|MH",
+    "Palau|PW",
+    "Rota|MP",
+    "Saipan|MP",
+    "Tinian|MP"
+   ],
+   "cities": [
+    "Barrigada|GU",
+    "Hagatna|GU",
+    "Agat|GU",
+    "Chuuk|FM",
+    "Dededo|GU"
+   ]
+  },
+  "albany-ny": {
+   "code": "ALB",
+   "name": "Albany",
+   "street": "500 New Karner Road, Third Floor",
+   "city": "Albany",
+   "state": "NY",
+   "zip": "12205",
+   "district": "Boston",
+   "zips": 554,
+   "countyCount": 18,
+   "states": [
+    [
+     "NY",
+     18
+    ]
+   ],
+   "counties": [
+    "Albany|NY",
+    "Ulster|NY",
+    "Orange|NY",
+    "Sullivan|NY",
+    "Dutchess|NY",
+    "Greene|NY",
+    "Columbia|NY",
+    "Rensselaer|NY",
+    "Essex|NY",
+    "Warren|NY"
+   ],
+   "cities": [
+    "Albany|NY",
+    "Schenectady|NY",
+    "Newburgh|NY",
+    "Poughkeepsie|NY",
+    "Troy|NY"
+   ]
+  },
+  "albuquerque-nm": {
+   "code": "ABQ",
+   "name": "Albuquerque",
+   "street": "1551 Mercantile Avenue NE, Suite B",
+   "city": "Albuquerque",
+   "state": "NM",
+   "zip": "87107",
+   "district": "San Antonio",
+   "zips": 302,
+   "countyCount": 23,
+   "states": [
+    [
+     "NM",
+     23
+    ]
+   ],
+   "counties": [
+    "Bernalillo|NM",
+    "Rio Arriba|NM",
+    "McKinley|NM",
+    "Taos|NM",
+    "Sandoval|NM",
+    "Santa Fe|NM",
+    "San Juan|NM",
+    "San Miguel|NM",
+    "Cibola|NM",
+    "Mora|NM"
+   ],
+   "cities": [
+    "Albuquerque|NM",
+    "Santa Fe|NM",
+    "Farmington|NM",
+    "Gallup|NM",
+    "Rio Rancho|NM"
+   ]
+  },
+  "anchorage-ak": {
+   "code": "ANC",
+   "name": "Anchorage",
+   "street": "222 West 7th Avenue, Suite 128",
+   "city": "Anchorage",
+   "state": "AK",
+   "zip": "99513",
+   "district": "Seattle",
+   "zips": 273,
+   "countyCount": 31,
+   "states": [
+    [
+     "AK",
+     31
+    ]
+   ],
+   "counties": [
+    "Anchorage|AK",
+    "Yukon Koyukuk|AK",
+    "Bethel|AK",
+    "Fairbanks North Star|AK",
+    "Kenai Peninsula|AK",
+    "Nome|AK",
+    "Kusilvak|AK",
+    "Lake And Peninsula|AK",
+    "Matanuska Susitna|AK",
+    "Northwest Arctic|AK"
+   ],
+   "cities": [
+    "Anchorage|AK",
+    "Fairbanks|AK",
+    "Juneau|AK",
+    "Wasilla|AK",
+    "Kodiak|AK"
+   ]
+  },
+  "atlanta-ga": {
+   "code": "ATL",
+   "name": "Atlanta",
+   "street": "2150 Parklake Drive NE",
+   "city": "Atlanta",
+   "state": "GA",
+   "zip": "30345",
+   "district": "Atlanta",
+   "zips": 683,
+   "countyCount": 110,
+   "states": [
+    [
+     "GA",
+     110
+    ]
+   ],
+   "counties": [
+    "Fulton|GA",
+    "DeKalb|GA",
+    "Cobb|GA",
+    "Gwinnett|GA",
+    "Bibb|GA",
+    "Richmond|GA",
+    "Carroll|GA",
+    "Clayton|GA",
+    "Hall|GA",
+    "Cherokee|GA"
+   ],
+   "cities": [
+    "Atlanta|GA",
+    "Macon|GA",
+    "Marietta|GA",
+    "Augusta|GA",
+    "Athens|GA"
+   ]
+  },
+  "baltimore-md": {
+   "code": "BAL",
+   "name": "Baltimore",
+   "street": "3701 Koppers Street",
+   "city": "Halethorpe",
+   "state": "MD",
+   "zip": "21227",
+   "district": "Washington",
+   "zips": 601,
+   "countyCount": 24,
+   "states": [
+    [
+     "MD",
+     24
+    ]
+   ],
+   "counties": [
+    "Montgomery|MD",
+    "Prince George's|MD",
+    "Baltimore|MD",
+    "Anne Arundel|MD",
+    "Baltimore City|MD",
+    "Frederick|MD",
+    "St. Mary's|MD",
+    "Howard|MD",
+    "Charles|MD",
+    "Washington|MD"
+   ],
+   "cities": [
+    "Baltimore|MD",
+    "Silver Spring|MD",
+    "Bethesda|MD",
+    "Gaithersburg|MD",
+    "Annapolis|MD"
+   ]
+  },
+  "boise-id": {
+   "code": "BOI",
+   "name": "Boise",
+   "street": "7180 West Potomac Drive",
+   "city": "Boise",
+   "state": "ID",
+   "zip": "83704",
+   "district": "Seattle",
+   "zips": 267,
+   "countyCount": 38,
+   "states": [
+    [
+     "ID",
+     34
+    ],
+    [
+     "OR",
+     4
+    ]
+   ],
+   "counties": [
+    "Ada|ID",
+    "Canyon|ID",
+    "Malheur|OR",
+    "Bannock|ID",
+    "Baker|OR",
+    "Bonneville|ID",
+    "Bingham|ID",
+    "Grant|OR",
+    "Lemhi|ID",
+    "Bear Lake|ID"
+   ],
+   "cities": [
+    "Boise|ID",
+    "Idaho Falls|ID",
+    "Pocatello|ID",
+    "Nampa|ID",
+    "Caldwell|ID"
+   ]
+  },
+  "boston-ma": {
+   "code": "BOS",
+   "name": "Boston",
+   "street": "John F. Kennedy Federal Building, 15 New Sudbury St., Room E-160",
+   "city": "Boston",
+   "state": "MA",
+   "zip": "02203",
+   "district": "Boston",
+   "zips": 347,
+   "countyCount": 10,
+   "states": [
+    [
+     "MA",
+     10
+    ]
+   ],
+   "counties": [
+    "Plymouth|MA",
+    "Barnstable|MA",
+    "Middlesex|MA",
+    "Suffolk|MA",
+    "Norfolk|MA",
+    "Bristol|MA",
+    "Worcester|MA",
+    "Essex|MA",
+    "Dukes|MA",
+    "Nantucket|MA"
+   ],
+   "cities": [
+    "Boston|MA",
+    "Cambridge|MA",
+    "New Bedford|MA",
+    "Brockton|MA",
+    "Fall River|MA"
+   ]
+  },
+  "brooklyn-ny": {
+   "code": "BNY",
+   "name": "Brooklyn",
+   "street": "532 Fulton Street, Suite 1, 4th Floor",
+   "city": "Brooklyn",
+   "state": "NY",
+   "zip": "11201",
+   "district": "New York",
+   "zips": 62,
+   "countyCount": 3,
+   "states": [
+    [
+     "NY",
+     3
+    ]
+   ],
+   "counties": [
+    "Kings|NY",
+    "Richmond|NY",
+    "Queens|NY"
+   ],
+   "cities": [
+    "Brooklyn|NY",
+    "Staten Island|NY",
+    "Ridgewood|NY"
+   ]
+  },
+  "buffalo-ny": {
+   "code": "BUF",
+   "name": "Buffalo",
+   "street": "306 Delaware Avenue",
+   "city": "Buffalo",
+   "state": "NY",
+   "zip": "14202",
+   "district": "Boston",
+   "zips": 514,
+   "countyCount": 18,
+   "states": [
+    [
+     "NY",
+     15
+    ],
+    [
+     "PA",
+     3
+    ]
+   ],
+   "counties": [
+    "Erie|NY",
+    "Monroe|NY",
+    "Erie|PA",
+    "Chautauqua|NY",
+    "Cattaraugus|NY",
+    "Allegany|NY",
+    "Steuben|NY",
+    "Livingston|NY",
+    "Niagara|NY",
+    "Wayne|NY"
+   ],
+   "cities": [
+    "Buffalo|NY",
+    "Rochester|NY",
+    "Erie|PA",
+    "Niagara Falls|NY",
+    "Warren|PA"
+   ]
+  },
+  "burlington-vt": {
+   "code": "STA",
+   "name": "Burlington",
+   "street": "463 Mountain View Drive, Suite 200",
+   "city": "Colchester",
+   "state": "VT",
+   "zip": "05446",
+   "district": "Boston",
+   "zips": 404,
+   "countyCount": 18,
+   "states": [
+    [
+     "VT",
+     14
+    ],
+    [
+     "NY",
+     4
+    ]
+   ],
+   "counties": [
+    "Saint Lawrence|NY",
+    "Windsor|VT",
+    "Washington|VT",
+    "Rutland|VT",
+    "Windham|VT",
+    "Chittenden|VT",
+    "Clinton|NY",
+    "Orange|VT",
+    "Orleans|VT",
+    "Caledonia|VT"
+   ],
+   "cities": [
+    "Montpelier|VT",
+    "Burlington|VT",
+    "Brattleboro|VT",
+    "Colchester|VT",
+    "Essex Junction|VT"
+   ]
+  },
+  "charleston-sc": {
+   "code": "CHL",
+   "name": "Charleston",
+   "street": "1821 Sam Rittenberg Boulevard",
+   "city": "Charleston",
+   "state": "SC",
+   "zip": "29407",
+   "district": "Atlanta",
+   "zips": 396,
+   "countyCount": 36,
+   "states": [
+    [
+     "SC",
+     30
+    ],
+    [
+     "GA",
+     6
+    ]
+   ],
+   "counties": [
+    "Richland|SC",
+    "Charleston|SC",
+    "Aiken|SC",
+    "Chatham|GA",
+    "Horry|SC",
+    "Beaufort|SC",
+    "Orangeburg|SC",
+    "Spartanburg|SC",
+    "Lexington|SC",
+    "Berkeley|SC"
+   ],
+   "cities": [
+    "Columbia|SC",
+    "Savannah|GA",
+    "Charleston|SC",
+    "Myrtle Beach|SC",
+    "Aiken|SC"
+   ]
+  },
+  "charlotte-amalie-vi": {
+   "code": "CHA",
+   "name": "Charlotte Amalie",
+   "street": "6783 Estate Smith Bay",
+   "city": "St Thomas",
+   "state": "VI",
+   "zip": "00802",
+   "district": "Miami",
+   "zips": 7,
+   "countyCount": 2,
+   "states": [
+    [
+     "VI",
+     2
+    ]
+   ],
+   "counties": [
+    "Saint Thomas|VI",
+    "Saint John|VI"
+   ],
+   "cities": [
+    "St Thomas|VI",
+    "St John|VI"
+   ]
+  },
+  "charlotte-nc": {
+   "code": "CLT",
+   "name": "Charlotte",
+   "street": "201 Regency Executive Park Drive",
+   "city": "Charlotte",
+   "state": "NC",
+   "zip": "28217",
+   "district": "Washington",
+   "zips": 757,
+   "countyCount": 72,
+   "states": [
+    [
+     "NC",
+     46
+    ],
+    [
+     "VA",
+     26
+    ]
+   ],
+   "counties": [
+    "Mecklenburg|NC",
+    "Guilford|NC",
+    "Forsyth|NC",
+    "Roanoke City|VA",
+    "Buncombe|NC",
+    "Tazewell|VA",
+    "Henderson|NC",
+    "Gaston|NC",
+    "Buchanan|VA",
+    "Rowan|NC"
+   ],
+   "cities": [
+    "Charlotte|NC",
+    "Roanoke|VA",
+    "Greensboro|NC",
+    "Winston Salem|NC",
+    "Asheville|NC"
+   ]
+  },
+  "chicago-il": {
+   "code": "CHI",
+   "name": "Chicago",
+   "street": "101 West Ida B. Wells Drive",
+   "city": "Chicago",
+   "state": "IL",
+   "zip": "60605",
+   "district": "Chicago",
+   "zips": 628,
+   "countyCount": 27,
+   "states": [
+    [
+     "IL",
+     23
+    ],
+    [
+     "IN",
+     4
+    ]
+   ],
+   "counties": [
+    "Cook|IL",
+    "DuPage|IL",
+    "Lake|IL",
+    "Lake|IN",
+    "Will|IL",
+    "Winnebago|IL",
+    "Kane|IL",
+    "St Joseph|IN",
+    "La Salle|IL",
+    "McHenry|IL"
+   ],
+   "cities": [
+    "Chicago|IL",
+    "South Bend|IN",
+    "Rockford|IL",
+    "Aurora|IL",
+    "Gary|IN"
+   ]
+  },
+  "christiansted-vi": {
+   "code": "CHR",
+   "name": "Christiansted",
+   "street": "Almeric L. Christian Federal Building and Courthouse 3013 Estate Golden Rock, Suite 316/317",
+   "city": "Christiansted",
+   "state": "VI",
+   "zip": "00820",
+   "district": "Miami",
+   "zips": 9,
+   "countyCount": 1,
+   "states": [
+    [
+     "VI",
+     1
+    ]
+   ],
+   "counties": [
+    "Saint Croix|VI"
+   ],
+   "cities": [
+    "Christiansted|VI",
+    "Frederiksted|VI",
+    "Kingshill|VI"
+   ]
+  },
+  "cincinnati-oh": {
+   "code": "CIN",
+   "name": "Cincinnati",
+   "street": "JW Peck Federal Bldg, 550 Main Street, Room 4001",
+   "city": "Cincinnati",
+   "state": "OH",
+   "zip": "45202",
+   "district": "Cleveland",
+   "zips": 330,
+   "countyCount": 18,
+   "states": [
+    [
+     "OH",
+     18
+    ]
+   ],
+   "counties": [
+    "Hamilton|OH",
+    "Montgomery|OH",
+    "Butler|OH",
+    "Clermont|OH",
+    "Greene|OH",
+    "Clark|OH",
+    "Darke|OH",
+    "Miami|OH",
+    "Scioto|OH",
+    "Shelby|OH"
+   ],
+   "cities": [
+    "Cincinnati|OH",
+    "Dayton|OH",
+    "Springfield|OH",
+    "Hamilton|OH",
+    "Fairfield|OH"
+   ]
+  },
+  "cleveland-oh": {
+   "code": "CLE",
+   "name": "Cleveland",
+   "street": "AJC Federal Building, 1240 East 9th Street, Room 501",
+   "city": "Cleveland",
+   "state": "OH",
+   "zip": "44199",
+   "district": "Cleveland",
+   "zips": 684,
+   "countyCount": 40,
+   "states": [
+    [
+     "OH",
+     40
+    ]
+   ],
+   "counties": [
+    "Cuyahoga|OH",
+    "Summit|OH",
+    "Stark|OH",
+    "Lucas|OH",
+    "Wood|OH",
+    "Mahoning|OH",
+    "Trumbull|OH",
+    "Columbiana|OH",
+    "Tuscarawas|OH",
+    "Portage|OH"
+   ],
+   "cities": [
+    "Cleveland|OH",
+    "Toledo|OH",
+    "Akron|OH",
+    "Canton|OH",
+    "Youngstown|OH"
+   ]
+  },
+  "columbus-oh": {
+   "code": "CLM",
+   "name": "Columbus",
+   "street": "395 E. Broad Street, Suite 100",
+   "city": "Columbus",
+   "state": "OH",
+   "zip": "43215",
+   "district": "Cleveland",
+   "zips": 400,
+   "countyCount": 30,
+   "states": [
+    [
+     "OH",
+     30
+    ]
+   ],
+   "counties": [
+    "Franklin|OH",
+    "Belmont|OH",
+    "Jefferson|OH",
+    "Licking|OH",
+    "Washington|OH",
+    "Athens|OH",
+    "Muskingum|OH",
+    "Guernsey|OH",
+    "Logan|OH",
+    "Fairfield|OH"
+   ],
+   "cities": [
+    "Columbus|OH",
+    "Groveport|OH",
+    "Newark|OH",
+    "Westerville|OH",
+    "Dublin|OH"
+   ]
+  },
+  "cranbury-nj": {
+   "code": "NJC",
+   "name": "New Jersey Central",
+   "street": "8 Cedar Brook Drive",
+   "city": "Cranbury",
+   "state": "NJ",
+   "zip": "08512",
+   "district": "Newark",
+   "zips": 222,
+   "countyCount": 7,
+   "states": [
+    [
+     "NJ",
+     7
+    ]
+   ],
+   "counties": [
+    "Morris|NJ",
+    "Middlesex|NJ",
+    "Somerset|NJ",
+    "Hunterdon|NJ",
+    "Sussex|NJ",
+    "Union|NJ",
+    "Warren|NJ"
+   ],
+   "cities": [
+    "Edison|NJ",
+    "New Brunswick|NJ",
+    "Plainfield|NJ",
+    "Morristown|NJ",
+    "Branchville|NJ"
+   ]
+  },
+  "dallas-tx": {
+   "code": "DAL",
+   "name": "Dallas",
+   "street": "6500 Campus Circle Drive East",
+   "city": "Irving",
+   "state": "TX",
+   "zip": "75063",
+   "district": "Dallas",
+   "zips": 878,
+   "countyCount": 84,
+   "states": [
+    [
+     "TX",
+     84
+    ]
+   ],
+   "counties": [
+    "Dallas|TX",
+    "Tarrant|TX",
+    "Denton|TX",
+    "Collin|TX",
+    "Smith|TX",
+    "Grayson|TX",
+    "Taylor|TX",
+    "Ellis|TX",
+    "Fannin|TX",
+    "Gregg|TX"
+   ],
+   "cities": [
+    "Dallas|TX",
+    "Fort Worth|TX",
+    "Arlington|TX",
+    "Tyler|TX",
+    "Irving|TX"
+   ]
+  },
+  "denver-co": {
+   "code": "DEN",
+   "name": "Denver",
+   "street": "12484 East Weaver Place",
+   "city": "Centennial",
+   "state": "CO",
+   "zip": "80111",
+   "district": "Kansas City",
+   "zips": 834,
+   "countyCount": 92,
+   "states": [
+    [
+     "CO",
+     64
+    ],
+    [
+     "NE",
+     11
+    ],
+    [
+     "SD",
+     9
+    ],
+    [
+     "WY",
+     8
+    ]
+   ],
+   "counties": [
+    "El Paso|CO",
+    "Denver|CO",
+    "Weld|CO",
+    "Jefferson|CO",
+    "Arapahoe|CO",
+    "Boulder|CO",
+    "Larimer|CO",
+    "Adams|CO",
+    "Mesa|CO",
+    "Pueblo|CO"
+   ],
+   "cities": [
+    "Denver|CO",
+    "Colorado Springs|CO",
+    "Aurora|CO",
+    "Littleton|CO",
+    "Pueblo|CO"
+   ]
+  },
+  "des-moines-ia": {
+   "code": "DSM",
+   "name": "Des Moines",
+   "street": "Neal Smith Federal Building, 210 Walnut Street, Room 215",
+   "city": "Des Moines",
+   "state": "IA",
+   "zip": "50309",
+   "district": "Chicago",
+   "zips": 960,
+   "countyCount": 85,
+   "states": [
+    [
+     "IA",
+     75
+    ],
+    [
+     "IL",
+     10
+    ]
+   ],
+   "counties": [
+    "Polk|IA",
+    "Linn|IA",
+    "Bureau|IL",
+    "Scott|IA",
+    "Rock Island|IL",
+    "Clinton|IA",
+    "Dubuque|IA",
+    "Story|IA",
+    "Knox|IL",
+    "Henry|IL"
+   ],
+   "cities": [
+    "Des Moines|IA",
+    "Cedar Rapids|IA",
+    "Davenport|IA",
+    "Iowa City|IA",
+    "Ames|IA"
+   ]
+  },
+  "detroit-mi": {
+   "code": "DET",
+   "name": "Detroit",
+   "street": "750 Stephenson Highway, 3rd Floor",
+   "city": "Troy",
+   "state": "MI",
+   "zip": "48083",
+   "district": "Chicago",
+   "zips": 1159,
+   "countyCount": 83,
+   "states": [
+    [
+     "MI",
+     83
+    ]
+   ],
+   "counties": [
+    "Wayne|MI",
+    "Oakland|MI",
+    "Kent|MI",
+    "Macomb|MI",
+    "Genesee|MI",
+    "Ingham|MI",
+    "Berrien|MI",
+    "Kalamazoo|MI",
+    "Saginaw|MI",
+    "Saint Clair|MI"
+   ],
+   "cities": [
+    "Detroit|MI",
+    "Grand Rapids|MI",
+    "Lansing|MI",
+    "Flint|MI",
+    "Saginaw|MI"
+   ]
+  },
+  "el-paso-tx": {
+   "code": "ELP",
+   "name": "El Paso",
+   "street": "1545 Hawkins Boulevard",
+   "city": "El Paso",
+   "state": "TX",
+   "zip": "79925",
+   "district": "San Antonio",
+   "zips": 335,
+   "countyCount": 26,
+   "states": [
+    [
+     "TX",
+     16
+    ],
+    [
+     "NM",
+     10
+    ]
+   ],
+   "counties": [
+    "El Paso|TX",
+    "Dona Ana|NM",
+    "Grant|NM",
+    "Otero|NM",
+    "Lincoln|NM",
+    "Ector|TX",
+    "Lea|NM",
+    "Midland|TX",
+    "Eddy|NM",
+    "Sierra|NM"
+   ],
+   "cities": [
+    "El Paso|TX",
+    "Midland|TX",
+    "Las Cruces|NM",
+    "Odessa|TX",
+    "Hobbs|NM"
+   ]
+  },
+  "fort-myers-fl": {
+   "code": "OFM",
+   "name": "Ft. Myers",
+   "street": "4220 Executive Circle Suite 1",
+   "city": "Fort Myers",
+   "state": "FL",
+   "zip": "33916",
+   "district": "Tampa",
+   "zips": 110,
+   "countyCount": 6,
+   "states": [
+    [
+     "FL",
+     6
+    ]
+   ],
+   "counties": [
+    "Lee|FL",
+    "Collier|FL",
+    "Charlotte|FL",
+    "Sarasota|FL",
+    "DeSoto|FL",
+    "Hendry|FL"
+   ],
+   "cities": [
+    "Naples|FL",
+    "Fort Myers|FL",
+    "Cape Coral|FL",
+    "Lehigh Acres|FL",
+    "North Port|FL"
+   ]
+  },
+  "fort-smith-ar": {
+   "code": "FSA",
+   "name": "Fort Smith",
+   "street": "4624 Kelley Highway",
+   "city": "Fort Smith",
+   "state": "AR",
+   "zip": "72904",
+   "district": "Atlanta",
+   "zips": 280,
+   "countyCount": 33,
+   "states": [
+    [
+     "AR",
+     33
+    ]
+   ],
+   "counties": [
+    "Washington|AR",
+    "Benton|AR",
+    "Sebastian|AR",
+    "Baxter|AR",
+    "Garland|AR",
+    "Crawford|AR",
+    "Clark|AR",
+    "Newton|AR",
+    "Union|AR",
+    "Boone|AR"
+   ],
+   "cities": [
+    "Fort Smith|AR",
+    "Hot Springs National Park|AR",
+    "Fayetteville|AR",
+    "Springdale|AR",
+    "Arkadelphia|AR"
+   ]
+  },
+  "fresno-ca": {
+   "code": "FRE",
+   "name": "Fresno",
+   "street": "744 P Street, Suite 120",
+   "city": "Fresno",
+   "state": "CA",
+   "zip": "93721",
+   "district": "San Francisco",
+   "zips": 308,
+   "countyCount": 11,
+   "states": [
+    [
+     "CA",
+     11
+    ]
+   ],
+   "counties": [
+    "Fresno|CA",
+    "Kern|CA",
+    "Tulare|CA",
+    "Stanislaus|CA",
+    "Merced|CA",
+    "Madera|CA",
+    "Inyo|CA",
+    "Kings|CA",
+    "Mariposa|CA",
+    "Mono|CA",
+    "San Bernardino|CA"
+   ],
+   "cities": [
+    "Fresno|CA",
+    "Bakersfield|CA",
+    "Modesto|CA",
+    "Visalia|CA",
+    "Merced|CA"
+   ]
+  },
+  "greer-sc": {
+   "code": "GRR",
+   "name": "Greer",
+   "street": "501 Pennsylvania Avenue",
+   "city": "Greer",
+   "state": "SC",
+   "zip": "29650",
+   "district": "Atlanta",
+   "zips": 184,
+   "countyCount": 19,
+   "states": [
+    [
+     "SC",
+     19
+    ]
+   ],
+   "counties": [
+    "Greenville|SC",
+    "Spartanburg|SC",
+    "Anderson|SC",
+    "York|SC",
+    "Oconee|SC",
+    "Pickens|SC",
+    "Greenwood|SC",
+    "Newberry|SC",
+    "Chester|SC",
+    "Lancaster|SC"
+   ],
+   "cities": [
+    "Greenville|SC",
+    "Anderson|SC",
+    "Rock Hill|SC",
+    "Spartanburg|SC",
+    "Clemson|SC"
+   ]
+  },
+  "harlingen-tx": {
+   "code": "HLG",
+   "name": "Rio Grande Valley",
+   "street": "2800 W Trenton Road, Suite 3000",
+   "city": "Edinburg",
+   "state": "TX",
+   "zip": "78539",
+   "district": "San Antonio",
+   "zips": 74,
+   "countyCount": 7,
+   "states": [
+    [
+     "TX",
+     7
+    ]
+   ],
+   "counties": [
+    "Hidalgo|TX",
+    "Cameron|TX",
+    "Starr|TX",
+    "Willacy|TX",
+    "Kleberg|TX",
+    "Brooks|TX",
+    "Kenedy|TX"
+   ],
+   "cities": [
+    "Brownsville|TX",
+    "McAllen|TX",
+    "Edinburg|TX",
+    "Harlingen|TX",
+    "Mission|TX"
+   ]
+  },
+  "hartford-ct": {
+   "code": "HAR",
+   "name": "Hartford",
+   "street": "450 Main Street",
+   "city": "Hartford",
+   "state": "CT",
+   "zip": "06103",
+   "district": "Boston",
+   "zips": 421,
+   "countyCount": 1,
+   "states": [
+    [
+     "CT",
+     1
+    ]
+   ],
+   "counties": [
+    "None|CT"
+   ],
+   "cities": [
+    "Hartford|CT",
+    "New Haven|CT",
+    "Waterbury|CT",
+    "Stamford|CT",
+    "Bridgeport|CT"
+   ]
+  },
+  "helena-mt": {
+   "code": "HEL",
+   "name": "Helena",
+   "street": "754 River Rock Drive, Suite #101",
+   "city": "Helena",
+   "state": "MT",
+   "zip": "59602",
+   "district": "Seattle",
+   "zips": 404,
+   "countyCount": 56,
+   "states": [
+    [
+     "MT",
+     56
+    ]
+   ],
+   "counties": [
+    "Yellowstone|MT",
+    "Cascade|MT",
+    "Flathead|MT",
+    "Missoula|MT",
+    "Lewis and Clark|MT",
+    "Gallatin|MT",
+    "Lake|MT",
+    "Madison|MT",
+    "Rosebud|MT",
+    "Valley|MT"
+   ],
+   "cities": [
+    "Billings|MT",
+    "Helena|MT",
+    "Missoula|MT",
+    "Bozeman|MT",
+    "Butte|MT"
+   ]
+  },
+  "hialeah-fl": {
+   "code": "HIA",
+   "name": "Hialeah",
+   "street": "5880 NW 183rd Street",
+   "city": "Hialeah",
+   "state": "FL",
+   "zip": "33015",
+   "district": "Miami",
+   "zips": 34,
+   "countyCount": 2,
+   "states": [
+    [
+     "FL",
+     2
+    ]
+   ],
+   "counties": [
+    "Miami-Dade|FL",
+    "Broward|FL"
+   ],
+   "cities": [
+    "Miami|FL",
+    "Hialeah|FL",
+    "Hollywood|FL",
+    "Opa Locka|FL",
+    "Pembroke Pines|FL"
+   ]
+  },
+  "honolulu-hi": {
+   "code": "HHW",
+   "name": "Honolulu",
+   "street": "500 Ala Moana Boulevard, Suite 2-403",
+   "city": "Honolulu",
+   "state": "HI",
+   "zip": "96813",
+   "district": "Seattle",
+   "zips": 138,
+   "countyCount": 6,
+   "states": [
+    [
+     "HI",
+     5
+    ],
+    [
+     "AS",
+     1
+    ]
+   ],
+   "counties": [
+    "Honolulu|HI",
+    "Hawaii|HI",
+    "Maui|HI",
+    "Kauai|HI",
+    "American Samoa|AS",
+    "Kalawao|HI"
+   ],
+   "cities": [
+    "Honolulu|HI",
+    "Hilo|HI",
+    "Jbphh|HI",
+    "Kahului|HI",
+    "Kailua Kona|HI"
+   ]
+  },
+  "houston-tx": {
+   "code": "HOU",
+   "name": "Houston",
+   "street": "810 Gears Road, Suite 100",
+   "city": "Houston",
+   "state": "TX",
+   "zip": "77067",
+   "district": "Dallas",
+   "zips": 531,
+   "countyCount": 30,
+   "states": [
+    [
+     "TX",
+     30
+    ]
+   ],
+   "counties": [
+    "Harris|TX",
+    "Montgomery|TX",
+    "Fort Bend|TX",
+    "Jefferson|TX",
+    "Galveston|TX",
+    "Brazoria|TX",
+    "Matagorda|TX",
+    "Nacogdoches|TX",
+    "Wharton|TX",
+    "Colorado|TX"
+   ],
+   "cities": [
+    "Houston|TX",
+    "Beaumont|TX",
+    "Spring|TX",
+    "Conroe|TX",
+    "Huntsville|TX"
+   ]
+  },
+  "imperial-ca": {
+   "code": "IMP",
+   "name": "Imperial",
+   "street": "509 Industry Way",
+   "city": "Imperial",
+   "state": "CA",
+   "zip": "92251",
+   "district": "San Diego",
+   "zips": 29,
+   "countyCount": 2,
+   "states": [
+    [
+     "AZ",
+     1
+    ],
+    [
+     "CA",
+     1
+    ]
+   ],
+   "counties": [
+    "Imperial|CA",
+    "Yuma|AZ"
+   ],
+   "cities": [
+    "Yuma|AZ",
+    "Calexico|CA",
+    "El Centro|CA",
+    "San Luis|AZ",
+    "Bard|CA"
+   ]
+  },
+  "indianapolis-in": {
+   "code": "INP",
+   "name": "Indianapolis",
+   "street": "1099 North Meridian Street, 10th Floor",
+   "city": "Indianapolis",
+   "state": "IN",
+   "zip": "46204",
+   "district": "Cleveland",
+   "zips": 876,
+   "countyCount": 88,
+   "states": [
+    [
+     "IN",
+     88
+    ]
+   ],
+   "counties": [
+    "Marion|IN",
+    "Allen|IN",
+    "Vanderburgh|IN",
+    "Clark|IN",
+    "Vigo|IN",
+    "Madison|IN",
+    "Tippecanoe|IN",
+    "Hamilton|IN",
+    "Henry|IN",
+    "Kosciusko|IN"
+   ],
+   "cities": [
+    "Indianapolis|IN",
+    "Fort Wayne|IN",
+    "Evansville|IN",
+    "Anderson|IN",
+    "Bloomington|IN"
+   ]
+  },
+  "jacksonville-fl": {
+   "code": "JAC",
+   "name": "Jacksonville",
+   "street": "4121 Southpoint Boulevard",
+   "city": "Jacksonville",
+   "state": "FL",
+   "zip": "32216",
+   "district": "Tampa",
+   "zips": 316,
+   "countyCount": 46,
+   "states": [
+    [
+     "FL",
+     25
+    ],
+    [
+     "GA",
+     21
+    ]
+   ],
+   "counties": [
+    "Duval|FL",
+    "Alachua|FL",
+    "Leon|FL",
+    "Putnam|FL",
+    "Clay|FL",
+    "Saint Johns|FL",
+    "Lowndes|GA",
+    "Levy|FL",
+    "Gadsden|FL",
+    "Glynn|GA"
+   ],
+   "cities": [
+    "Jacksonville|FL",
+    "Tallahassee|FL",
+    "Gainesville|FL",
+    "Valdosta|GA",
+    "Saint Augustine|FL"
+   ]
+  },
+  "kansas-city-mo": {
+   "code": "KAN",
+   "name": "Kansas City",
+   "street": "10320 NW Prairie View Road",
+   "city": "Kansas City",
+   "state": "MO",
+   "zip": "64153",
+   "district": "Kansas City",
+   "zips": 989,
+   "countyCount": 97,
+   "states": [
+    [
+     "MO",
+     66
+    ],
+    [
+     "KS",
+     31
+    ]
+   ],
+   "counties": [
+    "Jackson|MO",
+    "Johnson|KS",
+    "Shawnee|KS",
+    "Greene|MO",
+    "Clay|MO",
+    "Boone|MO",
+    "Taney|MO",
+    "Cole|MO",
+    "Jasper|MO",
+    "Platte|MO"
+   ],
+   "cities": [
+    "Kansas City|MO",
+    "Topeka|KS",
+    "Springfield|MO",
+    "Kansas City|KS",
+    "Overland Park|KS"
+   ]
+  },
+  "kendall-fl": {
+   "code": "KND",
+   "name": "Kendall",
+   "street": "14675 SW 120th Street",
+   "city": "Miami",
+   "state": "FL",
+   "zip": "33186",
+   "district": "Miami",
+   "zips": 56,
+   "countyCount": 2,
+   "states": [
+    [
+     "FL",
+     2
+    ]
+   ],
+   "counties": [
+    "Miami-Dade|FL",
+    "Monroe|FL"
+   ],
+   "cities": [
+    "Miami|FL",
+    "Homestead|FL",
+    "Key West|FL",
+    "Big Pine Key|FL",
+    "Islamorada|FL"
+   ]
+  },
+  "las-vegas-nv": {
+   "code": "LVG",
+   "name": "Las Vegas",
+   "street": "5650 West Badura Avenue, Suite 100",
+   "city": "Las Vegas",
+   "state": "NV",
+   "zip": "89118",
+   "district": "Kansas City",
+   "zips": 136,
+   "countyCount": 4,
+   "states": [
+    [
+     "NV",
+     4
+    ]
+   ],
+   "counties": [
+    "Clark|NV",
+    "Nye|NV",
+    "Lincoln|NV",
+    "Esmeralda|NV"
+   ],
+   "cities": [
+    "Las Vegas|NV",
+    "Henderson|NV",
+    "North Las Vegas|NV",
+    "Pahrump|NV",
+    "Mesquite|NV"
+   ]
+  },
+  "lawrence-ma": {
+   "code": "LAW",
+   "name": "Lawrence",
+   "street": "280 Merrimack Street, 6th Floor, Suite 610",
+   "city": "Lawrence",
+   "state": "MA",
+   "zip": "01843",
+   "district": "Boston",
+   "zips": 332,
+   "countyCount": 7,
+   "states": [
+    [
+     "MA",
+     7
+    ]
+   ],
+   "counties": [
+    "Worcester|MA",
+    "Middlesex|MA",
+    "Hampden|MA",
+    "Essex|MA",
+    "Berkshire|MA",
+    "Franklin|MA",
+    "Hampshire|MA"
+   ],
+   "cities": [
+    "Springfield|MA",
+    "Worcester|MA",
+    "Chicopee|MA",
+    "Lowell|MA",
+    "Andover|MA"
+   ]
+  },
+  "long-island-ny": {
+   "code": "LNY",
+   "name": "Long Island",
+   "street": "30 Barretts Avenue",
+   "city": "Holtsville",
+   "state": "NY",
+   "zip": "11742",
+   "district": "New York",
+   "zips": 204,
+   "countyCount": 3,
+   "states": [
+    [
+     "NY",
+     3
+    ]
+   ],
+   "counties": [
+    "Suffolk|NY",
+    "Nassau|NY",
+    "Queens|NY"
+   ],
+   "cities": [
+    "Great Neck|NY",
+    "Hicksville|NY",
+    "Melville|NY",
+    "Floral Park|NY",
+    "Garden City|NY"
+   ]
+  },
+  "los-angeles-ca": {
+   "code": "LOS",
+   "name": "Los Angeles",
+   "street": "300 North Los Angeles Street",
+   "city": "Los Angeles",
+   "state": "CA",
+   "zip": "90012",
+   "district": "Los Angeles",
+   "zips": 218,
+   "countyCount": 2,
+   "states": [
+    [
+     "CA",
+     2
+    ]
+   ],
+   "counties": [
+    "Los Angeles|CA",
+    "San Bernardino|CA"
+   ],
+   "cities": [
+    "Los Angeles|CA",
+    "Pasadena|CA",
+    "Glendale|CA",
+    "Burbank|CA",
+    "Santa Monica|CA"
+   ]
+  },
+  "los-angeles-county-ca": {
+   "code": "LAC",
+   "name": "Los Angeles County",
+   "street": "300 North Los Angeles Street",
+   "city": "Los Angeles",
+   "state": "CA",
+   "zip": "90012",
+   "district": "Los Angeles",
+   "zips": 177,
+   "countyCount": 1,
+   "states": [
+    [
+     "CA",
+     1
+    ]
+   ],
+   "counties": [
+    "Los Angeles|CA"
+   ],
+   "cities": [
+    "Long Beach|CA",
+    "Los Angeles|CA",
+    "Inglewood|CA",
+    "Torrance|CA",
+    "Whittier|CA"
+   ]
+  },
+  "louisville-ky": {
+   "code": "LOU",
+   "name": "Louisville",
+   "street": "411 South 4th Street, Suite 200",
+   "city": "Louisville",
+   "state": "KY",
+   "zip": "40202",
+   "district": "Cleveland",
+   "zips": 944,
+   "countyCount": 120,
+   "states": [
+    [
+     "KY",
+     120
+    ]
+   ],
+   "counties": [
+    "Jefferson|KY",
+    "Pike|KY",
+    "Fayette|KY",
+    "Floyd|KY",
+    "Harlan|KY",
+    "Perry|KY",
+    "Letcher|KY",
+    "Johnson|KY",
+    "Knott|KY",
+    "Leslie|KY"
+   ],
+   "cities": [
+    "Louisville|KY",
+    "Lexington|KY",
+    "Frankfort|KY",
+    "London|KY",
+    "Bowling Green|KY"
+   ]
+  },
+  "manchester-nh": {
+   "code": "MAN",
+   "name": "Manchester",
+   "street": "9 Ridgewood Road",
+   "city": "Bedford",
+   "state": "NH",
+   "zip": "03110",
+   "district": "Boston",
+   "zips": 281,
+   "countyCount": 10,
+   "states": [
+    [
+     "NH",
+     10
+    ]
+   ],
+   "counties": [
+    "Rockingham|NH",
+    "Grafton|NH",
+    "Hillsborough|NH",
+    "Carroll|NH",
+    "Merrimack|NH",
+    "Cheshire|NH",
+    "Belknap|NH",
+    "Strafford|NH",
+    "Sullivan|NH",
+    "Coos|NH"
+   ],
+   "cities": [
+    "Manchester|NH",
+    "Nashua|NH",
+    "Concord|NH",
+    "Portsmouth|NH",
+    "Rochester|NH"
+   ]
+  },
+  "memphis-tn": {
+   "code": "MEM",
+   "name": "Memphis",
+   "street": "80 Monroe Ave., 7th Floor",
+   "city": "Memphis",
+   "state": "TN",
+   "zip": "38103",
+   "district": "Atlanta",
+   "zips": 911,
+   "countyCount": 108,
+   "states": [
+    [
+     "MS",
+     44
+    ],
+    [
+     "AR",
+     42
+    ],
+    [
+     "TN",
+     22
+    ]
+   ],
+   "counties": [
+    "Shelby|TN",
+    "Pulaski|AR",
+    "Mississippi|AR",
+    "White|AR",
+    "Bolivar|MS",
+    "Independence|AR",
+    "Jefferson|AR",
+    "Craighead|AR",
+    "Izard|AR",
+    "Lawrence|AR"
+   ],
+   "cities": [
+    "Memphis|TN",
+    "Little Rock|AR",
+    "North Little Rock|AR",
+    "Columbus|MS",
+    "Jackson|TN"
+   ]
+  },
+  "miami-fl": {
+   "code": "MIA",
+   "name": "Miami",
+   "street": "8801 NW 7th Avenue",
+   "city": "Miami",
+   "state": "FL",
+   "zip": "33150",
+   "district": "Miami",
+   "zips": 55,
+   "countyCount": 1,
+   "states": [
+    [
+     "FL",
+     1
+    ]
+   ],
+   "counties": [
+    "Miami-Dade|FL"
+   ],
+   "cities": [
+    "Miami|FL",
+    "Miami Beach|FL",
+    "Coral Gables|FL",
+    "Key Biscayne|FL",
+    "North Miami Beach|FL"
+   ]
+  },
+  "milwaukee-wi": {
+   "code": "MIL",
+   "name": "Milwaukee",
+   "street": "310 W Wisconsin Ave, Suite 850W",
+   "city": "Milwaukee",
+   "state": "WI",
+   "zip": "53203",
+   "district": "Chicago",
+   "zips": 565,
+   "countyCount": 39,
+   "states": [
+    [
+     "WI",
+     39
+    ]
+   ],
+   "counties": [
+    "Dane|WI",
+    "Milwaukee|WI",
+    "Waukesha|WI",
+    "Grant|WI",
+    "Dodge|WI",
+    "Brown|WI",
+    "Kenosha|WI",
+    "Outagamie|WI",
+    "Manitowoc|WI",
+    "Sheboygan|WI"
+   ],
+   "cities": [
+    "Milwaukee|WI",
+    "Madison|WI",
+    "Green Bay|WI",
+    "Racine|WI",
+    "Appleton|WI"
+   ]
+  },
+  "minneapolis-st-paul-mn": {
+   "code": "SPM",
+   "name": "Saint Paul",
+   "street": "250 Marquette Avenue, Suite 710",
+   "city": "Minneapolis",
+   "state": "MN",
+   "zip": "55401",
+   "district": "Kansas City",
+   "zips": 1671,
+   "countyCount": 173,
+   "states": [
+    [
+     "MN",
+     87
+    ],
+    [
+     "ND",
+     53
+    ],
+    [
+     "WI",
+     33
+    ]
+   ],
+   "counties": [
+    "Hennepin|MN",
+    "Saint Louis|MN",
+    "Cass|ND",
+    "Stearns|MN",
+    "Itasca|MN",
+    "Ramsey|MN",
+    "Dakota|MN",
+    "Otter Tail|MN",
+    "Grand Forks|ND",
+    "Washington|MN"
+   ],
+   "cities": [
+    "Minneapolis|MN",
+    "Saint Paul|MN",
+    "Duluth|MN",
+    "Fargo|ND",
+    "Saint Cloud|MN"
+   ]
+  },
+  "montgomery-al": {
+   "code": "MGA",
+   "name": "Montgomery",
+   "street": "3381 Atlanta Highway",
+   "city": "Montgomery",
+   "state": "AL",
+   "zip": "36109",
+   "district": "Atlanta",
+   "zips": 1046,
+   "countyCount": 108,
+   "states": [
+    [
+     "AL",
+     67
+    ],
+    [
+     "GA",
+     29
+    ],
+    [
+     "FL",
+     12
+    ]
+   ],
+   "counties": [
+    "Jefferson|AL",
+    "Mobile|AL",
+    "Montgomery|AL",
+    "Madison|AL",
+    "Escambia|FL",
+    "Baldwin|AL",
+    "Tuscaloosa|AL",
+    "Jackson|AL",
+    "Muscogee|GA",
+    "Shelby|AL"
+   ],
+   "cities": [
+    "Birmingham|AL",
+    "Mobile|AL",
+    "Montgomery|AL",
+    "Huntsville|AL",
+    "Pensacola|FL"
+   ]
+  },
+  "mount-laurel-nj": {
+   "code": "MTL",
+   "name": "Mount Laurel",
+   "street": "530 Fellowship Road",
+   "city": "Mount Laurel",
+   "state": "NJ",
+   "zip": "08054",
+   "district": "Newark",
+   "zips": 312,
+   "countyCount": 10,
+   "states": [
+    [
+     "NJ",
+     10
+    ]
+   ],
+   "counties": [
+    "Monmouth|NJ",
+    "Mercer|NJ",
+    "Camden|NJ",
+    "Burlington|NJ",
+    "Atlantic|NJ",
+    "Ocean|NJ",
+    "Gloucester|NJ",
+    "Cape May|NJ",
+    "Cumberland|NJ",
+    "Salem|NJ"
+   ],
+   "cities": [
+    "Trenton|NJ",
+    "Camden|NJ",
+    "Princeton|NJ",
+    "Toms River|NJ",
+    "Atlantic City|NJ"
+   ]
+  },
+  "nashville-tn": {
+   "code": "NTN",
+   "name": "Nashville",
+   "street": "340 Plus Park Boulevard",
+   "city": "Nashville",
+   "state": "TN",
+   "zip": "37217",
+   "district": "Atlanta",
+   "zips": 554,
+   "countyCount": 73,
+   "states": [
+    [
+     "TN",
+     73
+    ]
+   ],
+   "counties": [
+    "Davidson|TN",
+    "Knox|TN",
+    "Hamilton|TN",
+    "Rutherford|TN",
+    "Sullivan|TN",
+    "Williamson|TN",
+    "Claiborne|TN",
+    "Blount|TN",
+    "Washington|TN",
+    "Polk|TN"
+   ],
+   "cities": [
+    "Nashville|TN",
+    "Knoxville|TN",
+    "Chattanooga|TN",
+    "Murfreesboro|TN",
+    "Johnson City|TN"
+   ]
+  },
+  "new-orleans-la": {
+   "code": "NOL",
+   "name": "New Orleans",
+   "street": "1250 Poydras Street, Suite 1800",
+   "city": "New Orleans",
+   "state": "LA",
+   "zip": "70113",
+   "district": "Atlanta",
+   "zips": 980,
+   "countyCount": 107,
+   "states": [
+    [
+     "LA",
+     64
+    ],
+    [
+     "MS",
+     43
+    ]
+   ],
+   "counties": [
+    "Orleans|LA",
+    "Caddo|LA",
+    "East Baton Rouge|LA",
+    "Hinds|MS",
+    "Jefferson|LA",
+    "Rapides|LA",
+    "Calcasieu|LA",
+    "Saint Tammany|LA",
+    "Lafayette|LA",
+    "Ouachita|LA"
+   ],
+   "cities": [
+    "New Orleans|LA",
+    "Baton Rouge|LA",
+    "Shreveport|LA",
+    "Jackson|MS",
+    "Lafayette|LA"
+   ]
+  },
+  "new-york-city-ny": {
+   "code": "NYC",
+   "name": "New York",
+   "street": "Jacob Javits Federal Building, 26 Federal Plaza, 3rd Floor Room 3-120",
+   "city": "New York",
+   "state": "NY",
+   "zip": "10278",
+   "district": "New York",
+   "zips": 271,
+   "countyCount": 4,
+   "states": [
+    [
+     "NY",
+     4
+    ]
+   ],
+   "counties": [
+    "New York|NY",
+    "Westchester|NY",
+    "Rockland|NY",
+    "Bronx|NY"
+   ],
+   "cities": [
+    "New York|NY",
+    "Bronx|NY",
+    "White Plains|NY",
+    "Yonkers|NY",
+    "Mount Vernon|NY"
+   ]
+  },
+  "newark-nj": {
+   "code": "NEW",
+   "name": "Newark",
+   "street": "Peter Rodino Federal Building, 970 Broad Street",
+   "city": "Newark",
+   "state": "NJ",
+   "zip": "07102",
+   "district": "Newark",
+   "zips": 187,
+   "countyCount": 5,
+   "states": [
+    [
+     "NJ",
+     5
+    ]
+   ],
+   "counties": [
+    "Bergen|NJ",
+    "Essex|NJ",
+    "Passaic|NJ",
+    "Hudson|NJ",
+    "Union|NJ"
+   ],
+   "cities": [
+    "Newark|NJ",
+    "Paterson|NJ",
+    "Jersey City|NJ",
+    "Clifton|NJ",
+    "Elizabeth|NJ"
+   ]
+  },
+  "norfolk-va": {
+   "code": "NOR",
+   "name": "Norfolk",
+   "street": "5678 East Virginia Beach Boulevard",
+   "city": "Norfolk",
+   "state": "VA",
+   "zip": "23502",
+   "district": "Washington",
+   "zips": 468,
+   "countyCount": 57,
+   "states": [
+    [
+     "VA",
+     57
+    ]
+   ],
+   "counties": [
+    "Accomack|VA",
+    "Richmond City|VA",
+    "Norfolk City|VA",
+    "Virginia Beach City|VA",
+    "Henrico|VA",
+    "Mathews|VA",
+    "Northampton|VA",
+    "Gloucester|VA",
+    "Chesterfield|VA",
+    "Brunswick|VA"
+   ],
+   "cities": [
+    "Richmond|VA",
+    "Norfolk|VA",
+    "Virginia Beach|VA",
+    "Hampton|VA",
+    "Henrico|VA"
+   ]
+  },
+  "oakland-park-fl": {
+   "code": "OKL",
+   "name": "Oakland Park",
+   "street": "4451 NW 31st Avenue",
+   "city": "Fort Lauderdale",
+   "state": "FL",
+   "zip": "33309",
+   "district": "Miami",
+   "zips": 76,
+   "countyCount": 1,
+   "states": [
+    [
+     "FL",
+     1
+    ]
+   ],
+   "counties": [
+    "Broward|FL"
+   ],
+   "cities": [
+    "Fort Lauderdale|FL",
+    "Pompano Beach|FL",
+    "Hollywood|FL",
+    "Coral Springs|FL",
+    "Deerfield Beach|FL"
+   ]
+  },
+  "oklahoma-city-ok": {
+   "code": "OKC",
+   "name": "Oklahoma City",
+   "street": "3101 Technology Drive",
+   "city": "Edmond",
+   "state": "OK",
+   "zip": "73013",
+   "district": "Dallas",
+   "zips": 960,
+   "countyCount": 126,
+   "states": [
+    [
+     "OK",
+     77
+    ],
+    [
+     "TX",
+     49
+    ]
+   ],
+   "counties": [
+    "Oklahoma|OK",
+    "Tulsa|OK",
+    "Potter|TX",
+    "Lubbock|TX",
+    "Le Flore|OK",
+    "Garfield|OK",
+    "Comanche|OK",
+    "McCurtain|OK",
+    "Pittsburg|OK",
+    "Muskogee|OK"
+   ],
+   "cities": [
+    "Oklahoma City|OK",
+    "Tulsa|OK",
+    "Amarillo|TX",
+    "Lubbock|TX",
+    "Edmond|OK"
+   ]
+  },
+  "omaha-ne": {
+   "code": "OMA",
+   "name": "Omaha",
+   "street": "1717 Avenue H E",
+   "city": "Omaha",
+   "state": "NE",
+   "zip": "68110",
+   "district": "Kansas City",
+   "zips": 1127,
+   "countyCount": 163,
+   "states": [
+    [
+     "NE",
+     82
+    ],
+    [
+     "SD",
+     57
+    ],
+    [
+     "IA",
+     24
+    ]
+   ],
+   "counties": [
+    "Douglas|NE",
+    "Lancaster|NE",
+    "Minnehaha|SD",
+    "Woodbury|IA",
+    "Pottawattamie|IA",
+    "Brown|SD",
+    "Cass|NE",
+    "Saunders|NE",
+    "Buffalo|NE",
+    "Sarpy|NE"
+   ],
+   "cities": [
+    "Omaha|NE",
+    "Lincoln|NE",
+    "Sioux Falls|SD",
+    "Sioux City|IA",
+    "Kearney|NE"
+   ]
+  },
+  "orlando-fl": {
+   "code": "ORL",
+   "name": "Orlando",
+   "street": "6680 Corporate Centre Boulevard",
+   "city": "Orlando",
+   "state": "FL",
+   "zip": "32822",
+   "district": "Tampa",
+   "zips": 293,
+   "countyCount": 9,
+   "states": [
+    [
+     "FL",
+     9
+    ]
+   ],
+   "counties": [
+    "Orange|FL",
+    "Brevard|FL",
+    "Volusia|FL",
+    "Marion|FL",
+    "Lake|FL",
+    "Seminole|FL",
+    "Osceola|FL",
+    "Sumter|FL",
+    "Flagler|FL"
+   ],
+   "cities": [
+    "Orlando|FL",
+    "Ocala|FL",
+    "Daytona Beach|FL",
+    "Melbourne|FL",
+    "Kissimmee|FL"
+   ]
+  },
+  "philadelphia-pa": {
+   "code": "PHI",
+   "name": "Philadelphia",
+   "street": "30 North 41st Street",
+   "city": "Philadelphia",
+   "state": "PA",
+   "zip": "19104",
+   "district": "Cleveland",
+   "zips": 1354,
+   "countyCount": 45,
+   "states": [
+    [
+     "PA",
+     42
+    ],
+    [
+     "DE",
+     3
+    ]
+   ],
+   "counties": [
+    "Philadelphia|PA",
+    "Montgomery|PA",
+    "Lancaster|PA",
+    "Bucks|PA",
+    "Chester|PA",
+    "Luzerne|PA",
+    "Schuylkill|PA",
+    "Berks|PA",
+    "New Castle|DE",
+    "Delaware|PA"
+   ],
+   "cities": [
+    "Philadelphia|PA",
+    "Harrisburg|PA",
+    "Wilmington|DE",
+    "Wilkes Barre|PA",
+    "Scranton|PA"
+   ]
+  },
+  "phoenix-az": {
+   "code": "PHO",
+   "name": "Phoenix",
+   "street": "1330 South 16th Street",
+   "city": "Phoenix",
+   "state": "AZ",
+   "zip": "85034",
+   "district": "San Antonio",
+   "zips": 367,
+   "countyCount": 10,
+   "states": [
+    [
+     "AZ",
+     10
+    ]
+   ],
+   "counties": [
+    "Maricopa|AZ",
+    "Yavapai|AZ",
+    "Mohave|AZ",
+    "Navajo|AZ",
+    "Apache|AZ",
+    "Coconino|AZ",
+    "Gila|AZ",
+    "La Paz|AZ",
+    "Greenlee|AZ",
+    "Pinal|AZ"
+   ],
+   "cities": [
+    "Phoenix|AZ",
+    "Mesa|AZ",
+    "Scottsdale|AZ",
+    "Glendale|AZ",
+    "Chandler|AZ"
+   ]
+  },
+  "pittsburgh-pa": {
+   "code": "PIT",
+   "name": "Pittsburgh",
+   "street": "Penn Center East, Building 7, 777 Penn Center Boulevard, Suite 600",
+   "city": "Pittsburgh",
+   "state": "PA",
+   "zip": "15235",
+   "district": "Cleveland",
+   "zips": 1674,
+   "countyCount": 77,
+   "states": [
+    [
+     "WV",
+     55
+    ],
+    [
+     "PA",
+     22
+    ]
+   ],
+   "counties": [
+    "Allegheny|PA",
+    "Westmoreland|PA",
+    "Kanawha|WV",
+    "Fayette|PA",
+    "Washington|PA",
+    "Cambria|PA",
+    "Clearfield|PA",
+    "Indiana|PA",
+    "Cabell|WV",
+    "Raleigh|WV"
+   ],
+   "cities": [
+    "Pittsburgh|PA",
+    "Charleston|WV",
+    "Huntington|WV",
+    "Johnstown|PA",
+    "Morgantown|WV"
+   ]
+  },
+  "portland-me": {
+   "code": "POM",
+   "name": "Portland",
+   "street": "207 Gannett Drive",
+   "city": "South Portland",
+   "state": "ME",
+   "zip": "04106",
+   "district": "Boston",
+   "zips": 485,
+   "countyCount": 16,
+   "states": [
+    [
+     "ME",
+     16
+    ]
+   ],
+   "counties": [
+    "Cumberland|ME",
+    "Penobscot|ME",
+    "Aroostook|ME",
+    "Hancock|ME",
+    "York|ME",
+    "Kennebec|ME",
+    "Oxford|ME",
+    "Washington|ME",
+    "Lincoln|ME",
+    "Somerset|ME"
+   ],
+   "cities": [
+    "Portland|ME",
+    "Augusta|ME",
+    "Auburn|ME",
+    "Freeport|ME",
+    "Lewiston|ME"
+   ]
+  },
+  "portland-or": {
+   "code": "POO",
+   "name": "Portland",
+   "street": "1455 NW Overton Street, Suite 1",
+   "city": "Portland",
+   "state": "OR",
+   "zip": "97209",
+   "district": "Seattle",
+   "zips": 479,
+   "countyCount": 37,
+   "states": [
+    [
+     "OR",
+     32
+    ],
+    [
+     "WA",
+     5
+    ]
+   ],
+   "counties": [
+    "Multnomah|OR",
+    "Lane|OR",
+    "Marion|OR",
+    "Washington|OR",
+    "Clackamas|OR",
+    "Douglas|OR",
+    "Clark|WA",
+    "Klamath|OR",
+    "Lincoln|OR",
+    "Linn|OR"
+   ],
+   "cities": [
+    "Portland|OR",
+    "Vancouver|WA",
+    "Salem|OR",
+    "Beaverton|OR",
+    "Eugene|OR"
+   ]
+  },
+  "providence-ri": {
+   "code": "PRO",
+   "name": "Providence",
+   "street": "1543 Atwood Avenue",
+   "city": "Johnston",
+   "state": "RI",
+   "zip": "02919",
+   "district": "Boston",
+   "zips": 90,
+   "countyCount": 5,
+   "states": [
+    [
+     "RI",
+     5
+    ]
+   ],
+   "counties": [
+    "Providence|RI",
+    "Washington|RI",
+    "Kent|RI",
+    "Newport|RI",
+    "Bristol|RI"
+   ],
+   "cities": [
+    "Providence|RI",
+    "Warwick|RI",
+    "Cranston|RI",
+    "Pawtucket|RI",
+    "Newport|RI"
+   ]
+  },
+  "queens-ny": {
+   "code": "QNS",
+   "name": "Queens",
+   "street": "31-00 47th Avenue, 5th Floor, Room 5001",
+   "city": "Long Island City",
+   "state": "NY",
+   "zip": "11101",
+   "district": "New York",
+   "zips": 77,
+   "countyCount": 2,
+   "states": [
+    [
+     "NY",
+     2
+    ]
+   ],
+   "counties": [
+    "Queens|NY",
+    "Bronx|NY"
+   ],
+   "cities": [
+    "Jamaica|NY",
+    "Bronx|NY",
+    "Flushing|NY",
+    "Astoria|NY",
+    "Far Rockaway|NY"
+   ]
+  },
+  "raleigh-nc": {
+   "code": "RAL",
+   "name": "Raleigh-Durham",
+   "street": "301 Roycroft Drive",
+   "city": "Durham",
+   "state": "NC",
+   "zip": "27703",
+   "district": "Washington",
+   "zips": 656,
+   "countyCount": 70,
+   "states": [
+    [
+     "NC",
+     54
+    ],
+    [
+     "VA",
+     16
+    ]
+   ],
+   "counties": [
+    "Wake|NC",
+    "Cumberland|NC",
+    "Durham|NC",
+    "Carteret|NC",
+    "Robeson|NC",
+    "New Hanover|NC",
+    "Pitt|NC",
+    "Currituck|NC",
+    "Columbus|NC",
+    "Dare|NC"
+   ],
+   "cities": [
+    "Raleigh|NC",
+    "Durham|NC",
+    "Wilmington|NC",
+    "Fayetteville|NC",
+    "Lynchburg|VA"
+   ]
+  },
+  "reno-nv": {
+   "code": "REN",
+   "name": "Reno",
+   "street": "790 Sandhill Road",
+   "city": "Reno",
+   "state": "NV",
+   "zip": "89521",
+   "district": "Kansas City",
+   "zips": 92,
+   "countyCount": 12,
+   "states": [
+    [
+     "NV",
+     12
+    ]
+   ],
+   "counties": [
+    "Washoe|NV",
+    "Carson City|NV",
+    "Douglas|NV",
+    "Humboldt|NV",
+    "Elko|NV",
+    "Lyon|NV",
+    "Mineral|NV",
+    "Churchill|NV",
+    "Eureka|NV",
+    "Lander|NV",
+    "Pershing|NV",
+    "Storey|NV"
+   ],
+   "cities": [
+    "Reno|NV",
+    "Carson City|NV",
+    "Sparks|NV",
+    "Fallon|NV",
+    "Elko|NV"
+   ]
+  },
+  "sacramento-ca": {
+   "code": "SAC",
+   "name": "Sacramento",
+   "street": "650 Capitol Mall",
+   "city": "Sacramento",
+   "state": "CA",
+   "zip": "95814",
+   "district": "San Francisco",
+   "zips": 505,
+   "countyCount": 23,
+   "states": [
+    [
+     "CA",
+     23
+    ]
+   ],
+   "counties": [
+    "Sacramento|CA",
+    "San Joaquin|CA",
+    "Shasta|CA",
+    "El Dorado|CA",
+    "Placer|CA",
+    "Butte|CA",
+    "Siskiyou|CA",
+    "Yolo|CA",
+    "Calaveras|CA",
+    "Nevada|CA"
+   ],
+   "cities": [
+    "Sacramento|CA",
+    "Stockton|CA",
+    "South Lake Tahoe|CA",
+    "Chico|CA",
+    "Redding|CA"
+   ]
+  },
+  "saint-louis-mo": {
+   "code": "STL",
+   "name": "Saint Louis",
+   "street": "Robert A. Young Federal Bldg, 1222 Spruce Street, Room 2.205",
+   "city": "Saint Louis",
+   "state": "MO",
+   "zip": "63103",
+   "district": "Chicago",
+   "zips": 1363,
+   "countyCount": 123,
+   "states": [
+    [
+     "IL",
+     74
+    ],
+    [
+     "MO",
+     49
+    ]
+   ],
+   "counties": [
+    "Saint Louis|MO",
+    "Sangamon|IL",
+    "Peoria|IL",
+    "Saint Louis City|MO",
+    "Champaign|IL",
+    "McLean|IL",
+    "Saint Clair|IL",
+    "Madison|IL",
+    "Iroquois|IL",
+    "Vermilion|IL"
+   ],
+   "cities": [
+    "Saint Louis|MO",
+    "Springfield|IL",
+    "Peoria|IL",
+    "Bloomington|IL",
+    "East Saint Louis|IL"
+   ]
+  },
+  "salt-lake-city-ut": {
+   "code": "SLC",
+   "name": "Salt Lake City",
+   "street": "660 South 200 East, Suite 400",
+   "city": "Salt Lake City",
+   "state": "UT",
+   "zip": "84111",
+   "district": "Kansas City",
+   "zips": 358,
+   "countyCount": 31,
+   "states": [
+    [
+     "UT",
+     29
+    ],
+    [
+     "NV",
+     2
+    ]
+   ],
+   "counties": [
+    "Salt Lake|UT",
+    "Utah|UT",
+    "Washington|UT",
+    "Cache|UT",
+    "Box Elder|UT",
+    "Weber|UT",
+    "Sanpete|UT",
+    "Davis|UT",
+    "Duchesne|UT",
+    "Sevier|UT"
+   ],
+   "cities": [
+    "Salt Lake City|UT",
+    "Ogden|UT",
+    "Provo|UT",
+    "Sandy|UT",
+    "Logan|UT"
+   ]
+  },
+  "san-antonio-tx": {
+   "code": "SNA",
+   "name": "San Antonio",
+   "street": "20760 North US Highway 281",
+   "city": "San Antonio",
+   "state": "TX",
+   "zip": "78258",
+   "district": "San Antonio",
+   "zips": 707,
+   "countyCount": 78,
+   "states": [
+    [
+     "TX",
+     78
+    ]
+   ],
+   "counties": [
+    "Bexar|TX",
+    "Travis|TX",
+    "Nueces|TX",
+    "McLennan|TX",
+    "Williamson|TX",
+    "Bell|TX",
+    "Brazos|TX",
+    "Tom Green|TX",
+    "Fayette|TX",
+    "Coryell|TX"
+   ],
+   "cities": [
+    "San Antonio|TX",
+    "Austin|TX",
+    "Corpus Christi|TX",
+    "Waco|TX",
+    "Bryan|TX"
+   ]
+  },
+  "san-bernardino-ca": {
+   "code": "SBD",
+   "name": "San Bernardino",
+   "street": "995 Hardt Street",
+   "city": "San Bernardino",
+   "state": "CA",
+   "zip": "92408",
+   "district": "San Diego",
+   "zips": 213,
+   "countyCount": 3,
+   "states": [
+    [
+     "CA",
+     3
+    ]
+   ],
+   "counties": [
+    "San Bernardino|CA",
+    "Riverside|CA",
+    "Kern|CA"
+   ],
+   "cities": [
+    "Riverside|CA",
+    "San Bernardino|CA",
+    "Moreno Valley|CA",
+    "Corona|CA",
+    "Fontana|CA"
+   ]
+  },
+  "san-diego-ca": {
+   "code": "SND",
+   "name": "San Diego",
+   "street": "1325 Front Street",
+   "city": "San Diego",
+   "state": "CA",
+   "zip": "92101",
+   "district": "San Diego",
+   "zips": 181,
+   "countyCount": 1,
+   "states": [
+    [
+     "CA",
+     1
+    ]
+   ],
+   "counties": [
+    "San Diego|CA"
+   ],
+   "cities": [
+    "San Diego|CA",
+    "Chula Vista|CA",
+    "Escondido|CA",
+    "Oceanside|CA",
+    "Carlsbad|CA"
+   ]
+  },
+  "san-fernando-valley-ca": {
+   "code": "SFV",
+   "name": "San Fernando Valley",
+   "street": "19809 Prairie Street, 1st Floor, Suite 100",
+   "city": "Chatsworth",
+   "state": "CA",
+   "zip": "91311",
+   "district": "Los Angeles",
+   "zips": 226,
+   "countyCount": 4,
+   "states": [
+    [
+     "CA",
+     4
+    ]
+   ],
+   "counties": [
+    "Los Angeles|CA",
+    "Ventura|CA",
+    "Santa Barbara|CA",
+    "San Luis Obispo|CA"
+   ],
+   "cities": [
+    "Santa Barbara|CA",
+    "Van Nuys|CA",
+    "San Luis Obispo|CA",
+    "Ventura|CA",
+    "Oxnard|CA"
+   ]
+  },
+  "san-francisco-ca": {
+   "code": "SFR",
+   "name": "San Francisco",
+   "street": "630 Sansome Street",
+   "city": "San Francisco",
+   "state": "CA",
+   "zip": "94111",
+   "district": "San Francisco",
+   "zips": 376,
+   "countyCount": 12,
+   "states": [
+    [
+     "CA",
+     12
+    ]
+   ],
+   "counties": [
+    "Alameda|CA",
+    "Contra Costa|CA",
+    "San Francisco|CA",
+    "Sonoma|CA",
+    "Marin|CA",
+    "Humboldt|CA",
+    "Mendocino|CA",
+    "San Mateo|CA",
+    "Lake|CA",
+    "Napa|CA",
+    "Trinity|CA",
+    "Del Norte|CA"
+   ],
+   "cities": [
+    "San Francisco|CA",
+    "Oakland|CA",
+    "Berkeley|CA",
+    "Concord|CA",
+    "Santa Rosa|CA"
+   ]
+  },
+  "san-jose-ca": {
+   "code": "SNJ",
+   "name": "San Jose",
+   "street": "1450 Coleman Avenue",
+   "city": "Santa Clara",
+   "state": "CA",
+   "zip": "95050",
+   "district": "San Francisco",
+   "zips": 205,
+   "countyCount": 8,
+   "states": [
+    [
+     "CA",
+     8
+    ]
+   ],
+   "counties": [
+    "Santa Clara|CA",
+    "Monterey|CA",
+    "Santa Cruz|CA",
+    "Alameda|CA",
+    "San Mateo|CA",
+    "San Benito|CA",
+    "Contra Costa|CA",
+    "San Luis Obispo|CA"
+   ],
+   "cities": [
+    "San Jose|CA",
+    "Salinas|CA",
+    "Santa Clara|CA",
+    "Mountain View|CA",
+    "Palo Alto|CA"
+   ]
+  },
+  "san-juan-pr": {
+   "code": "SAJ",
+   "name": "San Juan",
+   "street": "Scotiabank Plaza, 273 Ponce de Leon Avenue, Suite 1100",
+   "city": "San Juan",
+   "state": "PR",
+   "zip": "00917",
+   "district": "Miami",
+   "zips": 174,
+   "countyCount": 78,
+   "states": [
+    [
+     "PR",
+     78
+    ]
+   ],
+   "counties": [
+    "San Juan|PR",
+    "Ponce|PR",
+    "Carolina|PR",
+    "Guaynabo|PR",
+    "Arecibo|PR",
+    "Bayamon|PR",
+    "Aguadilla|PR",
+    "Toa Baja|PR",
+    "Caguas|PR",
+    "Humacao|PR"
+   ],
+   "cities": [
+    "San Juan|PR",
+    "Carolina|PR",
+    "Ponce|PR",
+    "Bayamon|PR",
+    "Guaynabo|PR"
+   ]
+  },
+  "santa-ana-ca": {
+   "code": "SAA",
+   "name": "Santa Ana",
+   "street": "34 Civic Center Plaza",
+   "city": "Santa Ana",
+   "state": "CA",
+   "zip": "92701",
+   "district": "San Diego",
+   "zips": 144,
+   "countyCount": 1,
+   "states": [
+    [
+     "CA",
+     1
+    ]
+   ],
+   "counties": [
+    "Orange|CA"
+   ],
+   "cities": [
+    "Anaheim|CA",
+    "Irvine|CA",
+    "Orange|CA",
+    "Santa Ana|CA",
+    "Fullerton|CA"
+   ]
+  },
+  "seattle-wa": {
+   "code": "SEA",
+   "name": "Seattle",
+   "street": "12500 Tukwila International Boulevard",
+   "city": "Seattle",
+   "state": "WA",
+   "zip": "98168",
+   "district": "Seattle",
+   "zips": 414,
+   "countyCount": 15,
+   "states": [
+    [
+     "WA",
+     15
+    ]
+   ],
+   "counties": [
+    "King|WA",
+    "Pierce|WA",
+    "Snohomish|WA",
+    "Kitsap|WA",
+    "Lewis|WA",
+    "Grays Harbor|WA",
+    "Thurston|WA",
+    "Whatcom|WA",
+    "Pacific|WA",
+    "Skagit|WA"
+   ],
+   "cities": [
+    "Seattle|WA",
+    "Tacoma|WA",
+    "Olympia|WA",
+    "Bellevue|WA",
+    "Everett|WA"
+   ]
+  },
+  "spokane-wa": {
+   "code": "SPO",
+   "name": "Spokane",
+   "street": "US Courthouse, 920 West Riverside Drive, Room 691",
+   "city": "Spokane",
+   "state": "WA",
+   "zip": "99201",
+   "district": "Seattle",
+   "zips": 249,
+   "countyCount": 22,
+   "states": [
+    [
+     "WA",
+     12
+    ],
+    [
+     "ID",
+     10
+    ]
+   ],
+   "counties": [
+    "Spokane|WA",
+    "Whitman|WA",
+    "Okanogan|WA",
+    "Stevens|WA",
+    "Bonner|ID",
+    "Kootenai|ID",
+    "Idaho|ID",
+    "Latah|ID",
+    "Lincoln|WA",
+    "Shoshone|ID"
+   ],
+   "cities": [
+    "Spokane|WA",
+    "Coeur D Alene|ID",
+    "Moscow|ID",
+    "Post Falls|ID",
+    "Pullman|WA"
+   ]
+  },
+  "tampa-fl": {
+   "code": "TAM",
+   "name": "Tampa",
+   "street": "5629 Hoover Boulevard",
+   "city": "Tampa",
+   "state": "FL",
+   "zip": "33634",
+   "district": "Tampa",
+   "zips": 344,
+   "countyCount": 10,
+   "states": [
+    [
+     "FL",
+     10
+    ]
+   ],
+   "counties": [
+    "Hillsborough|FL",
+    "Pinellas|FL",
+    "Polk|FL",
+    "Pasco|FL",
+    "Manatee|FL",
+    "Citrus|FL",
+    "Sarasota|FL",
+    "Hernando|FL",
+    "Hardee|FL",
+    "Lee|FL"
+   ],
+   "cities": [
+    "Tampa|FL",
+    "Saint Petersburg|FL",
+    "Sarasota|FL",
+    "Bradenton|FL",
+    "Clearwater|FL"
+   ]
+  },
+  "tucson-az": {
+   "code": "TUC",
+   "name": "Tucson",
+   "street": "4475 South Coach Drive",
+   "city": "Tucson",
+   "state": "AZ",
+   "zip": "85714",
+   "district": "San Antonio",
+   "zips": 140,
+   "countyCount": 5,
+   "states": [
+    [
+     "AZ",
+     5
+    ]
+   ],
+   "counties": [
+    "Pima|AZ",
+    "Pinal|AZ",
+    "Cochise|AZ",
+    "Graham|AZ",
+    "Santa Cruz|AZ"
+   ],
+   "cities": [
+    "Tucson|AZ",
+    "Apache Junction|AZ",
+    "Casa Grande|AZ",
+    "Douglas|AZ",
+    "San Tan Valley|AZ"
+   ]
+  },
+  "washington-dc": {
+   "code": "WAS",
+   "name": "Washington",
+   "street": "2675 Prosperity Avenue, MS2480",
+   "city": "Fairfax",
+   "state": "VA",
+   "zip": "20598",
+   "district": "Washington",
+   "zips": 712,
+   "countyCount": 39,
+   "states": [
+    [
+     "VA",
+     38
+    ],
+    [
+     "DC",
+     1
+    ]
+   ],
+   "counties": [
+    "District of Columbia|DC",
+    "Fairfax|VA",
+    "Loudoun|VA",
+    "Arlington|VA",
+    "Fauquier|VA",
+    "Prince William|VA",
+    "Augusta|VA",
+    "Rockingham|VA",
+    "Madison|VA",
+    "Albemarle|VA"
+   ],
+   "cities": [
+    "Washington|DC",
+    "Arlington|VA",
+    "Alexandria|VA",
+    "Charlottesville|VA",
+    "Fairfax|VA"
+   ]
+  },
+  "west-palm-beach-fl": {
+   "code": "WPB",
+   "name": "West Palm Beach",
+   "street": "9300 Belvedere",
+   "city": "West Palm Beach",
+   "state": "FL",
+   "zip": "33411",
+   "district": "Tampa",
+   "zips": 138,
+   "countyCount": 7,
+   "states": [
+    [
+     "FL",
+     7
+    ]
+   ],
+   "counties": [
+    "Palm Beach|FL",
+    "Saint Lucie|FL",
+    "Indian River|FL",
+    "Martin|FL",
+    "Highlands|FL",
+    "Okeechobee|FL",
+    "Glades|FL"
+   ],
+   "cities": [
+    "West Palm Beach|FL",
+    "Boca Raton|FL",
+    "Fort Pierce|FL",
+    "Vero Beach|FL",
+    "Boynton Beach|FL"
+   ]
+  },
+  "wichita-ks": {
+   "code": "WIC",
+   "name": "Wichita",
+   "street": "550 West Douglas Avenue",
+   "city": "Wichita",
+   "state": "KS",
+   "zip": "67203",
+   "district": "Kansas City",
+   "zips": 433,
+   "countyCount": 74,
+   "states": [
+    [
+     "KS",
+     74
+    ]
+   ],
+   "counties": [
+    "Sedgwick|KS",
+    "Butler|KS",
+    "Reno|KS",
+    "Marion|KS",
+    "Sumner|KS",
+    "Montgomery|KS",
+    "Cowley|KS",
+    "Greenwood|KS",
+    "McPherson|KS",
+    "Republic|KS"
+   ],
+   "cities": [
+    "Wichita|KS",
+    "Hutchinson|KS",
+    "Liberal|KS",
+    "Salina|KS",
+    "Abbyville|KS"
+   ]
+  },
+  "yakima-wa": {
+   "code": "YAK",
+   "name": "Yakima",
+   "street": "415 North Third Street",
+   "city": "Yakima",
+   "state": "WA",
+   "zip": "98901",
+   "district": "Seattle",
+   "zips": 102,
+   "countyCount": 8,
+   "states": [
+    [
+     "WA",
+     8
+    ]
+   ],
+   "counties": [
+    "Yakima|WA",
+    "Grant|WA",
+    "Chelan|WA",
+    "Klickitat|WA",
+    "Benton|WA",
+    "Kittitas|WA",
+    "Douglas|WA",
+    "Franklin|WA"
+   ],
+   "cities": [
+    "Yakima|WA",
+    "Kennewick|WA",
+    "Pasco|WA",
+    "Richland|WA",
+    "Wenatchee|WA"
+   ]
+  }
+ }
+}

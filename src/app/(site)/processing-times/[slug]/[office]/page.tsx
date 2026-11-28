@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Info } from "lucide-react";
+import { Info, MapPin } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { OfficeTimes } from "@/components/OfficeTimes";
 import { TimeCheck } from "@/components/TimeCheck";
@@ -22,12 +22,24 @@ import {
   officeName,
   officeSlug,
   officeStanding,
+  officeState,
   PT_CHECKED,
   PT_OFFICE_PAGES,
   type PtOfficePage,
 } from "@/lib/processing-times";
+import {
+  getOfficeFacts,
+  OFFICE_FACTS_SOURCE,
+  officeAddress,
+  officeAreaText,
+  officeCitiesText,
+  officeNameNote,
+  stateName,
+  USCIS_FIELD_OFFICES,
+  type OfficeFacts,
+} from "@/lib/office-facts";
 import { breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
-import { card, container, focusRing, panel, section } from "@/lib/ui";
+import { card, container, focusRing, panel, rowPad, rows, section } from "@/lib/ui";
 
 /** Every office of every form with office-by-office times is prerendered; anything else is a real 404. */
 export const instant = false;
@@ -60,17 +72,63 @@ function standingText(o: PtOfficePage) {
   return `Of the ${s.total} field offices USCIS lists for this form, ${s.faster} ${s.faster === 1 ? "has" : "have"} a shorter time than ${o.name}, ${s.slower} ${s.slower === 1 ? "has" : "have"} a longer one${same}.`;
 }
 
+const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : Math.min(n % 10, 4) % 4]}`;
+const months = (n: number) => `${n} ${n === 1 ? "month" : "months"}`;
+
+/** How far the office is from the middle of the list, and where it ranks among its own state's offices. */
+function contextText(o: PtOfficePage) {
+  const s = officeStanding(o);
+  const mine = inMonths(o.office);
+  const gap = Math.round((mine - inMonths(s.middle)) * 10) / 10;
+  const middle =
+    gap === 0
+      ? `Its time matches the middle of the list (${formatTime(s.middle)}).`
+      : `Its time is ${months(Math.abs(gap))} ${gap < 0 ? "shorter" : "longer"} than the middle of the list (${formatTime(s.middle)}).`;
+  const state = o.peers.filter((x) => officeState(x.name) === o.state);
+  if (!o.state || state.length < 2) return middle;
+  const where = stateName(o.state);
+  const ahead = state.filter((x) => inMonths(x) < mine).length;
+  const behind = state.filter((x) => inMonths(x) > mine).length;
+  const rank =
+    ahead === 0 && behind === 0
+      ? `All ${state.length} ${where} offices have the same time.`
+      : ahead === 0
+        ? `It has the shortest time of the ${state.length} ${where} offices.`
+        : behind === 0
+          ? `It has the longest time of the ${state.length} ${where} offices.`
+          : `Among the ${state.length} ${where} offices it has the ${ordinal(ahead + 1)} shortest time.`;
+  return `${middle} ${rank}`;
+}
+
+/** What people come to this office for, by form. */
+const visitText = (form: string) =>
+  form === "N-400"
+    ? "USCIS field offices hold naturalization interviews and oath ceremonies, so this is where most Form N-400 applicants in its area are seen."
+    : `USCIS field offices hold the interviews for cases like Form ${form}, so this is where most applicants in its area are seen.`;
+
+function whereText(o: PtOfficePage, facts: OfficeFacts) {
+  const note = officeNameNote(facts, o.name);
+  return `The ${o.name} field office is at ${officeAddress(facts)}.${note ? ` ${note}` : ""} USCIS does not take walk-ins: go only with an appointment, and use the address printed on your own notice.`;
+}
+
 function inquiryText(o: PtOfficePage) {
   return o.office.inquiry
     ? `USCIS's case inquiry date for this office is ${longDate(o.office.inquiry)}. If USCIS received your case before that date, it is outside the normal processing time and you can send a case inquiry.`
     : "USCIS lists a case inquiry date for each office on its processing times page. If USCIS received your case before that date, you can send a case inquiry.";
 }
 
-function faq(o: PtOfficePage) {
+function faq(o: PtOfficePage, facts?: OfficeFacts) {
   const f = o.p.form.form;
+  const cities = facts ? officeCitiesText(facts) : undefined;
   return [
     { q: `How long does Form ${f} take at the ${o.name} field office?`, a: shortAnswer(o) },
-    { q: `Is ${o.name} faster or slower than other USCIS offices for Form ${f}?`, a: standingText(o) },
+    { q: `Is ${o.name} faster or slower than other USCIS offices for Form ${f}?`, a: `${standingText(o)} ${contextText(o)}` },
+    ...(facts
+      ? [
+          { q: `Where is the USCIS ${o.name} field office?`, a: whereText(o, facts) },
+          { q: `Which areas does the ${o.name} field office serve?`, a: `It serves ${officeAreaText(facts)}.${cities ? ` Places it covers include ${cities}.` : ""}` },
+        ]
+      : []),
     { q: `When can I ask USCIS about a Form ${f} case at ${o.name}?`, a: inquiryText(o) },
     {
       q: "Can I move my case to a faster office?",
@@ -107,7 +165,10 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
   const f = o.p.form;
   const path = `/processing-times/${f.slug}/${o.slug}`;
   const answer = shortAnswer(o);
-  const questions = faq(o);
+  const facts = getOfficeFacts(o.slug);
+  const cities = facts ? officeCitiesText(facts) : undefined;
+  const nameNote = facts ? officeNameNote(facts, o.name) : undefined;
+  const questions = faq(o, facts);
   const standing = officeStanding(o);
   const shared = allFieldOfficeRows(o.p, o.category);
   const otherForms = PT_OFFICE_PAGES.filter((x) => x.slug === o.slug && x.p.form.slug !== f.slug);
@@ -211,8 +272,48 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
               </p>
             )}
 
+            {facts && (
+              <>
+                <h2 className="mt-14 text-h2 text-midnight">About the {o.name} field office</h2>
+                <p className="mt-3 max-w-2xl text-body text-slate">{visitText(f.form)}</p>
+                <dl className={`mt-6 ${rows}`}>
+                  {[
+                    {
+                      term: "Address",
+                      text: (
+                        <>
+                          <span className="flex items-start gap-2 text-midnight">
+                            <MapPin aria-hidden className="mt-1 size-4 shrink-0 text-slate" />
+                            {officeAddress(facts)}
+                          </span>
+                          {nameNote && <span className="mt-1 block">{nameNote}</span>}
+                        </>
+                      ),
+                    },
+                    { term: "Area served", text: `${officeAreaText(facts).replace(/^a/, "A")}.` },
+                    ...(cities ? [{ term: "Places covered", text: `${cities}.` }] : []),
+                    {
+                      term: "District",
+                      text: `Part of USCIS's ${facts.district} district. ${facts.zips.toLocaleString("en-US")} ZIP codes are assigned to this office.`,
+                    },
+                  ].map((r) => (
+                    <div key={r.term} className={`${rowPad} grid gap-1 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6`}>
+                      <dt className="text-small font-semibold text-midnight">{r.term}</dt>
+                      <dd className="text-body text-slate">{r.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-4 max-w-2xl text-small text-slate">
+                  USCIS assigns your office by your ZIP code, and it does not take walk-ins. Go only with an appointment, to the
+                  address printed on your own notice. From USCIS&apos;s field office file dated {longDate(OFFICE_FACTS_SOURCE)}.
+                </p>
+              </>
+            )}
+
             <h2 className="mt-14 text-h2 text-midnight">How {o.name} compares</h2>
-            <p className="mt-3 max-w-2xl text-body text-slate">{standingText(o)}</p>
+            <p className="mt-3 max-w-2xl text-body text-slate">
+              {standingText(o)} {contextText(o)}
+            </p>
             <ul className="mt-6 grid gap-4 sm:grid-cols-3">
               {[
                 { label: "Shortest time", office: standing.fastest },
@@ -301,6 +402,7 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                 { label: "USCIS: Check case processing times", href: USCIS_PROCESSING_TIMES },
                 { label: `USCIS: Form ${f.form}, ${f.title}`, href: officialFormUrl(f) },
                 { label: "USCIS: e-Request (case inquiries)", href: E_REQUEST },
+                ...(facts ? [{ label: "USCIS: Field offices", href: USCIS_FIELD_OFFICES }] : []),
               ]}
             />
             <p className="mt-4 flex items-start gap-2 text-small text-slate">
