@@ -136,7 +136,7 @@ export function QuickSearch() {
         onClick={openSearch}
         aria-label="Search"
         aria-keyshortcuts="Meta+K Control+K"
-        className={`hidden size-11 cursor-pointer items-center justify-center rounded-[10px] text-slate transition-colors duration-200 hover:bg-cloud hover:text-midnight sm:inline-flex xl:w-auto xl:min-w-44 xl:justify-start xl:gap-2 xl:border xl:border-border xl:bg-white xl:px-3 xl:hover:border-blue/40 xl:hover:bg-white ${focus}`}
+        className={`hidden size-11 cursor-pointer items-center justify-center rounded-[10px] text-slate transition-colors duration-200 hover:bg-cloud hover:text-midnight sm:inline-flex lg:size-10 xl:w-auto xl:min-w-40 xl:justify-start xl:gap-2 xl:border xl:border-border xl:bg-white xl:px-3 xl:hover:border-blue/40 xl:hover:bg-white ${focus}`}
       >
         <Search aria-hidden className="size-5 xl:size-4" />
         <span className="hidden text-small xl:inline">Search</span>

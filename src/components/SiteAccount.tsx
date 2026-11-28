@@ -174,9 +174,9 @@ export function AccountMenu() {
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={`Account menu for ${account.name ?? account.email}`}
-        className="flex size-11 cursor-pointer items-center justify-center rounded-full transition-[scale] duration-200 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+        className="flex size-10 cursor-pointer items-center justify-center rounded-full transition-[scale] duration-200 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
       >
-        <Avatar size="nav" initials={account.initials} photoUrl={account.photoUrl} />
+        <Avatar size="md" initials={account.initials} photoUrl={account.photoUrl} />
       </button>
 
       <div

@@ -28,7 +28,7 @@ export function SiteHeader() {
             width={1180}
             height={196}
             preload
-            className="h-7 w-auto min-[390px]:h-8"
+            className="h-8 w-auto min-[390px]:h-9 sm:h-10"
           />
         </Link>
 
@@ -38,10 +38,10 @@ export function SiteHeader() {
           <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
             <QuickSearch />
             <SignInLink
-              className={`hidden min-h-11 items-center whitespace-nowrap rounded-lg border border-border bg-white px-4 text-small font-semibold text-midnight transition-[border-color,scale] duration-200 hover:border-blue active:scale-[0.98] lg:inline-flex ${focusRing}`}
+              className={`hidden min-h-10 items-center whitespace-nowrap rounded-lg border border-border bg-white px-3.5 text-small font-semibold text-midnight transition-[border-color,scale] duration-200 hover:border-blue active:scale-[0.98] lg:inline-flex ${focusRing}`}
             />
             <HeaderAction
-              className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-blue px-3 text-small font-semibold text-white transition-[background-color,scale] duration-200 hover:bg-midnight active:scale-[0.98] sm:px-4 ${focusRing}`}
+              className={`inline-flex min-h-11 lg:min-h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-blue px-3 text-small font-semibold text-white transition-[background-color,scale] duration-200 hover:bg-midnight active:scale-[0.98] sm:px-4 lg:px-3.5 ${focusRing}`}
             />
             <AccountMenu />
             <MobileMenu entries={HEADER_NAV} />
