@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Info, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUp, Info, MapPin, Minus } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { OfficeTimes } from "@/components/OfficeTimes";
 import { TimeCheck } from "@/components/TimeCheck";
@@ -14,15 +14,18 @@ import { RichText } from "@/components/ui/RichText";
 import { officialFormUrl, USCIS_PROCESSING_TIMES } from "@/lib/content";
 import {
   allFieldOfficeRows,
+  changeInMonths,
   formatTime,
   getOfficePage,
   inMonths,
   timeCheckForm,
   leadLabel,
+  officeHistory,
   officeName,
   officeSlug,
   officeStanding,
   officeState,
+  officeTrend,
   PT_CHECKED,
   PT_OFFICE_PAGES,
   type PtOfficePage,
@@ -100,6 +103,27 @@ function contextText(o: PtOfficePage) {
   return `${middle} ${rank}`;
 }
 
+type Trend = NonNullable<ReturnType<typeof officeTrend>>;
+
+/** "Up 1.5 months", "Down 1 month" or "No change". */
+const changeLabel = (change: number) => (change === 0 ? "No change" : `${change > 0 ? "Up" : "Down"} ${months(Math.abs(change))}`);
+
+/** How the office's time has moved between our monthly checks of the USCIS tool. */
+function trendText(o: PtOfficePage, t: Trend, checks: number) {
+  const from = `${formatTime(t.previous)} on ${longDate(t.previous.checked)}`;
+  const to = `${formatTime(t.latest)} on ${longDate(t.latest.checked)}`;
+  const moved =
+    t.change === 0
+      ? `The Form ${o.p.form.form} time at ${o.name} has not changed: it was ${from} and is still ${formatTime(t.latest)} on ${longDate(t.latest.checked)}.`
+      : `The Form ${o.p.form.form} time at ${o.name} went ${t.change > 0 ? "up" : "down"} by ${months(Math.abs(t.change))}, from ${from} to ${to}.`;
+  if (checks < 3) return moved;
+  const range =
+    inMonths(t.low) === inMonths(t.high)
+      ? `It has been the same in all ${checks} checks since ${longDate(t.first.checked)}.`
+      : `Across ${checks} checks since ${longDate(t.first.checked)} it has ranged from ${formatTime(t.low)} to ${formatTime(t.high)}.`;
+  return `${moved} ${range}`;
+}
+
 /** What people come to this office for, by form. */
 const visitText = (form: string) =>
   form === "N-400"
@@ -117,12 +141,13 @@ function inquiryText(o: PtOfficePage) {
     : "USCIS lists a case inquiry date for each office on its processing times page. If USCIS received your case before that date, you can send a case inquiry.";
 }
 
-function faq(o: PtOfficePage, facts?: OfficeFacts) {
+function faq(o: PtOfficePage, facts?: OfficeFacts, trend?: { t: Trend; checks: number }) {
   const f = o.p.form.form;
   const cities = facts ? officeCitiesText(facts) : undefined;
   return [
     { q: `How long does Form ${f} take at the ${o.name} field office?`, a: shortAnswer(o) },
     { q: `Is ${o.name} faster or slower than other USCIS offices for Form ${f}?`, a: `${standingText(o)} ${contextText(o)}` },
+    ...(trend ? [{ q: `Is the Form ${f} time at ${o.name} going up or down?`, a: trendText(o, trend.t, trend.checks) }] : []),
     ...(facts
       ? [
           { q: `Where is the USCIS ${o.name} field office?`, a: whereText(o, facts) },
@@ -168,7 +193,10 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
   const facts = getOfficeFacts(o.slug);
   const cities = facts ? officeCitiesText(facts) : undefined;
   const nameNote = facts ? officeNameNote(facts, o.name) : undefined;
-  const questions = faq(o, facts);
+  const history = officeHistory(o.p.form.form, o.category.code, o.office.code);
+  const trend = officeTrend(history);
+  const TrendIcon = !trend || trend.change === 0 ? Minus : trend.change > 0 ? ArrowUp : ArrowDown;
+  const questions = faq(o, facts, trend ? { t: trend, checks: history.length } : undefined);
   const standing = officeStanding(o);
   const shared = allFieldOfficeRows(o.p, o.category);
   const otherForms = PT_OFFICE_PAGES.filter((x) => x.slug === o.slug && x.p.form.slug !== f.slug);
@@ -203,6 +231,12 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
             <p className="mt-1 text-small font-medium text-midnight">
               {o.name} field office{o.p.categories.length > 1 ? ` · ${o.category.name}` : ""}
             </p>
+            {trend && (
+              <p className="mt-2 flex items-center gap-1.5 text-small text-slate">
+                <TrendIcon aria-hidden className="size-4 shrink-0" />
+                {changeLabel(trend.change)} since {longDate(trend.previous.checked)}
+              </p>
+            )}
             {/* Where this office sits between the shortest and longest field office. */}
             <div className="mt-5">
               <div aria-hidden className="relative h-2 rounded-full bg-border">
@@ -270,6 +304,30 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                 USCIS reports one time for all field offices together in the other categories, so those lines are the same for
                 every office.
               </p>
+            )}
+
+            {trend && (
+              <>
+                <h2 className="mt-14 text-h2 text-midnight">How the time has moved</h2>
+                <p className="mt-3 max-w-2xl text-body text-slate">{trendText(o, trend, history.length)}</p>
+                <div className="mt-6">
+                  <OfficeTimes
+                    caption={`Form ${f.form} at ${o.name}, by the date we checked`}
+                    head={["Checked", "80% done within", "Change"]}
+                    rows={history.map((h, i) => {
+                      const older = history[i + 1];
+                      return {
+                        key: h.checked,
+                        label: shortDate(h.checked),
+                        cells: [formatTime(h), older ? changeLabel(changeInMonths(h, older)) : "First check"],
+                      };
+                    })}
+                  />
+                </div>
+                <p className="mt-4 max-w-2xl text-small text-slate">
+                  Each line is the official USCIS figure on the day we read it. USCIS updates its times about once a month.
+                </p>
+              </>
             )}
 
             {facts && (

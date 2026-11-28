@@ -98,6 +98,31 @@ export function inMonths(o: { value: number; unit: string }) {
 
 export type PtRow = PtOffice & { category: PtCategory };
 
+/* ---------------------------------------------------------------- history */
+
+/** One office's time in one snapshot. */
+export type PtHistoryPoint = { checked: string; value: number; unit: string; inquiry?: string };
+
+/** An office's time for one form and category in every snapshot that has it, newest first. */
+export function officeHistory(form: string, categoryCode: string, officeCode: string): PtHistoryPoint[] {
+  return SNAPSHOTS.flatMap((snap) => {
+    const office = snap.forms[form]?.find((c) => c.code === categoryCode)?.offices.find((x) => x.code === officeCode);
+    return office ? [{ checked: snap.checked, value: office.value, unit: office.unit, inquiry: office.inquiry }] : [];
+  });
+}
+
+/** Change in months between two times, to one decimal; positive means the newer time is longer. */
+export const changeInMonths = (newer: { value: number; unit: string }, older: { value: number; unit: string }) =>
+  Math.round((inMonths(newer) - inMonths(older)) * 10) / 10;
+
+/** Movement since the snapshot before the newest one; undefined until there are two snapshots. */
+export function officeTrend(history: PtHistoryPoint[]) {
+  if (history.length < 2) return undefined;
+  const [latest, previous] = history;
+  const sorted = [...history].sort((a, b) => inMonths(a) - inMonths(b));
+  return { latest, previous, change: changeInMonths(latest, previous), low: sorted[0], high: sorted[sorted.length - 1], first: history[history.length - 1] };
+}
+
 /** Every office row of a form, fastest first. */
 export function allRows(p: PtForm): PtRow[] {
   return p.categories
