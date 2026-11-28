@@ -37,7 +37,8 @@ export function SiteFooter() {
                 <h2 className="text-small font-semibold text-white md:mb-2.5">{group.title}</h2>
                 <ul>
                   {group.links.map((link) => (
-                    <li key={link.href + link.label}>
+                    // Key is the label alone: a key like "/pricingPricing" in the page payload reads as a link to Google, which then crawls it and reports a 404.
+                    <li key={link.label}>
                       <Link
                         href={link.href}
                         className={`inline-flex min-h-11 items-center rounded text-small text-ice/80 transition-colors duration-200 hover:text-white md:min-h-8 ${focusRing}`}
