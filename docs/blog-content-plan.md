@@ -33,6 +33,11 @@ TrackMyUSCIS itself had 1 impression in Search Console (new property, data since
 | [USCIS phone number: reach a live person](/blog/uscis-phone-number-live-person) (2026-11-28) | uscis phone number, uscis customer service, uscis live person, uscis tier 2, emma chat |
 | [USCIS expedite request](/blog/uscis-expedite-request) (2026-11-28) | uscis expedite request, expedite criteria, expedite ead |
 | [New Card Is Being Produced](/blog/new-card-is-being-produced) (2026-11-28) | new card is being produced, card was mailed to me, how long from card produced to delivery |
+| [H-1B case status](/blog/h1b-case-status) (2026-11-28) | h1b case status, h1b status check, h1b processing time |
+| [N-400 case status](/blog/n-400-case-status) (2026-11-28) | n400 case status, naturalization case status, n400 processing time by office |
+| [I-130 case status](/blog/i-130-case-status) (2026-11-28) | i 130 case status, i130 processing time, after i-130 approval |
+| [I-751 status check](/blog/i-751-status-check) (2026-11-28) | i 751 status, i751 tracker, i-751 processing time |
+| [USCIS in-person appointment](/blog/uscis-in-person-appointment) (2026-11-28) | uscis infopass appointment, uscis appointment, uscis walk in |
 | [OPT premium processing 2026](/blog/opt-premium-processing-2026) | opt premium processing, opt premium processing fee, 1780 |
 | [OPT 90-day unemployment rule](/blog/opt-unemployment-90-days) | 90 day unemployment rule opt, opt unemployment days, stem 150 days |
 | [Proposed $70,000 OPT fee](/blog/proposed-opt-fee-2026) | opt fee 70000, opt fee proposed rule |
@@ -66,7 +71,7 @@ Official numbers read on 2026-11-24: I-765 (c)(3) 6 months, I-765 (c)(26) standa
 
 Keyword Planner volumes checked the same day (US, monthly): uscis phone number and uscis customer service 10K to 100K; h1b case status 10K to 100K; what happens after biometrics appointment, uscis expedite request, uscis emma chat, uscis infopass appointment 1K to 10K; ioe receipt number, new card is being produced, card was mailed to me, case was approved, fingerprint fee was received, interview was scheduled, we have taken an action on your case, oath ceremony will be scheduled, rfe response time, i-751 status, n-400 case status, i-130 case status 100 to 1K each.
 
-**Easy next posts from this data:** I-751 status check, N-400 case status check, I-130 case status check, H-1B case status check (same shape as the I-140 post); USCIS in-person appointment (the old InfoPass); RFE response time; N-400 processing time by field office.
+**Easy next posts from this data:** done on 2026-11-28 (I-751, N-400, I-130 and H-1B status checks, in-person appointments). Not written: RFE response time (the RFE answer page already covers the deadline, and USCIS publishes no time for a decision after a response) and N-400 by field office (the /processing-times/n-400 pages already cover each office). Still open in the same shape: I-485 status check, I-765 and EAD status check, I-131 status check, I-90 status check. Open facts to confirm before adding them to posts: the I-751 receipt notice extension length, the current I-751, I-130 and I-129 fees, and which civics test version applies.
 
 ## Next, in priority order
 
