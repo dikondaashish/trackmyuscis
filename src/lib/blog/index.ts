@@ -6,6 +6,11 @@ import type { Block, BlogPost, BlogTopic } from "./types";
 import { decemberVisaBulletin2026 } from "./posts/december-2026-visa-bulletin";
 import { januaryVisaBulletin2027 } from "./posts/january-2027-visa-bulletin";
 import { optProcessingTime2026 } from "./posts/opt-processing-time-2026";
+import { h1bCaseStatus } from "./posts/h1b-case-status";
+import { n400CaseStatus } from "./posts/n-400-case-status";
+import { i130CaseStatus } from "./posts/i-130-case-status";
+import { i751StatusCheck } from "./posts/i-751-status-check";
+import { uscisInPersonAppointment } from "./posts/uscis-in-person-appointment";
 import { uscisPhoneNumberLivePerson } from "./posts/uscis-phone-number-live-person";
 import { uscisExpediteRequest } from "./posts/uscis-expedite-request";
 import { newCardIsBeingProduced } from "./posts/new-card-is-being-produced";
@@ -30,6 +35,11 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  h1bCaseStatus,
+  n400CaseStatus,
+  i130CaseStatus,
+  i751StatusCheck,
+  uscisInPersonAppointment,
   uscisPhoneNumberLivePerson,
   uscisExpediteRequest,
   newCardIsBeingProduced,
