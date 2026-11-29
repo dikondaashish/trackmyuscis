@@ -8,6 +8,7 @@
 import { COMPANY, LEGAL_UPDATED } from "@/lib/company";
 import { DIRECTORY, directoryFee } from "@/lib/directory";
 import { DISCLAIMER } from "@/lib/site";
+import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, REFUND_DAYS, planPrice } from "@/lib/billing/plans";
 
 export type LegalSection = { id: string; heading: string; body: (string | string[])[] };
 
@@ -139,7 +140,15 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         id: "payments",
         heading: "9. Paid features",
         body: [
-          "The Service is free today. If we offer paid plans, we will show the price, how often you are billed, how to cancel and the refund terms before you pay. Our [Refund Policy](/refunds) applies to any payment.",
+          ...(PAID_PLANS_LIVE
+            ? [
+                `Tracking your cases is free. Email alerts for a case are a paid feature: a ${PLANS.pass.name} (${planPrice("pass")}, paid once, for one case until USCIS decides it and for at most ${PASS_MONTHS} months), a ${PLANS.family.name} (${planPrice("family")}, paid once, for ${PLANS.family.cases} cases on the same terms) or ${PLANS.monthly.name} (${planPrice("monthly")} a month for one case, renewing each month until you cancel).`,
+                "A plan belongs to the case it was first used on and cannot be moved to a different case. You can cancel Monthly at any time from the case page; it then stops at the end of the month you paid for. We stop a Monthly plan from renewing once USCIS has decided the case or you remove the case.",
+                "Payments are taken by Stripe on its own page. We never see or store your card number. A plan pays for emails about status changes that USCIS publishes; it does not speed up a case, and an email can arrive late or not at all if USCIS's systems or your mail provider fail, so check your case yourself before any deadline. Our [Refund Policy](/refunds) applies to every payment.",
+              ]
+            : [
+                "The Service is free today. If we offer paid plans, we will show the price, how often you are billed, how to cancel and the refund terms before you pay. Our [Refund Policy](/refunds) applies to any payment.",
+              ]),
         ],
       },
       {
@@ -658,25 +667,54 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
   /* ---------------------------------------------------------------- refunds */
   refunds: {
     title: "Refund Policy",
-    description:
-      "Everything on TrackMyUSCIS is free today, so there is nothing to refund. What the rules will be if paid plans are added, and how to report a billing error.",
-    summary: `Everything on ${product} is free today, so there is nothing to refund.`,
+    description: PAID_PLANS_LIVE
+      ? "How refunds work on TrackMyUSCIS: a Case Pass or Family Pass is refunded in full within 14 days, Monthly can be cancelled at any time, and billing errors are always refunded."
+      : "Everything on TrackMyUSCIS is free today, so there is nothing to refund. What the rules will be if paid plans are added, and how to report a billing error.",
+    summary: PAID_PLANS_LIVE
+      ? `A pass is refunded in full if you ask within ${REFUND_DAYS} days. ${PLANS.monthly.name} can be cancelled at any time.`
+      : `Everything on ${product} is free today, so there is nothing to refund.`,
     updated: LEGAL_UPDATED,
     policy: true,
     sections: [
-      {
-        id: "today",
-        heading: "Today",
-        body: [`We don't charge for anything. No card is ever needed to use ${product}.`],
-      },
-      {
-        id: "paid-plans",
-        heading: "If we add paid plans",
-        body: [
-          "Before you pay, we will show the price, how often you will be billed, how to cancel and the refund terms. The full terms will be published on this page before any paid plan launches.",
-          "You'll be able to cancel at any time. Cancelling stops future charges.",
-        ],
-      },
+      ...(PAID_PLANS_LIVE
+        ? [
+            {
+              id: "free",
+              heading: "What is free",
+              body: [`Tracking your cases and everything you can read on ${product} is free. No card is needed for a free account.`],
+            },
+            {
+              id: "passes",
+              heading: `${PLANS.pass.name} and ${PLANS.family.name}`,
+              body: [
+                `Email ${email.support} within ${REFUND_DAYS} days of paying and we refund the full amount, whatever the reason. Email alerts for the cases on that pass then stop.`,
+                `After ${REFUND_DAYS} days a pass is not refunded, including when USCIS decides the case sooner than you expected.`,
+              ],
+            },
+            {
+              id: "monthly",
+              heading: PLANS.monthly.name,
+              body: [
+                "Cancel at any time from the case page. Cancelling stops future charges, and alerts keep running until the end of the month you already paid for.",
+                `We don't refund part of a month. If you were charged after USCIS had already decided your case, email ${email.support} and we refund that charge.`,
+              ],
+            },
+          ]
+        : [
+            {
+              id: "today",
+              heading: "Today",
+              body: [`We don't charge for anything. No card is ever needed to use ${product}.`],
+            },
+            {
+              id: "paid-plans",
+              heading: "If we add paid plans",
+              body: [
+                "Before you pay, we will show the price, how often you will be billed, how to cancel and the refund terms. The full terms will be published on this page before any paid plan launches.",
+                "You'll be able to cancel at any time. Cancelling stops future charges.",
+              ],
+            },
+          ]),
       {
         id: "errors",
         heading: "Billing errors",

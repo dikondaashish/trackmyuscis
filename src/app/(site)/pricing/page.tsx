@@ -4,12 +4,23 @@ import { PageIntro } from "@/components/ui/PageIntro";
 import { btnPrimary, card, readContainer, section } from "@/lib/ui";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, pageMetadata, webPageSchema } from "@/lib/seo";
+import { PricingPlans } from "@/components/PricingPlans";
+import { PAID_PLANS_LIVE, PLANS, REFUND_DAYS, planPrice } from "@/lib/billing/plans";
+import { paidPlansShown } from "@/lib/billing/stripe";
 
-export const metadata = pageMetadata({
-  title: "Pricing: Free USCIS Case Tracker",
-  description: "TrackMyUSCIS is free: track your case status in a free account, check receipt numbers and read case status meanings and processing times. No card needed.",
-  path: "/pricing",
-});
+export const metadata = pageMetadata(
+  PAID_PLANS_LIVE
+    ? {
+        title: "Pricing: Free USCIS Case Tracker, Paid Email Alerts",
+        description: `Tracking your USCIS case is free. Email alerts cost ${planPrice("pass")} once per case with a ${PLANS.pass.name}, or ${planPrice("monthly")} a month. No card needed to start.`,
+        path: "/pricing",
+      }
+    : {
+        title: "Pricing: Free USCIS Case Tracker",
+        description: "TrackMyUSCIS is free: track your case status in a free account, check receipt numbers and read case status meanings and processing times. No card needed.",
+        path: "/pricing",
+      },
+);
 
 const FREE = [
   "Save your cases in a free account and see each one's USCIS status, checked about once a day",
@@ -21,10 +32,12 @@ const FREE = [
 ];
 
 export default function PricingPage() {
+  const paid = paidPlansShown();
+  const summary = paid ? "Tracking your case is free. Email alerts are a small one-time or monthly payment." : "TrackMyUSCIS is free.";
   return (
     <>
-      <JsonLd data={[webPageSchema({ name: "Pricing", description: "TrackMyUSCIS is free.", path: "/pricing" }), breadcrumbSchema([{ name: "Pricing", path: "/pricing" }])]} />
-      <PageIntro title="Pricing" description="Everything on TrackMyUSCIS is free." width={readContainer} />
+      <JsonLd data={[webPageSchema({ name: "Pricing", description: summary, path: "/pricing" }), breadcrumbSchema([{ name: "Pricing", path: "/pricing" }])]} />
+      <PageIntro title="Pricing" description={paid ? "Tracking your case is free. Pay only if you want an email when it changes." : "Everything on TrackMyUSCIS is free."} width={readContainer} />
       <section className={section}>
         <div className={readContainer}>
           <div className={`${card} grid overflow-hidden sm:grid-cols-[1fr_1.4fr]`}>
@@ -48,9 +61,28 @@ export default function PricingPage() {
               </ul>
             </div>
           </div>
-          <p className="mt-6 text-small text-slate">
-            If we ever add a paid option, it will be optional and listed here before it starts.
-          </p>
+          {paid ? (
+            <>
+              <h2 className="mt-12 text-center text-h2 text-midnight">Email alerts</h2>
+              <p className="mx-auto mt-3 max-w-xl text-center text-lead text-slate">
+                Stop checking every day. We email you when USCIS changes your case.
+              </p>
+              <div className="mt-8">
+                <PricingPlans />
+              </div>
+              <p className="mt-8 text-small text-slate">
+                A pass is refunded in full if you ask within {REFUND_DAYS} days of paying. Monthly can be cancelled at any time. See the{" "}
+                <Link href="/refunds" className="font-medium text-blue underline underline-offset-2">
+                  Refund Policy
+                </Link>
+                .
+              </p>
+            </>
+          ) : (
+            <p className="mt-6 text-small text-slate">
+              If we ever add a paid option, it will be optional and listed here before it starts.
+            </p>
+          )}
         </div>
       </section>
     </>

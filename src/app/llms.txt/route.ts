@@ -7,6 +7,7 @@ import { DIRECTORY, directoryFee } from "@/lib/directory";
 import { PT_CHECKED, PT_FORMS, PT_OFFICE_FORMS, officePages, rangeSummary } from "@/lib/processing-times";
 import { FEE_SCHEDULE_EDITION, FORM_FACTS, feeSentence } from "@/lib/form-facts";
 import { STATUS_PAGES, statusHref } from "@/lib/statuses";
+import { PAID_PLANS_LIVE, planPrice } from "@/lib/billing/plans";
 
 /**
  * llms.txt (https://llmstxt.org): a plain summary of the site for AI assistants.
@@ -22,7 +23,7 @@ export function GET() {
     "",
     "Key facts:",
     "- A USCIS receipt number is 13 characters: a 3-letter office code (such as IOE, MSC, EAC, WAC, LIN, SRC) followed by 10 digits. It is printed on the receipt notice, Form I-797C.",
-    "- Case tracking is free and needs an account: saved receipt numbers are checked with USCIS about once a day and the dashboard shows the status and its history. Email alerts for status changes are not switched on yet.",
+    `- Case tracking is free and needs an account: saved receipt numbers are checked with USCIS about once a day and the dashboard shows the status and its history.${PAID_PLANS_LIVE ? ` Email alerts when a status changes are optional and paid: ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month.` : " Email alerts for status changes are not switched on yet."}`,
     "- The quick receipt number check on the home page needs no account and runs in the browser; that number is not sent to TrackMyUSCIS or stored, and the check does not show a status.",
     `- Official case status: ${USCIS_CASE_STATUS}`,
     `- Official processing times: ${USCIS_PROCESSING_TIMES}`,

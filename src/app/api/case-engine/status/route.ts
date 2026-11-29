@@ -6,10 +6,13 @@ import { caseStatusEmail } from "@/lib/email/case-status-email";
 import { emailEnabled, sendEmail } from "@/lib/email/send";
 import { oneClickUnsubscribeUrl, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { caseTitle } from "@/lib/cases";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { planForCase, stopFinishedMonthly } from "@/lib/billing/entitlement";
 
 /**
  * Status changes from the case engine, signed with CASE_ENGINE_WEBHOOK_SECRET.
- * Saves the new status, then emails the person once if case emails are on.
+ * Saves the new status, then emails the person once if case emails are on (and, once paid
+ * plans are live, the case has a plan).
  * A non-2xx answer makes the engine retry (hourly, for two days), so we only return one
  * when a retry could help: the database or the email failed.
  */
@@ -64,8 +67,15 @@ export async function POST(request: Request) {
     .eq("user_id", row.user_id)
     .maybeSingle<{ email: string | null; first_name: string | null; email_notifications: boolean }>();
 
-  // Emails off, no address, or no mail server: record it so a later retry doesn't send it late.
-  if (!profile?.email_notifications || !profile.email || !emailEnabled()) {
+  // Once paid plans are on, only a case with a plan gets the email.
+  const paid = billingEnabled();
+  const covered = !paid || !!(await planForCase(admin, row.id));
+  // A monthly plan stops at the end of its paid month once USCIS has decided the case.
+  const newStatus = remote.status;
+  if (paid) after(() => stopFinishedMonthly(admin, { caseId: row.id, status: newStatus }));
+
+  // Emails off, no plan, no address, or no mail server: record it so a later retry doesn't send it late.
+  if (!covered || !profile?.email_notifications || !profile.email || !emailEnabled()) {
     await markAlerted();
     return NextResponse.json({ ok: true, emailed: false });
   }

@@ -17,6 +17,9 @@ import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, suggestCategory } from "@/lib/filing-category";
 import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
+import { CaseAlerts } from "@/components/app/CaseAlerts";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { PLAN_COLUMNS, alertState, type AlertPlanRow } from "@/lib/billing/entitlement";
 
 export const metadata = pageMetadata({
   title: "Case",
@@ -29,7 +32,7 @@ const panel = appPanel;
 const link = appLink;
 const sectionLabel = "text-caption font-medium text-slate";
 
-export default function CasePage({ params }: PageProps<"/dashboard/cases/[id]">) {
+export default function CasePage({ params, searchParams }: PageProps<"/dashboard/cases/[id]">) {
   return (
     <div className={appPage}>
       <Link href="/dashboard" className={`-ml-1 inline-flex min-h-8 items-center gap-1 rounded px-1 text-small font-medium text-slate hover:text-midnight ${focusRing}`}>
@@ -37,15 +40,15 @@ export default function CasePage({ params }: PageProps<"/dashboard/cases/[id]">)
         Your cases
       </Link>
       <Suspense fallback={<CaseSkeleton />}>
-        <CaseDetail params={params} />
+        <CaseDetail params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function CaseDetail({ params }: { params: Promise<{ id: string }> }) {
+async function CaseDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
-  await getAccount(`/dashboard/cases/${id}`);
+  const account = await getAccount(`/dashboard/cases/${id}`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
   const { data: c } = await supabase.from("cases").select(CASE_COLUMNS).eq("id", id).maybeSingle<CaseRow>();
@@ -57,6 +60,17 @@ async function CaseDetail({ params }: { params: Promise<{ id: string }> }) {
   const autoChecks = caseEngineEnabled();
   const timeline = c.status_history?.length ? statusTimeline(c) : [];
   const changed = lastStatusChange(c);
+  // Paid email alerts: the person's own plans (row-level security), once paid plans are on.
+  let alerts: React.ComponentProps<typeof CaseAlerts> | null = null;
+  if (billingEnabled()) {
+    const { data: plans } = await supabase.from("alert_plans").select(PLAN_COLUMNS).returns<AlertPlanRow[]>();
+    alerts = {
+      caseId: c.id,
+      state: alertState(plans ?? [], c.id),
+      emailsOff: !account.preferences.emailNotifications,
+      justPaid: (await searchParams).alerts === "on",
+    };
+  }
   const asksCategory = asksFilingCategory(c.form_type);
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
@@ -206,6 +220,7 @@ async function CaseDetail({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <aside className="stagger flex flex-col gap-4" style={{ "--stagger-base": "220ms" } as React.CSSProperties}>
+          {alerts && <CaseAlerts {...alerts} />}
           <section aria-labelledby="receipt-title" className={panel}>
             <h2 id="receipt-title" className={sectionLabel}>
               About this receipt number

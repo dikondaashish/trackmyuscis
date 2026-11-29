@@ -1,0 +1,158 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
+import { PASS_MONTHS, PLANS, planPrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
+import { appBtnPrimary, appBtnSecondary, appLink, appPanel, focusRing } from "@/lib/ui";
+import { Spinner } from "@/components/ui/Spinner";
+
+const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+const on = (iso: string | null) => (iso ? day.format(new Date(iso)) : null);
+
+const CHOICES: { id: Extract<PlanId, "monthly" | "pass">; label: string; detail: string }[] = [
+  { id: "pass", label: PLANS.pass.name, detail: `${planPrice("pass")} once, until USCIS decides this case` },
+  { id: "monthly", label: PLANS.monthly.name, detail: `${planPrice("monthly")} a month, cancel any time` },
+];
+
+/**
+ * Email alerts for one case: what covers them, or the two ways to turn them on.
+ * Paying happens on Stripe's page; the plan shows here once Stripe confirms it.
+ */
+export function CaseAlerts({
+  caseId,
+  state,
+  emailsOff,
+  justPaid,
+}: {
+  caseId: string;
+  state: CaseAlertState;
+  /** Case emails are switched off in Settings, so a plan would send nothing. */
+  emailsOff: boolean;
+  /** Back from Stripe: the payment went through but the plan may take a moment to show. */
+  justPaid: boolean;
+}) {
+  const router = useRouter();
+  const [plan, setPlan] = useState<PlanId>("pass");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send(path: string, body: Record<string, unknown>) {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const data = (await response.json().catch(() => ({}))) as { url?: string; ok?: boolean; error?: string };
+      if (data.url) return window.location.assign(data.url);
+      if (data.ok) return router.refresh();
+      setError(data.error ?? "Something went wrong. Please try again.");
+    } catch {
+      setError("We couldn't reach the server. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  const title = (
+    <h2 id="alerts-title" className="text-caption font-medium text-slate">
+      Email alerts
+    </h2>
+  );
+
+  if (state.kind === "on") {
+    const detail =
+      state.plan === "monthly"
+        ? state.endsOn
+          ? `Monthly plan. It ends on ${on(state.endsOn)} and won't renew.`
+          : `Monthly plan${state.renewsOn ? `, renews ${on(state.renewsOn)}` : ""}.`
+        : state.plan === "launch"
+          ? `Free for this case, because you saved it before paid plans started${state.coveredUntil ? `. Covered until ${on(state.coveredUntil)}` : ""}.`
+          : `${PLANS.pass.name}: covered until USCIS decides this case${state.coveredUntil ? `, up to ${on(state.coveredUntil)}` : ""}.`;
+    return (
+      <section aria-labelledby="alerts-title" className={appPanel}>
+        {title}
+        <p className="mt-2 flex items-center gap-1.5 text-small font-semibold text-midnight">
+          <Check aria-hidden className="size-4 text-teal" strokeWidth={2.5} />
+          On for this case
+        </p>
+        <p className="mt-1 text-small text-slate">{detail}</p>
+        {emailsOff && (
+          <p className="mt-2 text-small text-amber">
+            Case emails are turned off in your settings, so nothing is sent.{" "}
+            <Link href="/dashboard/settings/preferences" className={`underline underline-offset-2 ${focusRing}`}>
+              Turn them on
+            </Link>
+          </p>
+        )}
+        {state.plan === "monthly" && (
+          <button type="button" disabled={busy} onClick={() => send("/api/billing/portal", { caseId })} className={`${appBtnSecondary} mt-3 w-full`}>
+            {busy && <Spinner />}
+            {state.endsOn ? "Manage plan" : "Cancel or manage plan"}
+          </button>
+        )}
+        {error && <p role="alert" className="mt-2 text-small text-red">{error}</p>}
+      </section>
+    );
+  }
+
+  if (justPaid) {
+    return (
+      <section aria-labelledby="alerts-title" className={appPanel}>
+        {title}
+        <p className="mt-2 text-small font-semibold text-midnight">Payment received</p>
+        <p className="mt-1 text-small text-slate">Your plan is being set up. This usually takes a few seconds.</p>
+        <button type="button" onClick={() => router.refresh()} className={`${appBtnSecondary} mt-3 w-full`}>
+          Refresh
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="alerts-title" className={appPanel}>
+      {title}
+      <p className="mt-2 text-small text-midnight">Get an email the moment USCIS changes this case&apos;s status.</p>
+
+      {state.familyCasesLeft > 0 ? (
+        <>
+          <p className="mt-2 text-small text-slate">
+            Your {PLANS.family.name} has {state.familyCasesLeft} {state.familyCasesLeft === 1 ? "case" : "cases"} left. Once used on this case, it stays with it.
+          </p>
+          <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, useFamilyCase: true })} className={`${appBtnPrimary} mt-3 w-full`}>
+            {busy && <Spinner />}
+            Turn on alerts
+          </button>
+        </>
+      ) : (
+        <>
+          <fieldset className="mt-3 flex flex-col gap-2">
+            <legend className="sr-only">Choose a plan</legend>
+            {CHOICES.map((choice) => (
+              <label
+                key={choice.id}
+                className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${plan === choice.id ? "border-blue bg-ice" : "border-border bg-white hover:bg-cloud"}`}
+              >
+                <input type="radio" name="alert-plan" value={choice.id} checked={plan === choice.id} onChange={() => setPlan(choice.id)} className="mt-1 accent-blue" />
+                <span className="min-w-0">
+                  <span className="block text-small font-semibold text-midnight">{choice.label}</span>
+                  <span className="block text-caption text-slate">{choice.detail}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan })} className={`${appBtnPrimary} mt-3 w-full`}>
+            {busy && <Spinner />}
+            {busy ? "Opening payment…" : `Turn on alerts · ${planPrice(plan)}`}
+          </button>
+          <p className="mt-2 text-caption text-slate">
+            You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months.
+          </p>
+          <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan: "family" })} className={`${appLink} mt-1 cursor-pointer text-left`}>
+            Several cases? {PLANS.family.name}: {PLANS.family.cases} cases for {planPrice("family")}
+          </button>
+        </>
+      )}
+      {error && <p role="alert" className="mt-2 text-small text-red">{error}</p>}
+    </section>
+  );
+}

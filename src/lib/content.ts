@@ -6,6 +6,7 @@
 import { COMPANY } from "@/lib/company";
 import { DISCLAIMER } from "@/lib/site";
 import { STATUS_PAGES, type Tone } from "@/lib/statuses";
+import { PAID_PLANS_LIVE, PLANS, planPrice } from "@/lib/billing/plans";
 
 export const USCIS_PROCESSING_TIMES = "https://egov.uscis.gov/processing-times/";
 
@@ -502,7 +503,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Can I see my live case status here?",
-    a: "Yes, in a free account. Save your receipt number and we check it with the official USCIS Case Status API about once a day, then show the current status and its history on your dashboard. Email alerts for status changes are not switched on yet.",
+    a: `Yes, in a free account. Save your receipt number and we check it with the official USCIS Case Status API about once a day, then show the current status and its history on your dashboard.${PAID_PLANS_LIVE ? ` Email alerts when the status changes cost ${planPrice("pass")} once per case.` : " Email alerts for status changes are not switched on yet."}`,
   },
   {
     q: "What is a USCIS receipt number?",
@@ -514,7 +515,9 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Is it free?",
-    a: "Yes. Everything on the site is free. If we ever add a paid option, it will be optional and listed on the pricing page before it starts.",
+    a: PAID_PLANS_LIVE
+      ? `Tracking your cases and everything you can read here is free. Email alerts are optional and paid: a ${PLANS.pass.name} is ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month. See the pricing page.`
+      : "Yes. Everything on the site is free. If we ever add a paid option, it will be optional and listed on the pricing page before it starts.",
   },
   {
     q: "Can you give legal advice?",
@@ -544,12 +547,17 @@ export const TEXT_PAGES: Record<string, TextPage> = {
   alerts: {
     title: "Case alerts",
     noindex: true,
-    lead: "Email alerts for status changes are not switched on yet.",
-    body: [
-      "Your dashboard already shows the latest status: save a receipt number in a free account and we check it with USCIS about once a day.",
-      "You can choose now, in Settings, whether you want emails when alerts start.",
-    ],
-    action: { label: "Create free account", href: "/sign-up" },
+    lead: PAID_PLANS_LIVE ? "Get an email the moment USCIS changes your case's status." : "Email alerts for status changes are not switched on yet.",
+    body: PAID_PLANS_LIVE
+      ? [
+          "Save a receipt number in a free account and we check it with USCIS about once a day. Your dashboard always shows the latest status for free.",
+          `To be emailed when it changes, turn on alerts on the case's page: ${planPrice("pass")} once with a ${PLANS.pass.name}, which covers the case until USCIS decides it, or ${planPrice("monthly")} a month.`,
+        ]
+      : [
+          "Your dashboard already shows the latest status: save a receipt number in a free account and we check it with USCIS about once a day.",
+          "You can choose now, in Settings, whether you want emails when alerts start.",
+        ],
+    action: PAID_PLANS_LIVE ? { label: "See pricing", href: "/pricing" } : { label: "Create free account", href: "/sign-up" },
   },
   about: {
     title: "About TrackMyUSCIS",
@@ -580,7 +588,7 @@ export const TEXT_PAGES: Record<string, TextPage> = {
       {
         heading: "What we don't do",
         body: [
-          "We can't change your case or speed it up, and we see only what USCIS publishes about it: the status and its history. Email alerts for status changes are not switched on yet. [USCIS Case Status Online](https://egov.uscis.gov/) is always the official record.",
+          `We can't change your case or speed it up, and we see only what USCIS publishes about it: the status and its history.${PAID_PLANS_LIVE ? "" : " Email alerts for status changes are not switched on yet."} [USCIS Case Status Online](https://egov.uscis.gov/) is always the official record.`,
           "We are not a law firm and we don't give legal advice. For advice about your case, talk to a licensed immigration attorney or a DOJ-accredited representative.",
         ],
       },
