@@ -2,14 +2,24 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { PASS_MONTHS, PLANS, planPrice, type PlanId } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
 import { appBtnPrimary, appBtnSecondary, focusRing } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
 import { CHOICES } from "./CaseAlerts";
 
-const OPTIONS: { id: PlanId; label: string; detail: string }[] = [
-  ...CHOICES,
-  { id: "family", label: PLANS.family.name, detail: `${planPrice("family")} once, covers ${PLANS.family.cases} cases` },
+const perCase = (PLANS.family.cents / PLANS.family.cases / 100).toFixed(2);
+
+const OPTIONS: { id: PlanId; label: string; detail: string; tag?: string }[] = [
+  { ...CHOICES[0], tag: "Recommended" },
+  ...CHOICES.slice(1),
+  { id: "family", label: PLANS.family.name, detail: `${planPrice("family")} once, covers ${PLANS.family.cases} cases`, tag: `$${perCase} a case` },
+];
+
+/** What a plan gives, said before the prices. Only what is true today. */
+const BENEFITS = [
+  "An email as soon as we see USCIS change this case's status",
+  "We check USCIS for you about once a day, so you can stop checking",
+  `Full refund on a pass if you ask within ${REFUND_DAYS} days`,
 ];
 
 /**
@@ -92,7 +102,15 @@ export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string
 
   return (
     <div>
-      <fieldset className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.5">
+        {BENEFITS.map((benefit) => (
+          <li key={benefit} className="flex items-start gap-2 text-small text-midnight">
+            <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" strokeWidth={2.5} />
+            {benefit}
+          </li>
+        ))}
+      </ul>
+      <fieldset className="mt-4 flex flex-col gap-2">
         <legend className="sr-only">Choose a plan</legend>
         {OPTIONS.map((option) => (
           <label
@@ -109,8 +127,15 @@ export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string
               data-autofocus={option.id === "pass" ? true : undefined}
               className="mt-1 accent-blue"
             />
-            <span className="min-w-0">
-              <span className="block text-small font-semibold text-midnight">{option.label}</span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center justify-between gap-x-2">
+                <span className="text-small font-semibold text-midnight">{option.label}</span>
+                {option.tag && (
+                  <span className={`rounded-full px-2 text-caption leading-5 font-medium ${option.id === "pass" ? "bg-blue text-white" : "bg-teal/10 text-teal"}`}>
+                    {option.tag}
+                  </span>
+                )}
+              </span>
               <span className="block text-caption text-slate">{option.detail}</span>
             </span>
           </label>
@@ -128,7 +153,7 @@ export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string
         <button type="button" onClick={onDone} disabled={busy} className={`cursor-pointer rounded-md px-2 py-1.5 text-caption text-slate underline underline-offset-2 hover:text-midnight ${focusRing}`}>
           Keep it free for now
         </button>
-        <p className="text-caption text-slate">Free keeps the case in your list with its latest status, without emails.</p>
+        <p className="text-caption text-slate">Free keeps the case in your list, but you&apos;ll have to check it yourself.</p>
       </div>
     </div>
   );
