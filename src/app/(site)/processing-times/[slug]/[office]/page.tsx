@@ -10,7 +10,6 @@ import { LinkRows } from "@/components/ui/LinkRows";
 import { Questions } from "@/components/ui/Questions";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { Stats, ToolHero } from "@/components/ui/ToolHero";
-import { RichText } from "@/components/ui/RichText";
 import { officialFormUrl, USCIS_PROCESSING_TIMES } from "@/lib/content";
 import {
   allFieldOfficeRows,
@@ -42,7 +41,7 @@ import {
   type OfficeFacts,
 } from "@/lib/office-facts";
 import { breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
-import { card, container, focusRing, panel, rowPad, rows, section } from "@/lib/ui";
+import { card, container, focusRing, rowPad, rows, section } from "@/lib/ui";
 
 /** Every office of every form with office-by-office times is prerendered; anything else is a real 404. */
 export const instant = false;
@@ -132,7 +131,7 @@ const visitText = (form: string) =>
 
 function whereText(o: PtOfficePage, facts: OfficeFacts) {
   const note = officeNameNote(facts, o.name);
-  return `The ${o.name} field office is at ${officeAddress(facts)}.${note ? ` ${note}` : ""} USCIS does not take walk-ins: go only with an appointment, and use the address printed on your own notice.`;
+  return `The ${o.name} field office is at ${officeAddress(facts)}.${note ? ` ${note}` : ""}`;
 }
 
 function inquiryText(o: PtOfficePage) {
@@ -281,8 +280,10 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
 
             <h2 className="mt-14 text-h2 text-midnight">Form {f.form} times at this office</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">
-              The time is how long it took USCIS to finish 80% of those cases. The case inquiry date is USCIS&apos;s own cutoff: if
-              your receipt date is before it, you can ask USCIS about your case.
+              <Link href={`/processing-times/${f.slug}#meaning`} className={`link-draw rounded text-blue ${focusRing}`}>
+                What the time and the case inquiry date mean
+              </Link>
+              .
             </p>
             <div className="mt-6">
               <OfficeTimes
@@ -290,19 +291,17 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                 head={["Category", "80% done within", "Case inquiry date"]}
                 rows={[
                   { key: o.category.code, label: o.category.name, sub: `${o.name} field office`, cells: [formatTime(o.office), shortDate(o.office.inquiry)] },
-                  ...shared.map((r) => ({
-                    key: r.category.code,
-                    label: r.category.name,
-                    sub: "All field offices together",
-                    cells: [formatTime(r.office), shortDate(r.office.inquiry)],
-                  })),
                 ]}
               />
             </div>
             {shared.length > 0 && (
               <p className="mt-4 max-w-2xl text-small text-slate">
-                USCIS reports one time for all field offices together in the other categories, so those lines are the same for
-                every office.
+                USCIS reports the other {shared.length} Form {f.form} {shared.length === 1 ? "category" : "categories"} for all field
+                offices together.{" "}
+                <Link href={`/processing-times/${f.slug}#times`} className={`link-draw rounded text-blue ${focusRing}`}>
+                  See every Form {f.form} time
+                </Link>
+                .
               </p>
             )}
 
@@ -362,8 +361,8 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                   ))}
                 </dl>
                 <p className="mt-4 max-w-2xl text-small text-slate">
-                  USCIS assigns your office by your ZIP code, and it does not take walk-ins. Go only with an appointment, to the
-                  address printed on your own notice. From USCIS&apos;s field office file dated {longDate(OFFICE_FACTS_SOURCE)}.
+                  USCIS assigns your office by your ZIP code and does not take walk-ins: go only with an appointment, to the address
+                  on your own notice. From USCIS&apos;s field office file dated {longDate(OFFICE_FACTS_SOURCE)}.
                 </p>
               </>
             )}
@@ -372,47 +371,6 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
             <p className="mt-3 max-w-2xl text-body text-slate">
               {standingText(o)} {contextText(o)}
             </p>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-              {[
-                { label: "Shortest time", office: standing.fastest },
-                { label: "Middle of the list", office: standing.middle },
-                { label: "Longest time", office: standing.slowest },
-              ].map((r) => (
-                <li key={r.label} className={panel}>
-                  <p className="text-small text-slate">{r.label}</p>
-                  <p className="mt-1 text-h3 text-midnight tabular-nums">{formatTime(r.office)}</p>
-                  {r.office.name === o.office.name ? (
-                    <p className="flex min-h-11 items-center text-small font-semibold text-midnight">{o.name} (this office)</p>
-                  ) : (
-                    <Link href={officePath(r.office.name)} className={`link-draw inline-flex min-h-11 items-center rounded text-small font-semibold text-blue ${focusRing}`}>
-                      {officeName(r.office.name)}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-small text-slate">
-              You can&apos;t choose your office: USCIS assigns it, usually based on where you live.
-            </p>
-
-            <h2 className="mt-14 text-h2 text-midnight">If you&apos;re past the time</h2>
-            <ol className={`mt-6 ${panel}`}>
-              {[
-                "Find the received date on your receipt notice (Form I-797C).",
-                inquiryText(o),
-                "If you're outside the normal time, you can send USCIS a case inquiry. See [how to contact USCIS about a delayed case](/answers/contact-uscis-about-delayed-case).",
-              ].map((step, i, list) => (
-                <li key={step} className="relative flex gap-5 pb-6 last:pb-0">
-                  {i < list.length - 1 && <span aria-hidden className="absolute top-9 bottom-0 left-[17px] w-0.5 bg-border" />}
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ice text-small font-semibold text-blue tabular-nums">
-                    {i + 1}
-                  </span>
-                  <span className="pt-1.5 text-body text-midnight">
-                    <RichText text={step} />
-                  </span>
-                </li>
-              ))}
-            </ol>
 
             <h2 className="mt-14 text-h2 text-midnight">Common questions</h2>
             <Questions className="mt-6" items={questions} />
@@ -451,6 +409,7 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
               items={[
                 { href: `/processing-times/${f.slug}`, title: `Form ${f.form} processing time at every office` },
                 { href: `/forms/${f.slug}`, title: `Form ${f.form}: fee, documents and steps` },
+                { href: "/answers/contact-uscis-about-delayed-case", title: "How to contact USCIS about a delayed case" },
               ]}
             />
 
