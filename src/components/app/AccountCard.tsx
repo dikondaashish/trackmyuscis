@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BellRing, ChevronUp,CircleHelp, LogOut, Settings } from "lucide-react";
+import { ChevronUp, CircleHelp, LogOut, Settings } from "lucide-react";
 import type { Account } from "@/lib/account";
 import { focusRing } from "@/lib/ui";
 
@@ -126,23 +126,6 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
         </form>
       </div>
 
-      {account.canUpgrade && (
-        <Link
-          href="/dashboard/settings/subscription"
-          onClick={close}
-          className={`group/up mb-2 block rounded-xl border border-blue/20 bg-ice p-3 transition-colors duration-200 hover:border-blue/40 ${focusRing}`}
-        >
-          <span className="flex items-center gap-1.5 text-small font-semibold text-midnight">
-            <BellRing aria-hidden className="size-4 shrink-0 text-blue" />
-            Get email alerts
-          </span>
-          <span className="mt-0.5 block text-caption text-slate">We email you when USCIS changes your case.</span>
-          <span className="mt-2.5 flex h-8 items-center justify-center rounded-lg bg-blue text-small font-semibold text-white transition-colors duration-200 group-hover/up:bg-midnight">
-            Upgrade
-          </span>
-        </Link>
-      )}
-
       <button
         ref={buttonRef}
         type="button"
@@ -157,7 +140,7 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
         <Avatar initials={account.initials} photoUrl={account.photoUrl} premium={premium} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-small font-medium text-midnight">{account.email}</span>
-          <span className={`block truncate text-caption ${premium || account.paid ? "font-semibold text-blue" : "text-slate"}`}>
+          <span className={`block truncate text-caption ${premium || account.paid ? "font-semibold text-blue" : "text-slate"} ${account.canUpgrade ? "invisible" : ""}`}>
             {account.planLabel}
           </span>
         </span>
@@ -166,6 +149,18 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
           className={`size-4 shrink-0 text-slate transition-[rotate] duration-200 ${open ? "" : "rotate-180"}`}
         />
       </button>
+      {/* A link can't sit inside the button, so the plan line is laid over it: "Free plan" and a small Upgrade pill. */}
+      {account.canUpgrade && (
+        <Link
+          href="/dashboard/settings/subscription"
+          onClick={close}
+          title="Get email alerts when your case changes"
+          className={`group/up absolute bottom-1.5 left-[3.125rem] flex items-center gap-1.5 rounded-md text-caption ${focusRing}`}
+        >
+          <span className="text-slate">{account.planLabel}</span>
+          <span className="rounded-full bg-blue px-1.5 font-semibold text-white transition-colors duration-200 group-hover/up:bg-midnight">Upgrade</span>
+        </Link>
+      )}
     </div>
   );
 }
