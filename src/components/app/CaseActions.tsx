@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, Check, Copy, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { USCIS_CASE_STATUS } from "@/lib/content";
-import { appBtnDanger, appBtnPrimary, appBtnSecondary, appIconBtn } from "@/lib/ui";
+import { appBtnDanger, appBtnPrimary, appBtnSecondary, appIconBtn, appLink } from "@/lib/ui";
 import { Dialog } from "./Dialog";
 
 import { CaseForm, type AfterAdd } from "./CaseForm";
@@ -224,21 +224,21 @@ export function CopyButton({ value }: { value: string }) {
 }
 
 /**
- * The main action on a case: copy the receipt number, then open USCIS Case Status in a new
- * tab so the person only has to paste it.
+ * A quiet link for a case we have no status for yet: copy the receipt number, then open
+ * USCIS Case Status in a new tab so the person only has to paste it.
  */
 export function CheckOnUscisButton({ receipt }: { receipt: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex flex-col items-stretch gap-2 sm:items-start">
+    <div className="flex flex-col items-start gap-0.5">
       <a
         href={USCIS_CASE_STATUS}
         target="_blank"
         rel="noopener noreferrer"
         onClick={async () => setCopied(await copy(receipt))}
-        className={appBtnPrimary}
+        className={appLink}
       >
-        Check status on USCIS
+        Check it on USCIS yourself
         <ArrowUpRight aria-hidden className="size-3.5" />
         <span className="sr-only">(opens in a new tab)</span>
       </a>

@@ -170,9 +170,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 </p>
               </>
             )}
-            <div className="mt-4 border-t border-border pt-4">
-              <CheckOnUscisButton receipt={c.receipt_number} />
-            </div>
+            {/* Only while we have no status of our own to show. */}
+            {!status && (
+              <div className="mt-3">
+                <CheckOnUscisButton receipt={c.receipt_number} />
+              </div>
+            )}
           </section>
 
           {/* The estimate comes with a plan on this case. Free while paid plans are off, and when there is nothing to show anyway. */}
