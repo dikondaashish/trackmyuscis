@@ -43,6 +43,7 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
       { href: TRACK_CASE_HREF, label: "Track Case" },
       { href: "/status-explained", label: "Case Statuses" },
       { href: "/processing-times", label: "Processing Times" },
+      { href: "/alerts", label: "Case Alerts" },
       { href: "/pricing", label: "Pricing" },
     ],
   },

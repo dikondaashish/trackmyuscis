@@ -6,11 +6,13 @@ import { longDate } from "@/lib/seo";
 import { TRACK_CASE_HREF, type NavEntry } from "@/lib/site";
 
 /**
- * The header menus. Sign in and Sign up (or Dashboard) sit beside them; About, Contact and the
- * policies live in the footer. Built on the server so the form list
+ * The header links and menus. Sign in and Sign up (or Dashboard) sit beside them; Case Alerts, Avoid
+ * Scams, Help, About, Contact and the policies live in the footer. Built on the server so the form list
  * comes from content.ts without shipping the whole file to the browser.
  */
 export const HEADER_NAV: NavEntry[] = [
+  { kind: "link", label: "Home", href: "/" },
+  { kind: "link", label: "Find a Lawyer", href: "/lawyers" },
   {
     kind: "menu",
     label: "Track",
@@ -18,7 +20,6 @@ export const HEADER_NAV: NavEntry[] = [
       { href: TRACK_CASE_HREF, label: "Track Case", note: "Check your receipt number and follow it", icon: "track" },
       { href: "/status-explained", label: "Case Statuses", note: "What each USCIS status means", icon: "statuses" },
       { href: "/processing-times", label: "Processing Times", note: "How long your form usually takes", icon: "times" },
-      { href: "/alerts", label: "Case Alerts", note: "Email when your status changes. Coming soon", icon: "alerts" },
     ],
     featured: {
       label: `Updated ${longDate(PT_CHECKED)}`,
@@ -45,9 +46,6 @@ export const HEADER_NAV: NavEntry[] = [
       { href: "/answers", label: "Answers", note: "Quick answers to USCIS questions", icon: "answers" },
       { href: "/guides", label: "Guides", note: "Step-by-step explainers in plain English", icon: "guides" },
       { href: "/blog", label: "Blog", note: "Visa Bulletin, fees and USCIS updates", icon: "blog" },
-      { href: "/lawyers", label: "Find a Lawyer", note: "Licensed attorneys and accredited reps", icon: "lawyers" },
-      { href: "/scams", label: "Avoid Scams", note: "Warning signs and where to report", icon: "scams" },
-      { href: "/help", label: "Help Center", note: "How TrackMyUSCIS works", icon: "help" },
     ],
     featured: {
       label: "Latest from the blog",
