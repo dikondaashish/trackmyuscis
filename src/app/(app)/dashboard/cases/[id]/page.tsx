@@ -18,7 +18,7 @@ import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, suggestCategory } from "@/lib/filing-category";
 import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
-import { CaseOutlook } from "@/components/app/CaseOutlook";
+import { CaseOutlook, CaseOutlookLocked } from "@/components/app/CaseOutlook";
 import { caseOutlook, currentStep } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
@@ -172,7 +172,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             </div>
           </section>
 
-          {outlook && <CaseOutlook outlook={outlook} />}
+          {/* The estimate comes with a plan on this case. Free while paid plans are off, and when there is nothing to show anyway. */}
+          {outlook &&
+            (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked />)}
 
           {asksCategory && (
             <CasePurpose

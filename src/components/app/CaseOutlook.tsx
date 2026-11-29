@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Timer } from "lucide-react";
+import { ArrowRight, Check, Lock, Timer } from "lucide-react";
 import type { CaseOutlook as Outlook } from "@/lib/case-outlook";
 import { PT_CHECKED } from "@/lib/processing-times";
 import { longDate } from "@/lib/seo";
@@ -160,5 +160,41 @@ function Bar({ elapsed }: { elapsed: number }) {
       </div>
       <p className="mt-1 text-caption text-slate">{over ? "Longer than 8 in 10 cases take" : `${percent}% of that time has passed`}</p>
     </div>
+  );
+}
+
+const LOCKED = [
+  "The date most cases like yours are decided by",
+  "Whether your case is past normal time, and when you can ask USCIS about it",
+  "Your premium processing deadline, while that clock is running",
+];
+
+/** Shown in place of the panel when the case has no plan and there is something to show once it does. */
+export function CaseOutlookLocked() {
+  return (
+    <section aria-labelledby="outlook-title" className={appPanel}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="outlook-title" className="text-caption font-medium text-slate">
+          When to expect a decision
+        </h2>
+        <span className="inline-flex items-center gap-1 rounded-full bg-ice px-2 text-caption leading-5 font-medium text-blue">
+          <Lock aria-hidden className="size-3" />
+          With a plan
+        </span>
+      </div>
+      <p className="mt-2 text-small font-semibold text-midnight">We&apos;ve worked this out for your case.</p>
+      <ul className="mt-2 flex flex-col gap-1.5">
+        {LOCKED.map((item) => (
+          <li key={item} className="flex items-start gap-2 text-small text-slate">
+            <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" strokeWidth={2.5} />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <a href="#alerts-title" className={`${appLink} mt-3`}>
+        Turn on alerts to see it
+        <ArrowRight aria-hidden className="size-3.5" />
+      </a>
+    </section>
   );
 }

@@ -136,7 +136,9 @@ export function CaseAlerts({
   return (
     <section aria-labelledby="alerts-title" className={appPanel}>
       {title}
-      <p className="mt-2 text-small text-midnight">Get an email the moment USCIS changes this case&apos;s status.</p>
+      <p className="mt-2 text-small text-midnight">
+        Get an email the moment USCIS changes this case&apos;s status, and see when to expect a decision.
+      </p>
 
       {state.familyCasesLeft > 0 ? (
         <>
