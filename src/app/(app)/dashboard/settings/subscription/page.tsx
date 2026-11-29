@@ -26,7 +26,7 @@ async function Subscription() {
   const account = await getAccount("/dashboard/settings/subscription");
 
   // Before paid plans are on, there is nothing to list.
-  if (!billingEnabled()) return <FreePanel className="stagger" note="There's nothing to pay and no card on file." />;
+  if (!billingEnabled()) return <FreePanel className="stagger" note="You're on the Free plan. There's nothing to pay and no card on file." />;
 
   // The person's own rows only (row-level security).
   const supabase = await createClient();
