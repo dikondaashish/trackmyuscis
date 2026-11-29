@@ -94,7 +94,10 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             <CopyButton value={c.receipt_number} />
           </div>
         </div>
-        <EditRemoveButtons existing={{ id: c.id, receipt_number: c.receipt_number, label: c.label, form_type: c.form_type }} />
+        <EditRemoveButtons
+          existing={{ id: c.id, receipt_number: c.receipt_number, label: c.label, form_type: c.form_type }}
+          plan={alerts?.state.kind === "on" ? alerts.state.plan : null}
+        />
       </header>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">

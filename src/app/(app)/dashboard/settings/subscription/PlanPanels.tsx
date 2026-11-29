@@ -60,7 +60,7 @@ export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
 
   let detail: string;
   if (!live) detail = on(plan.expires_at ?? plan.current_period_end) ? `Ended ${on(plan.expires_at ?? plan.current_period_end)}.` : "No longer active.";
-  else if (removed) detail = "You removed this case, so no emails are sent for it.";
+  else if (removed) detail = "You removed this case, so no emails are sent. Add the same receipt number again and its alerts come back.";
   else if (plan.kind === "monthly")
     detail = plan.cancel_at_period_end
       ? `Ends ${on(plan.current_period_end) ?? "at the end of the paid month"} and won't renew.`

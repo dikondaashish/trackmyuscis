@@ -284,11 +284,22 @@ export function RecheckButton({ caseId }: { caseId: string }) {
   );
 }
 
+/** What removing a case does to its email alerts. A plan stays with the receipt number, never with another case. */
+const REMOVE_NOTE = {
+  none: "",
+  pass: "Its email alerts stop. Your pass stays with this receipt number: add the same number again and the alerts come back, but the pass can't be used on a different case. ",
+  monthly: "Its email alerts stop, and your Monthly plan won't renew; it ends when the month you paid for ends. ",
+  launch: "Its free email alerts stop. Add the same receipt number again and they come back. ",
+} as const;
+
 /** Edit and remove buttons for one case. Remove asks once more before deleting. */
 export function EditRemoveButtons({
   existing,
+  plan = null,
 }: {
   existing: { id: string; receipt_number: string; label: string | null; form_type: string | null };
+  /** The email-alert plan on this case, so the person is told what removing does to it. */
+  plan?: "pass" | "monthly" | "launch" | null;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -335,7 +346,7 @@ export function EditRemoveButtons({
         open={removing}
         onClose={() => setRemoving(false)}
         title="Remove this case?"
-        description={`${existing.receipt_number} will be removed from your list. Your case with USCIS is not affected.`}
+        description={`${existing.receipt_number} will be removed from your list. ${REMOVE_NOTE[plan ?? "none"]}Your case with USCIS is not affected.`}
       >
         {error && <p role="alert" className="mb-3 text-small text-red">{error}</p>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
