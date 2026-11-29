@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { TrackCard } from "@/components/TrackCard";
+import { ArrowRight, Banknote, Clock } from "lucide-react";
+import { TrackBand } from "@/components/TrackBand";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { ToolHero } from "@/components/ui/ToolHero";
 import { FORMS, USCIS_ALL_FORMS, USCIS_FEE_SCHEDULE } from "@/lib/content";
 import { FEE_SCHEDULE_EDITION, FORM_FACTS } from "@/lib/form-facts";
 import { getPtForm, PT_CHECKED, rangeText } from "@/lib/processing-times";
-import { cardLink, container, rowArrow } from "@/lib/ui";
+import { cardArrow, cardLift, container } from "@/lib/ui";
 
 /** "From $625": the lowest plain fee on the form's rows. */
 function fromFee(slug: string) {
@@ -28,37 +29,69 @@ export const metadata = pageMetadata({
 });
 
 export default function FormsPage() {
+  const stats = [
+    { label: "Forms", value: FORMS.length },
+    { label: "Fees listed", value: FORMS.reduce((n, f) => n + (FORM_FACTS[f.slug]?.fees.length ?? 0), 0) },
+    { label: "Steps mapped", value: FORMS.reduce((n, f) => n + f.milestones.length, 0) },
+  ];
   return (
     <>
       <JsonLd data={[webPageSchema({ name: "USCIS forms explained", description: "What each common USCIS form is for and the steps after filing.", path: "/forms", type: "CollectionPage" }), breadcrumbSchema([{ name: "Forms", path: "/forms" }]), itemListSchema("USCIS forms", FORMS.map((f) => ({ name: `Form ${f.form}: ${f.title}`, path: `/forms/${f.slug}` })))]} />
       <ToolHero
         title="USCIS forms"
         description="Pick your form for its fee, what to send, the steps after filing and how long it is taking."
-        meta={<p>Fees from the USCIS Fee Schedule dated {FEE_SCHEDULE_EDITION} · Times read {longDate(PT_CHECKED)}</p>}
+        decor={<div aria-hidden className="dot-grid pointer-events-none absolute inset-0" />}
+        meta={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <StatusBadge tone="success">Times read {longDate(PT_CHECKED)}</StatusBadge>
+            <p>Fees from the USCIS Fee Schedule dated {FEE_SCHEDULE_EDITION}</p>
+          </div>
+        }
+        aside={
+          <dl className="stagger grid grid-cols-3 gap-3">
+            {stats.map((s) => (
+              <div key={s.label} className="rounded-xl border border-border bg-white p-4 sm:p-5">
+                <dt className="text-small text-slate">{s.label}</dt>
+                <dd className="mt-1 text-h2 text-midnight tabular-nums">
+                  <span aria-hidden className="count-up" style={{ "--num": s.value } as React.CSSProperties} />
+                  <span className="sr-only">{s.value}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        }
       />
-      <section className="pb-16 sm:pb-20">
+      <section className="py-12 sm:py-16">
         <div className={container}>
-          <ul className="grid gap-4 pt-8 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FORMS.map((f) => {
               const pt = getPtForm(f.slug);
               const fee = fromFee(f.slug);
               return (
                 <li key={f.slug}>
-                  <Link href={`/forms/${f.slug}`} className={`group flex h-full flex-col p-5 sm:p-6 ${cardLink}`}>
-                    <span className="flex items-start justify-between gap-4">
-                      <span className="rounded-lg bg-ice px-2.5 py-1 text-small font-semibold text-blue tabular-nums">{f.form}</span>
-                      <ArrowRight aria-hidden className={`mt-1 ${rowArrow}`} />
-                    </span>
-                    <span className="mt-4 block text-title text-midnight transition-colors duration-200 group-hover:text-blue">{f.label}</span>
-                    <span className="mt-1 mb-5 block text-body text-slate">{f.about}</span>
-                    <span className="mt-auto grid grid-cols-2 gap-4 border-t border-border pt-4">
-                      <span>
-                        <span className="block text-small text-slate">Fee</span>
-                        <span className="block text-body font-semibold text-midnight tabular-nums">{fee ?? "Varies"}</span>
+                  <Link href={`/forms/${f.slug}`} className={`flex h-full flex-col p-5 sm:p-6 ${cardLift}`}>
+                    <span className="flex items-center justify-between gap-4">
+                      <span className="rounded-full bg-ice px-2.5 py-1 text-caption font-semibold text-blue tabular-nums">Form {f.form}</span>
+                      <span aria-hidden className={cardArrow}>
+                        <ArrowRight className="size-4 transition-[translate] duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                       </span>
-                      <span>
-                        <span className="block text-small text-slate">Processing time</span>
-                        <span className="block text-body font-semibold text-midnight tabular-nums">{pt ? rangeText(pt) : "Varies"}</span>
+                    </span>
+                    <span className="mt-4 block text-h3 text-midnight transition-colors duration-200 group-hover:text-blue">{f.label}</span>
+                    <span className="mt-2 mb-5 block text-body text-slate">{f.about}</span>
+                    <span className="mt-auto grid grid-cols-2 gap-3">
+                      <span className="rounded-lg bg-cloud p-3">
+                        <span className="flex items-center gap-1.5 text-small text-slate">
+                          <Banknote aria-hidden className="size-4" />
+                          Fee
+                        </span>
+                        <span className="mt-1 block text-body font-semibold text-midnight tabular-nums">{fee ?? "Varies"}</span>
+                      </span>
+                      <span className="rounded-lg bg-cloud p-3">
+                        <span className="flex items-center gap-1.5 text-small text-slate">
+                          <Clock aria-hidden className="size-4" />
+                          Time
+                        </span>
+                        <span className="mt-1 block text-body font-semibold text-midnight tabular-nums">{pt ? rangeText(pt) : "Varies"}</span>
                       </span>
                     </span>
                   </Link>
@@ -67,15 +100,7 @@ export default function FormsPage() {
             })}
           </ul>
 
-          <div className="mt-14 grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <h2 className="text-h2 text-midnight">Already filed?</h2>
-              <p className="mt-3 max-w-xl text-body text-slate">
-                Enter the receipt number from your notice. Save it and we check the case with USCIS about once a day.
-              </p>
-            </div>
-            <TrackCard stacked={false} />
-          </div>
+          <TrackBand className="mt-16" />
 
           <SourceNote className="mt-14" sources={[{ label: "Every USCIS form", href: USCIS_ALL_FORMS }, { label: "Fee Schedule (Form G-1055)", href: USCIS_FEE_SCHEDULE }]} />
         </div>

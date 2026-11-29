@@ -48,6 +48,13 @@ export const field =
 /** A linked card: lifts 2px and tints its border on hover. */
 export const cardLink = `${card} ${reveal} transition-[border-color,translate,scale] duration-200 hover:-translate-y-0.5 hover:border-blue/50 motion-reduce:hover:translate-y-0 ${focusRing}`;
 
+/** A linked catalog card (forms, guides, times): lifts 4px with a soft shadow and a blue border on hover. */
+export const cardLift = `${card} ${reveal} group transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-1 hover:border-blue/50 hover:shadow-[0_18px_40px_-28px_rgb(16_34_61/0.45)] motion-reduce:hover:translate-y-0 ${focusRing}`;
+
+/** The round arrow in the corner of a cardLift card: turns blue on the card's hover. */
+export const cardArrow =
+  "flex size-8 shrink-0 items-center justify-center rounded-full bg-cloud text-slate transition-[background-color,color] duration-200 group-hover:bg-blue group-hover:text-white";
+
 /** A white panel for a block of reading or a tool. */
 export const panel = `${card} ${reveal} p-5 sm:p-6`;
 

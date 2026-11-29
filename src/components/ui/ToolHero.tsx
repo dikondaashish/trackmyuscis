@@ -59,18 +59,25 @@ export function ToolHero({
   );
 }
 
-export type Stat = { label: string; value: string; note?: string; href?: string };
+export type Stat = { label: string; value: string; note?: string; href?: string; icon?: React.ComponentType<{ className?: string }> };
 
 /** Key facts as tiles: two across on phones, up to four on desktop. A tile with `href` is a link. */
 export function Stats({ items }: { items: Stat[] }) {
-  const tile = "block h-full rounded-xl border border-border bg-cloud p-4 sm:p-5";
+  const tile = "block h-full rounded-xl border border-border bg-white p-4 sm:p-5";
   return (
     <dl className={`stagger grid grid-cols-2 gap-3 sm:gap-4 ${items.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {items.map((s) => {
         const body = (
           <>
-            <dt className="text-small text-slate">{s.label}</dt>
-            <dd className="mt-1">
+            <dt className="flex items-center gap-2 text-small text-slate">
+              {s.icon && (
+                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ice text-blue">
+                  <s.icon className="size-4" />
+                </span>
+              )}
+              {s.label}
+            </dt>
+            <dd className="mt-2">
               <span className="block text-h3 text-midnight tabular-nums">{s.value}</span>
               {s.note && <span className="mt-1 block text-small text-slate">{s.note}</span>}
             </dd>
@@ -80,7 +87,7 @@ export function Stats({ items }: { items: Stat[] }) {
           <Link
             key={s.label}
             href={s.href}
-            className={`${tile} transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-blue/50 motion-reduce:hover:translate-y-0 ${focusRing}`}
+            className={`${tile} transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-blue/50 hover:shadow-[0_18px_40px_-28px_rgb(16_34_61/0.45)] motion-reduce:hover:translate-y-0 ${focusRing}`}
           >
             {body}
           </Link>

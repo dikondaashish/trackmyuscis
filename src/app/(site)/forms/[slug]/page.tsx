@@ -8,6 +8,7 @@ import { Questions } from "@/components/ui/Questions";
 import { SectionTabs } from "@/components/ui/SectionTabs";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { Stats, ToolHero, type Stat } from "@/components/ui/ToolHero";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RichText } from "@/components/ui/RichText";
 import { notFound } from "next/navigation";
 import { LinkRows } from "@/components/ui/LinkRows";
@@ -15,13 +16,22 @@ import { getAnswer } from "@/lib/answers";
 import { FORM_RELATED, FORMS, FORMS_UPDATED, getForm, getGuide, officialFormUrl, USCIS_FEE_SCHEDULE, type UscisForm } from "@/lib/content";
 import { FEE_SCHEDULE_EDITION, FORM_FACTS, FORM_FACTS_CHECKED, feeSentence } from "@/lib/form-facts";
 import { postsForForm } from "@/lib/related";
-import { btnSecondary, container, panel, section } from "@/lib/ui";
-import { ArrowRight } from "lucide-react";
+import { container, focusRing, panel, section } from "@/lib/ui";
+import { ArrowRight, Banknote, CircleHelp, Clock, FileText, FolderOpen, Lightbulb, Link2, ListChecks, Users } from "lucide-react";
 import Link from "next/link";
 import { getPtForm, ptShortAnswer, rangeText } from "@/lib/processing-times";
 
-/** Section headings: they stop below the sticky header and section bar when jumped to. */
-const heading = "jump-target scroll-mt-36 text-h2 text-midnight";
+/** A section heading with its icon tile: stops below the sticky header and section bar when jumped to. */
+function Heading({ id, icon: Icon, className = "", children }: { id: string; icon: React.ComponentType<{ className?: string }>; className?: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className={`jump-target flex scroll-mt-36 items-center gap-3 text-h2 text-midnight ${className}`}>
+      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
+        <Icon className="size-5" />
+      </span>
+      {children}
+    </h2>
+  );
+}
 
 const titleCase = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
@@ -125,15 +135,16 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
       ? [
           {
             label: "Filing fee",
+            icon: Banknote,
             value: sorted.length > 1 && sorted[0] !== sorted[sorted.length - 1] ? `${sorted[0]} to ${sorted[sorted.length - 1]}` : sorted[0],
             note: feeSentence(f.slug) ? "Online or on paper" : "Depends on what you ask for",
             href: "#fee",
           },
         ]
       : []),
-    ...(pt ? [{ label: "Processing time", value: rangeText(pt), note: "80% of cases finished within", href: `/processing-times/${f.slug}` }] : []),
-    { label: "Steps after filing", value: String(f.milestones.length), note: `${f.milestones[0]} to ${f.milestones[f.milestones.length - 1].toLowerCase()}`, href: "#steps" },
-    ...(facts ? [{ label: "Form edition", value: facts.edition, note: "The edition USCIS accepts" }] : []),
+    ...(pt ? [{ label: "Processing time", icon: Clock, value: rangeText(pt), note: "80% of cases finished within", href: `/processing-times/${f.slug}` }] : []),
+    { label: "Steps after filing", icon: ListChecks, value: String(f.milestones.length), note: `${f.milestones[0]} to ${f.milestones[f.milestones.length - 1].toLowerCase()}`, href: "#steps" },
+    ...(facts ? [{ label: "Form edition", icon: FileText, value: facts.edition, note: "The edition USCIS accepts" }] : []),
   ];
 
   return (
@@ -152,10 +163,14 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
         title={`Form ${f.form}: ${f.label}`}
         description={f.about}
         back={{ href: "/forms", label: "All forms" }}
+        decor={<div aria-hidden className="dot-grid pointer-events-none absolute inset-0" />}
         meta={
           <>
             <p>Official name: {f.title}</p>
-            <p className="mt-1">Updated {longDate(updated)} · Checked against uscis.gov</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <StatusBadge tone="success">Updated {longDate(updated)}</StatusBadge>
+              <p>Checked against uscis.gov</p>
+            </div>
           </>
         }
       >
@@ -166,10 +181,13 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
       <section className={section}>
         <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12`}>
           <div className="min-w-0">
-            <h2 id="know" className={heading}>What to know</h2>
+            <Heading id="know" icon={Lightbulb}>What to know</Heading>
             {facts && (
               <div className={`mt-6 ${panel} border-blue/15 bg-ice`}>
-                <h3 className="text-small font-semibold text-blue">Who files it</h3>
+                <h3 className="flex items-center gap-2 text-small font-semibold text-blue">
+                  <Users aria-hidden className="size-4" />
+                  Who files it
+                </h3>
                 <p className="mt-2 max-w-2xl text-lead text-midnight">{facts.who}</p>
               </div>
             )}
@@ -186,7 +204,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {facts && (
               <>
-                <h2 id="fee" className={`mt-14 ${heading}`}>Filing fee</h2>
+                <Heading id="fee" icon={Banknote} className="mt-14">Filing fee</Heading>
                 <dl className="mt-6 grid gap-4 sm:grid-cols-2">
                   {facts.fees.map((r) => (
                     <div key={r.label} className={`flex flex-col-reverse justify-end ${panel}`}>
@@ -204,7 +222,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {facts?.documents && (
               <>
-                <h2 id="documents" className={`mt-14 ${heading}`}>What to send with it</h2>
+                <Heading id="documents" icon={FolderOpen} className="mt-14">What to send with it</Heading>
                 <p className="mt-3 max-w-2xl text-body text-slate">
                   {facts.documents.intro}
                   {facts.documents.items.length > 0 ? " Tick each one off as you gather it." : ""}
@@ -222,7 +240,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
               </>
             )}
 
-            <h2 id="steps" className={`mt-14 ${heading}`}>Steps most cases go through</h2>
+            <Heading id="steps" icon={ListChecks} className="mt-14">Steps most cases go through</Heading>
             <div className="mt-6">
               <Journey steps={f.milestones} />
             </div>
@@ -232,15 +250,18 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {pt && (
               <>
-                <h2 id="time" className={`mt-14 ${heading}`}>How long it takes</h2>
-                <div className={`mt-6 grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8 ${panel}`}>
+                <Heading id="time" icon={Clock} className="mt-14">How long it takes</Heading>
+                <div className="reveal mt-6 grid items-center gap-6 rounded-2xl bg-midnight p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8 sm:p-8">
                   <div>
-                    <p className="text-small text-slate">80% of cases finished within</p>
-                    <p className="mt-1 text-h2 text-midnight tabular-nums">{rangeText(pt)}</p>
+                    <p className="text-small text-ice/80">80% of cases finished within</p>
+                    <p className="mt-1 text-display text-white tabular-nums">{rangeText(pt)}</p>
                   </div>
-                  <div className="sm:border-l sm:border-border sm:pl-8">
-                    <p className="text-body text-slate">{ptShortAnswer(pt)}</p>
-                    <Link href={`/processing-times/${f.slug}`} className={`mt-4 ${btnSecondary}`}>
+                  <div className="sm:border-l sm:border-white/15 sm:pl-8">
+                    <p className="text-body text-ice/80">{ptShortAnswer(pt)}</p>
+                    <Link
+                      href={`/processing-times/${f.slug}`}
+                      className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 text-small font-semibold text-midnight transition-[background-color,scale] duration-200 hover:bg-ice active:scale-[0.98] motion-reduce:active:scale-100 ${focusRing} focus-visible:outline-white`}
+                    >
                       Check your office and date
                       <ArrowRight aria-hidden className="size-4 shrink-0" />
                     </Link>
@@ -251,14 +272,14 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {questions.length > 0 && (
               <>
-                <h2 id="faq" className={`mt-14 ${heading}`}>Common questions</h2>
+                <Heading id="faq" icon={CircleHelp} className="mt-14">Common questions</Heading>
                 <Questions className="mt-6" items={questions} />
               </>
             )}
 
             {related.length + posts.length > 0 && (
               <>
-                <h2 id="questions" className={`mt-14 ${heading}`}>More on {f.form} cases</h2>
+                <Heading id="questions" icon={Link2} className="mt-14">More on {f.form} cases</Heading>
                 <LinkRows
                   compact
                   className="mt-6"
