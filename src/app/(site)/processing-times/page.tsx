@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Hourglass, MapPin } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarClock, History, Hourglass, MapPin, RefreshCw } from "lucide-react";
 import { TimeCheck } from "@/components/TimeCheck";
 import { TrackCard } from "@/components/TrackCard";
+import { FlowLines } from "@/components/ui/FlowLines";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToolHero } from "@/components/ui/ToolHero";
@@ -13,6 +14,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, itemListSchema, pageMetadata, webPageSchema } from "@/lib/seo";
 
 const TIP_ICONS = [Hourglass, MapPin, CalendarClock];
+
+/** What saving a receipt number does, shown as three steps in the tracking band. */
+const TRACK_STEPS = [
+  { icon: Bookmark, label: "Save your number" },
+  { icon: RefreshCw, label: "Checked about once a day" },
+  { icon: History, label: "Status history kept" },
+];
 
 /** A linked form card: lifts and gains a soft shadow on hover. */
 const formCard = `${card} reveal group flex h-full flex-col p-5 transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-1 hover:border-blue/50 hover:shadow-[0_18px_40px_-28px_rgb(16_34_61/0.45)] motion-reduce:hover:translate-y-0 sm:p-6 ${focusRing}`;
@@ -116,15 +124,31 @@ export default function ProcessingTimesPage() {
             })}
           </ul>
 
-          <div className="reveal mt-16 grid items-center gap-8 rounded-2xl bg-midnight p-6 sm:p-10 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <h2 className="text-h2 text-white">Waiting on a case?</h2>
-              <p className="mt-3 max-w-xl text-body text-ice/80">
-                Save your receipt number and we check it with USCIS about once a day, so you see the status and its history in one
-                place.
-              </p>
+          <div className="reveal relative mt-16 overflow-hidden rounded-2xl bg-midnight">
+            <FlowLines tone="dark" className="absolute inset-0 hidden size-full sm:block" />
+            <div className="relative grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-2 lg:gap-12">
+              <div>
+                <h2 className="text-h2 text-white">Waiting on a case?</h2>
+                <p className="mt-3 max-w-xl text-body text-ice/80">
+                  Save your receipt number and we check it with USCIS about once a day, so you see the status and its history in
+                  one place.
+                </p>
+                <ol className="stagger mt-6 grid gap-3 sm:grid-cols-3">
+                  {TRACK_STEPS.map((step, i) => (
+                    <li key={step.label} className="flex items-center gap-3 rounded-xl border border-white/15 bg-midnight/70 p-3 backdrop-blur-sm sm:flex-col sm:items-start">
+                      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white">
+                        <step.icon className="size-5" />
+                      </span>
+                      <span className="text-small text-ice">
+                        <span className="tabular-nums text-ice/60">{i + 1}. </span>
+                        {step.label}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <TrackCard title="Track your case" stacked={false} />
             </div>
-            <TrackCard title="Track your case" stacked={false} />
           </div>
 
           <SourceNote className="mt-14" sources={[{ label: "USCIS: Check case processing times", href: USCIS_PROCESSING_TIMES }]} />
