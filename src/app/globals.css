@@ -345,6 +345,31 @@ dd {
   }
 }
 
+/* A number that counts up to its value once (the value is in --num; real text sits beside it for screen readers). */
+@property --num {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.count-up {
+  counter-reset: num var(--num);
+}
+.count-up::after {
+  content: counter(num);
+}
+@keyframes count-up {
+  from {
+    --num: 0;
+  }
+}
+
+/* A quiet dotted backdrop for a tool hero, fading out from the top right. */
+.dot-grid {
+  background-image: radial-gradient(var(--border) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 75% 90% at 85% 0%, #000 15%, transparent 72%);
+}
+
 /* Blog: a thin bar at the top fills as you read, driven by scroll position (no JavaScript).
    Browsers without scroll-driven animations simply don't show it. */
 .reading-progress {
@@ -456,6 +481,9 @@ dd {
   }
   [data-on="true"] .fx-spin {
     animation: spin-slow 6s linear infinite;
+  }
+  .count-up {
+    animation: count-up 1.4s var(--ease-out) 250ms both;
   }
   .grow-x {
     transform-origin: left;
