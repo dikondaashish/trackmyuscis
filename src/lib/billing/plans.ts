@@ -22,6 +22,19 @@ export const PLANS = {
   family: { name: "Family Pass", cents: 2499, cases: 5 },
 } as const;
 
+/**
+ * Turning a Case Pass into a Family Pass: the person pays the difference and gets the other
+ * cases. Not a plan of its own, so it is not in PLANS (and not on the pricing page).
+ */
+export const FAMILY_UPGRADE = {
+  id: "family_upgrade",
+  cents: PLANS.family.cents - PLANS.pass.cents,
+  cases: PLANS.family.cases - PLANS.pass.cases,
+} as const;
+
+/** "$10.00". */
+export const upgradePrice = `$${(FAMILY_UPGRADE.cents / 100).toFixed(2)}`;
+
 export type PlanId = keyof typeof PLANS;
 export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && v in PLANS;
 

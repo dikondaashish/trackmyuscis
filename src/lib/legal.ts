@@ -144,6 +144,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             ? [
                 `Tracking your cases is free. Email alerts for a case are a paid feature: a ${PLANS.pass.name} (${planPrice("pass")}, paid once, for one case until USCIS decides it and for at most ${PASS_MONTHS} months), a ${PLANS.family.name} (${planPrice("family")}, paid once, for ${PLANS.family.cases} cases on the same terms) or ${PLANS.monthly.name} (${planPrice("monthly")} a month for one case, renewing each month until you cancel).`,
                 "A plan belongs to the case it was first used on and cannot be moved to a different case. You can cancel Monthly at any time from the case page; it then stops at the end of the month you paid for. We stop a Monthly plan from renewing once USCIS has decided the case or you remove the case.",
+                `You can change a plan from Plans and billing in your settings. A ${PLANS.pass.name} becomes a ${PLANS.family.name} when you pay the difference between the two prices. A pass bought for a case that is on ${PLANS.monthly.name} replaces the ${PLANS.monthly.name} plan, which stops the day you pay. A pass cannot be changed to ${PLANS.monthly.name}.`,
                 "Payments are taken by Stripe on its own page. We never see or store your card number. A plan pays for emails about status changes that USCIS publishes; it does not speed up a case, and an email can arrive late or not at all if USCIS's systems or your mail provider fail, so check your case yourself before any deadline. Our [Refund Policy](/refunds) applies to every payment.",
               ]
             : [
@@ -697,6 +698,14 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
               body: [
                 "Cancel at any time from the case page. Cancelling stops future charges, and alerts keep running until the end of the month you already paid for.",
                 `We don't refund part of a month. If you were charged after USCIS had already decided your case, email ${email.support} and we refund that charge.`,
+              ],
+            },
+            {
+              id: "changing",
+              heading: "Changing a plan",
+              body: [
+                `Upgrading a ${PLANS.pass.name} to a ${PLANS.family.name} costs the difference between the two prices. That payment is refunded in full if you ask within ${REFUND_DAYS} days; the added cases then stop and your ${PLANS.pass.name} carries on as before.`,
+                `When you switch a case from ${PLANS.monthly.name} to a pass, the ${PLANS.monthly.name} plan stops the day you pay and the month already paid is not refunded. The pass itself is refunded in full if you ask within ${REFUND_DAYS} days.`,
               ],
             },
           ]

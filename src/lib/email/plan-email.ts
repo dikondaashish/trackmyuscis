@@ -19,6 +19,8 @@ export type PlanEmailInput = {
   renewsOn: string | null;
   /** Case emails are switched off in Settings, so the plan would send nothing. */
   emailsOff: boolean;
+  /** Family Pass: cases not yet used. Left out, it is worked out from onCase. */
+  casesLeft?: number;
 };
 
 /** Sent once when a plan is bought: what was bought, what it covers and where to manage it. */
@@ -48,7 +50,7 @@ export function planEmail(input: PlanEmailInput) {
     ["Covers", covers],
   ];
   if (family) {
-    const left = PLANS.family.cases - (input.onCase ? 1 : 0);
+    const left = input.casesLeft ?? PLANS.family.cases - (input.onCase ? 1 : 0);
     rows.push(["Cases", `${PLANS.family.cases} in total, ${left} still to use. Turn on alerts from any case page.`]);
   }
 

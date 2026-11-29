@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PASS_MONTHS, PLANS, REFUND_DAYS, isPlanId } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, REFUND_DAYS, isPlanId, type PlanId } from "@/lib/billing/plans";
 import { billingEnabled, stripe } from "@/lib/billing/stripe";
-import { assignFamilyCase, planForCase } from "@/lib/billing/entitlement";
+import { PLAN_COLUMNS, assignFamilyCase, covers, planForCase, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseFinished } from "@/lib/case-finished";
 import { siteUrl } from "@/lib/email/unsubscribe";
 import { COMPANY } from "@/lib/company";
@@ -12,11 +12,20 @@ import { maskReceipt } from "@/lib/email/case-status-email";
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
+type CaseRef = { id: string; receipt_number: string; current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean };
+
 /**
- * Turns on email alerts for one of the signed-in person's cases.
- * Body: { caseId, plan } starts Stripe Checkout and answers { url } to send the browser to;
- * { caseId, useFamilyCase: true } uses a Family Pass case already paid for and answers { ok }.
- * Nothing is granted here: the plan starts when Stripe's webhook confirms the payment.
+ * Starts a payment for email alerts, for the signed-in person. Answers { url } to send the
+ * browser to Stripe Checkout, or { ok } when nothing has to be paid.
+ *
+ *   { caseId, plan }                turn alerts on for a case; when the case has a Monthly plan
+ *                                   and plan is "pass" or "family", the pass replaces it
+ *   { caseId, useFamilyCase: true } use a Family Pass case already paid for
+ *   { plan: "family" }              a Family Pass with no case chosen yet
+ *   { plan: "family_upgrade" }      turn a Case Pass into a Family Pass for the difference
+ *
+ * Nothing is granted here: plans start, and a replaced Monthly plan stops, when Stripe's
+ * webhook confirms the payment.
  */
 export async function POST(request: Request) {
   if (!billingEnabled()) return fail("Paid plans aren't available yet.", 503);
@@ -27,59 +36,80 @@ export async function POST(request: Request) {
   if (!user) return fail("Please sign in again.", 401);
 
   const body = (await request.json().catch(() => null)) as { caseId?: unknown; plan?: unknown; useFamilyCase?: unknown } | null;
-  const caseId = typeof body?.caseId === "string" && /^[0-9a-f-]{36}$/i.test(body.caseId) ? body.caseId : null;
-  if (!caseId) return fail("We couldn't find that case.", 400);
-
-  // Row-level security only returns the person's own cases.
-  const { data: c } = await supabase
-    .from("cases")
-    .select("id, receipt_number, current_status, uscis_not_found, checks_stopped")
-    .eq("id", caseId)
-    .maybeSingle<{ id: string; receipt_number: string; current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean }>();
-  if (!c) return fail("We couldn't find that case.", 404);
+  const upgrade = body?.plan === FAMILY_UPGRADE.id;
+  const plan: PlanId | null = upgrade ? "family" : isPlanId(body?.plan) ? body.plan : null;
+  const useFamilyCase = body?.useFamilyCase === true;
+  const caseId = !upgrade && typeof body?.caseId === "string" && /^[0-9a-f-]{36}$/i.test(body.caseId) ? body.caseId : null;
+  // Only a Family Pass (or the upgrade to one) can be bought without choosing a case first.
+  if (!caseId && (useFamilyCase || plan !== "family")) return fail(plan || useFamilyCase ? "We couldn't find that case." : "Choose a plan first.", 400);
 
   const admin = createAdminClient()!;
-  if (await planForCase(admin, c.id)) return fail("Email alerts are already on for this case.", 409);
-  // Nothing left to alert about: don't take money (or a Family Pass case) for it.
-  if (caseFinished(c.current_status)) return fail("USCIS has already finished with this case, so there are no alerts to turn on.", 409);
-  if (c.uscis_not_found || c.checks_stopped) return fail("USCIS doesn't recognize this receipt number yet, so alerts can't be turned on.", 409);
+  let c: CaseRef | null = null;
+  let replacesMonthly = false;
+  if (caseId) {
+    // Row-level security only returns the person's own cases.
+    const { data } = await supabase
+      .from("cases")
+      .select("id, receipt_number, current_status, uscis_not_found, checks_stopped")
+      .eq("id", caseId)
+      .maybeSingle<CaseRef>();
+    if (!data) return fail("We couldn't find that case.", 404);
+    c = data;
 
-  if (body?.useFamilyCase === true) {
-    const used = await assignFamilyCase(admin, user.id, c);
-    return used ? NextResponse.json({ ok: true }) : fail("You have no Family Pass cases left.", 409);
+    const current = await planForCase(admin, c.id);
+    // A Monthly plan can be swapped for a pass. Anything else already covers the case.
+    replacesMonthly = current?.kind === "monthly" && (plan === "pass" || plan === "family") && !useFamilyCase;
+    if (current && !replacesMonthly) return fail("Email alerts are already on for this case.", 409);
+    // Nothing left to alert about: don't take money (or a Family Pass case) for it.
+    if (caseFinished(c.current_status)) return fail("USCIS has already finished with this case, so there are no alerts to turn on.", 409);
+    if (c.uscis_not_found || c.checks_stopped) return fail("USCIS doesn't recognize this receipt number yet, so alerts can't be turned on.", 409);
+
+    if (useFamilyCase) {
+      const used = await assignFamilyCase(admin, user.id, c);
+      return used ? NextResponse.json({ ok: true }) : fail("You have no Family Pass cases left.", 409);
+    }
   }
+  if (!plan) return fail("Choose a plan first.", 400);
 
-  if (!isPlanId(body?.plan)) return fail("Choose a plan first.", 400);
-  const plan = body.plan;
-
+  const { data: mine } = await admin.from("alert_plans").select(PLAN_COLUMNS).eq("user_id", user.id).order("created_at", { ascending: false }).returns<AlertPlanRow[]>();
+  // An upgrade builds on a Case Pass still running, and is bought once: a refund of it ends
+  // the added cases, which makes the pass upgradable again.
+  if (upgrade) {
+    const live = (mine ?? []).filter((p) => covers(p));
+    if (live.some((p) => p.source === "family")) return fail("You already have a Family Pass.", 409);
+    if (!live.some((p) => p.kind === "pass" && p.source === "single")) return fail("You need an active Case Pass to upgrade to a Family Pass.", 409);
+  }
   // Reuse the person's Stripe customer so their payments and the portal stay in one place.
-  const { data: earlier } = await admin
-    .from("alert_plans")
-    .select("stripe_customer_id")
-    .eq("user_id", user.id)
-    .not("stripe_customer_id", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle<{ stripe_customer_id: string }>();
+  const customer = (mine ?? []).find((p) => p.stripe_customer_id)?.stripe_customer_id ?? null;
 
-  const metadata = { user_id: user.id, case_id: c.id, plan };
-  const back = `${siteUrl()}/dashboard/cases/${c.id}`;
+  const metadata: Record<string, string> = { user_id: user.id, plan: upgrade ? FAMILY_UPGRADE.id : plan };
+  if (c) metadata.case_id = c.id;
+
+  const billing = `${siteUrl()}/dashboard/settings/subscription`;
+  const back = c ? `${siteUrl()}/dashboard/cases/${c.id}` : billing;
   const monthly = plan === "monthly";
   // What the person sees on Stripe's page: the plan, the case it is for and what it covers.
-  const receipt = maskReceipt(c.receipt_number);
-  const description = {
-    pass: `Email alerts for case ${receipt}: we email you each time USCIS changes its status, until USCIS decides the case (up to ${PASS_MONTHS} months). One payment, no renewal.`,
-    family: `Email alerts for ${PLANS.family.cases} cases, starting with ${receipt}: we email you each time USCIS changes a status, until USCIS decides each case (up to ${PASS_MONTHS} months). One payment, no renewal.`,
-    monthly: `Email alerts for case ${receipt}: we email you each time USCIS changes its status. Renews every month until you cancel, and stops by itself once USCIS decides the case.`,
-  }[plan];
+  const receipt = c ? maskReceipt(c.receipt_number) : null;
+  const until = `until USCIS decides each case (up to ${PASS_MONTHS} months). One payment, no renewal.`;
+  const description = upgrade
+    ? `Turns your Case Pass into a Family Pass: email alerts for ${FAMILY_UPGRADE.cases} more cases, ${until} You choose the cases from each case page.`
+    : {
+        pass: `Email alerts for case ${receipt}: we email you each time USCIS changes its status, until USCIS decides the case (up to ${PASS_MONTHS} months). One payment, no renewal.`,
+        family: receipt
+          ? `Email alerts for ${PLANS.family.cases} cases, starting with ${receipt}: we email you each time USCIS changes a status, ${until}`
+          : `Email alerts for ${PLANS.family.cases} cases: we email you each time USCIS changes a status, ${until} You choose the cases from each case page.`,
+        monthly: `Email alerts for case ${receipt}: we email you each time USCIS changes its status. Renews every month until you cancel, and stops by itself once USCIS decides the case.`,
+      }[plan];
+  const independent = `${COMPANY.product} is independent and not affiliated with USCIS.`;
   const terms = monthly
-    ? `Cancel any time from your case page. ${COMPANY.product} is independent and not affiliated with USCIS.`
-    : `Full refund if you ask within ${REFUND_DAYS} days. ${COMPANY.product} is independent and not affiliated with USCIS.`;
+    ? `Cancel any time from your case page. ${independent}`
+    : `${replacesMonthly ? "Your Monthly plan for this case stops when you pay; the month already paid is not refunded. " : ""}Full refund of this payment if you ask within ${REFUND_DAYS} days. ${independent}`;
+
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: monthly ? "subscription" : "payment",
     client_reference_id: user.id,
     metadata,
-    success_url: `${back}?alerts=on`,
+    success_url: c ? `${back}?alerts=on` : `${billing}?changed=1`,
     custom_text: { submit: { message: terms } },
     cancel_url: back,
     // Shows "Add promotion code" on Stripe's page. Codes are made in the Stripe dashboard.
@@ -89,14 +119,20 @@ export async function POST(request: Request) {
         quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: PLANS[plan].cents,
-          product_data: { name: `${COMPANY.product} ${PLANS[plan].name}`, description, images: [`${siteUrl()}/brand/logo-app.png`] },
+          unit_amount: upgrade ? FAMILY_UPGRADE.cents : PLANS[plan].cents,
+          product_data: {
+            name: `${COMPANY.product} ${PLANS[plan].name}${upgrade ? " upgrade" : ""}`,
+            description,
+            images: [`${siteUrl()}/brand/logo-app.png`],
+          },
           ...(monthly ? { recurring: { interval: "month" as const } } : {}),
         },
       },
     ],
-    ...(earlier?.stripe_customer_id ? { customer: earlier.stripe_customer_id } : { customer_email: user.email ?? undefined }),
-    ...(monthly ? { subscription_data: { metadata } } : { payment_intent_data: { metadata, ...(user.email ? { receipt_email: user.email } : {}) }, customer_creation: earlier?.stripe_customer_id ? undefined : "always" }),
+    ...(customer ? { customer } : { customer_email: user.email ?? undefined }),
+    ...(monthly
+      ? { subscription_data: { metadata } }
+      : { payment_intent_data: { metadata, ...(user.email ? { receipt_email: user.email } : {}) }, customer_creation: customer ? undefined : "always" }),
   };
 
   try {

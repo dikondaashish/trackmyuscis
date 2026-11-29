@@ -97,7 +97,7 @@ export function CaseAlerts({
         )}
         {state.plan !== "launch" && (
           <Link href="/dashboard/settings/subscription" className={`${appLink} mt-2`}>
-            Plans and receipts
+            Change plan or see receipts
           </Link>
         )}
         {error && <p role="alert" className="mt-2 text-small text-red">{error}</p>}
