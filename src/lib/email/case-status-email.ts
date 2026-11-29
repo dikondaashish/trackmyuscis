@@ -2,7 +2,7 @@ import { COMPANY } from "@/lib/company";
 import { siteUrl } from "@/lib/email/unsubscribe";
 
 /** Brand colors (see the trackmyuscis-brand skill); emails can't read CSS variables. */
-const C = {
+export const C = {
   midnight: "#10223D",
   blue: "#285AC7",
   teal: "#087F79",
@@ -12,7 +12,7 @@ const C = {
   border: "#DDE6F0",
 };
 
-const escape = (s: string) =>
+export const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 /** IOE0912345678 → IOE•••••5678, so a forwarded email doesn't expose the whole number. */

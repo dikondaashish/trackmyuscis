@@ -1,23 +1,18 @@
 import { Suspense } from "react";
-import { Check } from "lucide-react";
 import { getAccount } from "@/lib/account";
-import { MAX_CASES } from "@/lib/cases";
+import { createClient } from "@/lib/supabase/server";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { pageMetadata } from "@/lib/seo";
-import { appPanel, appSectionTitle } from "@/lib/ui";
 import { SettingsSkeleton } from "@/components/app/Skeletons";
+import { FreePanel, PlanPanels, describe, type CaseName } from "./PlanPanels";
 
 export const metadata = pageMetadata({
-  title: "Subscription",
-  description: "Your TrackMyUSCIS plan.",
+  title: "Plans and billing",
+  description: "Your TrackMyUSCIS plans, payment method and receipts.",
   path: "/dashboard/settings/subscription",
   noindex: true,
 });
-
-const FREE_INCLUDES = [
-  `Save up to ${MAX_CASES} receipt numbers`,
-  "Plain-English meaning of every case status",
-  "Processing times, forms and guides",
-];
 
 export default function SubscriptionPage() {
   return (
@@ -29,28 +24,17 @@ export default function SubscriptionPage() {
 
 async function Subscription() {
   const account = await getAccount("/dashboard/settings/subscription");
-  const premium = account.plan === "premium";
-  return (
-    <section aria-labelledby="plan-title" className={`${appPanel} stagger`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="plan-title" className={appSectionTitle}>
-          Your plan
-        </h2>
-        <span className="rounded-full bg-ice px-2 text-caption leading-5 font-medium text-blue">
-          {premium ? "Premium" : "Free"}
-        </span>
-      </div>
-      <p className="mt-0.5 text-small text-slate">
-        {premium ? "You're a Premium member." : "You're on the Free plan. There's nothing to pay and no card on file."}
-      </p>
-      <ul className="mt-4 flex flex-col gap-2 text-small text-midnight">
-        {FREE_INCLUDES.map((item) => (
-          <li key={item} className="flex items-start gap-2">
-            <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" />
-            {item}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+
+  // Before paid plans are on, there is nothing to list.
+  if (!billingEnabled()) return <FreePanel className="stagger" note="There's nothing to pay and no card on file." />;
+
+  // The person's own rows only (row-level security).
+  const supabase = await createClient();
+  const [{ data: plans }, { data: cases }] = await Promise.all([
+    supabase.from("alert_plans").select(PLAN_COLUMNS).order("created_at", { ascending: false }).returns<AlertPlanRow[]>(),
+    supabase.from("cases").select("id, label, form_type, filing_category").returns<CaseName[]>(),
+  ]);
+  const byId = new Map((cases ?? []).map((c) => [c.id, c]));
+  const rows = (plans ?? []).map((p) => describe(p, byId)).sort((a, b) => Number(b.live) - Number(a.live));
+  return <PlanPanels rows={rows} hasPayments={(plans ?? []).some((p) => p.stripe_customer_id)} premium={account.plan === "premium"} />;
 }

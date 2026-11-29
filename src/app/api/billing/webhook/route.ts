@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PASS_MONTHS, isPlanId } from "@/lib/billing/plans";
 import { periodEnd, stripe } from "@/lib/billing/stripe";
 import { purchaseRows } from "@/lib/billing/entitlement";
+import { caseTitle } from "@/lib/cases";
+import { planEmail } from "@/lib/email/plan-email";
+import { emailEnabled, sendEmail } from "@/lib/email/send";
 
 /**
  * Stripe tells us here when a payment succeeded, a monthly plan changed or ended, or a payment
@@ -34,7 +37,12 @@ export async function POST(request: Request) {
         const id = (v: string | { id: string } | null) => (typeof v === "string" ? v : (v?.id ?? null));
 
         // The case may have been removed while the person was paying; the plan then waits unused.
-        const { data: c } = await admin.from("cases").select("id, receipt_number").eq("id", case_id).eq("user_id", user_id).maybeSingle<{ id: string; receipt_number: string }>();
+        const { data: c } = await admin
+          .from("cases")
+          .select("id, receipt_number, label, form_type, filing_category")
+          .eq("id", case_id)
+          .eq("user_id", user_id)
+          .maybeSingle<{ id: string; receipt_number: string; label: string | null; form_type: string | null; filing_category: string | null }>();
         const { data: taken } = c ? await admin.from("alert_plans").select("id").eq("case_id", c.id).eq("status", "active").maybeSingle() : { data: null };
         const onCase = c && !taken;
 
@@ -59,8 +67,38 @@ export async function POST(request: Request) {
           expires_at: kind === "pass" ? expires.toISOString() : null,
         }));
         // A retry finds the rows already there and changes nothing.
-        const { error } = await admin.from("alert_plans").upsert(rows, { onConflict: "stripe_session_id,slot", ignoreDuplicates: true });
+        const { data: created, error } = await admin
+          .from("alert_plans")
+          .upsert(rows, { onConflict: "stripe_session_id,slot", ignoreDuplicates: true })
+          .select("id");
         if (error) throw error;
+
+        // Only the first delivery creates rows, so the confirmation goes out once.
+        if (created?.length && emailEnabled()) {
+          const paidCents = session.amount_total ?? 0;
+          after(async () => {
+            try {
+              const { data: profile } = await admin
+                .from("profiles")
+                .select("email, first_name, email_notifications")
+                .eq("user_id", user_id)
+                .maybeSingle<{ email: string | null; first_name: string | null; email_notifications: boolean }>();
+              if (!profile?.email) return;
+              const message = planEmail({
+                firstName: profile.first_name,
+                plan,
+                paidCents,
+                onCase: onCase ? { id: c.id, title: caseTitle(c), receiptNumber: c.receipt_number } : null,
+                coveredUntil: rows[0].expires_at,
+                renewsOn: rows[0].current_period_end,
+                emailsOff: !profile.email_notifications,
+              });
+              await sendEmail({ to: profile.email, ...message });
+            } catch {
+              console.error("Plan confirmation email failed");
+            }
+          });
+        }
         break;
       }
 

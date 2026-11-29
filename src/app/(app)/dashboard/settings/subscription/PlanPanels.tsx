@@ -1,0 +1,149 @@
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { MAX_CASES, caseTitle, shortDate } from "@/lib/cases";
+import { PLANS, REFUND_DAYS } from "@/lib/billing/plans";
+import { covers, type AlertPlanRow } from "@/lib/billing/entitlement";
+import { appLink, appPanel, appSectionTitle, focusRing } from "@/lib/ui";
+import { BillingPortalButton } from "./BillingPortalButton";
+
+const FREE_INCLUDES = [
+  `Save up to ${MAX_CASES} receipt numbers`,
+  "Plain-English meaning of every case status",
+  "Processing times, forms and guides",
+];
+
+export type CaseName = { id: string; label: string | null; form_type: string | null; filing_category: string | null };
+type Badge = { label: string; tone: string };
+
+const BADGES = {
+  active: { label: "Active", tone: "bg-teal/10 text-teal" },
+  unused: { label: "Not used yet", tone: "bg-ice text-blue" },
+  ended: { label: "Ended", tone: "bg-cloud text-slate" },
+} satisfies Record<string, Badge>;
+
+const on = (iso: string | null) => (iso ? shortDate.format(new Date(iso)) : null);
+
+/** One plan as a row: what it is, which case it is on, and how long it lasts. */
+export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
+  const live = covers(plan);
+  const name =
+    plan.kind === "monthly" ? PLANS.monthly.name : plan.kind === "launch" ? "Free alerts" : plan.source === "family" ? PLANS.family.name : PLANS.pass.name;
+  const c = plan.case_id ? cases.get(plan.case_id) : undefined;
+  const unused = live && !plan.case_id && !plan.receipt_number;
+
+  let detail: string;
+  if (!live) detail = on(plan.expires_at ?? plan.current_period_end) ? `Ended ${on(plan.expires_at ?? plan.current_period_end)}.` : "No longer active.";
+  else if (unused) detail = "Open a case and choose Turn on alerts to use it.";
+  else if (plan.kind === "monthly")
+    detail = plan.cancel_at_period_end
+      ? `Ends ${on(plan.current_period_end) ?? "at the end of the paid month"} and won't renew.`
+      : `Renews ${on(plan.current_period_end) ?? "every month"}.`;
+  else if (plan.kind === "launch") detail = `Free, because you saved this case before paid plans started${on(plan.expires_at) ? `. Covered until ${on(plan.expires_at)}` : ""}.`;
+  else detail = `Covered until USCIS decides the case${on(plan.expires_at) ? `, up to ${on(plan.expires_at)}` : ""}.`;
+
+  return {
+    id: plan.id,
+    name,
+    title: c ? caseTitle(c) : unused ? "No case chosen" : plan.receipt_number ? "Removed case" : name,
+    href: c ? `/dashboard/cases/${c.id}` : null,
+    receipt: plan.receipt_number,
+    detail,
+    badge: !live ? BADGES.ended : unused ? BADGES.unused : BADGES.active,
+    live,
+  };
+}
+
+/** Settings > Plans and billing: the person's plans, the way into Stripe's billing page, and what is free. */
+export function PlanPanels({ rows, hasPayments, premium }: { rows: ReturnType<typeof describe>[]; hasPayments: boolean; premium: boolean }) {
+  return (
+    <div className="stagger flex flex-col gap-4">
+      <section aria-labelledby="alerts-title" className={appPanel}>
+        <h2 id="alerts-title" className={appSectionTitle}>
+          Email alerts
+        </h2>
+        <p className="mt-0.5 text-small text-slate">One plan covers the status emails for one case.</p>
+
+        {rows.length ? (
+          <ul className="mt-4 divide-y divide-border border-y border-border">
+            {rows.map((row) => (
+              <li key={row.id} className="flex items-start justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-small font-semibold text-midnight">
+                    {row.href ? (
+                      <Link href={row.href} className={`rounded underline-offset-2 hover:underline ${focusRing}`}>
+                        {row.title}
+                      </Link>
+                    ) : (
+                      row.title
+                    )}
+                    <span className="font-normal text-slate"> · {row.name}</span>
+                  </p>
+                  {row.receipt && <p className="text-caption text-slate tabular-nums">{row.receipt}</p>}
+                  <p className="mt-0.5 text-small text-slate">{row.detail}</p>
+                </div>
+                <span className={`shrink-0 rounded-full px-2 text-caption leading-5 font-medium whitespace-nowrap ${row.badge.tone}`}>{row.badge.label}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 rounded-lg bg-cloud p-3 text-small text-slate">
+            You have no plans yet. Tracking your cases is free; email alerts are turned on from a case page.
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link href="/dashboard" className={appLink}>
+            Go to your cases
+          </Link>
+          <Link href="/pricing" className={appLink}>
+            See plans and prices
+          </Link>
+        </div>
+      </section>
+
+      {hasPayments && (
+        <section aria-labelledby="billing-title" className={appPanel}>
+          <h2 id="billing-title" className={appSectionTitle}>
+            Billing
+          </h2>
+          <p className="mt-0.5 text-small text-slate">
+            Payments are handled by Stripe on its own secure page. We never see or store your card number.
+          </p>
+          <div className="mt-4">
+            <BillingPortalButton />
+          </div>
+          <p className="mt-3 text-small text-slate">
+            A pass is refunded in full if you ask within {REFUND_DAYS} days.{" "}
+            <Link href="/refunds" className={`rounded text-blue underline-offset-2 hover:underline ${focusRing}`}>
+              Refund policy
+            </Link>
+          </p>
+        </section>
+      )}
+
+      <FreePanel premium={premium} note="Tracking stays free, with or without a plan." />
+    </div>
+  );
+}
+
+export function FreePanel({ note, premium = false, className = "" }: { note: string; premium?: boolean; className?: string }) {
+  return (
+    <section aria-labelledby="plan-title" className={`${appPanel} ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="plan-title" className={appSectionTitle}>
+          {premium ? "Your plan" : "Always free"}
+        </h2>
+        <span className="rounded-full bg-ice px-2 text-caption leading-5 font-medium text-blue">{premium ? "Premium" : "Free"}</span>
+      </div>
+      <p className="mt-0.5 text-small text-slate">{premium ? "You're a Premium member." : note}</p>
+      <ul className="mt-4 flex flex-col gap-2 text-small text-midnight">
+        {FREE_INCLUDES.map((item) => (
+          <li key={item} className="flex items-start gap-2">
+            <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" />
+            {item}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

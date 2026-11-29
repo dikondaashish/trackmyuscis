@@ -90,6 +90,11 @@ export function CaseAlerts({
             {state.endsOn ? "Manage plan" : "Cancel or manage plan"}
           </button>
         )}
+        {state.plan !== "launch" && (
+          <Link href="/dashboard/settings/subscription" className={`${appLink} mt-2`}>
+            Plans and receipts
+          </Link>
+        )}
         {error && <p role="alert" className="mt-2 text-small text-red">{error}</p>}
       </section>
     );
