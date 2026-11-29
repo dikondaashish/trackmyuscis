@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       },
     ],
     ...(earlier?.stripe_customer_id ? { customer: earlier.stripe_customer_id } : { customer_email: user.email ?? undefined }),
-    ...(monthly ? { subscription_data: { metadata } } : { payment_intent_data: { metadata }, customer_creation: earlier?.stripe_customer_id ? undefined : "always" }),
+    ...(monthly ? { subscription_data: { metadata } } : { payment_intent_data: { metadata, ...(user.email ? { receipt_email: user.email } : {}) }, customer_creation: earlier?.stripe_customer_id ? undefined : "always" }),
   };
 
   try {

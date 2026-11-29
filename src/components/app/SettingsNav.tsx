@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/dashboard/settings", label: "Community profile", icon: UsersRound },
   { href: "/dashboard/settings/personal", label: "Personal profile", icon: UserRound },
   { href: "/dashboard/settings/preferences", label: "Preferences", icon: SlidersHorizontal },
-  { href: "/dashboard/settings/subscription", label: "Subscription", icon: CreditCard },
+  { href: "/dashboard/settings/subscription", label: "Plans and billing", icon: CreditCard },
   { href: "/dashboard/settings/account", label: "Account", icon: Settings },
 ];
 
