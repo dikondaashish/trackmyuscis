@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PLANS, isPlanId } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, REFUND_DAYS, isPlanId } from "@/lib/billing/plans";
 import { billingEnabled, stripe } from "@/lib/billing/stripe";
 import { assignFamilyCase, planForCase } from "@/lib/billing/entitlement";
 import { siteUrl } from "@/lib/email/unsubscribe";
 import { COMPANY } from "@/lib/company";
+import { maskReceipt } from "@/lib/email/case-status-email";
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
@@ -56,11 +57,22 @@ export async function POST(request: Request) {
   const metadata = { user_id: user.id, case_id: c.id, plan };
   const back = `${siteUrl()}/dashboard/cases/${c.id}`;
   const monthly = plan === "monthly";
+  // What the person sees on Stripe's page: the plan, the case it is for and what it covers.
+  const receipt = maskReceipt(c.receipt_number);
+  const description = {
+    pass: `Email alerts for case ${receipt}: we email you each time USCIS changes its status, until USCIS decides the case (up to ${PASS_MONTHS} months). One payment, no renewal.`,
+    family: `Email alerts for ${PLANS.family.cases} cases, starting with ${receipt}: we email you each time USCIS changes a status, until USCIS decides each case (up to ${PASS_MONTHS} months). One payment, no renewal.`,
+    monthly: `Email alerts for case ${receipt}: we email you each time USCIS changes its status. Renews every month until you cancel, and stops by itself once USCIS decides the case.`,
+  }[plan];
+  const terms = monthly
+    ? `Cancel any time from your case page. ${COMPANY.product} is independent and not affiliated with USCIS.`
+    : `Full refund if you ask within ${REFUND_DAYS} days. ${COMPANY.product} is independent and not affiliated with USCIS.`;
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: monthly ? "subscription" : "payment",
     client_reference_id: user.id,
     metadata,
     success_url: `${back}?alerts=on`,
+    custom_text: { submit: { message: terms } },
     cancel_url: back,
     line_items: [
       {
@@ -68,7 +80,7 @@ export async function POST(request: Request) {
         price_data: {
           currency: "usd",
           unit_amount: PLANS[plan].cents,
-          product_data: { name: `${COMPANY.product} ${PLANS[plan].name}: email alerts` },
+          product_data: { name: `${COMPANY.product} ${PLANS[plan].name}`, description, images: [`${siteUrl()}/brand/logo-app.png`] },
           ...(monthly ? { recurring: { interval: "month" as const } } : {}),
         },
       },
