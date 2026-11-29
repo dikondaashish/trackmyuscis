@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/Spinner";
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 const on = (iso: string | null) => (iso ? day.format(new Date(iso)) : null);
 
-const CHOICES: { id: Extract<PlanId, "monthly" | "pass">; label: string; detail: string }[] = [
+export const CHOICES: { id: Extract<PlanId, "monthly" | "pass">; label: string; detail: string }[] = [
   { id: "pass", label: PLANS.pass.name, detail: `${planPrice("pass")} once, until USCIS decides this case` },
   { id: "monthly", label: PLANS.monthly.name, detail: `${planPrice("monthly")} a month, cancel any time` },
 ];
