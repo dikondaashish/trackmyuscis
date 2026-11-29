@@ -25,7 +25,3 @@ export function periodEnd(sub: Stripe.Subscription): string | null {
   const end = sub.items?.data?.[0]?.current_period_end;
   return end ? new Date(end * 1000).toISOString() : null;
 }
-
-/** Statuses after which a monthly plan has nothing left to watch. */
-const DECIDED = /\b(approved|denied|withdrawn|revoked|terminated)\b/i;
-export const isFinalDecision = (status: string) => DECIDED.test(status);

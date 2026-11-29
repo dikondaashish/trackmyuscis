@@ -32,4 +32,6 @@ export const planPrice = (id: PlanId) => `$${(PLANS[id].cents / 100).toFixed(2)}
 export type CaseAlertState =
   | { kind: "on"; plan: "monthly"; renewsOn: string | null; endsOn: string | null }
   | { kind: "on"; plan: "pass" | "launch"; coveredUntil: string | null }
-  | { kind: "off"; familyCasesLeft: number };
+  | { kind: "off"; familyCasesLeft: number }
+  /** No plan, and none is sold: USCIS has finished with the case, or doesn't recognize the receipt number. */
+  | { kind: "closed"; why: "finished" | "not_found" };

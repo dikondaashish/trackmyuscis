@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PASS_MONTHS, PLANS, REFUND_DAYS, isPlanId } from "@/lib/billing/plans";
 import { billingEnabled, stripe } from "@/lib/billing/stripe";
 import { assignFamilyCase, planForCase } from "@/lib/billing/entitlement";
+import { caseFinished } from "@/lib/case-finished";
 import { siteUrl } from "@/lib/email/unsubscribe";
 import { COMPANY } from "@/lib/company";
 import { maskReceipt } from "@/lib/email/case-status-email";
@@ -30,11 +31,18 @@ export async function POST(request: Request) {
   if (!caseId) return fail("We couldn't find that case.", 400);
 
   // Row-level security only returns the person's own cases.
-  const { data: c } = await supabase.from("cases").select("id, receipt_number").eq("id", caseId).maybeSingle<{ id: string; receipt_number: string }>();
+  const { data: c } = await supabase
+    .from("cases")
+    .select("id, receipt_number, current_status, uscis_not_found, checks_stopped")
+    .eq("id", caseId)
+    .maybeSingle<{ id: string; receipt_number: string; current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean }>();
   if (!c) return fail("We couldn't find that case.", 404);
 
   const admin = createAdminClient()!;
   if (await planForCase(admin, c.id)) return fail("Email alerts are already on for this case.", 409);
+  // Nothing left to alert about: don't take money (or a Family Pass case) for it.
+  if (caseFinished(c.current_status)) return fail("USCIS has already finished with this case, so there are no alerts to turn on.", 409);
+  if (c.uscis_not_found || c.checks_stopped) return fail("USCIS doesn't recognize this receipt number yet, so alerts can't be turned on.", 409);
 
   if (body?.useFamilyCase === true) {
     const used = await assignFamilyCase(admin, user.id, c);

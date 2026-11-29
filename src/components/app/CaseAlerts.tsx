@@ -25,6 +25,7 @@ export function CaseAlerts({
   state,
   emailsOff,
   justPaid,
+  finished,
 }: {
   caseId: string;
   state: CaseAlertState;
@@ -32,6 +33,8 @@ export function CaseAlerts({
   emailsOff: boolean;
   /** Back from Stripe: the payment went through but the plan may take a moment to show. */
   justPaid: boolean;
+  /** USCIS has finished with the case (decided, or the card is made or mailed). */
+  finished: boolean;
 }) {
   const router = useRouter();
   const [plan, setPlan] = useState<PlanId>("pass");
@@ -67,7 +70,9 @@ export function CaseAlerts({
           : `Monthly plan${state.renewsOn ? `, renews ${on(state.renewsOn)}` : ""}.`
         : state.plan === "launch"
           ? `Free for this case, because you saved it before paid plans started${state.coveredUntil ? `. Covered until ${on(state.coveredUntil)}` : ""}.`
-          : `${PLANS.pass.name}: covered until USCIS decides this case${state.coveredUntil ? `, up to ${on(state.coveredUntil)}` : ""}.`;
+          : finished
+            ? `${PLANS.pass.name}. USCIS has finished with this case; you still get any last updates, such as a card being mailed${state.coveredUntil ? `, until ${on(state.coveredUntil)}` : ""}.`
+            : `${PLANS.pass.name}: covered until USCIS decides this case${state.coveredUntil ? `, up to ${on(state.coveredUntil)}` : ""}.`;
     return (
       <section aria-labelledby="alerts-title" className={appPanel}>
         {title}
@@ -96,6 +101,21 @@ export function CaseAlerts({
           </Link>
         )}
         {error && <p role="alert" className="mt-2 text-small text-red">{error}</p>}
+      </section>
+    );
+  }
+
+  // Nothing is sold for a case with nothing left to watch.
+  if (state.kind === "closed") {
+    return (
+      <section aria-labelledby="alerts-title" className={appPanel}>
+        {title}
+        <p className="mt-2 text-small font-semibold text-midnight">{state.why === "finished" ? "Not needed for this case" : "Not available yet"}</p>
+        <p className="mt-1 text-small text-slate">
+          {state.why === "finished"
+            ? "USCIS has already finished with this case, so there is nothing left to pay for. Any last update, such as a card being mailed, still shows on this page."
+            : "USCIS doesn't recognize this receipt number yet, so there is nothing to watch. Check the number, or try again once USCIS has it."}
+        </p>
       </section>
     );
   }

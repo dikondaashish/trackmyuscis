@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PLANS, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
-import { isFinalDecision, stripe } from "@/lib/billing/stripe";
+import { stripe } from "@/lib/billing/stripe";
+import { caseFinished } from "@/lib/case-finished";
 
 export type AlertPlanRow = {
   id: string;
@@ -70,13 +71,13 @@ export async function assignFamilyCase(admin: SupabaseClient, userId: string, c:
 
 /**
  * Stops monthly plans that have nothing left to watch, at the end of the month already paid for:
- * the case was removed, or USCIS decided it. Never throws; a failure is retried on the next call.
+ * the case was removed, or USCIS has finished with it (see case-finished.ts). Never throws; a failure is retried on the next call.
  */
 export async function stopFinishedMonthly(admin: SupabaseClient, where: { userId: string } | { caseId: string; status: string }) {
   try {
     let query = admin.from("alert_plans").select(PLAN_COLUMNS).eq("kind", "monthly").eq("status", "active").eq("cancel_at_period_end", false);
     if ("userId" in where) query = query.eq("user_id", where.userId).is("case_id", null);
-    else if (isFinalDecision(where.status)) query = query.eq("case_id", where.caseId);
+    else if (caseFinished(where.status)) query = query.eq("case_id", where.caseId);
     else return;
     const { data } = await query.returns<AlertPlanRow[]>();
     for (const plan of data ?? []) {
