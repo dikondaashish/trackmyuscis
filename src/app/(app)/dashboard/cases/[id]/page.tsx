@@ -19,6 +19,8 @@ import { asksFilingCategory, suggestCategory } from "@/lib/filing-category";
 import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
 import { billingEnabled } from "@/lib/billing/stripe";
+import { caseFinished } from "@/lib/case-finished";
+import type { CaseAlertState } from "@/lib/billing/plans";
 import { PLAN_COLUMNS, alertState, type AlertPlanRow } from "@/lib/billing/entitlement";
 
 export const metadata = pageMetadata({
@@ -66,7 +68,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     const { data: plans } = await supabase.from("alert_plans").select(PLAN_COLUMNS).returns<AlertPlanRow[]>();
     alerts = {
       caseId: c.id,
-      state: alertState(plans ?? [], c.id),
+      state: sellable(alertState(plans ?? [], c.id), c),
+      finished: caseFinished(c.current_status),
       emailsOff: !account.preferences.emailNotifications,
       justPaid: (await searchParams).alerts === "on",
     };
@@ -296,4 +299,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       </div>
     </>
   );
+}
+
+/** A case with nothing left to watch gets no plan offer; a plan it already has keeps showing. */
+function sellable(state: CaseAlertState, c: { current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean }): CaseAlertState {
+  if (state.kind !== "off") return state;
+  if (caseFinished(c.current_status)) return { kind: "closed", why: "finished" };
+  if (c.uscis_not_found || c.checks_stopped) return { kind: "closed", why: "not_found" };
+  return state;
 }
