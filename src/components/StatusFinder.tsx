@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Search, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { statusId, TONE_LABEL, type Tone } from "@/lib/statuses";
-import { appCard, appField, cardLink, field, fieldLabel, focusRing } from "@/lib/ui";
+import { appCard, appField, cardArrow, cardLift, field, fieldLabel, focusRing } from "@/lib/ui";
 
 /**
  * Every status stays in the page (for search engines and screen readers); typing only
@@ -23,13 +23,17 @@ export function StatusFinder({
   const inputId = useId();
   const countId = useId();
   const [query, setQuery] = useState("");
+  const [tone, setTone] = useState<Tone | "all">("all");
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (s: { name: string; meaning: string }) => {
     const text = `${s.name} ${s.meaning}`.toLowerCase();
     return words.every((w) => text.includes(w));
   };
-  const shown = statuses.filter(matches).length;
+  const visible = (s: { name: string; meaning: string; tone: Tone }) => matches(s) && (compact || tone === "all" || s.tone === tone);
+  const shown = statuses.filter(visible).length;
+  const tones = (Object.keys(TONE_LABEL) as Tone[]).filter((t) => statuses.some((s) => s.tone === t));
+  
 
   return (
     <>
@@ -65,13 +69,36 @@ export function StatusFinder({
           )}
         </div>
         <p id={countId} aria-live="polite" className={compact ? "mt-1.5 text-caption text-slate" : "mt-2 text-small text-slate"}>
-          {words.length === 0
+          {words.length === 0 && tone === "all"
             ? "Type a few words from the status shown on your USCIS account."
             : shown === 0
               ? "No status matches. Try fewer words: the wording on your account can differ slightly."
               : `Showing ${shown} of ${statuses.length} statuses.`}
         </p>
       </div>
+
+      {!compact && (
+        <div role="group" aria-label="Show statuses by type" className="no-print mt-5 flex flex-wrap gap-2">
+          {(["all", ...tones] as const).map((t) => {
+            const on = tone === t;
+            const count = t === "all" ? statuses.length : statuses.filter((s) => s.tone === t).length;
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setTone(t)}
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-small font-semibold transition-[background-color,border-color,color,scale] duration-200 active:scale-[0.98] motion-reduce:active:scale-100 ${focusRing} ${
+                  on ? "border-midnight bg-midnight text-white" : "border-border bg-white text-midnight hover:border-blue"
+                }`}
+              >
+                {t === "all" ? "All" : TONE_LABEL[t]}
+                <span className={`tabular-nums ${on ? "text-ice/80" : "text-slate"}`}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {compact ? (
         <dl className={`mt-4 ${appCard} divide-y divide-border overflow-hidden ${shown === 0 ? "hidden" : ""}`}>
@@ -102,12 +129,17 @@ export function StatusFinder({
         /* The public page: one card per status, in the order a case usually shows them. */
         <ol className={`mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3 ${shown === 0 ? "hidden" : ""}`}>
           {statuses.map((s, i) => (
-            <li key={s.name} id={statusId(s.name)} hidden={!matches(s)} className="scroll-mt-28">
-              <Link href={s.href ?? `#${statusId(s.name)}`} className={`group flex h-full flex-col p-5 sm:p-6 ${cardLink}`}>
+            <li key={s.name} id={statusId(s.name)} hidden={!visible(s)} className="scroll-mt-28">
+              <Link href={s.href ?? `#${statusId(s.name)}`} className={`flex h-full flex-col p-5 sm:p-6 ${cardLift}`}>
                 <span className="flex items-center justify-between gap-3">
-                  <StatusBadge tone={s.tone}>{TONE_LABEL[s.tone]}</StatusBadge>
-                  <span aria-hidden className="text-small text-slate tabular-nums">
-                    {String(i + 1).padStart(2, "0")}
+                  <span className="flex items-center gap-2.5">
+                    <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-ice text-small font-semibold text-blue tabular-nums">
+                      {i + 1}
+                    </span>
+                    <StatusBadge tone={s.tone}>{TONE_LABEL[s.tone]}</StatusBadge>
+                  </span>
+                  <span aria-hidden className={cardArrow}>
+                    <ArrowRight className="size-4 transition-[translate] duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                   </span>
                 </span>
                 <span className="mt-4 block text-title text-midnight transition-colors duration-200 group-hover:text-blue">{s.name}</span>
