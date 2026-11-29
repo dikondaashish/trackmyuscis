@@ -42,6 +42,8 @@ export type Account = {
   planLabel: string;
   /** True while a paid email-alert plan is active. */
   paid: boolean;
+  /** Paid plans are on and this person holds none: the sidebar offers email alerts. */
+  canUpgrade: boolean;
 };
 
 /**
@@ -119,6 +121,7 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
     plan: premiumMember ? "premium" : "free",
     planLabel: premiumMember ? "Premium member" : paidNames.includes(PLANS.family.name) ? PLANS.family.name : paidNames.length === 1 ? paidNames[0] : paidNames.length ? "Paid alerts" : "Free plan",
     paid: paidNames.length > 0,
+    canUpgrade: billingEnabled() && !premiumMember && paidNames.length === 0,
   };
 });
 
