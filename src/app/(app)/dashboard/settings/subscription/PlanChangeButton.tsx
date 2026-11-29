@@ -8,11 +8,14 @@ import { Spinner } from "@/components/ui/Spinner";
 export function PlanChangeButton({
   body,
   primary = false,
+  full = false,
   children,
 }: {
   body: Record<string, string>;
   /** The one change we suggest first gets the blue button. */
   primary?: boolean;
+  /** Fills its card instead of sitting at the right of a row. */
+  full?: boolean;
   children: React.ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
@@ -33,8 +36,8 @@ export function PlanChangeButton({
   }
 
   return (
-    <div className="sm:text-right">
-      <button type="button" disabled={busy} onClick={start} className={`${primary ? appBtnPrimary : appBtnSecondary} w-full sm:w-auto`}>
+    <div className={full ? "" : "sm:text-right"}>
+      <button type="button" disabled={busy} onClick={start} className={`${primary ? appBtnPrimary : appBtnSecondary} w-full ${full ? "" : "sm:w-auto"}`}>
         {busy && <Spinner />}
         {busy ? "Opening payment…" : children}
       </button>

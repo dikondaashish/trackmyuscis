@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellOff, BellRing, Check, CircleArrowUp, CreditCard, Repeat, Ticket, Users, type LucideIcon } from "lucide-react";
+import { BellOff, BellRing, Check, CircleArrowUp, CreditCard, Repeat, Ticket, type LucideIcon } from "lucide-react";
 import { MAX_CASES, caseTitle, shortDate } from "@/lib/cases";
 import { FAMILY_UPGRADE, PLANS, REFUND_DAYS, planPrice, upgradePrice } from "@/lib/billing/plans";
 import { covers, type AlertPlanRow } from "@/lib/billing/entitlement";
@@ -7,7 +7,7 @@ import { appBtnSecondary, appLink, appPanel, appSectionTitle, appTitle, focusRin
 import { BillingPortalButton } from "./BillingPortalButton";
 import { ChangedNotice } from "./ChangedNotice";
 import { PlanChangeButton } from "./PlanChangeButton";
-import { CasePlanButton } from "./CasePlanButton";
+import { PlanCards } from "./PlanCards";
 
 /** The plan changes this person can make today. */
 export type PlanChanges = {
@@ -130,6 +130,26 @@ export function PlanPanels({
     else if (nextRenewal) stats.push(["Next renewal", on(nextRenewal)!]);
   }
 
+  const plans = (
+    <section aria-labelledby="plans-title" className={appPanel}>
+      <h2 id="plans-title" className={appSectionTitle}>
+        {livePaid.length ? "Add alerts to another case" : "Get email alerts"}
+      </h2>
+      <p className="mt-0.5 text-small text-slate">
+        {livePaid.length
+          ? "One plan covers one case. You pay on Stripe's secure page."
+          : "We check USCIS for you and email you when a case's status changes. You pay on Stripe's secure page."}
+      </p>
+      <PlanCards cases={changes.open} recommend={livePaid.length ? null : changes.open.length ? "pass" : "family"} family={!changes.upgrade} />
+      <p className="mt-3 text-caption text-slate">
+        {PLANS.family.name} cases are used one at a time, from each case page.{" "}
+        <Link href="/pricing" className={`rounded text-blue underline-offset-2 hover:underline ${focusRing}`}>
+          Compare plans
+        </Link>
+      </p>
+    </section>
+  );
+
   return (
     <div className="stagger flex flex-col gap-4">
       {justChanged && <ChangedNotice />}
@@ -151,6 +171,17 @@ export function PlanPanels({
               ? `Tracking is free, and email alerts are free on ${plural(alertCases, "case")} you saved before paid plans started.`
               : "Tracking is free. Email alerts are paid, and one plan covers the status emails for one case."}
         </p>
+
+        {!livePaid.length && !premium && (
+          <ul className="mt-4 grid gap-2 border-t border-border pt-4 text-small text-midnight sm:grid-cols-3">
+            {FREE_INCLUDES.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
 
         {stats.length > 0 && (
           <dl className={`mt-4 grid grid-cols-2 gap-2 ${stats.length > 2 ? "sm:grid-cols-3" : ""}`}>
@@ -187,13 +218,14 @@ export function PlanPanels({
         )}
       </section>
 
-      <section aria-labelledby="cases-title" className={appPanel}>
-        <h2 id="cases-title" className={appSectionTitle}>
-          Alerts by case
-        </h2>
-        <p className="mt-0.5 text-small text-slate">One plan covers the status emails for one case.</p>
+      {!livePaid.length && plans}
 
-        {listed.length || unused.length ? (
+      {(listed.length > 0 || unused.length > 0) && (
+        <section aria-labelledby="cases-title" className={appPanel}>
+          <h2 id="cases-title" className={appSectionTitle}>
+            Alerts by case
+          </h2>
+          <p className="mt-0.5 text-small text-slate">One plan covers the status emails for one case.</p>
           <ul className={list}>
             {listed.map((r) => (
               <li key={r.id} className={row}>
@@ -234,119 +266,63 @@ export function PlanPanels({
               </li>
             )}
           </ul>
-        ) : (
-          <div className="mt-4 flex items-start gap-3 rounded-lg bg-cloud p-3">
-            <Tile icon={BellOff} muted />
-            <p className="text-small text-slate">
-              <span className="block font-semibold text-midnight">No email alerts yet</span>
-              Choose a plan below to get an email each time USCIS changes a case&apos;s status.
-            </p>
+          <div className="mt-3">
+            <Link href="/dashboard" className={appLink}>
+              Go to your cases
+            </Link>
           </div>
-        )}
+        </section>
+      )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Link href="/dashboard" className={appLink}>
-            Go to your cases
-          </Link>
-          <Link href="/pricing" className={appLink}>
-            See plans and prices
-          </Link>
-        </div>
-      </section>
-
-      <section aria-labelledby="change-title" className={appPanel}>
-        <h2 id="change-title" className={appSectionTitle}>
-          Change or add a plan
-        </h2>
-        <p className="mt-0.5 text-small text-slate">You pay on Stripe&apos;s secure page. The change shows here once the payment goes through.</p>
-        <ul className={list}>
-          {changes.upgrade && (
-            <li className={row}>
-              <Tile icon={CircleArrowUp} />
-              <div className="min-w-0">
-                <p className="text-small font-semibold text-midnight">Upgrade to {PLANS.family.name}</p>
-                <p className="mt-0.5 text-small text-slate">
-                  Add {FAMILY_UPGRADE.cases} more cases for {upgradePrice}: the {PLANS.family.name} price ({planPrice("family")}) minus the{" "}
-                  {PLANS.pass.name} price ({planPrice("pass")}). Your current case stays covered.
-                </p>
-              </div>
-              <div className={rowAside}>
-                <PlanChangeButton primary body={{ plan: FAMILY_UPGRADE.id }}>
-                  Upgrade · {upgradePrice}
-                </PlanChangeButton>
-              </div>
-            </li>
-          )}
-          {changes.monthly.map((m) => (
-            <li key={m.caseId} className={row}>
-              <Tile icon={Repeat} />
-              <div className="min-w-0">
-                <p className="text-small font-semibold text-midnight">
-                  Switch {m.title} to a {PLANS.pass.name}
-                </p>
-                <p className="mt-0.5 text-small text-slate">
-                  {planPrice("pass")} once instead of {planPrice("monthly")} a month. The {PLANS.monthly.name} plan stops the day you pay, and the
-                  month already paid is not refunded.
-                </p>
-              </div>
-              <div className={rowAside}>
-                <PlanChangeButton body={{ caseId: m.caseId, plan: "pass" }}>Switch · {planPrice("pass")}</PlanChangeButton>
-              </div>
-            </li>
-          ))}
-          {([
-            ["pass", Ticket, `${planPrice("pass")} once. Covers one case until USCIS decides it.`],
-            ["monthly", Repeat, `${planPrice("monthly")} a month for one case. Cancel any time.`],
-          ] as const).map(([plan, icon, detail]) => {
-            const one = changes.open.length === 1 ? changes.open[0].title : null;
-            return (
-              <li key={plan} className={row}>
-                <Tile icon={icon} />
+      {(changes.upgrade || changes.monthly.length > 0) && (
+        <section aria-labelledby="change-title" className={appPanel}>
+          <h2 id="change-title" className={appSectionTitle}>
+            Change your plan
+          </h2>
+          <p className="mt-0.5 text-small text-slate">You pay on Stripe&apos;s secure page. The change shows here once the payment goes through.</p>
+          <ul className={list}>
+            {changes.upgrade && (
+              <li className={row}>
+                <Tile icon={CircleArrowUp} />
                 <div className="min-w-0">
-                  <p className="text-small font-semibold text-midnight">{PLANS[plan].name}</p>
+                  <p className="text-small font-semibold text-midnight">Upgrade to {PLANS.family.name}</p>
                   <p className="mt-0.5 text-small text-slate">
-                    {detail}
-                    {one ? ` For ${one}.` : !changes.open.length ? " Add a case first, or pick one that has no alerts yet." : ""}
+                    Add {FAMILY_UPGRADE.cases} more cases for {upgradePrice}: the {PLANS.family.name} price ({planPrice("family")}) minus the{" "}
+                    {PLANS.pass.name} price ({planPrice("pass")}). Your current case stays covered.
                   </p>
                 </div>
                 <div className={rowAside}>
-                  {changes.open.length ? (
-                    <CasePlanButton plan={plan} cases={changes.open} primary={plan === "pass" && !livePaid.length}>
-                      Buy · {planPrice(plan)}
-                    </CasePlanButton>
-                  ) : (
-                    <Link href="/dashboard" className={`${appBtnSecondary} w-full sm:w-auto`}>
-                      Go to your cases
-                    </Link>
-                  )}
+                  <PlanChangeButton primary body={{ plan: FAMILY_UPGRADE.id }}>
+                    Upgrade · {upgradePrice}
+                  </PlanChangeButton>
                 </div>
               </li>
-            );
-          })}
-          {!changes.upgrade && (
-            <li className={row}>
-              <Tile icon={Users} />
-              <div className="min-w-0">
-                <p className="text-small font-semibold text-midnight">
-                  {unused.length || names.includes(PLANS.family.name) ? `Another ${PLANS.family.name}` : PLANS.family.name}
-                </p>
-                <p className="mt-0.5 text-small text-slate">
-                  {PLANS.family.cases} cases for {planPrice("family")}, one payment. You choose the cases from each case page.
-                </p>
-              </div>
-              <div className={rowAside}>
-                <PlanChangeButton primary={!livePaid.length && !changes.open.length} body={{ plan: "family" }}>
-                  Buy · {planPrice("family")}
-                </PlanChangeButton>
-              </div>
-            </li>
-          )}
-        </ul>
-        <p className="mt-3 text-caption text-slate">
-          One {PLANS.pass.name} or {PLANS.monthly.name} plan covers one case. A {PLANS.pass.name} can&apos;t be changed to {PLANS.monthly.name}, because it already covers
-          the case with nothing more to pay.
-        </p>
-      </section>
+            )}
+            {changes.monthly.map((m) => (
+              <li key={m.caseId} className={row}>
+                <Tile icon={Repeat} />
+                <div className="min-w-0">
+                  <p className="text-small font-semibold text-midnight">
+                    Switch {m.title} to a {PLANS.pass.name}
+                  </p>
+                  <p className="mt-0.5 text-small text-slate">
+                    {planPrice("pass")} once instead of {planPrice("monthly")} a month. The {PLANS.monthly.name} plan stops the day you pay, and the
+                    month already paid is not refunded.
+                  </p>
+                </div>
+                <div className={rowAside}>
+                  <PlanChangeButton body={{ caseId: m.caseId, plan: "pass" }}>Switch · {planPrice("pass")}</PlanChangeButton>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-caption text-slate">
+            A {PLANS.pass.name} can&apos;t be changed to {PLANS.monthly.name}, because it already covers the case with nothing more to pay.
+          </p>
+        </section>
+      )}
+
+      {livePaid.length > 0 && plans}
 
       {hasPayments && (
         <section aria-labelledby="billing-title" className={appPanel}>
@@ -372,7 +348,7 @@ export function PlanPanels({
         </section>
       )}
 
-      <FreePanel premium={premium} title="Included for free" note="Tracking stays free, with or without a plan." />
+      {(livePaid.length > 0 || premium) && <FreePanel premium={premium} title="Included for free" note="Tracking stays free, with or without a plan." />}
     </div>
   );
 }
