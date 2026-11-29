@@ -102,23 +102,30 @@ const MIN_WAITING = 15;
  * For a case that has waited `waited` days: how many more days until half, and until 9 in 10,
  * of the cases that had also waited that long were approved. Null where too few cases back it.
  */
-export function remainingDays(points: number[][], waited: number): { half: number | null; most: number | null } | null {
+export function remainingDays(
+  points: number[][],
+  waited: number,
+): { half: number | null; most: number | null; through: number; approved: number; switched: number; cases: number } | null {
   const start = points.filter((p) => p[0] <= waited).at(-1);
   if (!start || start[2] < MIN_WAITING) return null;
   let waiting = 1;
   let approved = 0;
+  let switched = 0;
+  let through = 0;
   let half: number | null = null;
   let most: number | null = null;
   for (const [day, atRisk, riskAfter, approvals, other] of points) {
     if (day <= waited) continue;
     if (atRisk < MIN_WAITING) break;
     approved += (waiting * approvals) / atRisk;
+    switched += (waiting * other) / atRisk;
     waiting *= 1 - (approvals + other) / atRisk;
-    if (half === null && approved >= 0.5) half = day - waited;
-    if (most === null && approved >= 0.9) most = day - waited;
+    through = day - waited;
+    if (half === null && approved >= 0.5) half = through;
+    if (most === null && approved >= 0.9) most = through;
     if (most !== null || riskAfter < MIN_WAITING) break;
   }
-  return { half, most };
+  return { half, most, through, approved, switched, cases: start[2] };
 }
 
 /** USCIS history dates come as "YYYY-MM-DD", ISO timestamps or "MM-DD-YYYY ...". */
@@ -210,8 +217,10 @@ export type CaseOutlook = {
     cases: number;
     /** Counted from the day premium processing started, not the received date. */
     premium: boolean;
-    /** Half of them were approved by this day. */
-    half: number;
+    /** Half of them were approved by this day; null when too few cases have waited longer to say. */
+    half: number | null;
+    /** Without a date: what happened to them over the next `days` days, as shares from 0 to 1. */
+    soFar: { days: number; waiting: number; approved: number; switched: number } | null;
     /** 9 in 10 were approved by this day; null when the data doesn't reach that far. */
     most: number | null;
     /** Share of the wait to `most` (or `half`) already gone, 0 to 1. */
@@ -283,8 +292,20 @@ export function caseOutlook(
         cases: cohort.size,
         premium: premium !== null,
         half: today + left.half * DAY,
+        soFar: null,
         most: left.most === null ? null : today + left.most * DAY,
         elapsed: waited / (waited + end),
+      };
+    } else if (left && left.through >= 14) {
+      // Too few older cases for a date. Say what did happen to the ones that had waited this long.
+      real = {
+        name: kind.name,
+        cases: cohort.size,
+        premium: premium !== null,
+        half: null,
+        soFar: { days: left.through, waiting: left.cases, approved: left.approved, switched: left.switched },
+        most: null,
+        elapsed: 0,
       };
     }
   }
