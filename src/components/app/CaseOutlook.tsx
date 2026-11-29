@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Check, Lock, Timer } from "lucide-react";
+import { ArrowRight, Lock, Timer } from "lucide-react";
 import type { CaseOutlook as Outlook } from "@/lib/case-outlook";
 import { PT_CHECKED } from "@/lib/processing-times";
 import { longDate } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { appLink, appPanel } from "@/lib/ui";
+import { appBtnPrimary, appLink, appPanel } from "@/lib/ui";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const on = (t: number) => day.format(t);
@@ -163,38 +163,51 @@ function Bar({ elapsed }: { elapsed: number }) {
   );
 }
 
-const LOCKED = [
-  "The date most cases like yours are decided by",
-  "Whether your case is past normal time, and when you can ask USCIS about it",
-  "Your premium processing deadline, while that clock is running",
-];
+const SAMPLE_DAY = Date.UTC(2027, 0, 15);
 
-/** Shown in place of the panel when the case has no plan and there is something to show once it does. */
-export function CaseOutlookLocked() {
+/**
+ * The same panel, blurred, for a case with no plan. The dates under the blur are stand-ins, not
+ * this case's (so nothing paid for is sitting readable in the page); only the layout is real:
+ * a premium block when the clock is running, one bar per office.
+ */
+export function CaseOutlookLocked({ outlook }: { outlook: Outlook }) {
+  const sample: Outlook = {
+    ...outlook,
+    receivedOn: SAMPLE_DAY - 150 * 86_400_000,
+    daysWaiting: 150,
+    category: null,
+    missing: null,
+    late: null,
+    offices: (outlook.offices.length ? outlook.offices : [{ office: "USCIS", time: "", by: 0, elapsed: 0, inquiry: null }]).map((o) => ({
+      ...o,
+      time: "8 months",
+      by: SAMPLE_DAY,
+      elapsed: 0.6,
+      inquiry: null,
+    })),
+    premium: outlook.premium && { ...outlook.premium, startedOn: SAMPLE_DAY - 10 * 86_400_000, due: SAMPLE_DAY, daysLeft: 7 },
+  };
   return (
-    <section aria-labelledby="outlook-title" className={appPanel}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="outlook-title" className="text-caption font-medium text-slate">
-          When to expect a decision
-        </h2>
-        <span className="inline-flex items-center gap-1 rounded-full bg-ice px-2 text-caption leading-5 font-medium text-blue">
-          <Lock aria-hidden className="size-3" />
-          With a plan
-        </span>
+    <div className="relative min-h-52 overflow-hidden rounded-xl border border-border bg-white">
+      <div aria-hidden inert className="pointer-events-none blur-[5px] select-none [&>section]:border-0">
+        <CaseOutlook outlook={sample} />
       </div>
-      <p className="mt-2 text-small font-semibold text-midnight">We&apos;ve worked this out for your case.</p>
-      <ul className="mt-2 flex flex-col gap-1.5">
-        {LOCKED.map((item) => (
-          <li key={item} className="flex items-start gap-2 text-small text-slate">
-            <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" strokeWidth={2.5} />
-            {item}
-          </li>
-        ))}
-      </ul>
-      <a href="#alerts-title" className={`${appLink} mt-3`}>
-        Turn on alerts to see it
-        <ArrowRight aria-hidden className="size-3.5" />
-      </a>
-    </section>
+      <section aria-labelledby="outlook-locked-title" className="absolute inset-0 flex items-center justify-center p-4">
+        <div className="max-w-xs rounded-xl border border-border bg-white p-4 text-center shadow-[0_12px_32px_-12px_rgb(16_34_61/0.25)]">
+          <span aria-hidden className="mx-auto flex size-9 items-center justify-center rounded-lg bg-ice text-blue">
+            <Lock className="size-4" />
+          </span>
+          <h2 id="outlook-locked-title" className="mt-2 text-small font-semibold text-midnight">
+            When to expect a decision
+          </h2>
+          <p className="mt-1 text-caption text-slate">
+            The date most cases like yours are decided by, whether yours is late{outlook.premium ? ", and your premium processing deadline" : ""}.
+          </p>
+          <a href="#alerts-title" className={`${appBtnPrimary} mt-3 w-full`}>
+            Upgrade to unlock
+          </a>
+        </div>
+      </section>
+    </div>
   );
 }
