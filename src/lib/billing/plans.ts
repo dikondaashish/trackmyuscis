@@ -5,10 +5,10 @@
  */
 
 /**
- * Off until Stripe is set up and tested. While off, the site says everything is free, nobody can
- * pay, and status emails go to everyone as before. Set to true (and update LEGAL_UPDATED) to launch.
+ * Paid plans launched on November 29, 2026. Set to false to switch them off again: the site then
+ * says everything is free, nobody can pay, and status emails go to everyone.
  */
-export const PAID_PLANS_LIVE = false;
+export const PAID_PLANS_LIVE = true;
 
 /** A pass covers a case until USCIS decides it, for at most this many months. */
 export const PASS_MONTHS = 24;
