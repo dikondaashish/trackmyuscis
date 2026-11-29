@@ -174,7 +174,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
 
           {/* The estimate comes with a plan on this case. Free while paid plans are off, and when there is nothing to show anyway. */}
           {outlook &&
-            (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked />)}
+            (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />)}
 
           {asksCategory && (
             <CasePurpose
