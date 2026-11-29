@@ -115,8 +115,15 @@ export function TimeCheck({
 
   const inquiry = office.inquiry ? fmt(new Date(`${office.inquiry}T00:00:00Z`)) : null;
 
+  // Where this office sits between the quickest and slowest line of its category.
+  const sorted = [...category.offices].sort((x, y) => x.months - y.months);
+  const quickest = sorted[0];
+  const slowest = sorted[sorted.length - 1];
+  const spread = slowest.months > quickest.months ? ((office.months - quickest.months) / (slowest.months - quickest.months)) * 100 : null;
+  const onDark = `link-draw inline-flex min-h-11 items-center gap-1.5 rounded text-small font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`;
+
   return (
-    <div className={`${card} reveal grid overflow-hidden lg:grid-cols-2`}>
+    <div className={`${card} reveal grid overflow-hidden shadow-[0_24px_60px_-36px_rgb(16_34_61/0.4)] lg:grid-cols-2`}>
       <div className="grid content-start gap-4 p-5 sm:p-6">
         {forms.length > 1 && (
           <Select
@@ -164,23 +171,45 @@ export function TimeCheck({
         </div>
       </div>
 
-      <div aria-live="polite" className="border-t border-border bg-cloud p-5 sm:p-6 lg:border-t-0 lg:border-l">
-        <p className="text-small text-slate">80% of cases finished within</p>
-        <p key={`${form.slug}-${category.code}-${office.code}`} className="swap mt-1 text-display text-midnight tabular-nums">
+      <div aria-live="polite" className="bg-midnight p-5 text-white sm:p-6 lg:p-8">
+        <p className="text-small text-ice/80">80% of cases finished within</p>
+        <p key={`${form.slug}-${category.code}-${office.code}`} className="swap mt-1 text-display text-white tabular-nums">
           {office.time}
         </p>
-        <p className="mt-2 text-small text-slate">
+        <p className="mt-2 text-small text-ice/80">
           Form {form.code}
           {form.categories.length > 1 ? ` · ${category.name}` : ""} · {office.label}
         </p>
-        <p className="mt-1 text-small text-slate">
+
+        {spread !== null && (
+          <div className="mt-6">
+            <div aria-hidden className="relative mx-2 h-1.5 rounded-full bg-white/15">
+              <span
+                className="absolute inset-y-0 left-0 rounded-full bg-white/45 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                style={{ width: `${spread}%` }}
+              />
+              <span
+                className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-midnight bg-white transition-[left] duration-500 ease-out motion-reduce:transition-none"
+                style={{ left: `${spread}%` }}
+              />
+            </div>
+            <div className="mt-3 flex justify-between gap-4 text-small text-ice/80">
+              <span>Shortest: {quickest.time}</span>
+              <span className="text-right">Longest: {slowest.time}</span>
+            </div>
+          </div>
+        )}
+
+        <p className="mt-5 border-t border-white/15 pt-4 text-small text-ice/80">
           {inquiry ? `Case inquiry date: ${inquiry}. ` : ""}Read from USCIS on {checked}.
         </p>
 
-        {verdict?.kind === "future" && <p className="mt-5 text-small text-red">That date is in the future. Check the year.</p>}
+        {verdict?.kind === "future" && (
+          <p className="swap mt-4 rounded-xl bg-white p-4 text-small text-red">That date is in the future. Check the year.</p>
+        )}
 
         {verdict?.kind === "ok" && (
-          <div key={`${date}-${office.code}`} className="swap mt-5 border-t border-border pt-5">
+          <div key={`${date}-${office.code}`} className="swap mt-4 rounded-xl bg-white p-4 sm:p-5">
             {verdict.past !== null && (
               <StatusBadge tone={verdict.past ? "warning" : "success"}>
                 {verdict.past ? "Outside the normal time" : "Within the normal time"}
@@ -208,7 +237,7 @@ export function TimeCheck({
         )}
 
         {(link === "form" || (link === "office" && office.href)) && (
-          <Link href={link === "form" ? `/processing-times/${form.slug}` : office.href!} className={`mt-3 text-small ${textLink}`}>
+          <Link href={link === "form" ? `/processing-times/${form.slug}` : office.href!} className={`mt-2 ${onDark}`}>
             {link === "form" ? `Every Form ${form.code} office and category` : `Form ${form.code} at ${office.label}`}
             <ArrowRight aria-hidden className="size-4" />
           </Link>

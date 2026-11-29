@@ -14,6 +14,7 @@ export function ToolHero({
   meta,
   aside,
   body,
+  decor,
   children,
 }: {
   back?: { href: string; label: string };
@@ -25,12 +26,15 @@ export function ToolHero({
   aside?: React.ReactNode;
   /** Sits under the title in the left column (the short answer), so it fills the space beside `aside`. */
   body?: React.ReactNode;
+  /** Decoration behind the hero (hidden from screen readers by the caller). */
+  decor?: React.ReactNode;
   /** A strip under the title, usually <Stats>. */
   children?: React.ReactNode;
 }) {
   return (
-    <section className="bg-white">
-      <div className={`${container} enter pt-8 pb-10 sm:pt-10 sm:pb-12`}>
+    <section className="relative overflow-hidden bg-white">
+      {decor}
+      <div className={`${container} enter relative pt-8 pb-10 sm:pt-10 sm:pb-12`}>
         {back && (
           <Link
             href={back.href}
