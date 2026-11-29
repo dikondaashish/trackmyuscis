@@ -1,0 +1,39 @@
+"use client";
+
+import { useState } from "react";
+import { appBtnSecondary } from "@/lib/ui";
+import { Spinner } from "@/components/ui/Spinner";
+
+/** Starts a plan change: asks the server for a Stripe payment page and goes there. */
+export function PlanChangeButton({ body, children }: { body: Record<string, string>; children: React.ReactNode }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function start() {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (data.url) return window.location.assign(data.url);
+      setError(data.error ?? "Something went wrong. Please try again.");
+    } catch {
+      setError("We couldn't reach the server. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className="shrink-0 sm:text-right">
+      <button type="button" disabled={busy} onClick={start} className={appBtnSecondary}>
+        {busy && <Spinner />}
+        {busy ? "Opening payment…" : children}
+      </button>
+      {error && (
+        <p role="alert" className="mt-2 max-w-xs text-small text-red">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

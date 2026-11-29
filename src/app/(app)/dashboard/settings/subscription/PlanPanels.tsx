@@ -1,10 +1,19 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { MAX_CASES, caseTitle, shortDate } from "@/lib/cases";
-import { PLANS, REFUND_DAYS } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PLANS, REFUND_DAYS, planPrice, upgradePrice } from "@/lib/billing/plans";
 import { covers, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { appLink, appPanel, appSectionTitle, focusRing } from "@/lib/ui";
 import { BillingPortalButton } from "./BillingPortalButton";
+import { PlanChangeButton } from "./PlanChangeButton";
+
+/** The plan changes this person can make today. */
+export type PlanChanges = {
+  /** They hold a Case Pass that can become a Family Pass for the difference. */
+  upgrade: boolean;
+  /** Cases on a Monthly plan, each of which can switch to a Case Pass. */
+  monthly: { caseId: string; title: string }[];
+};
 
 const FREE_INCLUDES = [
   `Save up to ${MAX_CASES} receipt numbers`,
@@ -21,6 +30,8 @@ const BADGES = {
   ended: { label: "Ended", tone: "bg-cloud text-slate" },
   removed: { label: "Case removed", tone: "bg-cloud text-slate" },
 } satisfies Record<string, Badge>;
+
+const changeRow = "flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4";
 
 const on = (iso: string | null) => (iso ? shortDate.format(new Date(iso)) : null);
 
@@ -62,13 +73,33 @@ export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
 }
 
 /** Settings > Plans and billing: the person's plans, the way into Stripe's billing page, and what is free. */
-export function PlanPanels({ rows: all, hasPayments, premium }: { rows: ReturnType<typeof describe>[]; hasPayments: boolean; premium: boolean }) {
+export function PlanPanels({
+  rows: all,
+  hasPayments,
+  premium,
+  changes,
+  justChanged = false,
+}: {
+  rows: ReturnType<typeof describe>[];
+  hasPayments: boolean;
+  premium: boolean;
+  changes: PlanChanges;
+  /** Back from Stripe after a plan change; the new plan can take a few seconds to show. */
+  justChanged?: boolean;
+}) {
   const rows = all.filter((row) => !row.hidden);
   const paid = [...new Set(rows.filter((row) => row.paid && row.live).map((row) => row.name))];
   const alertCases = rows.filter((row) => row.onCase).length;
-  const pill = paid.length === 1 ? paid[0] : paid.length ? "Paid alerts" : "Free";
+  // A Family Pass names the plan even beside the Case Pass it grew from.
+  const pill = paid.includes(PLANS.family.name) ? PLANS.family.name : paid.length === 1 ? paid[0] : paid.length ? "Paid alerts" : "Free";
   return (
     <div className="stagger flex flex-col gap-4">
+      {justChanged && (
+        <p role="status" className="rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-small text-midnight">
+          <span className="font-semibold">Payment received.</span> Your plan updates within a few seconds. Refresh this page if it hasn&apos;t
+          changed.
+        </p>
+      )}
       <section aria-labelledby="alerts-title" className={appPanel}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="alerts-title" className={appSectionTitle}>
@@ -116,6 +147,56 @@ export function PlanPanels({ rows: all, hasPayments, premium }: { rows: ReturnTy
             See plans and prices
           </Link>
         </div>
+      </section>
+
+      <section aria-labelledby="change-title" className={appPanel}>
+        <h2 id="change-title" className={appSectionTitle}>
+          Change or add a plan
+        </h2>
+        <p className="mt-0.5 text-small text-slate">You pay on Stripe&apos;s secure page. The change shows here once the payment goes through.</p>
+        <ul className="mt-4 divide-y divide-border border-y border-border">
+          {changes.upgrade && (
+            <li className={changeRow}>
+              <div className="min-w-0">
+                <p className="text-small font-semibold text-midnight">Upgrade to {PLANS.family.name}</p>
+                <p className="mt-0.5 text-small text-slate">
+                  Add {FAMILY_UPGRADE.cases} more cases for {upgradePrice}: the {PLANS.family.name} price ({planPrice("family")}) minus the{" "}
+                  {PLANS.pass.name} price ({planPrice("pass")}). Your current case stays covered.
+                </p>
+              </div>
+              <PlanChangeButton body={{ plan: FAMILY_UPGRADE.id }}>Upgrade · {upgradePrice}</PlanChangeButton>
+            </li>
+          )}
+          {changes.monthly.map((m) => (
+            <li key={m.caseId} className={changeRow}>
+              <div className="min-w-0">
+                <p className="text-small font-semibold text-midnight">
+                  Switch {m.title} to a {PLANS.pass.name}
+                </p>
+                <p className="mt-0.5 text-small text-slate">
+                  {planPrice("pass")} once instead of {planPrice("monthly")} a month. The {PLANS.monthly.name} plan stops the day you pay, and the
+                  month already paid is not refunded.
+                </p>
+              </div>
+              <PlanChangeButton body={{ caseId: m.caseId, plan: "pass" }}>Switch · {planPrice("pass")}</PlanChangeButton>
+            </li>
+          ))}
+          {!changes.upgrade && (
+            <li className={changeRow}>
+              <div className="min-w-0">
+                <p className="text-small font-semibold text-midnight">{PLANS.family.name}</p>
+                <p className="mt-0.5 text-small text-slate">
+                  {PLANS.family.cases} cases for {planPrice("family")}, one payment. You choose the cases from each case page.
+                </p>
+              </div>
+              <PlanChangeButton body={{ plan: "family" }}>Buy · {planPrice("family")}</PlanChangeButton>
+            </li>
+          )}
+        </ul>
+        <p className="mt-3 text-small text-slate">
+          To add alerts to one more case, open that case. A {PLANS.pass.name} can&apos;t be changed to {PLANS.monthly.name}, because it already covers
+          the case with nothing more to pay.
+        </p>
       </section>
 
       {hasPayments && (

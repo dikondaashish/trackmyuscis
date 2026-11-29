@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
+import { caseTitle } from "@/lib/cases";
+import { caseFinished } from "@/lib/case-finished";
 import { createClient } from "@/lib/supabase/server";
 import { billingEnabled } from "@/lib/billing/stripe";
-import { PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/entitlement";
+import { PLAN_COLUMNS, covers, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { pageMetadata } from "@/lib/seo";
 import { SettingsSkeleton } from "@/components/app/Skeletons";
-import { FreePanel, PlanPanels, describe, type CaseName } from "./PlanPanels";
+import { FreePanel, PlanPanels, describe, type CaseName, type PlanChanges } from "./PlanPanels";
 
 export const metadata = pageMetadata({
   title: "Plans and billing",
@@ -14,15 +16,17 @@ export const metadata = pageMetadata({
   noindex: true,
 });
 
-export default function SubscriptionPage() {
+type Search = Promise<{ changed?: string }>;
+
+export default function SubscriptionPage({ searchParams }: { searchParams: Search }) {
   return (
     <Suspense fallback={<SettingsSkeleton />}>
-      <Subscription />
+      <Subscription searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Subscription() {
+async function Subscription({ searchParams }: { searchParams: Search }) {
   const account = await getAccount("/dashboard/settings/subscription");
 
   // Before paid plans are on, there is nothing to list.
@@ -32,9 +36,29 @@ async function Subscription() {
   const supabase = await createClient();
   const [{ data: plans }, { data: cases }] = await Promise.all([
     supabase.from("alert_plans").select(PLAN_COLUMNS).order("created_at", { ascending: false }).returns<AlertPlanRow[]>(),
-    supabase.from("cases").select("id, label, form_type, filing_category").returns<CaseName[]>(),
+    supabase.from("cases").select("id, label, form_type, filing_category, current_status").returns<(CaseName & { current_status: string | null })[]>(),
   ]);
   const byId = new Map((cases ?? []).map((c) => [c.id, c]));
   const rows = (plans ?? []).map((p) => describe(p, byId)).sort((a, b) => Number(b.live) - Number(a.live));
-  return <PlanPanels rows={rows} hasPayments={(plans ?? []).some((p) => p.stripe_customer_id)} premium={account.plan === "premium"} />;
+
+  const live = (plans ?? []).filter((p) => covers(p));
+  const changes: PlanChanges = {
+    // Offered once: the added cases count as a Family Pass, so there is nothing left to upgrade to.
+    upgrade: live.some((p) => p.kind === "pass" && p.source === "single") && !live.some((p) => p.source === "family"),
+    // A finished case has nothing left to watch, so no pass is offered for it.
+    monthly: live.flatMap((p) => {
+      const c = p.kind === "monthly" && p.case_id ? byId.get(p.case_id) : undefined;
+      return c && !caseFinished(c.current_status) ? [{ caseId: c.id, title: caseTitle(c) }] : [];
+    }),
+  };
+
+  return (
+    <PlanPanels
+      rows={rows}
+      hasPayments={(plans ?? []).some((p) => p.stripe_customer_id)}
+      premium={account.plan === "premium"}
+      changes={changes}
+      justChanged={(await searchParams).changed === "1"}
+    />
+  );
 }
