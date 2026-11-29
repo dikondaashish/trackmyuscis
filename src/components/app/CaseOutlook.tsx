@@ -15,6 +15,13 @@ function waited(days: number) {
   return `${months} months`;
 }
 
+/** "About 1 in 7", or a percentage once it is a third or more. */
+function share(part: number) {
+  if (part < 0.02) return "Almost none";
+  if (part >= 0.3) return `About ${Math.round(part * 100)}%`;
+  return `About 1 in ${Math.round(1 / part)}`;
+}
+
 const MISSING: Record<NonNullable<Outlook["missing"]>, string> = {
   received: "This shows once USCIS gives the date it received your case, usually with the first status.",
   purpose: "Tell us what this case is for, in the box below, and we'll work out when most cases like it are decided.",
@@ -67,7 +74,27 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
         </div>
       )}
 
-      {real && (
+      {real?.soFar && (
+        <>
+          <p className="mt-3 text-body font-semibold text-midnight">
+            {share(real.soFar.approved)} of cases like yours were approved in the next {real.soFar.days} days
+          </p>
+          <p className="mt-0.5 max-w-prose text-small text-slate">
+            This comes from {count.format(real.soFar.waiting)} real {real.name} cases that had waited as long as yours
+            {real.premium ? ", counted from the day premium processing started" : ""}.
+            {!real.premium && real.soFar.switched >= 0.05 ? ` ${share(real.soFar.switched)} switched to premium processing instead.` : ""} Too few cases have waited
+            longer than that for us to give a date yet. This fills in as more are decided.
+            {outlook.receivedOn !== null && ` Yours was received ${on(outlook.receivedOn)}, ${waited(outlook.daysWaiting ?? 0)} ago.`}
+          </p>
+          {one && !premium && (
+            <p className="mt-3 text-small text-slate">
+              USCIS&apos;s own posted time for these cases is {one.time}, which is {on(one.by)}.
+            </p>
+          )}
+        </>
+      )}
+
+      {real && real.half !== null && (
         <>
           <p className="mt-3 text-body font-semibold text-midnight">Half of cases like yours are approved by {on(real.half)}</p>
           <p className="mt-0.5 max-w-prose text-small text-slate">
@@ -202,7 +229,7 @@ export function CaseOutlookLocked({ outlook }: { outlook: Outlook }) {
     category: null,
     missing: null,
     late: null,
-    real: outlook.real && { ...outlook.real, cases: 500, half: SAMPLE_DAY, most: SAMPLE_DAY + 20 * 86_400_000, elapsed: 0.6 },
+    real: outlook.real && { ...outlook.real, cases: 500, half: SAMPLE_DAY, soFar: null, most: SAMPLE_DAY + 20 * 86_400_000, elapsed: 0.6 },
     offices: (outlook.offices.length ? outlook.offices : [{ office: "USCIS", time: "", by: 0, elapsed: 0, inquiry: null }]).map((o) => ({
       ...o,
       time: "8 months",
