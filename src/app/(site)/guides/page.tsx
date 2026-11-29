@@ -1,12 +1,12 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { PageIntro } from "@/components/ui/PageIntro";
-import { Photo } from "@/components/ui/Photo";
-import { GUIDE_PHOTOS, PHOTOS } from "@/lib/photos";
-import { GUIDES } from "@/lib/content";
-import { readContainer, rowArrow, rowLink, rows, section } from "@/lib/ui";
+import { GuideCard, type GuideCardItem } from "@/components/GuideCard";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbSchema, itemListSchema, pageMetadata, webPageSchema } from "@/lib/seo";
+import { TrackBand } from "@/components/TrackBand";
+import { PageIntro } from "@/components/ui/PageIntro";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { GUIDES, guideMeta, STATUSES } from "@/lib/content";
+import { GUIDE_PHOTOS, PHOTOS } from "@/lib/photos";
+import { breadcrumbSchema, CONTENT_UPDATED, itemListSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
+import { container, section } from "@/lib/ui";
 
 export const metadata = pageMetadata({
   title: "USCIS Case Guides: Statuses, Biometrics, Timelines",
@@ -14,56 +14,50 @@ export const metadata = pageMetadata({
   path: "/guides",
 });
 
-const ALL = [
+const ALL: GuideCardItem[] = [
   ...GUIDES.map((g) => ({
     href: `/guides/${g.slug}`,
     title: g.title,
     summary: g.summary,
     photo: GUIDE_PHOTOS[g.slug],
+    meta: guideMeta(g),
   })),
   {
     href: "/status-explained",
     title: "What each case status means",
     summary: "Plain-language meanings for the statuses USCIS shows.",
     photo: PHOTOS.statusExplained,
+    meta: `${STATUSES.length} statuses explained`,
   },
 ];
 
 export default function GuidesPage() {
+  const [first, ...rest] = ALL;
   return (
     <>
       <JsonLd data={[webPageSchema({ name: "Immigration guides", description: "Plain-English answers while a USCIS case is pending.", path: "/guides", type: "CollectionPage" }), breadcrumbSchema([{ name: "Guides", path: "/guides" }]), itemListSchema("Immigration guides", GUIDES.map((g) => ({ name: g.title, path: `/guides/${g.slug}` })))]} />
       <PageIntro
         title="Guides for a pending USCIS case"
         description="What a status means, what happens after an appointment and how long the wait can be."
-        width={readContainer}
-      />
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <StatusBadge tone="success">Updated {longDate(CONTENT_UPDATED)}</StatusBadge>
+          <p className="text-small text-slate">{ALL.length} guides · Checked against uscis.gov</p>
+        </div>
+      </PageIntro>
       <section className={section}>
-        <div className={readContainer}>
-          <ul className={rows}>
-            {ALL.map((g) => (
+        <div className={container}>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            <li className="sm:col-span-2 lg:col-span-3">
+              <GuideCard guide={first} featured preload />
+            </li>
+            {rest.map((g) => (
               <li key={g.href}>
-                <Link href={g.href} className={`${rowLink} justify-start gap-5 sm:gap-6`}>
-                  <Photo
-                    photo={g.photo}
-                    zoomOnHover
-                    sizes="(min-width: 640px) 176px, 112px"
-                    className="aspect-[4/3] w-28 shrink-0 rounded-xl sm:w-44"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-title font-semibold text-midnight transition-colors duration-200 group-hover:text-blue">
-                      {g.title}
-                    </span>
-                    <span className="mt-1 block text-body text-slate">{g.summary}</span>
-                  </span>
-                  <ArrowRight
-                    aria-hidden
-                    className={rowArrow}
-                  />
-                </Link>
+                <GuideCard guide={g} />
               </li>
             ))}
           </ul>
+          <TrackBand className="mt-16" />
         </div>
       </section>
     </>

@@ -484,6 +484,15 @@ export const GUIDES: Guide[] = [
 
 export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);
 
+/** Whole minutes to read a guide at about 200 words a minute (never less than 1). */
+export const guideMinutes = (g: Guide) => Math.max(1, Math.round(g.sections.reduce((n, s) => n + `${s.heading} ${s.body}`.split(/\s+/).length, 0) / 200));
+
+/** "6 sections · 2 min read". */
+export const guideMeta = (g: Guide) => `${g.sections.length} sections · ${guideMinutes(g)} min read`;
+
+/** Anchor id for a guide section. */
+export const sectionId = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 /* --------------------------------------------------------------------- FAQ */
 
 export const FAQ: { q: string; a: string }[] = [
