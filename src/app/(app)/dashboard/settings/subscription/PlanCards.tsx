@@ -1,0 +1,120 @@
+"use client";
+
+import { useId, useState } from "react";
+import Link from "next/link";
+import { Check, ChevronDown } from "lucide-react";
+import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
+import { appBtnSecondary, appField, appTitle } from "@/lib/ui";
+import { PlanChangeButton } from "./PlanChangeButton";
+
+const perCase = (PLANS.family.cents / PLANS.family.cases / 100).toFixed(2);
+
+const CARDS: { id: PlanId; unit: string; points: string[]; action: string }[] = [
+  {
+    id: "pass",
+    unit: "once, for one case",
+    points: ["An email each time USCIS changes the status", `Covered until USCIS decides, up to ${PASS_MONTHS} months`, `Full refund within ${REFUND_DAYS} days`],
+    action: `Get ${PLANS.pass.name}`,
+  },
+  {
+    id: "monthly",
+    unit: "a month, for one case",
+    points: ["An email each time USCIS changes the status", "Cancel any time", "Stops by itself once USCIS decides"],
+    action: `Start ${PLANS.monthly.name}`,
+  },
+  {
+    id: "family",
+    unit: `once, for ${PLANS.family.cases} cases`,
+    points: [`$${perCase} a case`, `Each case covered until USCIS decides, up to ${PASS_MONTHS} months`, `Full refund within ${REFUND_DAYS} days`],
+    action: `Get ${PLANS.family.name}`,
+  },
+];
+
+/**
+ * The three plans side by side, each with its price and a button that opens Stripe. A Case Pass
+ * and a Monthly plan belong to one case, so the person chooses the case first (one picker for
+ * all cards). A Family Pass can be bought with no case and used later.
+ */
+export function PlanCards({
+  cases,
+  recommend,
+  family = true,
+}: {
+  /** Cases that can take a plan: no alerts yet, and USCIS is still working on them. */
+  cases: { caseId: string; title: string }[];
+  /** Which card gets the blue button and the tag; none once the person already pays. */
+  recommend: PlanId | null;
+  /** False when a cheaper upgrade to a Family Pass is offered instead of the full price. */
+  family?: boolean;
+}) {
+  const id = useId();
+  const [caseId, setCaseId] = useState(cases[0]?.caseId ?? null);
+  const chosen = cases.find((c) => c.caseId === caseId);
+
+  return (
+    <div className="mt-4">
+      {cases.length > 1 ? (
+        <div className="flex flex-col gap-1.5 rounded-lg bg-cloud p-3 sm:flex-row sm:items-center sm:gap-3">
+          <label htmlFor={id} className="text-small font-medium text-midnight">
+            Which case is it for?
+          </label>
+          <div className="relative sm:w-64">
+            <select id={id} value={caseId ?? ""} onChange={(e) => setCaseId(e.target.value)} className={`${appField} cursor-pointer appearance-none pr-9`}>
+              {cases.map((c) => (
+                <option key={c.caseId} value={c.caseId}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-slate" />
+          </div>
+        </div>
+      ) : (
+        <p className="rounded-lg bg-cloud px-3 py-2.5 text-small text-slate">
+          {chosen ? (
+            <>
+              For your case: <span className="font-semibold text-midnight">{chosen.title}</span>
+            </>
+          ) : (
+            `A ${PLANS.pass.name} or ${PLANS.monthly.name} plan needs a case that has no alerts yet.${family ? ` A ${PLANS.family.name} can be bought now and used later.` : ""}`
+          )}
+        </p>
+      )}
+
+      <ul className={`mt-3 grid gap-3 ${family ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        {CARDS.filter((card) => family || card.id !== "family").map((card) => {
+          const best = card.id === recommend;
+          const needsCase = card.id !== "family" && !chosen;
+          return (
+            <li key={card.id} className={`relative flex flex-col rounded-xl border p-4 ${best ? "border-blue shadow-[0_0_0_1px_var(--color-blue)]" : "border-border"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-small font-semibold text-midnight">{PLANS[card.id].name}</h3>
+                {best && <span className="rounded-full bg-blue px-2 text-caption leading-5 font-medium text-white">Recommended</span>}
+              </div>
+              <p className="mt-2">
+                <span className={`${appTitle} tabular-nums`}>{planPrice(card.id)}</span> <span className="text-caption text-slate">{card.unit}</span>
+              </p>
+              <ul className="mt-3 mb-4 flex flex-1 flex-col gap-1.5">
+                {card.points.map((point) => (
+                  <li key={point} className="flex items-start gap-2 text-small text-slate">
+                    <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" strokeWidth={2.5} />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              {needsCase ? (
+                <Link href="/dashboard" className={`${appBtnSecondary} w-full`}>
+                  Add a case first
+                </Link>
+              ) : (
+                <PlanChangeButton full primary={best} body={chosen ? { caseId: chosen.caseId, plan: card.id } : { plan: card.id }}>
+                  {card.action}
+                </PlanChangeButton>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
