@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRightCircle, BookOpen, FileText, Info, ListChecks, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowRightCircle, BookOpen, CircleHelp, FileText, Info, Link2, ListChecks, type LucideIcon } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { TrackCard } from "@/components/TrackCard";
+import { IconHeading } from "@/components/ui/IconHeading";
 import { LinkRows } from "@/components/ui/LinkRows";
 import { Questions } from "@/components/ui/Questions";
 import { SourceNote } from "@/components/ui/SourceNote";
@@ -12,7 +13,7 @@ import { Prose } from "@/components/ui/Prose";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { getStatusPage, STATUS_DETAIL_PAGES, STATUS_PAGES, statusHref, statusId, STATUSES_UPDATED, TONE_LABEL } from "@/lib/statuses";
-import { card, container, focusRing, panel, section } from "@/lib/ui";
+import { card, cardLift, container, focusRing, panel, section } from "@/lib/ui";
 
 /** The three parts most status pages share get their own icon; any other part gets a plain one. */
 const SECTION_ICON: Record<string, LucideIcon> = {
@@ -52,6 +53,8 @@ export default async function StatusPage({ params }: PageProps<"/status-explaine
   const at = STATUS_PAGES.findIndex((x) => x.name === s.name);
   const from = Math.max(0, Math.min(at - 2, STATUS_PAGES.length - 5));
   const around = STATUS_PAGES.slice(from, from + 5);
+  const before = at > 0 ? STATUS_PAGES[at - 1] : undefined;
+  const after = at < STATUS_PAGES.length - 1 ? STATUS_PAGES[at + 1] : undefined;
 
   return (
     <>
@@ -66,6 +69,7 @@ export default async function StatusPage({ params }: PageProps<"/status-explaine
         ]}
       />
       <ToolHero
+        decor={<div aria-hidden className="dot-grid pointer-events-none absolute inset-0" />}
         title={`“${s.name}”: what it means`}
         back={{ href: "/status-explained", label: "All case statuses" }}
         meta={
@@ -82,7 +86,12 @@ export default async function StatusPage({ params }: PageProps<"/status-explaine
         }
         aside={
           <nav aria-label="Where this status comes in a typical case" className={`${card} p-5 sm:p-6`}>
-            <h2 className="text-small font-semibold text-midnight">In a typical case</h2>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-small font-semibold text-midnight">In a typical case</h2>
+              <p className="text-small text-slate tabular-nums">
+                {at + 1} of {STATUS_PAGES.length}
+              </p>
+            </div>
             <ol className="mt-4">
               {around.map((x, i) => {
                 const here = x.name === s.name;
@@ -141,16 +150,41 @@ export default async function StatusPage({ params }: PageProps<"/status-explaine
 
             {faq.length > 0 && (
               <>
-                <h2 className="mt-14 text-h2 text-midnight">Common questions</h2>
+                <IconHeading icon={CircleHelp} className="mt-14">Common questions</IconHeading>
                 <Questions className="mt-6" items={faq} />
               </>
             )}
 
             {(s.related ?? []).length > 0 && (
               <>
-                <h2 className="mt-14 text-h2 text-midnight">Read next</h2>
+                <IconHeading icon={Link2} className="mt-14">Read next</IconHeading>
                 <LinkRows compact className="mt-6" items={(s.related ?? []).map((r) => ({ href: r.href, title: r.title }))} />
               </>
+            )}
+
+            {(before || after) && (
+              <nav aria-label="Statuses before and after this one" className="mt-14 grid gap-4 sm:grid-cols-2">
+                {before ? (
+                  <Link href={statusHref(before)} className={`flex flex-col p-5 ${cardLift}`}>
+                    <span className="flex items-center gap-1.5 text-small text-slate">
+                      <ArrowLeft aria-hidden className="size-4 transition-[translate] duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+                      Usually before
+                    </span>
+                    <span className="mt-2 text-title text-midnight transition-colors duration-200 group-hover:text-blue">{before.name}</span>
+                  </Link>
+                ) : (
+                  <span className="hidden sm:block" />
+                )}
+                {after && (
+                  <Link href={statusHref(after)} className={`flex flex-col p-5 sm:items-end sm:text-right ${cardLift}`}>
+                    <span className="flex items-center gap-1.5 text-small text-slate">
+                      Usually after
+                      <ArrowRight aria-hidden className="size-4 transition-[translate] duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                    </span>
+                    <span className="mt-2 text-title text-midnight transition-colors duration-200 group-hover:text-blue">{after.name}</span>
+                  </Link>
+                )}
+              </nav>
             )}
 
             <SourceNote className="mt-14" sources={s.sources ?? []} />

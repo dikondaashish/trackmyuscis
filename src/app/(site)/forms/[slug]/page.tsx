@@ -8,6 +8,7 @@ import { Questions } from "@/components/ui/Questions";
 import { SectionTabs } from "@/components/ui/SectionTabs";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { Stats, ToolHero, type Stat } from "@/components/ui/ToolHero";
+import { IconHeading } from "@/components/ui/IconHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RichText } from "@/components/ui/RichText";
 import { notFound } from "next/navigation";
@@ -20,18 +21,6 @@ import { container, focusRing, panel, section } from "@/lib/ui";
 import { ArrowRight, Banknote, CircleHelp, Clock, FileText, FolderOpen, Lightbulb, Link2, ListChecks, Users } from "lucide-react";
 import Link from "next/link";
 import { getPtForm, ptShortAnswer, rangeText } from "@/lib/processing-times";
-
-/** A section heading with its icon tile: stops below the sticky header and section bar when jumped to. */
-function Heading({ id, icon: Icon, className = "", children }: { id: string; icon: React.ComponentType<{ className?: string }>; className?: string; children: React.ReactNode }) {
-  return (
-    <h2 id={id} className={`jump-target flex scroll-mt-36 items-center gap-3 text-h2 text-midnight ${className}`}>
-      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
-        <Icon className="size-5" />
-      </span>
-      {children}
-    </h2>
-  );
-}
 
 const titleCase = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
@@ -181,7 +170,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
       <section className={section}>
         <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12`}>
           <div className="min-w-0">
-            <Heading id="know" icon={Lightbulb}>What to know</Heading>
+            <IconHeading id="know" icon={Lightbulb}>What to know</IconHeading>
             {facts && (
               <div className={`mt-6 ${panel} border-blue/15 bg-ice`}>
                 <h3 className="flex items-center gap-2 text-small font-semibold text-blue">
@@ -204,7 +193,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {facts && (
               <>
-                <Heading id="fee" icon={Banknote} className="mt-14">Filing fee</Heading>
+                <IconHeading id="fee" icon={Banknote} className="mt-14">Filing fee</IconHeading>
                 <dl className="mt-6 grid gap-4 sm:grid-cols-2">
                   {facts.fees.map((r) => (
                     <div key={r.label} className={`flex flex-col-reverse justify-end ${panel}`}>
@@ -222,7 +211,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {facts?.documents && (
               <>
-                <Heading id="documents" icon={FolderOpen} className="mt-14">What to send with it</Heading>
+                <IconHeading id="documents" icon={FolderOpen} className="mt-14">What to send with it</IconHeading>
                 <p className="mt-3 max-w-2xl text-body text-slate">
                   {facts.documents.intro}
                   {facts.documents.items.length > 0 ? " Tick each one off as you gather it." : ""}
@@ -240,7 +229,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
               </>
             )}
 
-            <Heading id="steps" icon={ListChecks} className="mt-14">Steps most cases go through</Heading>
+            <IconHeading id="steps" icon={ListChecks} className="mt-14">Steps most cases go through</IconHeading>
             <div className="mt-6">
               <Journey steps={f.milestones} />
             </div>
@@ -250,7 +239,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {pt && (
               <>
-                <Heading id="time" icon={Clock} className="mt-14">How long it takes</Heading>
+                <IconHeading id="time" icon={Clock} className="mt-14">How long it takes</IconHeading>
                 <div className="reveal mt-6 grid items-center gap-6 rounded-2xl bg-midnight p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8 sm:p-8">
                   <div>
                     <p className="text-small text-ice/80">80% of cases finished within</p>
@@ -272,14 +261,14 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
 
             {questions.length > 0 && (
               <>
-                <Heading id="faq" icon={CircleHelp} className="mt-14">Common questions</Heading>
+                <IconHeading id="faq" icon={CircleHelp} className="mt-14">Common questions</IconHeading>
                 <Questions className="mt-6" items={questions} />
               </>
             )}
 
             {related.length + posts.length > 0 && (
               <>
-                <Heading id="questions" icon={Link2} className="mt-14">More on {f.form} cases</Heading>
+                <IconHeading id="questions" icon={Link2} className="mt-14">More on {f.form} cases</IconHeading>
                 <LinkRows
                   compact
                   className="mt-6"
