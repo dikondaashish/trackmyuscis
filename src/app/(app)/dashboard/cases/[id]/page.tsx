@@ -19,6 +19,7 @@ import { asksFilingCategory, suggestCategory } from "@/lib/filing-category";
 import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
 import { CaseOutlook, CaseOutlookLocked } from "@/components/app/CaseOutlook";
+import { engineTiming } from "@/lib/case-engine/timing";
 import { caseOutlook, currentStep } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
@@ -77,7 +78,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     };
   }
   const asksCategory = asksFilingCategory(c.form_type);
-  const outlook = caseOutlook(c, asksCategory);
+  const outlook = caseOutlook(c, asksCategory, await engineTiming());
   const step = form ? currentStep(form.milestones, c) : -1;
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
@@ -174,7 +175,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
 
           {/* The estimate comes with a plan on this case. Free while paid plans are off, and when there is nothing to show anyway. */}
           {outlook &&
-            (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />)}
+            (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium || outlook.real) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />)}
 
           {asksCategory && (
             <CasePurpose

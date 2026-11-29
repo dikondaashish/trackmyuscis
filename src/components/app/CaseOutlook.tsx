@@ -28,8 +28,9 @@ const MISSING: Record<NonNullable<Outlook["missing"]>, string> = {
  * deadline when there is one. USCIS shows none of this for a single case.
  */
 export function CaseOutlook({ outlook }: { outlook: Outlook }) {
-  const { offices, premium, late } = outlook;
+  const { offices, premium, late, real } = outlook;
   const one = offices.length === 1 ? offices[0] : null;
+  const count = new Intl.NumberFormat("en-US");
   // Past the time 8 in 10 cases take, at every office listed, but not yet past USCIS's own cut-off.
   const slow = offices.length > 0 && offices.every((o) => o.elapsed > 1);
 
@@ -66,7 +67,25 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
         </div>
       )}
 
-      {one && outlook.receivedOn !== null && (
+      {real && (
+        <>
+          <p className="mt-3 text-body font-semibold text-midnight">Half of cases like yours are approved by {on(real.half)}</p>
+          <p className="mt-0.5 max-w-prose text-small text-slate">
+            {real.most !== null ? `9 in 10 are approved by ${on(real.most)}. ` : ""}
+            This comes from {count.format(real.cases)} real {real.name} cases, looking only at the ones that had waited as long as yours
+            {real.premium ? ", counted from the day premium processing started" : ""}.
+            {outlook.receivedOn !== null && ` Yours was received ${on(outlook.receivedOn)}, ${waited(outlook.daysWaiting ?? 0)} ago.`}
+          </p>
+          <Bar elapsed={real.elapsed} label="of the usual wait has passed" />
+          {one && !premium && (
+            <p className="mt-3 text-small text-slate">
+              USCIS&apos;s own posted time for these cases is {one.time}, which is {on(one.by)}.
+            </p>
+          )}
+        </>
+      )}
+
+      {!real && one && outlook.receivedOn !== null && (
         <>
           <p className="mt-3 text-body font-semibold text-midnight">
             {premium ? "Without premium processing, most" : "Most"} cases like this {one.elapsed > 1 ? "were" : "are"} decided by {on(one.by)}
@@ -78,7 +97,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
         </>
       )}
 
-      {offices.length > 1 && outlook.receivedOn !== null && (
+      {!real && offices.length > 1 && outlook.receivedOn !== null && (
         <>
           <p className="mt-3 max-w-prose text-small text-slate">
             Yours was received {on(outlook.receivedOn)}, {waited(outlook.daysWaiting ?? 0)} ago. USCIS finishes 8 in 10 of these cases within the time below, which
@@ -132,7 +151,12 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
         </div>
       )}
 
-      {offices.length > 0 && (
+      {real && (
+        <p className="mt-3 text-caption text-slate">
+          Real cases are ones tracked through our service with USCIS&apos;s own case status data. An estimate, not a promise.
+        </p>
+      )}
+      {!real && offices.length > 0 && (
         <p className="mt-3 text-caption text-slate">
           {outlook.category ? `USCIS category: ${outlook.category.replace(/\.$/, "")}. ` : ""}From USCIS&apos;s posted processing times, read {longDate(PT_CHECKED)}. An estimate, not
           a promise.
@@ -143,7 +167,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
 }
 
 /** How much of the usual time has gone: teal while inside it, amber once past. */
-function Bar({ elapsed }: { elapsed: number }) {
+function Bar({ elapsed, label = "of that time has passed" }: { elapsed: number; label?: string }) {
   const percent = Math.round(Math.min(1, Math.max(0, elapsed)) * 100);
   const over = elapsed > 1;
   return (
@@ -158,7 +182,7 @@ function Bar({ elapsed }: { elapsed: number }) {
       >
         <div className={`h-full rounded-full ${over ? "bg-amber" : "bg-teal"}`} style={{ width: `${Math.max(percent, 2)}%` }} />
       </div>
-      <p className="mt-1 text-caption text-slate">{over ? "Longer than 8 in 10 cases take" : `${percent}% of that time has passed`}</p>
+      <p className="mt-1 text-caption text-slate">{over ? "Longer than 8 in 10 cases take" : `${percent}% ${label}`}</p>
     </div>
   );
 }
@@ -178,6 +202,7 @@ export function CaseOutlookLocked({ outlook }: { outlook: Outlook }) {
     category: null,
     missing: null,
     late: null,
+    real: outlook.real && { ...outlook.real, cases: 500, half: SAMPLE_DAY, most: SAMPLE_DAY + 20 * 86_400_000, elapsed: 0.6 },
     offices: (outlook.offices.length ? outlook.offices : [{ office: "USCIS", time: "", by: 0, elapsed: 0, inquiry: null }]).map((o) => ({
       ...o,
       time: "8 months",
@@ -201,7 +226,7 @@ export function CaseOutlookLocked({ outlook }: { outlook: Outlook }) {
             When to expect a decision
           </h2>
           <p className="mt-1 text-caption text-slate">
-            The date most cases like yours are decided by, whether yours is late{outlook.premium ? ", and your premium processing deadline" : ""}.
+            {outlook.real ? "When real cases like yours are approved" : "The date most cases like yours are decided by"}, whether yours is late{outlook.premium ? ", and your premium processing deadline" : ""}.
           </p>
           <a href="#alerts-title" className={`${appBtnPrimary} mt-3 w-full`}>
             Upgrade to unlock
