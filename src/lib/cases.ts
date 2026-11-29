@@ -152,3 +152,27 @@ export function premiumSince(c: Pick<CaseRow, "status_history" | "current_status
   const times = entries.map((h) => (typeof h.date === "string" ? readUscisDate(h.date) : null)).filter((t): t is number => t !== null);
   return times.length ? utcDate.format(Math.min(...times)) : "";
 }
+
+/** USCIS sometimes sends its sentence with link markup in it. Keep the words, drop the tags. */
+export function plainStatusText(text: string | null | undefined): string {
+  return (text ?? "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** One or two words for where the case is, shown above the full USCIS status. */
+export function statusStage(name: string): string {
+  if (/denied|rejected|withdrawn|terminated|revoked|closed/i.test(name)) return "Closed";
+  if (/approved/i.test(name)) return "Approved";
+  if (/\b(card|document|certificate)\b.*(produced|mailed|delivered|picked up|returned)/i.test(name)) return "Card and mail";
+  if (/request for .*(sent|mailed)|notice .*(sent|mailed)/i.test(name)) return "Action needed";
+  if (/interview|biometric|fingerprint|appointment/i.test(name)) return "Appointment";
+  if (/transferred/i.test(name)) return "Transferred";
+  if (/^case was received|fees? w(as|ere)/i.test(name)) return "Received";
+  return "Processing";
+}
