@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronUp, CircleHelp, LogOut, Settings } from "lucide-react";
+import { BellRing, ChevronUp,CircleHelp, LogOut, Settings } from "lucide-react";
 import type { Account } from "@/lib/account";
 import { focusRing } from "@/lib/ui";
 
@@ -125,6 +125,23 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
           </button>
         </form>
       </div>
+
+      {account.canUpgrade && (
+        <Link
+          href="/dashboard/settings/subscription"
+          onClick={close}
+          className={`group/up mb-2 block rounded-xl border border-blue/20 bg-ice p-3 transition-colors duration-200 hover:border-blue/40 ${focusRing}`}
+        >
+          <span className="flex items-center gap-1.5 text-small font-semibold text-midnight">
+            <BellRing aria-hidden className="size-4 shrink-0 text-blue" />
+            Get email alerts
+          </span>
+          <span className="mt-0.5 block text-caption text-slate">We email you when USCIS changes your case.</span>
+          <span className="mt-2.5 flex h-8 items-center justify-center rounded-lg bg-blue text-small font-semibold text-white transition-colors duration-200 group-hover/up:bg-midnight">
+            Upgrade
+          </span>
+        </Link>
+      )}
 
       <button
         ref={buttonRef}
