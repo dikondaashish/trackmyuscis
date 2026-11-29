@@ -4,6 +4,9 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { communityPhotoUrl } from "@/lib/community";
 import { accountDisplay } from "@/lib/account-display";
+import { PLANS } from "@/lib/billing/plans";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { covers } from "@/lib/billing/entitlement";
 
 export type Account = {
   id: string;
@@ -35,6 +38,10 @@ export type Account = {
    * (people can't change app_metadata themselves), ready for a paid plan later.
    */
   plan: "free" | "premium";
+  /** What the sidebar says under the email: "Free plan", or the paid plan they hold ("Case Pass"). */
+  planLabel: string;
+  /** True while a paid email-alert plan is active. */
+  paid: boolean;
 };
 
 /**
@@ -67,6 +74,24 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
     photo: meta.avatar_url ?? meta.picture,
   });
 
+  // Paid email alerts: name the plan they hold, so a buyer isn't told they are on the Free plan.
+  let paidNames: string[] = [];
+  if (billingEnabled()) {
+    const { data: plans } = await supabase
+      .from("alert_plans")
+      .select("kind, source, status, expires_at")
+      .neq("kind", "launch")
+      .returns<{ kind: "monthly" | "pass"; source: "single" | "family"; status: "active" | "ended"; expires_at: string | null }[]>();
+    paidNames = [
+      ...new Set(
+        (plans ?? [])
+          .filter((p) => covers(p))
+          .map((p) => (p.kind === "monthly" ? PLANS.monthly.name : p.source === "family" ? PLANS.family.name : PLANS.pass.name)),
+      ),
+    ];
+  }
+  const premiumMember = user.app_metadata?.plan === "premium";
+
   return {
     id: user.id,
     email,
@@ -91,7 +116,9 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
       documentReminders: profile?.document_reminders ?? true,
     },
     google: user.app_metadata?.provider === "google",
-    plan: user.app_metadata?.plan === "premium" ? "premium" : "free",
+    plan: premiumMember ? "premium" : "free",
+    planLabel: premiumMember ? "Premium member" : paidNames.length === 1 ? paidNames[0] : paidNames.length ? "Paid alerts" : "Free plan",
+    paid: paidNames.length > 0,
   };
 });
 

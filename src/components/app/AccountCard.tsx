@@ -55,8 +55,6 @@ export function Avatar({
   );
 }
 
-const PLAN_LABEL = { free: "Free plan", premium: "Premium member" } as const;
-
 const menuItem = `flex h-9 w-full cursor-pointer items-center gap-2.5 px-3 text-small text-midnight transition-colors duration-200 hover:bg-cloud ${focusRing}`;
 
 /**
@@ -142,8 +140,8 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
         <Avatar initials={account.initials} photoUrl={account.photoUrl} premium={premium} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-small font-medium text-midnight">{account.email}</span>
-          <span className={`block truncate text-caption ${premium ? "font-semibold text-blue" : "text-slate"}`}>
-            {PLAN_LABEL[account.plan]}
+          <span className={`block truncate text-caption ${premium || account.paid ? "font-semibold text-blue" : "text-slate"}`}>
+            {account.planLabel}
           </span>
         </span>
         <ChevronUp

@@ -19,6 +19,7 @@ const BADGES = {
   active: { label: "Active", tone: "bg-teal/10 text-teal" },
   unused: { label: "Not used yet", tone: "bg-ice text-blue" },
   ended: { label: "Ended", tone: "bg-cloud text-slate" },
+  removed: { label: "Case removed", tone: "bg-cloud text-slate" },
 } satisfies Record<string, Badge>;
 
 const on = (iso: string | null) => (iso ? shortDate.format(new Date(iso)) : null);
@@ -30,10 +31,13 @@ export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
     plan.kind === "monthly" ? PLANS.monthly.name : plan.kind === "launch" ? "Free alerts" : plan.source === "family" ? PLANS.family.name : PLANS.pass.name;
   const c = plan.case_id ? cases.get(plan.case_id) : undefined;
   const unused = live && !plan.case_id && !plan.receipt_number;
+  // The case was removed from the account; the plan still belongs to that receipt number.
+  const removed = live && !plan.case_id && !!plan.receipt_number;
 
   let detail: string;
   if (!live) detail = on(plan.expires_at ?? plan.current_period_end) ? `Ended ${on(plan.expires_at ?? plan.current_period_end)}.` : "No longer active.";
   else if (unused) detail = "Open a case and choose Turn on alerts to use it.";
+  else if (removed) detail = "You removed this case, so no emails are sent for it.";
   else if (plan.kind === "monthly")
     detail = plan.cancel_at_period_end
       ? `Ends ${on(plan.current_period_end) ?? "at the end of the paid month"} and won't renew.`
@@ -48,20 +52,35 @@ export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
     href: c ? `/dashboard/cases/${c.id}` : null,
     receipt: plan.receipt_number,
     detail,
-    badge: !live ? BADGES.ended : unused ? BADGES.unused : BADGES.active,
+    badge: !live ? BADGES.ended : unused ? BADGES.unused : removed ? BADGES.removed : BADGES.active,
     live,
+    paid: plan.kind !== "launch",
+    onCase: live && !!plan.case_id,
+    // A free plan left behind by a removed case has nothing to show.
+    hidden: plan.kind === "launch" && !plan.case_id,
   };
 }
 
 /** Settings > Plans and billing: the person's plans, the way into Stripe's billing page, and what is free. */
-export function PlanPanels({ rows, hasPayments, premium }: { rows: ReturnType<typeof describe>[]; hasPayments: boolean; premium: boolean }) {
+export function PlanPanels({ rows: all, hasPayments, premium }: { rows: ReturnType<typeof describe>[]; hasPayments: boolean; premium: boolean }) {
+  const rows = all.filter((row) => !row.hidden);
+  const paid = [...new Set(rows.filter((row) => row.paid && row.live).map((row) => row.name))];
+  const alertCases = rows.filter((row) => row.onCase).length;
+  const pill = paid.length === 1 ? paid[0] : paid.length ? "Paid alerts" : "Free";
   return (
     <div className="stagger flex flex-col gap-4">
       <section aria-labelledby="alerts-title" className={appPanel}>
-        <h2 id="alerts-title" className={appSectionTitle}>
-          Email alerts
-        </h2>
-        <p className="mt-0.5 text-small text-slate">One plan covers the status emails for one case.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="alerts-title" className={appSectionTitle}>
+            Your plan
+          </h2>
+          <span className={`rounded-full px-2 text-caption leading-5 font-medium ${paid.length ? "bg-blue text-white" : "bg-ice text-blue"}`}>{pill}</span>
+        </div>
+        <p className="mt-0.5 text-small text-slate">
+          {alertCases
+            ? `Email alerts are on for ${alertCases} ${alertCases === 1 ? "case" : "cases"}. One plan covers the status emails for one case.`
+            : "Tracking is free. Email alerts are paid and are turned on from a case page; one plan covers one case."}
+        </p>
 
         {rows.length ? (
           <ul className="mt-4 divide-y divide-border border-y border-border">
@@ -86,9 +105,7 @@ export function PlanPanels({ rows, hasPayments, premium }: { rows: ReturnType<ty
             ))}
           </ul>
         ) : (
-          <p className="mt-4 rounded-lg bg-cloud p-3 text-small text-slate">
-            You have no plans yet. Tracking your cases is free; email alerts are turned on from a case page.
-          </p>
+          <p className="mt-4 rounded-lg bg-cloud p-3 text-small text-slate">You have no email alert plans yet.</p>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -121,19 +138,32 @@ export function PlanPanels({ rows, hasPayments, premium }: { rows: ReturnType<ty
         </section>
       )}
 
-      <FreePanel premium={premium} note="Tracking stays free, with or without a plan." />
+      <FreePanel premium={premium} title="Included for free" note="Tracking stays free, with or without a plan." />
     </div>
   );
 }
 
-export function FreePanel({ note, premium = false, className = "" }: { note: string; premium?: boolean; className?: string }) {
+export function FreePanel({
+  note,
+  title,
+  premium = false,
+  className = "",
+}: {
+  note: string;
+  /** Set on the billing page, where the plan is named above; the "Free" pill is then left out. */
+  title?: string;
+  premium?: boolean;
+  className?: string;
+}) {
   return (
     <section aria-labelledby="plan-title" className={`${appPanel} ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="plan-title" className={appSectionTitle}>
-          {premium ? "Your plan" : "Always free"}
+          {premium ? "Your plan" : (title ?? "Your plan")}
         </h2>
-        <span className="rounded-full bg-ice px-2 text-caption leading-5 font-medium text-blue">{premium ? "Premium" : "Free"}</span>
+        {!(title && !premium) && (
+          <span className="rounded-full bg-ice px-2 text-caption leading-5 font-medium text-blue">{premium ? "Premium" : "Free"}</span>
+        )}
       </div>
       <p className="mt-0.5 text-small text-slate">{premium ? "You're a Premium member." : note}</p>
       <ul className="mt-4 flex flex-col gap-2 text-small text-midnight">
