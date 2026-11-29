@@ -123,7 +123,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                     <ArrowRight aria-hidden className="size-3.5" />
                   </Link>
                   {status.meaning && <p className="mt-2 max-w-prose text-small text-midnight">{status.meaning}</p>}
-                  {c.status_description && <p className="mt-2 max-w-prose text-small text-slate">{plainStatusText(c.status_description)}</p>}
+                  {c.status_description && (
+                    <p className="mt-2 max-w-prose text-small text-slate">
+                      <UscisText text={plainStatusText(c.status_description)} />
+                    </p>
+                  )}
                   {(changed || c.last_checked_at) && (
                     <p className="mt-3 text-caption text-slate">
                       {[
@@ -323,4 +327,29 @@ function sellable(state: CaseAlertState, c: { current_status: string | null; usc
   if (caseFinished(c.current_status)) return { kind: "closed", why: "finished" };
   if (c.uscis_not_found || c.checks_stopped) return { kind: "closed", why: "not_found" };
   return state;
+}
+
+/** USCIS's sentence, with any uscis.gov address in it made into a link. Other addresses stay plain text. */
+function UscisText({ text }: { text: string }) {
+  const parts = text.split(/((?<![\w.@-])(?:https?:\/\/)?(?:www\.|my\.|egov\.)?uscis\.gov(?![\w-]|\.[A-Za-z])(?:\/[A-Za-z0-9\-._~/%]*[A-Za-z0-9/])?)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 ? (
+          <a
+            key={i}
+            href={/^https?:/.test(part) ? part.replace(/^http:/, "https:") : `https://${part}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-blue underline underline-offset-2 hover:text-midnight"
+          >
+            {part}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
 }
