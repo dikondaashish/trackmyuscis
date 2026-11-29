@@ -30,6 +30,10 @@ export type EngineCase = {
   checksStopped?: boolean;
 };
 
+/** A point is [day, cases still waiting on that day, still waiting after it, approved that day, ended another way]. */
+export type EngineCohort = { size: number; approvals: number; points: number[][] };
+export type EngineTiming = { asOf: string; cohorts: Record<string, EngineCohort> };
+
 export type EngineStatusEvent = {
   event: "case.status_changed";
   previousStatus: string | null;
@@ -61,10 +65,10 @@ export class CaseEngineError extends Error {
   }
 }
 
-async function call<T>(method: "GET" | "POST" | "DELETE", query: Record<string, string>, body?: unknown): Promise<T> {
+async function call<T>(method: "GET" | "POST" | "DELETE", query: Record<string, string>, body?: unknown, path = "/api/partner/cases"): Promise<T> {
   const c = config();
   if (!c) throw new CaseEngineError(503);
-  const url = new URL("/api/partner/cases", c.base);
+  const url = new URL(path, c.base);
   for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
   const response = await fetch(url, {
     method,
@@ -98,6 +102,8 @@ export const engine = {
     })),
   remove: (userId: string, receiptNumber?: string) =>
     call<{ removed: number }>("DELETE", receiptNumber ? { userRef: userId, receiptNumber } : { userRef: userId }),
+  /** Counts behind how long cases of each kind took to be approved. No case, person or receipt is in it. */
+  timing: () => call<EngineTiming>("GET", {}, undefined, "/api/partner/timing"),
 };
 
 /** Status updates older than this are refused, so a captured request can't be replayed later. */

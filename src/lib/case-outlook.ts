@@ -5,6 +5,7 @@
  * Nothing here is a promise; every number is USCIS's own, applied to this case's dates.
  */
 import type { CaseRow } from "@/lib/cases";
+import type { EngineCohort } from "@/lib/case-engine/client";
 import { caseFinished } from "@/lib/case-finished";
 import { PT_LATEST, formatTime, inMonths, isPartial, officeName, type PtOffice } from "@/lib/processing-times";
 
@@ -88,6 +89,38 @@ function premiumDays(form: string | null, category: string | null): number | nul
 
 const DAY = 86_400_000;
 
+/** Kinds of case with enough real, tracked cases to say how long they take. */
+const REAL_KIND: Record<string, { key: string; name: string }> = {
+  c3b: { key: "initial_opt", name: "OPT work permit" },
+  c3c: { key: "stem_extension", name: "STEM OPT work permit" },
+};
+
+/** Fewer cases than this still waiting at a point, and we don't read anything from it. */
+const MIN_WAITING = 15;
+
+/**
+ * For a case that has waited `waited` days: how many more days until half, and until 9 in 10,
+ * of the cases that had also waited that long were approved. Null where too few cases back it.
+ */
+export function remainingDays(points: number[][], waited: number): { half: number | null; most: number | null } | null {
+  const start = points.filter((p) => p[0] <= waited).at(-1);
+  if (!start || start[2] < MIN_WAITING) return null;
+  let waiting = 1;
+  let approved = 0;
+  let half: number | null = null;
+  let most: number | null = null;
+  for (const [day, atRisk, riskAfter, approvals, other] of points) {
+    if (day <= waited) continue;
+    if (atRisk < MIN_WAITING) break;
+    approved += (waiting * approvals) / atRisk;
+    waiting *= 1 - (approvals + other) / atRisk;
+    if (half === null && approved >= 0.5) half = day - waited;
+    if (most === null && approved >= 0.9) most = day - waited;
+    if (most !== null || riskAfter < MIN_WAITING) break;
+  }
+  return { half, most };
+}
+
 /** USCIS history dates come as "YYYY-MM-DD", ISO timestamps or "MM-DD-YYYY ...". */
 function readDate(value: unknown): number | null {
   if (typeof value !== "string") return null;
@@ -169,12 +202,28 @@ export type CaseOutlook = {
   /** Past the date USCIS takes questions about, at every office listed. Null when unknown or mixed. */
   late: boolean | null;
   premium: { startedOn: number; days: number; due: number; daysLeft: number } | null;
+  /** From real tracked cases of the same kind that had waited as long as this one. */
+  real: {
+    /** "OPT work permit". */
+    name: string;
+    /** Cases behind the numbers. */
+    cases: number;
+    /** Counted from the day premium processing started, not the received date. */
+    premium: boolean;
+    /** Half of them were approved by this day. */
+    half: number;
+    /** 9 in 10 were approved by this day; null when the data doesn't reach that far. */
+    most: number | null;
+    /** Share of the wait to `most` (or `half`) already gone, 0 to 1. */
+    elapsed: number;
+  } | null;
 };
 
 /** Null when there is nothing to work out: no status yet, not found, or USCIS has finished with the case. */
 export function caseOutlook(
   c: Dated & Pick<CaseRow, "form_type" | "filing_category" | "uscis_not_found">,
   asksPurpose: boolean,
+  timing: Record<string, EngineCohort> | null = null,
   now = Date.now(),
 ): CaseOutlook | null {
   if (!c.current_status || c.uscis_not_found || caseFinished(c.current_status)) return null;
@@ -217,6 +266,29 @@ export function caseOutlook(
   const days = premiumDays(c.form_type, c.filing_category);
   const due = started !== null && days ? addBusinessDays(started, days) : null;
 
+  const premium = started !== null && days && due !== null ? { startedOn: started, days, due, daysLeft: due >= today ? businessDaysBetween(today, due) : -1 } : null;
+
+  // Real cases: the same kind, on the same clock (from the premium start once there is one).
+  let real: CaseOutlook["real"] = null;
+  const kind = c.form_type === "I-765" && c.filing_category ? REAL_KIND[c.filing_category] : undefined;
+  const from = premium ? premium.startedOn : received;
+  const cohort = kind && timing?.[`${kind.key}:${premium ? "premium" : "regular_unconfirmed"}`];
+  if (kind && cohort && from !== null && Array.isArray(cohort.points)) {
+    const waited = Math.max(0, Math.round((today - from) / DAY));
+    const left = remainingDays(cohort.points, waited);
+    if (left && left.half !== null) {
+      const end = left.most ?? left.half;
+      real = {
+        name: kind.name,
+        cases: cohort.size,
+        premium: premium !== null,
+        half: today + left.half * DAY,
+        most: left.most === null ? null : today + left.most * DAY,
+        elapsed: waited / (waited + end),
+      };
+    }
+  }
+
   return {
     receivedOn: received,
     daysWaiting: received === null ? null : Math.max(0, Math.round((today - received) / DAY)),
@@ -224,10 +296,8 @@ export function caseOutlook(
     offices,
     missing,
     late,
-    premium:
-      started !== null && days && due !== null
-        ? { startedOn: started, days, due, daysLeft: due >= today ? businessDaysBetween(today, due) : -1 }
-        : null,
+    premium,
+    real,
   };
 }
 
