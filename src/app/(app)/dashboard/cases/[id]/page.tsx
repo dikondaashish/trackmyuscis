@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount } from "@/lib/account";
 import { caseEngineEnabled } from "@/lib/case-engine/client";
@@ -18,6 +18,8 @@ import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, suggestCategory } from "@/lib/filing-category";
 import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
+import { CaseOutlook } from "@/components/app/CaseOutlook";
+import { caseOutlook, currentStep } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
 import type { CaseAlertState } from "@/lib/billing/plans";
@@ -75,6 +77,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     };
   }
   const asksCategory = asksFilingCategory(c.form_type);
+  const outlook = caseOutlook(c, asksCategory);
+  const step = form ? currentStep(form.milestones, c) : -1;
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
     const { data: others } = await supabase.from("cases").select("form_type").neq("id", c.id).returns<{ form_type: string | null }[]>();
@@ -168,6 +172,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             </div>
           </section>
 
+          {outlook && <CaseOutlook outlook={outlook} />}
+
           {asksCategory && (
             <CasePurpose
               caseId={c.id}
@@ -204,12 +210,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                         />
                       )}
                       <span
-                        className="pop flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-white text-caption font-medium text-slate tabular-nums"
+                        className={`pop flex size-6 shrink-0 items-center justify-center rounded-full border text-caption font-medium tabular-nums ${
+                          i < step ? "border-teal bg-teal text-white" : i === step ? "border-blue bg-blue text-white" : "border-border bg-white text-slate"
+                        }`}
                         style={{ animationDelay: `${380 + i * 120}ms` }}
                       >
-                        {i + 1}
+                        {i < step ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
                       </span>
-                      <span className="pt-0.5 text-small text-midnight">{m}</span>
+                      <span className={`pt-0.5 text-small ${i === step ? "font-semibold text-midnight" : i < step ? "text-slate" : "text-midnight"}`}>
+                        {m}
+                        {i === step && <span className="ml-2 rounded-full bg-ice px-2 py-0.5 text-caption font-medium text-blue">You are here</span>}
+                        {i < step && <span className="sr-only"> (done)</span>}
+                      </span>
                     </li>
                   ))}
                 </ol>
