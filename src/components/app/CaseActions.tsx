@@ -72,8 +72,8 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
     title = "USCIS doesn't recognize this number";
     description = `${next.receipt} is saved, but USCIS says it doesn't know it.`;
   } else if (next?.kind === "alerts") {
-    title = "Get an email when this case changes?";
-    description = "Case saved. We can email you the moment USCIS changes its status, so you don't have to keep checking.";
+    title = "Don't miss an update on this case";
+    description = "Case saved. Turn on email alerts and we'll tell you when USCIS changes its status.";
   }
   // After the work-permit question comes the email-alerts offer, when there is one.
   const afterPurpose = () => (next?.kind === "purpose" && next.alerts ? setNext({ kind: "alerts", ...next.alerts }) : close());
