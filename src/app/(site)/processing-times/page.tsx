@@ -6,16 +6,13 @@ import { SourceNote } from "@/components/ui/SourceNote";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToolHero } from "@/components/ui/ToolHero";
 import { PROCESSING_TIPS, USCIS_PROCESSING_TIMES } from "@/lib/content";
-import { card, container, focusRing, panel, section } from "@/lib/ui";
+import { cardArrow, cardLift, container, panel, section } from "@/lib/ui";
 import { allRows, dependsOnLabel, inMonths, PT_CHECKED, PT_FORMS, PT_OFFICE_PAGES, range, rangeText, timeCheckForm } from "@/lib/processing-times";
 import { longDate } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, itemListSchema, pageMetadata, webPageSchema } from "@/lib/seo";
 
 const TIP_ICONS = [Hourglass, MapPin, CalendarClock];
-
-/** A linked form card: lifts and gains a soft shadow on hover. */
-const formCard = `${card} reveal group flex h-full flex-col p-5 transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-1 hover:border-blue/50 hover:shadow-[0_18px_40px_-28px_rgb(16_34_61/0.45)] motion-reduce:hover:translate-y-0 sm:p-6 ${focusRing}`;
 
 export const metadata = pageMetadata({
   title: "USCIS Processing Times by Form and Office",
@@ -76,13 +73,10 @@ export default function ProcessingTimesPage() {
               const right = Math.max((inMonths(r.slowest) / longest) * 100, left + 3);
               return (
                 <li key={p.form.slug}>
-                  <Link href={`/processing-times/${p.form.slug}`} className={formCard}>
+                  <Link href={`/processing-times/${p.form.slug}`} className={`flex h-full flex-col p-5 sm:p-6 ${cardLift}`}>
                     <span className="flex items-center justify-between gap-4">
                       <span className="rounded-full bg-ice px-2.5 py-1 text-caption font-semibold text-blue">Form {p.form.form}</span>
-                      <span
-                        aria-hidden
-                        className="flex size-8 items-center justify-center rounded-full bg-cloud text-slate transition-[background-color,color] duration-200 group-hover:bg-blue group-hover:text-white"
-                      >
+                      <span aria-hidden className={cardArrow}>
                         <ArrowRight className="size-4 transition-[translate] duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                       </span>
                     </span>

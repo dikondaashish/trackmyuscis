@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Photo, type PhotoAsset } from "@/components/ui/Photo";
-import { card, focusRing } from "@/lib/ui";
+import { cardLift } from "@/lib/ui";
 
 export type GuideCardItem = { href: string; title: string; summary: string; photo: PhotoAsset; meta: string };
 
@@ -13,7 +13,7 @@ export function GuideCard({ guide, featured = false, preload = false }: { guide:
   return (
     <Link
       href={guide.href}
-      className={`${card} reveal group flex h-full flex-col overflow-hidden transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-1 hover:border-blue/50 hover:shadow-[0_18px_40px_-28px_rgb(16_34_61/0.45)] motion-reduce:hover:translate-y-0 ${focusRing} ${featured ? "md:grid md:grid-cols-2" : ""}`}
+      className={`${cardLift} flex h-full flex-col overflow-hidden ${featured ? "md:grid md:grid-cols-2" : ""}`}
     >
       <Photo
         photo={guide.photo}
