@@ -31,11 +31,14 @@ export function BlogIndex({ posts, topics }: { posts: (BlogCardData & { text: st
                 type="button"
                 onClick={() => setTopic(t)}
                 aria-pressed={on}
-                className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-small font-semibold whitespace-nowrap transition-colors duration-200 ${focusRing} ${
+                className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-small font-semibold whitespace-nowrap transition-[background-color,border-color,color,scale] duration-200 active:scale-[0.98] motion-reduce:active:scale-100 ${focusRing} ${
                   on ? "border-midnight bg-midnight text-white" : "border-border bg-white text-midnight hover:border-blue"
                 }`}
               >
                 {t}
+                <span className={`tabular-nums ${on ? "text-ice/80" : "text-slate"}`}>
+                  {t === "All" ? posts.length : posts.filter((p) => p.topic === t).length}
+                </span>
               </button>
             );
           })}
@@ -61,7 +64,7 @@ export function BlogIndex({ posts, topics }: { posts: (BlogCardData & { text: st
           No posts match. Try another word or topic.
         </p>
       ) : (
-        <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {shown.map((p) => (
             <BlogCard key={p.slug} post={p} />
           ))}
