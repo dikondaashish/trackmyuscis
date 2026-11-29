@@ -2,20 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Info, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Info, Link2, ListChecks, ShieldCheck, Zap } from "lucide-react";
 import { BlogBlocks } from "@/components/blog/BlogBlocks";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { toBlogCard } from "@/lib/blog/card";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { JsonLd } from "@/components/JsonLd";
 import { OfficialSources } from "@/components/OfficialSources";
-import { LinkRows } from "@/components/ui/LinkRows";
 import { RichText } from "@/components/ui/RichText";
 import { ShareLinks } from "@/components/ui/ShareLinks";
 import { AUTHORS, BLOG_POSTS, getPost, readingMinutes, relatedPosts } from "@/lib/blog";
 import { abs, blogPostingSchema, breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { TRACK_CASE_HREF } from "@/lib/site";
-import { container, docContainer, focusRing } from "@/lib/ui";
+import { cardArrow, cardLift, container, docContainer, focusRing } from "@/lib/ui";
 
 /** Every post is prerendered; unknown slugs return a real 404. */
 export const instant = false;
@@ -74,15 +73,16 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
       <div aria-hidden className="reading-progress fixed inset-x-0 top-0 z-[60] h-[3px] bg-blue" />
 
       <article>
-        <header className="border-b border-border bg-white">
-          <div className={`${docContainer} enter pt-8 pb-10 sm:pt-12 sm:pb-12`}>
+        <header className="relative overflow-hidden border-b border-border bg-white">
+          <div aria-hidden className="dot-grid pointer-events-none absolute inset-0" />
+          <div className={`${docContainer} enter relative pt-8 pb-10 sm:pt-12 sm:pb-12`}>
             <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-small text-slate">
               <Link href="/blog" className={`inline-flex min-h-11 items-center gap-1.5 rounded font-medium hover:text-blue ${focusRing}`}>
                 <ArrowLeft aria-hidden className="size-4" />
                 Blog
               </Link>
               <span aria-hidden>/</span>
-              <span>{p.topic}</span>
+              <span className="rounded-full bg-ice px-2.5 py-1 text-caption font-semibold text-blue">{p.topic}</span>
             </nav>
             <h1 className="mt-3 max-w-3xl text-h1 text-midnight">{p.title}</h1>
             <p className="mt-4 max-w-2xl text-lead text-slate">{p.description}</p>
@@ -110,7 +110,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               <ShareLinks compact url={abs(path)} title={p.title} />
             </div>
           </div>
-          <div className={`${container} pb-10 sm:pb-12`}>
+          <div className={`${container} relative pb-10 sm:pb-12`}>
             <div className="relative mx-auto aspect-[16/9] max-w-5xl overflow-hidden rounded-2xl border border-border bg-ice">
               <Image
                 src={p.cover.src}
@@ -146,12 +146,20 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               </details>
 
               <div id="short-answer" className="rounded-2xl border border-blue/15 bg-ice p-5 sm:p-7">
-                <p className="text-small font-semibold text-blue">The short answer</p>
+                <p className="flex items-center gap-2 text-small font-semibold text-blue">
+                  <Zap aria-hidden className="size-4" />
+                  The short answer
+                </p>
                 <p className="mt-2 text-lead text-midnight">{p.answer}</p>
               </div>
 
               <div className="mt-6 rounded-2xl border border-border bg-white p-5 sm:p-7">
-                <h2 className="text-title text-midnight">Key takeaways</h2>
+                <h2 className="flex items-center gap-3 text-title text-midnight">
+                  <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ice text-blue">
+                    <ListChecks className="size-5" />
+                  </span>
+                  Key takeaways
+                </h2>
                 <ul className="mt-4 space-y-3">
                   {p.takeaways.map((t) => (
                     <li key={t} className="flex gap-3 text-body text-slate">
@@ -180,7 +188,10 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               <TrackCta />
 
               <section aria-labelledby="faq-title" className="mt-14">
-                <h2 id="faq-title" className="text-h3 text-midnight">
+                <h2 id="faq-title" className="flex items-center gap-3 text-h3 text-midnight">
+                  <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
+                    <CircleHelp className="size-5" />
+                  </span>
                   Frequently asked questions
                 </h2>
                 <div className="mt-5 divide-y divide-border rounded-2xl border border-border bg-white">
@@ -217,10 +228,24 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               </section>
 
               <section aria-labelledby="next-title" className="mt-14">
-                <h2 id="next-title" className="text-h3 text-midnight">
+                <h2 id="next-title" className="flex items-center gap-3 text-h3 text-midnight">
+                  <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
+                    <Link2 className="size-5" />
+                  </span>
                   Read next on TrackMyUSCIS
                 </h2>
-                <LinkRows compact className="mt-5" items={p.links.map((l) => ({ href: l.href, title: l.label }))} />
+                <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {p.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className={`flex h-full items-center justify-between gap-4 p-5 ${cardLift}`}>
+                        <span className="text-body font-semibold text-midnight transition-colors duration-200 group-hover:text-blue">{l.label}</span>
+                        <span aria-hidden className={cardArrow}>
+                          <ArrowRight className="size-4 transition-[translate] duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </section>
 
               <p className="mt-10 flex items-start gap-2 text-small text-slate">
@@ -263,7 +288,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
             </div>
-            <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
               {more.map((m) => (
                 <BlogCard key={m.slug} post={m} />
               ))}
@@ -278,19 +303,21 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 /** The one call to action in a post: track your own case. */
 function TrackCta() {
   return (
-    <div className="mt-14 overflow-hidden rounded-2xl bg-midnight p-6 sm:p-8">
-      <p className="text-small font-semibold text-ice/80">Free case tracker</p>
-      <p className="mt-2 text-h3 text-white">Know what your USCIS status means</p>
-      <p className="mt-2 max-w-lg text-body text-ice/80">
-        Enter your receipt number to check it and see, in plain English, what each update means and what usually comes next.
-      </p>
-      <Link
-        href={TRACK_CASE_HREF}
-        className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-lg bg-white px-5 text-small font-semibold text-midnight transition-colors duration-200 hover:bg-ice focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        Track your case
-        <ArrowRight aria-hidden className="size-4" />
-      </Link>
+    <div className="reveal relative mt-14 overflow-hidden rounded-2xl bg-midnight">
+      <div className="relative p-6 sm:p-8">
+        <p className="text-small font-semibold text-ice/80">Free case tracker</p>
+        <p className="mt-2 text-h3 text-white">Know what your USCIS status means</p>
+        <p className="mt-2 max-w-lg text-body text-ice/80">
+          Enter your receipt number to check it and see, in plain English, what each update means and what usually comes next.
+        </p>
+        <Link
+          href={TRACK_CASE_HREF}
+          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-lg bg-white px-5 text-small font-semibold text-midnight transition-colors duration-200 hover:bg-ice focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Track your case
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      </div>
     </div>
   );
 }
