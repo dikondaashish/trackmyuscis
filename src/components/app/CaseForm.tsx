@@ -8,7 +8,7 @@ import { MAX_CASES } from "@/lib/cases";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { appBtnPrimary, appBtnSecondary, appField, appFieldLabel } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
-import { syncMyCases } from "@/app/(app)/dashboard/actions";
+import { alertOfferFor, syncMyCases } from "@/app/(app)/dashboard/actions";
 import { asksFilingCategory, suggestCategory, type FilingCategory } from "@/lib/filing-category";
 
 /** How long "Add a case" waits for the first USCIS check before closing anyway. */
@@ -18,8 +18,12 @@ export type NewPurpose = { caseId: string; formType: string; suggested: FilingCa
 
 /** What the add dialog shows after saving, when it has more to say than "done". */
 export type AfterAdd =
-  | ({ kind: "purpose" } & NewPurpose)
-  | { kind: "not-found"; caseId: string; receipt: string; label: string | null };
+  | ({ kind: "purpose"; alerts: AlertOffer | null } & NewPurpose)
+  | { kind: "not-found"; caseId: string; receipt: string; label: string | null }
+  | ({ kind: "alerts" } & AlertOffer);
+
+/** Email alerts can be turned on for the new case; how many Family Pass cases are left to use. */
+export type AlertOffer = { caseId: string; familyCasesLeft: number };
 
 type Existing = { id: string; receipt_number: string; label: string | null; form_type: string | null };
 
@@ -40,7 +44,7 @@ export function CaseForm({
   onCancel: () => void;
   /**
    * Called instead of onDone when there's a second step: USCIS doesn't recognize the
-   * number, or says it's a work permit (to ask what it's for).
+   * number, it's a work permit (to ask what it's for), or email alerts can be turned on.
    */
   onNext?: (next: AfterAdd) => void;
   /** Starting values when someone goes back to fix a number. */
@@ -164,7 +168,7 @@ export function CaseForm({
   );
 }
 
-/** What to ask after saving: USCIS doesn't know the number, or it's a work permit. */
+/** What to ask after saving: USCIS doesn't know the number, it's a work permit, or email alerts. */
 async function afterAdd(caseId: string, receipt: string, label: string | null): Promise<AfterAdd | null> {
   const { data } = await createClient().from("cases").select("id, form_type, filing_category, uscis_not_found").returns<
     { id: string; form_type: string | null; filing_category: string | null; uscis_not_found: boolean }[]
@@ -172,7 +176,9 @@ async function afterAdd(caseId: string, receipt: string, label: string | null): 
   const mine = data?.find((c) => c.id === caseId);
   if (!mine) return null;
   if (mine.uscis_not_found) return { kind: "not-found", caseId, receipt, label };
-  if (!asksFilingCategory(mine.form_type) || mine.filing_category) return null;
+  const offer = await alertOfferFor(caseId).catch(() => null);
+  const alerts = offer ? { caseId, ...offer } : null;
+  if (!asksFilingCategory(mine.form_type) || mine.filing_category) return alerts ? { kind: "alerts", ...alerts } : null;
   const others = (data ?? []).filter((c) => c.id !== caseId).map((c) => c.form_type);
-  return { kind: "purpose", caseId, formType: mine.form_type!, suggested: suggestCategory(mine.form_type, others) };
+  return { kind: "purpose", caseId, formType: mine.form_type!, suggested: suggestCategory(mine.form_type, others), alerts };
 }

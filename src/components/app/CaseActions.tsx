@@ -11,6 +11,7 @@ import { Dialog } from "./Dialog";
 
 import { CaseForm, type AfterAdd } from "./CaseForm";
 import { PurposeForm } from "./CasePurpose";
+import { AlertsStep } from "./AlertsStep";
 import { purposesFor } from "@/lib/filing-category";
 import { Spinner } from "@/components/ui/Spinner";
 import { recheckMyCase, syncMyCases, type RecheckResult } from "@/app/(app)/dashboard/actions";
@@ -30,7 +31,8 @@ const AddCaseContext = createContext<(() => void) | null>(null);
  * Owns the "Add a case" dialog for the dashboard. It sits above the empty state and the
  * list, so the dialog stays open when the first case is saved and the empty state (with
  * the button that opened it) is replaced. When USCIS says the new case is a work permit,
- * the same dialog then asks what it's for (skippable; the case page asks later).
+ * the same dialog then asks what it's for (skippable; the case page asks later). Last, when
+ * paid plans are on and the case has no plan, it offers email alerts (also skippable).
  */
 export function AddCaseProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -69,7 +71,12 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
   } else if (next?.kind === "not-found") {
     title = "USCIS doesn't recognize this number";
     description = `${next.receipt} is saved, but USCIS says it doesn't know it.`;
+  } else if (next?.kind === "alerts") {
+    title = "Get an email when this case changes?";
+    description = "Case saved. We can email you the moment USCIS changes its status, so you don't have to keep checking.";
   }
+  // After the work-permit question comes the email-alerts offer, when there is one.
+  const afterPurpose = () => (next?.kind === "purpose" && next.alerts ? setNext({ kind: "alerts", ...next.alerts }) : close());
 
   return (
     <AddCaseContext.Provider value={show}>
@@ -88,9 +95,11 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
             formType={next.formType}
             saved={null}
             suggested={next.suggested}
-            onSaved={close}
-            secondary={{ label: "Skip for now", onClick: close }}
+            onSaved={afterPurpose}
+            secondary={{ label: "Skip for now", onClick: afterPurpose }}
           />
+        ) : next?.kind === "alerts" ? (
+          <AlertsStep key={next.caseId} caseId={next.caseId} familyCasesLeft={next.familyCasesLeft} onDone={close} />
         ) : next?.kind === "not-found" ? (
           <NotFoundStep
             key={next.caseId}
