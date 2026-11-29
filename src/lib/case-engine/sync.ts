@@ -1,3 +1,4 @@
+import { plainStatusText } from "@/lib/cases";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { caseEngineEnabled, engine, type EngineCase } from "@/lib/case-engine/client";
@@ -41,7 +42,7 @@ export async function applyEngineStatus(admin: SupabaseClient, row: SyncedCase, 
   if (form && FORM_CODE.test(form) && form !== row.form_type) update.form_type = form;
   if (remote.status) {
     update.current_status = remote.status;
-    update.status_description = remote.description;
+    update.status_description = remote.description ? plainStatusText(remote.description) : remote.description;
     update.status_history = remote.history ?? [];
     if (row.current_status === null) {
       update.alerted_status = remote.status;

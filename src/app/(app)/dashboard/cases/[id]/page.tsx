@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount } from "@/lib/account";
 import { caseEngineEnabled } from "@/lib/case-engine/client";
-import { CASE_COLUMNS, caseStatus, caseTitle, formFor, receiptFacts, lastStatusChange, premiumSince, shortDate, statusTimeline, type CaseRow } from "@/lib/cases";
+import { CASE_COLUMNS, caseStatus, caseTitle, formFor, receiptFacts, lastStatusChange, plainStatusText, premiumSince, shortDate, statusStage, statusTimeline, type CaseRow } from "@/lib/cases";
 import { USCIS_PROCESSING_TIMES, officialFormUrl, statusId } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -114,29 +114,27 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             {status ? (
               <>
                 <div className="mt-2">
-                  <StatusBadge tone={status.tone}>{status.name}</StatusBadge>
+                  <StatusBadge tone={status.tone}>{statusStage(status.name)}</StatusBadge>
                 </div>
-                {status.meaning && <p className="mt-2.5 max-w-prose text-small text-midnight">{status.meaning}</p>}
-                {c.status_description && (
-                  <p className="mt-2.5 max-w-prose text-small text-slate">
-                    <span className="font-medium text-midnight">USCIS says: </span>
-                    {c.status_description}
-                  </p>
-                )}
-                {(changed || c.last_checked_at) && (
-                  <p className="mt-1.5 text-caption text-slate">
-                    {[
-                      changed && `Changed ${changed}`,
-                      c.last_checked_at && `Last checked ${shortDate.format(new Date(c.last_checked_at))}`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                )}
-                <Link href={`/dashboard/statuses#${statusId(status.name)}`} className={`${link} mt-2`}>
-                  What this status means
-                  <ArrowRight aria-hidden className="size-3.5" />
-                </Link>
+                <div className="mt-3 rounded-xl border border-border bg-cloud p-4 sm:p-5">
+                  <p className="text-body font-semibold text-midnight">{status.name}</p>
+                  <Link href={`/dashboard/statuses#${statusId(status.name)}`} className={`${link} mt-0.5`}>
+                    What does this status mean? Read the full guide
+                    <ArrowRight aria-hidden className="size-3.5" />
+                  </Link>
+                  {status.meaning && <p className="mt-2 max-w-prose text-small text-midnight">{status.meaning}</p>}
+                  {c.status_description && <p className="mt-2 max-w-prose text-small text-slate">{plainStatusText(c.status_description)}</p>}
+                  {(changed || c.last_checked_at) && (
+                    <p className="mt-3 text-caption text-slate">
+                      {[
+                        changed && `Changed ${changed}`,
+                        c.last_checked_at && `Last checked ${shortDate.format(new Date(c.last_checked_at))}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
+                </div>
               </>
             ) : c.uscis_not_found ? (
               <>
