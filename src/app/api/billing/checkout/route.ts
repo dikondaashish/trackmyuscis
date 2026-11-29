@@ -74,6 +74,8 @@ export async function POST(request: Request) {
     success_url: `${back}?alerts=on`,
     custom_text: { submit: { message: terms } },
     cancel_url: back,
+    // Shows "Add promotion code" on Stripe's page. Codes are made in the Stripe dashboard.
+    allow_promotion_codes: true,
     line_items: [
       {
         quantity: 1,

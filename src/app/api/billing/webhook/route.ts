@@ -27,7 +27,8 @@ export async function POST(request: Request) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
         const session = event.data.object;
-        if (session.payment_status !== "paid") break;
+        // "unpaid" is a bank payment still on its way. A 100% off code leaves nothing to pay and still counts.
+        if (session.payment_status === "unpaid") break;
         const { user_id, case_id, plan } = session.metadata ?? {};
         if (!user_id || !case_id || !isPlanId(plan)) break;
         const id = (v: string | { id: string } | null) => (typeof v === "string" ? v : (v?.id ?? null));
