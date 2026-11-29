@@ -7,6 +7,7 @@ import { appBtnSecondary, appLink, appPanel, appSectionTitle, appTitle, focusRin
 import { BillingPortalButton } from "./BillingPortalButton";
 import { ChangedNotice } from "./ChangedNotice";
 import { PlanChangeButton } from "./PlanChangeButton";
+import { CasePlanButton } from "./CasePlanButton";
 
 /** The plan changes this person can make today. */
 export type PlanChanges = {
@@ -14,6 +15,8 @@ export type PlanChanges = {
   upgrade: boolean;
   /** Cases on a Monthly plan, each of which can switch to a Case Pass. */
   monthly: { caseId: string; title: string }[];
+  /** Cases with no alerts that can take a Case Pass or a Monthly plan. */
+  open: { caseId: string; title: string }[];
 };
 
 const FREE_INCLUDES = [
@@ -236,7 +239,7 @@ export function PlanPanels({
             <Tile icon={BellOff} muted />
             <p className="text-small text-slate">
               <span className="block font-semibold text-midnight">No email alerts yet</span>
-              Open a case and choose Turn on alerts to get an email each time USCIS changes its status.
+              Choose a plan below to get an email each time USCIS changes a case&apos;s status.
             </p>
           </div>
         )}
@@ -291,6 +294,35 @@ export function PlanPanels({
               </div>
             </li>
           ))}
+          {([
+            ["pass", Ticket, `${planPrice("pass")} once. Covers one case until USCIS decides it.`],
+            ["monthly", Repeat, `${planPrice("monthly")} a month for one case. Cancel any time.`],
+          ] as const).map(([plan, icon, detail]) => {
+            const one = changes.open.length === 1 ? changes.open[0].title : null;
+            return (
+              <li key={plan} className={row}>
+                <Tile icon={icon} />
+                <div className="min-w-0">
+                  <p className="text-small font-semibold text-midnight">{PLANS[plan].name}</p>
+                  <p className="mt-0.5 text-small text-slate">
+                    {detail}
+                    {one ? ` For ${one}.` : !changes.open.length ? " Add a case first, or pick one that has no alerts yet." : ""}
+                  </p>
+                </div>
+                <div className={rowAside}>
+                  {changes.open.length ? (
+                    <CasePlanButton plan={plan} cases={changes.open} primary={plan === "pass" && !livePaid.length}>
+                      Buy · {planPrice(plan)}
+                    </CasePlanButton>
+                  ) : (
+                    <Link href="/dashboard" className={`${appBtnSecondary} w-full sm:w-auto`}>
+                      Go to your cases
+                    </Link>
+                  )}
+                </div>
+              </li>
+            );
+          })}
           {!changes.upgrade && (
             <li className={row}>
               <Tile icon={Users} />
@@ -303,7 +335,7 @@ export function PlanPanels({
                 </p>
               </div>
               <div className={rowAside}>
-                <PlanChangeButton primary={!livePaid.length} body={{ plan: "family" }}>
+                <PlanChangeButton primary={!livePaid.length && !changes.open.length} body={{ plan: "family" }}>
                   Buy · {planPrice("family")}
                 </PlanChangeButton>
               </div>
@@ -311,7 +343,7 @@ export function PlanPanels({
           )}
         </ul>
         <p className="mt-3 text-caption text-slate">
-          To add alerts to one more case, open that case. A {PLANS.pass.name} can&apos;t be changed to {PLANS.monthly.name}, because it already covers
+          One {PLANS.pass.name} or {PLANS.monthly.name} plan covers one case. A {PLANS.pass.name} can&apos;t be changed to {PLANS.monthly.name}, because it already covers
           the case with nothing more to pay.
         </p>
       </section>

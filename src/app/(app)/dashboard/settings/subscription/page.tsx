@@ -36,7 +36,10 @@ async function Subscription({ searchParams }: { searchParams: Search }) {
   const supabase = await createClient();
   const [{ data: plans }, { data: cases }] = await Promise.all([
     supabase.from("alert_plans").select(PLAN_COLUMNS).order("created_at", { ascending: false }).returns<AlertPlanRow[]>(),
-    supabase.from("cases").select("id, label, form_type, filing_category, current_status").returns<(CaseName & { current_status: string | null })[]>(),
+    supabase
+      .from("cases")
+      .select("id, label, form_type, filing_category, current_status, uscis_not_found, checks_stopped")
+      .returns<(CaseName & { current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean })[]>(),
   ]);
   const byId = new Map((cases ?? []).map((c) => [c.id, c]));
   const rows = (plans ?? []).map((p) => describe(p, byId)).sort((a, b) => Number(b.live) - Number(a.live));
@@ -50,6 +53,10 @@ async function Subscription({ searchParams }: { searchParams: Search }) {
       const c = p.kind === "monthly" && p.case_id ? byId.get(p.case_id) : undefined;
       return c && !caseFinished(c.current_status) ? [{ caseId: c.id, title: caseTitle(c) }] : [];
     }),
+    // The same cases the case page sells a plan for: no alerts yet, recognized by USCIS, not finished.
+    open: (cases ?? [])
+      .filter((c) => !live.some((p) => p.case_id === c.id) && !c.uscis_not_found && !c.checks_stopped && !caseFinished(c.current_status))
+      .map((c) => ({ caseId: c.id, title: caseTitle(c) })),
   };
 
   return (
