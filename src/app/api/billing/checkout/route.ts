@@ -1,0 +1,88 @@
+import { NextResponse } from "next/server";
+import type Stripe from "stripe";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { PLANS, isPlanId } from "@/lib/billing/plans";
+import { billingEnabled, stripe } from "@/lib/billing/stripe";
+import { assignFamilyCase, planForCase } from "@/lib/billing/entitlement";
+import { siteUrl } from "@/lib/email/unsubscribe";
+import { COMPANY } from "@/lib/company";
+
+const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
+
+/**
+ * Turns on email alerts for one of the signed-in person's cases.
+ * Body: { caseId, plan } starts Stripe Checkout and answers { url } to send the browser to;
+ * { caseId, useFamilyCase: true } uses a Family Pass case already paid for and answers { ok }.
+ * Nothing is granted here: the plan starts when Stripe's webhook confirms the payment.
+ */
+export async function POST(request: Request) {
+  if (!billingEnabled()) return fail("Paid plans aren't available yet.", 503);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return fail("Please sign in again.", 401);
+
+  const body = (await request.json().catch(() => null)) as { caseId?: unknown; plan?: unknown; useFamilyCase?: unknown } | null;
+  const caseId = typeof body?.caseId === "string" && /^[0-9a-f-]{36}$/i.test(body.caseId) ? body.caseId : null;
+  if (!caseId) return fail("We couldn't find that case.", 400);
+
+  // Row-level security only returns the person's own cases.
+  const { data: c } = await supabase.from("cases").select("id, receipt_number").eq("id", caseId).maybeSingle<{ id: string; receipt_number: string }>();
+  if (!c) return fail("We couldn't find that case.", 404);
+
+  const admin = createAdminClient()!;
+  if (await planForCase(admin, c.id)) return fail("Email alerts are already on for this case.", 409);
+
+  if (body?.useFamilyCase === true) {
+    const used = await assignFamilyCase(admin, user.id, c);
+    return used ? NextResponse.json({ ok: true }) : fail("You have no Family Pass cases left.", 409);
+  }
+
+  if (!isPlanId(body?.plan)) return fail("Choose a plan first.", 400);
+  const plan = body.plan;
+
+  // Reuse the person's Stripe customer so their payments and the portal stay in one place.
+  const { data: earlier } = await admin
+    .from("alert_plans")
+    .select("stripe_customer_id")
+    .eq("user_id", user.id)
+    .not("stripe_customer_id", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<{ stripe_customer_id: string }>();
+
+  const metadata = { user_id: user.id, case_id: c.id, plan };
+  const back = `${siteUrl()}/dashboard/cases/${c.id}`;
+  const monthly = plan === "monthly";
+  const params: Stripe.Checkout.SessionCreateParams = {
+    mode: monthly ? "subscription" : "payment",
+    client_reference_id: user.id,
+    metadata,
+    success_url: `${back}?alerts=on`,
+    cancel_url: back,
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: PLANS[plan].cents,
+          product_data: { name: `${COMPANY.product} ${PLANS[plan].name}: email alerts` },
+          ...(monthly ? { recurring: { interval: "month" as const } } : {}),
+        },
+      },
+    ],
+    ...(earlier?.stripe_customer_id ? { customer: earlier.stripe_customer_id } : { customer_email: user.email ?? undefined }),
+    ...(monthly ? { subscription_data: { metadata } } : { payment_intent_data: { metadata }, customer_creation: earlier?.stripe_customer_id ? undefined : "always" }),
+  };
+
+  try {
+    const session = await stripe().checkout.sessions.create(params);
+    if (!session.url) throw new Error("No checkout URL");
+    return NextResponse.json({ url: session.url });
+  } catch (error) {
+    console.error("Checkout failed:", error instanceof Error ? error.message : "unknown error");
+    return fail("We couldn't start the payment. Please try again.", 502);
+  }
+}

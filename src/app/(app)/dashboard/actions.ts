@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { applyEngineStatus, SYNC_COLUMNS, syncUserCases, type SyncedCase } from "@/lib/case-engine/sync";
 import { caseEngineEnabled, engine } from "@/lib/case-engine/client";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { stopFinishedMonthly } from "@/lib/billing/entitlement";
 
 /**
  * Called by the browser after the person adds or removes a case. Registers new receipt
@@ -21,6 +23,9 @@ export async function syncMyCases(): Promise<void> {
   } catch (error) {
     console.error("Case sync failed:", error instanceof Error ? error.message : "unknown error");
   }
+  // A removed case leaves its monthly plan with nothing to watch: stop it at the end of the paid month.
+  const admin = billingEnabled() ? createAdminClient() : null;
+  if (admin) await stopFinishedMonthly(admin, { userId: user.id });
 }
 
 export type RecheckResult = "found" | "not-found" | "too-soon" | "failed";

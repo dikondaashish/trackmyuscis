@@ -1,0 +1,35 @@
+/**
+ * Paid email alerts: the plans, their prices and the launch switch. The pricing page, the case
+ * page, checkout, the Terms and the Refund Policy all read from here, so a price is changed once.
+ * Safe to import in the browser (no keys here).
+ */
+
+/**
+ * Off until Stripe is set up and tested. While off, the site says everything is free, nobody can
+ * pay, and status emails go to everyone as before. Set to true (and update LEGAL_UPDATED) to launch.
+ */
+export const PAID_PLANS_LIVE = false;
+
+/** A pass covers a case until USCIS decides it, for at most this many months. */
+export const PASS_MONTHS = 24;
+
+/** Days after paying in which a pass is refunded on request. */
+export const REFUND_DAYS = 14;
+
+export const PLANS = {
+  monthly: { name: "Monthly", cents: 599, cases: 1 },
+  pass: { name: "Case Pass", cents: 1499, cases: 1 },
+  family: { name: "Family Pass", cents: 2499, cases: 5 },
+} as const;
+
+export type PlanId = keyof typeof PLANS;
+export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && v in PLANS;
+
+/** "$14.99". */
+export const planPrice = (id: PlanId) => `$${(PLANS[id].cents / 100).toFixed(2)}`;
+
+/** What a case's alerts look like to its owner. Built on the server, shown by CaseAlerts. */
+export type CaseAlertState =
+  | { kind: "on"; plan: "monthly"; renewsOn: string | null; endsOn: string | null }
+  | { kind: "on"; plan: "pass" | "launch"; coveredUntil: string | null }
+  | { kind: "off"; familyCasesLeft: number };
