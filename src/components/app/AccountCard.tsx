@@ -3,9 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronUp, CircleHelp, LogOut, Settings } from "lucide-react";
+import { BellRing, ChevronRight, ChevronUp, CircleHelp, LogOut, Settings } from "lucide-react";
 import type { Account } from "@/lib/account";
 import { focusRing } from "@/lib/ui";
+import { planPrice } from "@/lib/billing/plans";
 
 export function Avatar({
   initials,
@@ -126,6 +127,25 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
         </form>
       </div>
 
+      {account.canUpgrade && (
+        <Link
+          href="/dashboard/settings/subscription"
+          onClick={close}
+          className={`group/up mb-2 flex items-center gap-2.5 rounded-xl bg-midnight p-2.5 shadow-[0_8px_20px_-10px_rgb(16_34_61/0.6)] ${focusRing}`}
+        >
+          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white">
+            <BellRing className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-small font-semibold text-white">Email alerts</span>
+            <span className="block truncate text-caption text-ice/70">From {planPrice("monthly")} a month</span>
+          </span>
+          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue text-white transition-transform duration-200 group-hover/up:translate-x-0.5">
+            <ChevronRight className="size-4" />
+          </span>
+        </Link>
+      )}
+
       <button
         ref={buttonRef}
         type="button"
@@ -140,7 +160,7 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
         <Avatar initials={account.initials} photoUrl={account.photoUrl} premium={premium} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-small font-medium text-midnight">{account.email}</span>
-          <span className={`block truncate text-caption ${premium || account.paid ? "font-semibold text-blue" : "text-slate"} ${account.canUpgrade ? "invisible" : ""}`}>
+          <span className={`block truncate text-caption ${premium || account.paid ? "font-semibold text-blue" : "text-slate"}`}>
             {account.planLabel}
           </span>
         </span>
@@ -149,18 +169,6 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
           className={`size-4 shrink-0 text-slate transition-[rotate] duration-200 ${open ? "" : "rotate-180"}`}
         />
       </button>
-      {/* A link can't sit inside the button, so the plan line is laid over it: "Free plan" and a small Upgrade pill. */}
-      {account.canUpgrade && (
-        <Link
-          href="/dashboard/settings/subscription"
-          onClick={close}
-          title="Get email alerts when your case changes"
-          className={`group/up absolute bottom-1.5 left-[3.125rem] flex items-center gap-1.5 rounded-md text-caption ${focusRing}`}
-        >
-          <span className="text-slate">{account.planLabel}</span>
-          <span className="rounded-full bg-blue px-1.5 font-semibold text-white transition-colors duration-200 group-hover/up:bg-midnight">Upgrade</span>
-        </Link>
-      )}
     </div>
   );
 }
