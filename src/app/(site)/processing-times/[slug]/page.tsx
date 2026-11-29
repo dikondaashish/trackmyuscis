@@ -36,6 +36,14 @@ import {
   splitCategories,
   type PtForm,
 } from "@/lib/processing-times";
+import {
+  formHistory,
+  historySentence,
+  PT_HISTORY_CHECKED,
+  PT_HISTORY_LATEST_NOTE,
+  PT_HISTORY_YEARS,
+  USCIS_HISTORIC_TIMES,
+} from "@/lib/processing-times-history";
 import { postsForForm } from "@/lib/related";
 import { breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { card, cardLink, container, panel, rowArrow, section } from "@/lib/ui";
@@ -132,7 +140,12 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
   const { single, multi } = splitCategories(p);
   const singleOffices = new Set(single.map((c) => c.offices[0].name));
   const answer = ptShortAnswer(p);
-  const questions = faq(p);
+  const history = formHistory(p.form.form);
+  const trend = historySentence(p.form.form);
+  const questions = [
+    ...faq(p),
+    ...(trend ? [{ q: `Has Form ${p.form.form} been getting faster or slower over the years?`, a: `${trend} These are medians (half of cases), which sit below the 80% mark for the same cases.` }] : []),
+  ];
   const others = PT_FORMS.filter((o) => o.form.slug !== f.slug);
   const posts = postsForForm(f.slug);
   const multiHeading = (name: string) => (p.categories.length > 1 ? name : `Form ${f.form} by office`);
@@ -143,6 +156,7 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
     { id: "check", label: "Check your case" },
     { id: "times", label: timesLabel },
     { id: "meaning", label: "What it means" },
+    ...(history.length > 0 ? [{ id: "history", label: "By year" }] : []),
     { id: "past", label: "Past the time" },
     { id: "faq", label: "Questions" },
   ];
@@ -296,6 +310,60 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
               ))}
             </ul>
 
+            {history.length > 0 && (
+              <>
+                <h2 id="history" className={`mt-14 ${heading}`}>Form {f.form} by year, nationwide</h2>
+                <p className="mt-3 max-w-2xl text-body text-slate">{historySentence(f.form)}</p>
+                <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-white">
+                  <table className="w-full border-collapse text-left text-small">
+                    <caption className="border-b border-border bg-cloud px-4 py-3 text-left text-small font-semibold text-midnight">
+                      National median in months, by fiscal year
+                    </caption>
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th scope="col" className="px-3 py-2.5 font-semibold text-midnight sm:px-4">
+                          Category
+                        </th>
+                        {/* Phones show the four newest years so the table fits without sideways scrolling. */}
+                        {PT_HISTORY_YEARS.map((y, i) => (
+                          <th
+                            key={y}
+                            scope="col"
+                            className={`px-1.5 py-2.5 text-right font-semibold text-midnight last:pr-3 sm:px-3 sm:last:pr-4 ${i < PT_HISTORY_YEARS.length - 4 ? "max-sm:hidden" : ""}`}
+                          >
+                            <span className="sr-only">Fiscal year </span>
+                            {y}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="tabular-nums">
+                      {history.map((r) => (
+                        <tr key={r.label} className="border-b border-border last:border-0 even:bg-cloud/50">
+                          <th scope="row" className="px-3 py-2.5 font-medium [overflow-wrap:anywhere] text-midnight sm:px-4">
+                            {r.label}
+                          </th>
+                          {r.months.map((m, i) => (
+                            <td
+                              key={PT_HISTORY_YEARS[i]}
+                              className={`px-1.5 py-2.5 text-right last:pr-3 sm:px-3 sm:last:pr-4 ${i === r.months.length - 1 ? "font-medium text-midnight" : "text-slate"} ${i < r.months.length - 4 ? "max-sm:hidden" : ""}`}
+                            >
+                              {m.toFixed(1)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-4 max-w-2xl text-small text-slate">
+                  These are medians: half of cases finished within the time. The times above are the 80% mark, so the two can&apos;t be
+                  compared directly. A fiscal year runs from October 1 to September 30. {PT_HISTORY_LATEST_NOTE}{" "}
+                  {history.flatMap((r) => (r.note ? [r.note] : [])).join(" ")} Read from USCIS on {longDate(PT_HISTORY_CHECKED)}.
+                </p>
+              </>
+            )}
+
             <h2 id="past" className={`mt-14 ${heading}`}>If you&apos;re past the time</h2>
             <ol className={`mt-6 ${panel}`}>
               {[
@@ -346,6 +414,7 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
                 { label: "USCIS: Check case processing times", href: USCIS_PROCESSING_TIMES },
                 { label: `USCIS: Form ${f.form}, ${f.title}`, href: officialFormUrl(f) },
                 { label: "USCIS: e-Request (case inquiries)", href: E_REQUEST },
+                ...(history.length > 0 ? [{ label: "USCIS: Historical median processing times", href: USCIS_HISTORIC_TIMES }] : []),
               ]}
             />
             <p className="mt-4 flex items-start gap-2 text-small text-slate">

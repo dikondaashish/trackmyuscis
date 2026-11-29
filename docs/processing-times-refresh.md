@@ -33,3 +33,7 @@ Each field office page has an "About the … field office" section: the address,
 4. Run `npx next build` and open two or three office pages.
 
 Recheck when USCIS publishes a newer file (the date in the file name changes) or adds an office to the processing-times tool. County names are shown as USCIS spells them, apart from the few fixes in `FIX` in the script. A county split between two offices is listed under both, which is why the page says "all or part of".
+
+## National medians by fiscal year (form pages)
+
+Each form page has a "Form … by year, nationwide" section. The numbers are in `src/lib/processing-times-history.ts`, copied from USCIS's "Historical National Median Processing Time" page (https://egov.uscis.gov/processing-times/historic-pt, first table). Open it in Chrome like the tool. Recheck after each fiscal year ends on September 30, and when USCIS changes the newest column's footnote: update the rows, `PT_HISTORY_YEARS`, `PT_HISTORY_LATEST_NOTE` and `PT_HISTORY_CHECKED` together. Keep USCIS's own labels. These are medians, not the 80% figure, and the page says so; never mix the two in one table.
