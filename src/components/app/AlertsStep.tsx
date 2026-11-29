@@ -151,9 +151,9 @@ export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string
       </p>
       <div className="mt-3 border-t border-border pt-2 text-center">
         <button type="button" onClick={onDone} disabled={busy} className={`cursor-pointer rounded-md px-2 py-1.5 text-caption text-slate underline underline-offset-2 hover:text-midnight ${focusRing}`}>
-          Keep it free for now
+          Skip
         </button>
-        <p className="text-caption text-slate">Free keeps the case in your list, but you&apos;ll have to check it yourself.</p>
+        <p className="text-caption text-slate">The case stays in your list for free, but you&apos;ll have to check it yourself.</p>
       </div>
     </div>
   );
