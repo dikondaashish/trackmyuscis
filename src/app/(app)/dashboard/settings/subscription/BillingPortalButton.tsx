@@ -25,9 +25,9 @@ export function BillingPortalButton() {
 
   return (
     <div>
-      <button type="button" disabled={busy} onClick={open} className={appBtnSecondary}>
+      <button type="button" disabled={busy} onClick={open} className={`${appBtnSecondary} w-full sm:w-auto`}>
         {busy && <Spinner />}
-        {busy ? "Opening…" : "Payment method and receipts"}
+        {busy ? "Opening…" : "Open billing"}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-small text-red">

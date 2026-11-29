@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { BellOff, BellRing, Check, CircleArrowUp, CreditCard, Repeat, Ticket, Users, type LucideIcon } from "lucide-react";
 import { MAX_CASES, caseTitle, shortDate } from "@/lib/cases";
 import { FAMILY_UPGRADE, PLANS, REFUND_DAYS, planPrice, upgradePrice } from "@/lib/billing/plans";
 import { covers, type AlertPlanRow } from "@/lib/billing/entitlement";
-import { appLink, appPanel, appSectionTitle, focusRing } from "@/lib/ui";
+import { appBtnSecondary, appLink, appPanel, appSectionTitle, appTitle, focusRing } from "@/lib/ui";
 import { BillingPortalButton } from "./BillingPortalButton";
+import { ChangedNotice } from "./ChangedNotice";
 import { PlanChangeButton } from "./PlanChangeButton";
 
 /** The plan changes this person can make today. */
@@ -26,14 +27,26 @@ type Badge = { label: string; tone: string };
 
 const BADGES = {
   active: { label: "Active", tone: "bg-teal/10 text-teal" },
-  unused: { label: "Not used yet", tone: "bg-ice text-blue" },
   ended: { label: "Ended", tone: "bg-cloud text-slate" },
   removed: { label: "Case removed", tone: "bg-cloud text-slate" },
 } satisfies Record<string, Badge>;
 
-const changeRow = "flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4";
+const pillBase = "shrink-0 rounded-full px-2 text-caption leading-5 font-medium whitespace-nowrap";
+/** A row with an icon tile, text, and something on the right that drops below the text on phones. */
+const row = "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center";
+const rowAside = "col-start-2 sm:col-start-3";
+const list = "mt-4 divide-y divide-border border-y border-border";
 
 const on = (iso: string | null) => (iso ? shortDate.format(new Date(iso)) : null);
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+function Tile({ icon: Icon, muted = false }: { icon: LucideIcon; muted?: boolean }) {
+  return (
+    <span aria-hidden className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${muted ? "bg-cloud text-slate" : "bg-ice text-blue"}`}>
+      <Icon className="size-4" />
+    </span>
+  );
+}
 
 /** One plan as a row: what it is, which case it is on, and how long it lasts. */
 export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
@@ -47,7 +60,6 @@ export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
 
   let detail: string;
   if (!live) detail = on(plan.expires_at ?? plan.current_period_end) ? `Ended ${on(plan.expires_at ?? plan.current_period_end)}.` : "No longer active.";
-  else if (unused) detail = "Open a case and choose Turn on alerts to use it.";
   else if (removed) detail = "You removed this case, so no emails are sent for it.";
   else if (plan.kind === "monthly")
     detail = plan.cancel_at_period_end
@@ -59,20 +71,25 @@ export function describe(plan: AlertPlanRow, cases: Map<string, CaseName>) {
   return {
     id: plan.id,
     name,
-    title: c ? caseTitle(c) : unused ? "No case chosen" : plan.receipt_number ? "Removed case" : name,
+    title: c ? caseTitle(c) : plan.receipt_number ? "Removed case" : name,
     href: c ? `/dashboard/cases/${c.id}` : null,
     receipt: plan.receipt_number,
     detail,
-    badge: !live ? BADGES.ended : unused ? BADGES.unused : removed ? BADGES.removed : BADGES.active,
+    badge: !live ? BADGES.ended : removed ? BADGES.removed : BADGES.active,
     live,
+    /** A pass paid for and not yet put on a case. */
+    unused,
     paid: plan.kind !== "launch",
+    pass: plan.kind === "pass",
     onCase: live && !!plan.case_id,
+    expires: plan.kind === "pass" ? plan.expires_at : null,
+    renews: plan.kind === "monthly" && !plan.cancel_at_period_end ? plan.current_period_end : null,
     // A free plan left behind by a removed case has nothing to show.
     hidden: plan.kind === "launch" && !plan.case_id,
   };
 }
 
-/** Settings > Plans and billing: the person's plans, the way into Stripe's billing page, and what is free. */
+/** Settings > Plans and billing: the plan at a glance, alerts by case, plan changes, billing, and what is free. */
 export function PlanPanels({
   rows: all,
   hasPayments,
@@ -87,59 +104,144 @@ export function PlanPanels({
   /** Back from Stripe after a plan change; the new plan can take a few seconds to show. */
   justChanged?: boolean;
 }) {
-  const rows = all.filter((row) => !row.hidden);
-  const paid = [...new Set(rows.filter((row) => row.paid && row.live).map((row) => row.name))];
-  const alertCases = rows.filter((row) => row.onCase).length;
+  const rows = all.filter((r) => !r.hidden);
+  const livePaid = rows.filter((r) => r.paid && r.live);
+  const names = [...new Set(livePaid.map((r) => r.name))];
   // A Family Pass names the plan even beside the Case Pass it grew from.
-  const pill = paid.includes(PLANS.family.name) ? PLANS.family.name : paid.length === 1 ? paid[0] : paid.length ? "Paid alerts" : "Free";
+  const planName = names.includes(PLANS.family.name) ? PLANS.family.name : names.length === 1 ? names[0] : names.length ? "Email alerts" : "Free";
+  const alertCases = rows.filter((r) => r.onCase).length;
+  const unused = rows.filter((r) => r.unused);
+  const listed = rows.filter((r) => !r.unused);
+  // Passes paid for, used or not: the meter shows how many are in use.
+  const passes = livePaid.filter((r) => r.pass);
+  const passesUsed = passes.length - unused.length;
+  const latest = (dates: (string | null)[]) => dates.filter((d): d is string => !!d).sort().at(-1) ?? null;
+  const coveredUntil = latest(passes.map((r) => r.expires));
+  const nextRenewal = latest(livePaid.map((r) => r.renews));
+
+  const stats: [string, string][] = [];
+  if (livePaid.length) {
+    stats.push(["Alerts on", plural(alertCases, "case")]);
+    if (passes.length > 1 || unused.length) stats.push(["Left to use", plural(unused.length, "case")]);
+    if (coveredUntil) stats.push(["Covered until", on(coveredUntil)!]);
+    else if (nextRenewal) stats.push(["Next renewal", on(nextRenewal)!]);
+  }
+
   return (
     <div className="stagger flex flex-col gap-4">
-      {justChanged && (
-        <p role="status" className="rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-small text-midnight">
-          <span className="font-semibold">Payment received.</span> Your plan updates within a few seconds. Refresh this page if it hasn&apos;t
-          changed.
-        </p>
-      )}
-      <section aria-labelledby="alerts-title" className={appPanel}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="alerts-title" className={appSectionTitle}>
-            Your plan
-          </h2>
-          <span className={`rounded-full px-2 text-caption leading-5 font-medium ${paid.length ? "bg-blue text-white" : "bg-ice text-blue"}`}>{pill}</span>
+      {justChanged && <ChangedNotice />}
+
+      <section aria-labelledby="plan-name" className={appPanel}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-caption font-medium text-slate">Your plan</p>
+            <h2 id="plan-name" className={`${appTitle} mt-0.5`}>
+              {planName}
+            </h2>
+          </div>
+          <span className={`${pillBase} mt-1 ${livePaid.length ? "bg-teal/10 text-teal" : "bg-ice text-blue"}`}>{livePaid.length ? "Active" : "No paid plan"}</span>
         </div>
-        <p className="mt-0.5 text-small text-slate">
-          {alertCases
-            ? `Email alerts are on for ${alertCases} ${alertCases === 1 ? "case" : "cases"}. One plan covers the status emails for one case.`
-            : "Tracking is free. Email alerts are paid and are turned on from a case page; one plan covers one case."}
+        <p className="mt-1 max-w-prose text-small text-slate">
+          {livePaid.length
+            ? `Email alerts are on for ${plural(alertCases, "case")}.${unused.length ? ` You have ${unused.length} more to use.` : ""}`
+            : alertCases
+              ? `Tracking is free, and email alerts are free on ${plural(alertCases, "case")} you saved before paid plans started.`
+              : "Tracking is free. Email alerts are paid, and one plan covers the status emails for one case."}
         </p>
 
-        {rows.length ? (
-          <ul className="mt-4 divide-y divide-border border-y border-border">
-            {rows.map((row) => (
-              <li key={row.id} className="flex items-start justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="text-small font-semibold text-midnight">
-                    {row.href ? (
-                      <Link href={row.href} className={`rounded underline-offset-2 hover:underline ${focusRing}`}>
-                        {row.title}
-                      </Link>
-                    ) : (
-                      row.title
-                    )}
-                    <span className="font-normal text-slate"> · {row.name}</span>
-                  </p>
-                  {row.receipt && <p className="text-caption text-slate tabular-nums">{row.receipt}</p>}
-                  <p className="mt-0.5 text-small text-slate">{row.detail}</p>
-                </div>
-                <span className={`shrink-0 rounded-full px-2 text-caption leading-5 font-medium whitespace-nowrap ${row.badge.tone}`}>{row.badge.label}</span>
-              </li>
+        {stats.length > 0 && (
+          <dl className={`mt-4 grid grid-cols-2 gap-2 ${stats.length > 2 ? "sm:grid-cols-3" : ""}`}>
+            {stats.map(([label, value]) => (
+              <div key={label} className="rounded-lg bg-cloud px-3 py-2.5 last:odd:col-span-2 sm:last:odd:col-span-1">
+                <dt className="text-caption text-slate">{label}</dt>
+                <dd className="mt-0.5 text-small font-semibold text-midnight tabular-nums">{value}</dd>
+              </div>
             ))}
-          </ul>
-        ) : (
-          <p className="mt-4 rounded-lg bg-cloud p-3 text-small text-slate">You have no email alert plans yet.</p>
+          </dl>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {passes.length > 1 && (
+          <div className="mt-4">
+            <div className="flex items-baseline justify-between gap-3 text-caption text-slate">
+              <span>Cases in use</span>
+              <span className="tabular-nums">
+                {passesUsed} of {passes.length}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Cases in use"
+              aria-valuemin={0}
+              aria-valuemax={passes.length}
+              aria-valuenow={passesUsed}
+              className="mt-1.5 flex gap-1"
+            >
+              {passes.map((_, i) => (
+                <span key={i} className={`h-1.5 flex-1 rounded-full ${i < passesUsed ? "bg-teal" : "bg-border"}`} />
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="cases-title" className={appPanel}>
+        <h2 id="cases-title" className={appSectionTitle}>
+          Alerts by case
+        </h2>
+        <p className="mt-0.5 text-small text-slate">One plan covers the status emails for one case.</p>
+
+        {listed.length || unused.length ? (
+          <ul className={list}>
+            {listed.map((r) => (
+              <li key={r.id} className={row}>
+                <Tile icon={r.onCase ? BellRing : BellOff} muted={!r.onCase} />
+                <div className="min-w-0">
+                  <p className="text-small font-semibold text-midnight">
+                    {r.href ? (
+                      <Link href={r.href} className={`rounded underline-offset-2 hover:underline ${focusRing}`}>
+                        {r.title}
+                      </Link>
+                    ) : (
+                      r.title
+                    )}
+                  </p>
+                  <p className="text-caption text-slate">
+                    {r.name}
+                    {r.receipt && <span className="tabular-nums"> · {r.receipt}</span>}
+                  </p>
+                  <p className="mt-1 text-small text-slate">{r.detail}</p>
+                </div>
+                <span className={`${pillBase} ${rowAside} justify-self-start sm:justify-self-end ${r.badge.tone}`}>{r.badge.label}</span>
+              </li>
+            ))}
+            {unused.length > 0 && (
+              <li className={row}>
+                <Tile icon={Ticket} />
+                <div className="min-w-0">
+                  <p className="text-small font-semibold text-midnight">{plural(unused.length, "case")} left to use</p>
+                  <p className="text-caption text-slate">{unused[0].name}</p>
+                  <p className="mt-1 text-small text-slate">
+                    Open a case and choose Turn on alerts; nothing more to pay.
+                    {on(unused[0].expires) ? ` Use ${unused.length === 1 ? "it" : "them"} by ${on(unused[0].expires)}.` : ""}
+                  </p>
+                </div>
+                <Link href="/dashboard" className={`${appBtnSecondary} ${rowAside} w-full sm:w-auto`}>
+                  Choose a case
+                </Link>
+              </li>
+            )}
+          </ul>
+        ) : (
+          <div className="mt-4 flex items-start gap-3 rounded-lg bg-cloud p-3">
+            <Tile icon={BellOff} muted />
+            <p className="text-small text-slate">
+              <span className="block font-semibold text-midnight">No email alerts yet</span>
+              Open a case and choose Turn on alerts to get an email each time USCIS changes its status.
+            </p>
+          </div>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link href="/dashboard" className={appLink}>
             Go to your cases
           </Link>
@@ -154,9 +256,10 @@ export function PlanPanels({
           Change or add a plan
         </h2>
         <p className="mt-0.5 text-small text-slate">You pay on Stripe&apos;s secure page. The change shows here once the payment goes through.</p>
-        <ul className="mt-4 divide-y divide-border border-y border-border">
+        <ul className={list}>
           {changes.upgrade && (
-            <li className={changeRow}>
+            <li className={row}>
+              <Tile icon={CircleArrowUp} />
               <div className="min-w-0">
                 <p className="text-small font-semibold text-midnight">Upgrade to {PLANS.family.name}</p>
                 <p className="mt-0.5 text-small text-slate">
@@ -164,11 +267,16 @@ export function PlanPanels({
                   {PLANS.pass.name} price ({planPrice("pass")}). Your current case stays covered.
                 </p>
               </div>
-              <PlanChangeButton body={{ plan: FAMILY_UPGRADE.id }}>Upgrade · {upgradePrice}</PlanChangeButton>
+              <div className={rowAside}>
+                <PlanChangeButton primary body={{ plan: FAMILY_UPGRADE.id }}>
+                  Upgrade · {upgradePrice}
+                </PlanChangeButton>
+              </div>
             </li>
           )}
           {changes.monthly.map((m) => (
-            <li key={m.caseId} className={changeRow}>
+            <li key={m.caseId} className={row}>
+              <Tile icon={Repeat} />
               <div className="min-w-0">
                 <p className="text-small font-semibold text-midnight">
                   Switch {m.title} to a {PLANS.pass.name}
@@ -178,22 +286,31 @@ export function PlanPanels({
                   month already paid is not refunded.
                 </p>
               </div>
-              <PlanChangeButton body={{ caseId: m.caseId, plan: "pass" }}>Switch · {planPrice("pass")}</PlanChangeButton>
+              <div className={rowAside}>
+                <PlanChangeButton body={{ caseId: m.caseId, plan: "pass" }}>Switch · {planPrice("pass")}</PlanChangeButton>
+              </div>
             </li>
           ))}
           {!changes.upgrade && (
-            <li className={changeRow}>
+            <li className={row}>
+              <Tile icon={Users} />
               <div className="min-w-0">
-                <p className="text-small font-semibold text-midnight">{PLANS.family.name}</p>
+                <p className="text-small font-semibold text-midnight">
+                  {unused.length || names.includes(PLANS.family.name) ? `Another ${PLANS.family.name}` : PLANS.family.name}
+                </p>
                 <p className="mt-0.5 text-small text-slate">
                   {PLANS.family.cases} cases for {planPrice("family")}, one payment. You choose the cases from each case page.
                 </p>
               </div>
-              <PlanChangeButton body={{ plan: "family" }}>Buy · {planPrice("family")}</PlanChangeButton>
+              <div className={rowAside}>
+                <PlanChangeButton primary={!livePaid.length} body={{ plan: "family" }}>
+                  Buy · {planPrice("family")}
+                </PlanChangeButton>
+              </div>
             </li>
           )}
         </ul>
-        <p className="mt-3 text-small text-slate">
+        <p className="mt-3 text-caption text-slate">
           To add alerts to one more case, open that case. A {PLANS.pass.name} can&apos;t be changed to {PLANS.monthly.name}, because it already covers
           the case with nothing more to pay.
         </p>
@@ -204,13 +321,17 @@ export function PlanPanels({
           <h2 id="billing-title" className={appSectionTitle}>
             Billing
           </h2>
-          <p className="mt-0.5 text-small text-slate">
-            Payments are handled by Stripe on its own secure page. We never see or store your card number.
-          </p>
-          <div className="mt-4">
-            <BillingPortalButton />
+          <div className={`${row} mt-1 pb-0`}>
+            <Tile icon={CreditCard} />
+            <div className="min-w-0">
+              <p className="text-small font-semibold text-midnight">Payment method and receipts</p>
+              <p className="mt-0.5 text-small text-slate">Handled by Stripe on its own secure page. We never see or store your card number.</p>
+            </div>
+            <div className={rowAside}>
+              <BillingPortalButton />
+            </div>
           </div>
-          <p className="mt-3 text-small text-slate">
+          <p className="mt-3 border-t border-border pt-3 text-caption text-slate">
             A pass is refunded in full if you ask within {REFUND_DAYS} days.{" "}
             <Link href="/refunds" className={`rounded text-blue underline-offset-2 hover:underline ${focusRing}`}>
               Refund policy
@@ -242,12 +363,10 @@ export function FreePanel({
         <h2 id="plan-title" className={appSectionTitle}>
           {premium ? "Your plan" : (title ?? "Your plan")}
         </h2>
-        {!(title && !premium) && (
-          <span className="rounded-full bg-ice px-2 text-caption leading-5 font-medium text-blue">{premium ? "Premium" : "Free"}</span>
-        )}
+        {!(title && !premium) && <span className={`${pillBase} bg-ice text-blue`}>{premium ? "Premium" : "Free"}</span>}
       </div>
       <p className="mt-0.5 text-small text-slate">{premium ? "You're a Premium member." : note}</p>
-      <ul className="mt-4 flex flex-col gap-2 text-small text-midnight">
+      <ul className="mt-4 grid gap-2 text-small text-midnight sm:grid-cols-3">
         {FREE_INCLUDES.map((item) => (
           <li key={item} className="flex items-start gap-2">
             <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" />

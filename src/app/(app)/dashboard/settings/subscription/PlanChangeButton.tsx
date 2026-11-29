@@ -1,11 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { appBtnSecondary } from "@/lib/ui";
+import { appBtnPrimary, appBtnSecondary } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
 
 /** Starts a plan change: asks the server for a Stripe payment page and goes there. */
-export function PlanChangeButton({ body, children }: { body: Record<string, string>; children: React.ReactNode }) {
+export function PlanChangeButton({
+  body,
+  primary = false,
+  children,
+}: {
+  body: Record<string, string>;
+  /** The one change we suggest first gets the blue button. */
+  primary?: boolean;
+  children: React.ReactNode;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,8 +33,8 @@ export function PlanChangeButton({ body, children }: { body: Record<string, stri
   }
 
   return (
-    <div className="shrink-0 sm:text-right">
-      <button type="button" disabled={busy} onClick={start} className={appBtnSecondary}>
+    <div className="sm:text-right">
+      <button type="button" disabled={busy} onClick={start} className={`${primary ? appBtnPrimary : appBtnSecondary} w-full sm:w-auto`}>
         {busy && <Spinner />}
         {busy ? "Opening payment…" : children}
       </button>
