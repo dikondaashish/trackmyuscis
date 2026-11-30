@@ -176,7 +176,7 @@ export function CasePurpose({
             </h3>
             <p className="mt-1 text-small font-medium text-midnight">
               {current.label}
-              {current.code && <span className="font-normal text-slate"> · {current.code}</span>}
+              {current.code && <span className="font-normal whitespace-nowrap text-slate"> · {current.code}</span>}
             </p>
             {premiumSince !== null && (
               <p className="mt-0.5 text-caption text-slate">

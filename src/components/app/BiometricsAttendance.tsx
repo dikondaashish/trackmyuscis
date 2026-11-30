@@ -166,10 +166,12 @@ export function BiometricsAttendance({
         </div>
       ) : saved ? (
         <>
-          <p className="mt-1.5 flex items-center gap-2 text-small font-medium text-midnight">
-            <CalendarCheck aria-hidden className="size-4 shrink-0 text-teal" />
-            Completed {showIsoDate(saved)}
-            <span className="font-normal text-slate">· confirmed by you</span>
+          <p className="mt-1.5 flex items-start gap-2 text-small font-medium text-midnight">
+            <CalendarCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" />
+            <span>
+              Completed <span className="whitespace-nowrap">{showIsoDate(saved)}</span>{" "}
+              <span className="font-normal whitespace-nowrap text-slate">· confirmed by you</span>
+            </span>
           </p>
           <div className="-ml-1 mt-1 flex flex-wrap gap-x-3">
             <button type="button" disabled={busy} onClick={() => setEditing(true)} className={linkButton}>
