@@ -30,6 +30,7 @@ import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
 import { uscisNumbers } from "@/lib/uscis-quarterly";
+import { uscisMonth } from "@/lib/uscis-monthly";
 import { UscisNumbersCard } from "@/components/app/UscisNumbersCard";
 import { appLink, appPageWide, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
@@ -522,7 +523,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               lead="How USCIS is doing with this kind of case nationwide, from the numbers it publishes."
               badge={hasPlan ? <IncludedBadge /> : undefined}
             >
-              <UscisNumbersCard numbers={numbersUscis} full={paid} />
+              <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} />
             </CaseGroup>
           )}
         </div>
