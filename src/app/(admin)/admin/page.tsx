@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AdminOnly } from "@/components/admin/AdminOnly";
+import { TestWelcomeEmail } from "@/components/admin/TestWelcomeEmail";
 import { LAWYER_STATUS_LABEL, recheckCutoff, type LawyerStatus } from "@/lib/admin";
 import { caseHealth } from "@/lib/admin-health";
 import { emailEnabled } from "@/lib/email/send";
@@ -19,7 +20,12 @@ function describe(r: LogRow, lawyerName: Map<string, string>, reviewLawyer: Map<
   const d = r.details ?? {};
   if (r.target_type === "account") {
     const who = (r.target_id && accountEmail.get(r.target_id)) || "an account";
-    const text = r.action === "account.cases_synced" ? `Checked cases now for ${who}` : `${r.action} · ${who}`;
+    const text =
+      r.action === "account.cases_synced"
+        ? `Checked cases now for ${who}`
+        : r.action === "email.test_welcome"
+          ? `Sent a test welcome email to ${typeof d.to === "string" ? d.to : "an address"}`
+          : `${r.action} · ${who}`;
     return { text, href: r.target_id ? `/admin/accounts/${r.target_id}` : null };
   }
   if (r.target_type === "review") {
@@ -133,6 +139,14 @@ async function Overview() {
           </ul>
         )}
       </section>
+
+      {emailEnabled() && (
+        <section className={appPanel}>
+          <h2 className={appSectionTitle}>Test the welcome email</h2>
+          <p className="mt-1 text-small text-slate">Sends the welcome email new accounts get, from the live sender, to any address. Nothing changes on any account.</p>
+          <TestWelcomeEmail />
+        </section>
+      )}
 
       <section className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[
