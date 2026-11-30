@@ -9,6 +9,7 @@ import { caseFinished } from "@/lib/case-finished";
 import { siteUrl } from "@/lib/email/unsubscribe";
 import { COMPANY } from "@/lib/company";
 import { maskReceipt } from "@/lib/email/case-status-email";
+import { WELCOME_PRICE, welcomePriceUntil } from "@/lib/billing/welcome";
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
@@ -135,12 +136,36 @@ export async function POST(request: Request) {
       : { payment_intent_data: { metadata, ...(user.email ? { receipt_email: user.email } : {}) }, customer_creation: customer ? undefined : "always" }),
   };
 
+  // A new account's first Case Pass comes with the welcome price already applied.
+  const welcome = plan === "pass" && !upgrade && welcomePriceUntil(user.created_at, mine ?? []) ? await welcomePromotion() : null;
+
   try {
-    const session = await stripe().checkout.sessions.create(params);
+    let session: Stripe.Checkout.Session;
+    try {
+      session = await stripe().checkout.sessions.create(
+        // Stripe takes either a set discount or the promotion-code box, not both.
+        welcome ? { ...params, allow_promotion_codes: undefined, discounts: [{ promotion_code: welcome }] } : params,
+      );
+    } catch (error) {
+      if (!welcome) throw error;
+      // Stripe can refuse it (say, the customer has paid before): charge the normal price.
+      console.error("Welcome price refused:", error instanceof Error ? error.message : "unknown error");
+      session = await stripe().checkout.sessions.create(params);
+    }
     if (!session.url) throw new Error("No checkout URL");
     return NextResponse.json({ url: session.url });
   } catch (error) {
     console.error("Checkout failed:", error instanceof Error ? error.message : "unknown error");
     return fail("We couldn't start the payment. Please try again.", 502);
+  }
+}
+
+/** The welcome price's Stripe promotion code, looked up by its code so test and live mode both work. */
+async function welcomePromotion(): Promise<string | null> {
+  try {
+    const { data } = await stripe().promotionCodes.list({ code: WELCOME_PRICE.code, active: true, limit: 1 });
+    return data[0]?.id ?? null;
+  } catch {
+    return null;
   }
 }

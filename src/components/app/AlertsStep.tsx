@@ -5,7 +5,9 @@ import { Check } from "lucide-react";
 import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
 import { appBtnPrimary, appBtnSecondary, focusRing } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
-import { CHOICES } from "./CaseAlerts";
+import { CHOICES, passWelcomeDetail } from "./CaseAlerts";
+import { welcomePrice } from "@/lib/billing/welcome";
+import { WelcomePriceNote } from "./WelcomePriceNote";
 
 const perCase = (PLANS.family.cents / PLANS.family.cases / 100).toFixed(2);
 
@@ -27,7 +29,17 @@ const BENEFITS = [
  * the person uses one or keeps the case free. With none, they choose a plan (paid on Stripe's
  * page) or keep it free. Nothing is pre-paid here and skipping is always possible.
  */
-export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string; familyCasesLeft: number; onDone: () => void }) {
+export function AlertsStep({
+  caseId,
+  familyCasesLeft,
+  welcomeUntil,
+  onDone,
+}: {
+  caseId: string;
+  familyCasesLeft: number;
+  welcomeUntil: string | null;
+  onDone: () => void;
+}) {
   const [plan, setPlan] = useState<PlanId>("pass");
   const [busy, setBusy] = useState(false);
   const [on, setOn] = useState(false);
@@ -110,6 +122,7 @@ export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string
           </li>
         ))}
       </ul>
+      {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
       <fieldset className="mt-4 flex flex-col gap-2">
         <legend className="sr-only">Choose a plan</legend>
         {OPTIONS.map((option) => (
@@ -136,7 +149,7 @@ export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string
                   </span>
                 )}
               </span>
-              <span className="block text-caption text-slate">{option.detail}</span>
+              <span className="block text-caption text-slate">{welcomeUntil && option.id === "pass" ? passWelcomeDetail : option.detail}</span>
             </span>
           </label>
         ))}
@@ -144,7 +157,7 @@ export function AlertsStep({ caseId, familyCasesLeft, onDone }: { caseId: string
       {message}
       <button type="button" disabled={busy} onClick={() => send({ caseId, plan })} className={`${appBtnPrimary} mt-4 w-full`}>
         {busy && <Spinner />}
-        {busy ? "Opening payment…" : `Turn on alerts · ${planPrice(plan)}`}
+        {busy ? "Opening payment…" : `Turn on alerts · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
       </button>
       <p className="mt-2 text-center text-caption text-slate">
         You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months.

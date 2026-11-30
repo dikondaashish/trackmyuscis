@@ -22,8 +22,8 @@ export type AfterAdd =
   | { kind: "not-found"; caseId: string; receipt: string; label: string | null }
   | ({ kind: "alerts" } & AlertOffer);
 
-/** Email alerts can be turned on for the new case; how many Family Pass cases are left to use. */
-export type AlertOffer = { caseId: string; familyCasesLeft: number };
+/** Email alerts can be turned on for the new case; how many Family Pass cases are left to use, and when a welcome price ends. */
+export type AlertOffer = { caseId: string; familyCasesLeft: number; welcomeUntil: string | null };
 
 type Existing = { id: string; receipt_number: string; label: string | null; form_type: string | null };
 

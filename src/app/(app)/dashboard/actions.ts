@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, alertState, stopFinishedMonthly, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseFinished } from "@/lib/case-finished";
+import { welcomePriceUntil } from "@/lib/billing/welcome";
 
 /**
  * Called by the browser after the person adds or removes a case. Registers new receipt
@@ -62,7 +63,7 @@ export async function recheckMyCase(caseId: string): Promise<RecheckResult> {
  * case already has a plan (one came back with its receipt number), or there is nothing to watch.
  * Otherwise says how many Family Pass cases the person still has to use.
  */
-export async function alertOfferFor(caseId: string): Promise<{ familyCasesLeft: number } | null> {
+export async function alertOfferFor(caseId: string): Promise<{ familyCasesLeft: number; welcomeUntil: string | null } | null> {
   if (!billingEnabled() || !/^[0-9a-f-]{36}$/i.test(caseId)) return null;
   const supabase = await createClient();
   // Row-level security only returns the person's own case and plans.
@@ -74,5 +75,9 @@ export async function alertOfferFor(caseId: string): Promise<{ familyCasesLeft: 
   if (!c || c.uscis_not_found || c.checks_stopped || caseFinished(c.current_status)) return null;
   const { data: plans } = await supabase.from("alert_plans").select(PLAN_COLUMNS).returns<AlertPlanRow[]>();
   const state = alertState(plans ?? [], caseId);
-  return state.kind === "off" ? { familyCasesLeft: state.familyCasesLeft } : null;
+  if (state.kind !== "off") return null;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return { familyCasesLeft: state.familyCasesLeft, welcomeUntil: user ? welcomePriceUntil(user.created_at, plans ?? []) : null };
 }
