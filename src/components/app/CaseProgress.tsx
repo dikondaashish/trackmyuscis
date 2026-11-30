@@ -1,9 +1,9 @@
 import { Check } from "lucide-react";
-import { focusRing } from "@/lib/ui";
 
 /**
- * Where the case is in the steps most cases of its form go through: a segmented bar, the step
- * it is on and the one after it, and the full list one click away.
+ * Where the case is in the steps most cases of its form go through, like an order tracker: every
+ * step in a row on wider screens (a list on phones), done steps ticked in teal, the current one
+ * marked "You are here", and the step after it named.
  */
 export function CaseProgress({
   form,
@@ -21,10 +21,14 @@ export function CaseProgress({
   notes?: Record<number, string>;
 }) {
   const known = step >= 0;
-  const done = Object.entries(notes).filter(([i]) => Number(i) < step);
   const next = known && step < milestones.length - 1 ? milestones[step + 1] : null;
+  const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+  const done = known ? Math.min(1, step / Math.max(1, milestones.length - 1)) : 0;
+  // Half a column in from each side, so the line runs from the first dot to the last.
+  const inset = `calc((100% - ${milestones.length - 1} * 0.75rem) / ${milestones.length} / 2)`;
+
   return (
-    <div className="mt-4 border-t border-border pt-4">
+    <div className="mt-5 border-t border-border pt-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <p className="text-small font-semibold text-midnight">
           {known ? (
@@ -32,7 +36,7 @@ export function CaseProgress({
               <span className="text-slate tabular-nums">
                 Step {step + 1} of {milestones.length}:
               </span>{" "}
-              {waiting ? `Waiting for ${milestones[step].charAt(0).toLowerCase()}${milestones[step].slice(1)}` : milestones[step]}
+              {waiting ? `Waiting for ${lower(milestones[step])}` : milestones[step]}
             </>
           ) : (
             `Typical steps for Form ${form}`
@@ -40,44 +44,46 @@ export function CaseProgress({
         </p>
         {next && <p className="text-caption text-slate">Next: {next}</p>}
       </div>
-      {done.map(([i, note]) => (
-        <p key={i} className="mt-0.5 flex items-center gap-1 text-caption text-teal">
-          <Check aria-hidden className="size-3" strokeWidth={3} />
-          {milestones[Number(i)].replace(/,? if required$/i, "")}: {note.charAt(0).toLowerCase() + note.slice(1)}
-        </p>
-      ))}
-      <div aria-hidden className="mt-2 flex gap-0.5">
-        {milestones.map((m, i) => (
-          <span key={m} className={`h-1.5 flex-1 first:rounded-l-full last:rounded-r-full ${i < step ? "bg-teal" : i === step ? "bg-blue" : "bg-border"}`} />
-        ))}
-      </div>
-      <details className="group mt-2">
-        <summary className={`inline-flex min-h-8 cursor-pointer list-none items-center rounded text-small font-medium text-blue underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden ${focusRing}`}>
-          <span className="group-open:hidden">See all {milestones.length} steps</span>
-          <span className="hidden group-open:inline">Hide the steps</span>
-        </summary>
-        <ol className="mt-2">
-          {milestones.map((m, i) => (
-            <li key={m} className="relative flex gap-3 pb-3 last:pb-0">
-              {i < milestones.length - 1 && <span aria-hidden className="absolute top-6 bottom-0 left-[11px] w-px bg-border" />}
+
+      <ol className="relative mt-4 flex flex-col gap-3 md:grid md:gap-3" style={{ gridTemplateColumns: `repeat(${milestones.length}, minmax(0, 1fr))` }}>
+        {/* The line behind the dots on wider screens: grey, with the part already done in teal. */}
+        <span aria-hidden className="absolute top-[11px] hidden h-0.5 rounded-full bg-border md:block" style={{ left: inset, right: inset }}>
+          <span className="grow-x block h-full rounded-full bg-teal" style={{ width: `${done * 100}%` }} />
+        </span>
+        {milestones.map((m, i) => {
+          const isDone = known && i < step;
+          const current = known && i === step;
+          return (
+            <li key={m} className="relative flex gap-3 md:flex-col md:items-center md:gap-2 md:text-center">
+              {i < milestones.length - 1 && (
+                <span aria-hidden className={`absolute top-6 bottom-[-12px] left-[11px] w-0.5 md:hidden ${isDone ? "bg-teal" : "bg-border"}`} />
+              )}
               <span
-                className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-caption font-medium tabular-nums ${
-                  i < step ? "border-teal bg-teal text-white" : i === step ? "border-blue bg-blue text-white" : "border-border bg-white text-slate"
+                className={`relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-semibold tabular-nums ring-4 ring-white ${
+                  isDone ? "bg-teal text-white" : current ? "bg-blue text-white" : "border border-border bg-white text-slate"
                 }`}
               >
-                {i < step ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
+                {current && <span aria-hidden className="ping absolute inset-0 rounded-full bg-blue/40" />}
+                {isDone ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
               </span>
-              <span className={`pt-0.5 text-small ${i === step ? "font-semibold text-midnight" : i < step ? "text-slate" : "text-midnight"}`}>
+              <span className={`min-w-0 pt-0.5 text-small md:pt-0 ${current ? "font-semibold text-midnight" : isDone ? "text-slate" : "text-midnight"}`}>
                 {m}
-                {i === step && <span className="ml-2 rounded-full bg-ice px-2 py-0.5 text-caption font-medium text-blue">You are here</span>}
-                {i < step && <span className="sr-only"> (done)</span>}
-                {notes[i] && <span className="block text-caption font-normal text-slate">{notes[i]}</span>}
+                {isDone && <span className="sr-only"> (done)</span>}
+                {current && (
+                  <span className="mt-1 block w-fit rounded-full bg-ice px-2 py-0.5 text-caption font-medium text-blue md:mx-auto">You are here</span>
+                )}
+                {notes[i] && (
+                  <span className={`mt-1 flex items-center gap-1 text-caption font-normal md:justify-center ${isDone ? "text-teal" : "text-slate"}`}>
+                    {isDone && <Check aria-hidden className="size-3 shrink-0" strokeWidth={3} />}
+                    {notes[i]}
+                  </span>
+                )}
               </span>
             </li>
-          ))}
-        </ol>
-        <p className="mt-3 text-caption text-slate">Most {form} cases follow these steps. Yours may skip one or add one, like a request for evidence.</p>
-      </details>
+          );
+        })}
+      </ol>
+      <p className="mt-4 text-caption text-slate">Most {form} cases follow these steps. Yours may skip one or add one, like a request for evidence.</p>
     </div>
   );
 }

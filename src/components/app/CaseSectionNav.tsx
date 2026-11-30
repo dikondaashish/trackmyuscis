@@ -47,7 +47,10 @@ export function CaseSectionNav({ items }: { items: { id: string; label: string }
   if (items.length < 3) return null;
 
   return (
-    <nav aria-label="Parts of this case" className="no-print sticky top-14 z-30 -mx-4 mt-4 border-b border-border bg-cloud/90 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-8 lg:px-8">
+    <nav
+      aria-label="Parts of this case"
+      className="no-print sticky top-14 z-30 -mx-4 mt-4 border-b border-border bg-cloud/90 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-8 lg:px-8"
+    >
       <ul ref={list} className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((item) => {
           const current = item.id === active;
@@ -62,7 +65,10 @@ export function CaseSectionNav({ items }: { items: { id: string; label: string }
                 }`}
               >
                 {item.label}
-                <span aria-hidden className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-blue transition-opacity duration-200 ${current ? "opacity-100" : "opacity-0"}`} />
+                <span
+                  aria-hidden
+                  className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-blue transition-opacity duration-200 ${current ? "opacity-100" : "opacity-0"}`}
+                />
               </a>
             </li>
           );
@@ -78,26 +84,29 @@ export function CaseGroup({
   title,
   lead,
   badge,
+  grid,
   children,
 }: {
   id: string;
   title: string;
   lead?: string;
   badge?: React.ReactNode;
+  /** Lay the panels out two to a row on wide screens (charts); wide ones span both. */
+  grid?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-32 flex-col gap-3 lg:scroll-mt-16">
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-32 flex-col gap-4 lg:scroll-mt-16">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 id={`${id}-title`} className="text-body font-semibold text-midnight">
+          <h2 id={`${id}-title`} className="text-title text-midnight">
             {title}
           </h2>
           {badge}
         </div>
         {lead && <p className="mt-0.5 max-w-prose text-small text-slate">{lead}</p>}
       </div>
-      {children}
+      {grid ? <div className="grid gap-4 xl:grid-cols-2 [&>*]:min-w-0">{children}</div> : children}
     </section>
   );
 }

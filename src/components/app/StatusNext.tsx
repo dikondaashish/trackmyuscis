@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import type { EngineNext } from "@/lib/case-engine/client";
-import { appLink, appPanel } from "@/lib/ui";
+import { appLink } from "@/lib/ui";
+import { ChartCard, Chip } from "@/components/app/charts/ChartCard";
+import { InView } from "@/components/app/charts/Pieces";
 
 const NAMES: Record<string, string> = { "Premium processing": "Switched to premium processing" };
 const count = new Intl.NumberFormat("en-US");
@@ -13,45 +15,54 @@ export function StatusNext({ status, kind, next, all }: { status: string; kind: 
   const shown = all ? next.destinations.slice(0, 3) : next.destinations.slice(0, 1);
   const more = next.destinations.length - shown.length;
   return (
-    <section aria-labelledby="next-title" className={appPanel}>
-      <h3 id="next-title" className="text-caption font-medium text-slate">
-        What happened after this status
-      </h3>
-      <p className="mt-2 max-w-prose text-small text-slate">
-        {count.format(next.total)} real {kind} cases moved on from <span className="font-medium text-midnight">{status}</span> in the last{" "}
-        {next.windowDays} days.
-      </p>
-      <ul className={`mt-3 grid gap-3 ${shown.length > 1 ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
-        {shown.map((d) => (
-          <li key={d.to} className="rounded-xl border border-border bg-cloud p-4">
-            <p className="text-small font-semibold text-midnight">{NAMES[d.to] ?? d.to}</p>
-            <div className="mt-2 flex flex-wrap gap-x-8 gap-y-2">
-              <p>
-                <span className="block text-body font-semibold text-midnight tabular-nums">{Math.round((d.cases / next.total) * 100)}%</span>
-                <span className="block text-caption text-slate">of those cases</span>
+    <ChartCard
+      id="next"
+      wide
+      title="What happened after this status"
+      right={<Chip tone="info">Last {next.windowDays} days</Chip>}
+      sub={
+        <>
+          <span className="font-semibold text-midnight tabular-nums">{count.format(next.total)}</span> real {kind} cases moved on from{" "}
+          <span className="font-medium text-midnight">{status}</span>.
+        </>
+      }
+      note="This is the next status we recorded, which can skip steps in between. It shows what happened to other cases, not your chances."
+    >
+      <InView as="ul" className={`grid gap-3 ${shown.length > 1 ? "md:grid-cols-2 xl:grid-cols-3" : ""}`}>
+        {shown.map((d, i) => {
+          const share = d.cases / next.total;
+          return (
+            <li key={d.to} className="rise-on-view rounded-xl border border-border bg-cloud p-4" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+              <p className="text-small font-semibold text-midnight">{NAMES[d.to] ?? d.to}</p>
+              <p className="mt-2 flex items-baseline gap-1.5">
+                <span className="text-h3 text-midnight tabular-nums">{Math.round(share * 100)}%</span>
+                <span className="text-caption text-slate">of those cases</span>
               </p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
+                <div
+                  className="grow-on-view h-full rounded-full bg-blue"
+                  style={{ width: `${Math.max(2, share * 100)}%`, "--d": `${150 + i * 90}ms` } as React.CSSProperties}
+                />
+              </div>
               {d.days && (
-                <p>
-                  <span className="block text-body font-semibold text-midnight tabular-nums">{d.days[1]} days</span>
-                  <span className="block text-caption text-slate">after USCIS got the case, for half of them</span>
+                <p className="mt-3 text-small text-midnight">
+                  Half got there by <span className="font-semibold tabular-nums">day {d.days[1]}</span>
+                  <span className="block text-caption text-slate">
+                    after USCIS got the case · middle half {d.days[0]} to {d.days[2]} days
+                  </span>
                 </p>
               )}
-            </div>
-            <p className="mt-2 text-caption text-slate">
-              {count.format(d.cases)} cases{d.days ? ` · middle half: ${d.days[0]} to ${d.days[2]} days` : ""}
-            </p>
-          </li>
-        ))}
-      </ul>
+              <p className="mt-2 text-caption text-slate">{count.format(d.cases)} cases</p>
+            </li>
+          );
+        })}
+      </InView>
       {!all && more > 0 && (
         <a href="#alerts-title" className={`${appLink} mt-2`}>
           Turn on alerts to see {more === 1 ? "the other outcome" : `${more} more outcomes`}
           <ArrowRight aria-hidden className="size-3.5" />
         </a>
       )}
-      <p className="mt-3 text-caption text-slate">
-        This is the next status we recorded, which can skip steps in between. It shows what happened to other cases, not your chances.
-      </p>
-    </section>
+    </ChartCard>
   );
 }

@@ -22,6 +22,8 @@ export const section = "py-16 sm:py-20";
 
 /** The content column of a signed-in app page (inside the sidebar layout). */
 export const appPage = "mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8";
+/** A wider content column for dashboards with charts (a case page). */
+export const appPageWide = "mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8";
 
 export const btnPrimary = `inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue px-5 text-small font-semibold text-white transition-[background-color,scale] duration-200 hover:bg-midnight active:scale-[0.98] motion-reduce:active:scale-100 ${focusRing}`;
 

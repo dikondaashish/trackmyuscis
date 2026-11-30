@@ -485,6 +485,27 @@ dd {
   .count-up {
     animation: count-up 1.4s var(--ease-out) 250ms both;
   }
+  /* Case-page charts (InView in components/app/charts/Pieces.tsx): bars grow and rows rise
+     once their block scrolls into view. --d staggers them. */
+  .in-view .grow-on-view {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 900ms var(--ease-out) var(--d, 0ms);
+  }
+  .in-view .rise-on-view {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 420ms var(--ease-out) var(--d, 0ms),
+      transform 420ms var(--ease-out) var(--d, 0ms);
+  }
+  .in-view[data-shown] .grow-on-view {
+    transform: scaleX(1);
+  }
+  .in-view[data-shown] .rise-on-view {
+    opacity: 1;
+    transform: none;
+  }
   .grow-x {
     transform-origin: left;
     animation: grow-x 900ms var(--ease-out) 200ms both;
