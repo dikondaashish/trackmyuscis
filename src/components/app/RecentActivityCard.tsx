@@ -48,7 +48,20 @@ export function validActivity(a: unknown): EngineActivity | null {
           days: d.days.filter((day) => day && /^\d{4}-\d{2}-\d{2}$/.test(day.date) && TYPES.every((t) => finite(day[t.key]))),
         }
       : { windowDays: 0, days: [] };
-  return { pace, outcomes, daily };
+  const r = x.recent;
+  const recent =
+    r &&
+    finite(r.windowDays) &&
+    finite(r.cases) &&
+    r.cases >= 20 &&
+    Array.isArray(r.days) &&
+    r.days.length === 3 &&
+    r.days.every(finite) &&
+    r.days[0] <= r.days[1] &&
+    r.days[1] <= r.days[2]
+      ? { windowDays: r.windowDays, cases: r.cases, days: [r.days[0], r.days[1], r.days[2]] as [number, number, number] }
+      : null;
+  return { pace, outcomes, daily, recent };
 }
 
 const sum = (days: number[]) => days.reduce((n, d) => n + d, 0);

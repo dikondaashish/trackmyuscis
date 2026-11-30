@@ -87,9 +87,7 @@ export type TimelineEntry = {
  * A case's status history for the timeline, newest first. Adds the current status on top
  * when USCIS hasn't put it in the history yet (its date is then unknown).
  */
-export function statusTimeline(
-  c: Pick<CaseRow, "current_status" | "status_history"> & { biometrics_attended_date?: string | null },
-): TimelineEntry[] {
+export function statusTimeline(c: Pick<CaseRow, "current_status" | "status_history"> & { biometrics_attended_date?: string | null }): TimelineEntry[] {
   const items = (Array.isArray(c.status_history) ? c.status_history : [])
     .filter((h) => h && typeof h.completedText === "string" && h.completedText.trim())
     .map((h, i) => ({ status: h.completedText.trim(), at: typeof h.date === "string" ? readUscisDate(h.date) : null, i }))
@@ -134,7 +132,10 @@ export function lastStatusChange(c: Pick<CaseRow, "current_status" | "status_his
   if (!c.current_status) return null;
   const top = c.status_history?.length ? statusTimeline(c)[0] : undefined;
   if (top?.current && top.date) return top.date;
-  return c.status_changed_at ? utcDate.format(new Date(c.status_changed_at)) : null;
+  if (c.status_changed_at) return utcDate.format(new Date(c.status_changed_at));
+  // No saved change date: USCIS's newest dated update is when the case last moved (its wording
+  // doesn't always match the status name, like "We started the premium-processing clock").
+  return c.status_history?.length ? (statusTimeline(c).find((e) => e.date && !e.byYou)?.date ?? null) : null;
 }
 
 /**

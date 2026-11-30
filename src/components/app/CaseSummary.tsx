@@ -1,8 +1,8 @@
-import { CalendarCheck, Clock, Hourglass, Lock, RefreshCw, TrendingUp } from "lucide-react";
+import { CalendarCheck, Clock, Hourglass, Lock, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
 import { focusRing } from "@/lib/ui";
 import { CountUp } from "@/components/app/charts/Pieces";
 
-const ICONS = { clock: Clock, hourglass: Hourglass, calendar: CalendarCheck, chance: TrendingUp, updates: RefreshCw };
+const ICONS = { clock: Clock, hourglass: Hourglass, calendar: CalendarCheck, chance: TrendingUp, updates: RefreshCw, spark: Sparkles };
 
 export type SummaryTile = {
   key: string;

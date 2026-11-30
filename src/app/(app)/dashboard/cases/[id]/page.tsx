@@ -178,7 +178,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // Real-case data this case could show with a plan (used for the locked teaser and the plan list).
   const lockedCohort = !paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
   // What USCIS has done lately with this kind of case: only for the kinds we track, and only with a plan.
-  const activity = paid && realKind ? validActivity(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]) : null;
+  const activityAny = realKind ? validActivity(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]) : null;
+  const activity = paid ? activityAny : null;
   const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus || hasActivity(activity));
   const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30);
   const showNext = Boolean(nextStatus && c.current_status);
@@ -200,6 +201,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     "An email the moment USCIS changes the status",
     outlookHasMore &&
       (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
+    realKind && !outlook?.premium && activityAny?.recent && "Our own decision date, from recent approvals of cases like yours",
     oddsAny && `Your chance of a decision in the next ${outlook?.premium ? "7 and 30" : "30 and 90"} days`,
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
     (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
@@ -213,25 +215,37 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const daysIn = (value: string | undefined) => (value && /^\d+ days?$/.test(value) ? Number.parseInt(value, 10) : null);
   const outlookLocked = Boolean(alerts && !hasPlan && outlookHasMore);
   const oneOffice = outlook && outlook.offices.length === 1 ? outlook.offices[0] : null;
-  const decision = !outlook
+  // USCIS's own date: its posted processing time applied to this case (or the premium deadline).
+  const uscisDate = !outlook
     ? null
     : outlook.premium
       ? {
+          label: "USCIS should act by",
           text: day(outlook.premium.due),
           sub: outlook.premium.daysLeft >= 0 ? `Premium deadline · ${outlook.premium.daysLeft} business days left` : "Premium deadline has passed",
         }
-      : outlook.real?.half != null
+      : oneOffice && outlook.receivedOn !== null
+        ? oneOffice.elapsed > 1
+          ? { label: "USCIS's usual time ended", text: day(oneOffice.by), sub: "From USCIS's posted processing time only. Your case is past it" }
+          : { label: "USCIS's estimate", text: day(oneOffice.by), sub: "From USCIS's posted processing time only: 8 in 10 cases by then" }
+        : null;
+  // Our own date, from real cases: how long cases approved lately took, applied to this case.
+  const recent = realKind && !outlook?.premium ? (activityAny?.recent ?? null) : null;
+  const waitedDays = outlook?.daysWaiting ?? null;
+  const ours =
+    recent && outlook?.receivedOn != null && waitedDays !== null
+      ? waitedDays > recent.days[2]
+        ? {
+            text: "Taking longer",
+            sub: `Most cases approved in the last ${recent.windowDays} days took ${recent.days[0]}–${recent.days[2]} days. Yours is at ${waitedDays}`,
+          }
+        : {
+            text: day(outlook.receivedOn + recent.days[1] * 86_400_000),
+            sub: `From ${recent.cases.toLocaleString("en-US")} approvals in the last ${recent.windowDays} days · most took ${recent.days[0]}–${recent.days[2]} days`,
+          }
+      : outlook?.real?.half != null && !outlook.premium
         ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" }
-        : oneOffice && outlook.receivedOn !== null
-          ? {
-              text: day(oneOffice.by),
-              label: oneOffice.elapsed > 1 ? "USCIS's usual time ended" : undefined,
-              sub:
-                oneOffice.elapsed > 1
-                  ? "From USCIS's posted processing time only. Your case is past it"
-                  : "From USCIS's posted processing time only: 8 in 10 cases by then",
-            }
-          : null;
+        : null;
   const withUscis = daysIn(numberOf("With USCIS for"));
   const inStatus = daysIn(numberOf("In this status for"));
   const updates = numberOf("Updates from USCIS");
@@ -258,25 +272,15 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       : finished && changed
         ? { key: "status", icon: "hourglass", label: "Last update", value: { text: changed } }
         : null,
-    outlook && outlookLocked
-      ? {
-          key: "decision",
-          icon: "calendar",
-          label: "Expected decision",
-          value: { text: "" },
-          locked: true,
-          sub: "When cases like yours are decided",
-          accent: true,
-        }
-      : decision
-        ? {
-            key: "decision",
-            icon: "calendar",
-            label: outlook?.premium ? "USCIS should act by" : ("label" in decision && decision.label) || "Expected decision",
-            value: { text: decision.text },
-            sub: decision.sub,
-            accent: true,
-          }
+    uscisDate && outlookLocked
+      ? { key: "uscis", icon: "calendar", label: "USCIS's estimate", value: { text: "" }, locked: true, sub: "When USCIS decides most cases like yours" }
+      : uscisDate
+        ? { key: "uscis", icon: "calendar", label: uscisDate.label, value: { text: uscisDate.text }, sub: uscisDate.sub }
+        : null,
+    ours && !paid
+      ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: "" }, locked: true, sub: "From recent approvals of cases like yours", accent: true }
+      : ours
+        ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
         : null,
     odds
       ? {
@@ -295,17 +299,20 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             locked: true,
             sub: "Your chance, from real cases",
           }
-        : updates
-          ? {
-              key: "updates",
-              icon: "updates",
-              label: "Updates from USCIS",
-              value: { number: Number(updates) },
-              sub: numberOf("Last checked") ? `Last checked ${numberOf("Last checked")}` : undefined,
-            }
-          : null,
+        : null,
+    updates
+      ? {
+          key: "updates",
+          icon: "updates",
+          label: "Updates from USCIS",
+          value: { number: Number(updates) },
+          sub: numberOf("Last checked") ? `Last checked ${numberOf("Last checked")}` : undefined,
+        }
+      : null,
   ];
-  const tiles = tileList.filter((t): t is SummaryTile => t !== null);
+  // At most four, the most useful first; shown in the order above.
+  const keep = new Set(["ours", "uscis", "with", "odds", "status", "updates"].filter((k) => tileList.some((t) => t?.key === k)).slice(0, 4));
+  const tiles = tileList.filter((t): t is SummaryTile => t !== null && keep.has(t.key));
 
   const sections = [
     { id: "overview", label: "Status" },
