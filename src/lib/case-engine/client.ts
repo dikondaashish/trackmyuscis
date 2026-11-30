@@ -31,7 +31,9 @@ export type EngineCase = {
 };
 
 /** A point is [day, cases still waiting on that day, still waiting after it, approved that day, ended another way]. */
-export type EngineCohort = { size: number; approvals: number; points: number[][] };
+/** Cases USCIS received in one month ("YYYY-MM"): how many, how many were approved or switched to premium, and the day half were approved by. */
+export type EngineMonth = { month: string; cases: number; approved: number; switched: number; median: number | null };
+export type EngineCohort = { size: number; approvals: number; points: number[][]; months?: EngineMonth[] };
 /** Where real cases went after a status: counts, and days since USCIS received the case (25th, 50th, 75th percentile). */
 export type EngineNext = {
   total: number;

@@ -23,6 +23,10 @@ import { engineTiming } from "@/lib/case-engine/timing";
 import { toolsForStatus } from "@/lib/case-tools";
 import { CaseTools } from "@/components/app/CaseTools";
 import { StatusNext } from "@/components/app/StatusNext";
+import { LatePlan } from "@/components/app/LatePlan";
+import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
+import { caseNumbers } from "@/lib/case-numbers";
+import { lateSteps } from "@/lib/late-plan";
 import { caseOutlook, currentStep } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
@@ -87,6 +91,27 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const realKind = c.form_type === "I-765" && (c.filing_category === "c3b" || c.filing_category === "c3c");
   const nextStatus = realKind && c.current_status ? (timing?.next[c.current_status.trim()] ?? null) : null;
   const paid = !alerts || alerts.state.kind === "on";
+  const numbers = caseNumbers(c);
+  const day = (t: number) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(t);
+  // Past the time USCIS posts at every office that handles it (or past the date it takes questions about).
+  const pastPosted = Boolean(outlook && !outlook.premium && (outlook.late === true || (outlook.offices.length > 0 && outlook.offices.every((o) => o.elapsed >= 1))));
+  const inquiries = [...new Set((outlook?.offices ?? []).map((o) => o.inquiry))];
+  const plan =
+    paid && outlook && pastPosted
+      ? lateSteps({
+          form: c.form_type,
+          category: c.filing_category,
+          receipt: c.receipt_number,
+          received: outlook.receivedOn === null ? null : day(outlook.receivedOn),
+          status: c.current_status,
+          canAsk: outlook.late === true,
+          inquiry: inquiries.length === 1 && inquiries[0] != null ? day(inquiries[0]) : null,
+        })
+      : null;
+  // Which months USCIS is approving now: regular processing only, for the kinds of case we have enough of.
+  const monthKind = realKind && !outlook?.premium ? (c.filing_category === "c3b" ? "initial_opt" : "stem_extension") : null;
+  const months = paid && monthKind ? validMonths(timing?.cohorts[`${monthKind}:regular_unconfirmed`]?.months) : [];
+  const yourMonth = outlook?.receivedOn != null ? new Date(outlook.receivedOn).toISOString().slice(0, 7) : null;
   const step = form ? currentStep(form.milestones, c) : -1;
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
@@ -136,15 +161,17 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                       <UscisText text={plainStatusText(c.status_description)} />
                     </p>
                   )}
-                  {(changed || c.last_checked_at) && (
-                    <p className="mt-3 text-caption text-slate">
-                      {[
-                        changed && `Changed ${changed}`,
-                        c.last_checked_at && `Last checked ${shortDate.format(new Date(c.last_checked_at))}`,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
+                  {numbers.length > 0 ? (
+                    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3 sm:grid-cols-4">
+                      {numbers.map((n) => (
+                        <div key={n.label}>
+                          <dt className="text-caption text-slate">{n.label}</dt>
+                          <dd className="text-small font-semibold text-midnight tabular-nums">{n.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
+                    changed && <p className="mt-3 text-caption text-slate">Changed {changed}</p>
                   )}
                 </div>
               </>
@@ -189,6 +216,21 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           {/* The estimate comes with a plan on this case. Free while paid plans are off, and when there is nothing to show anyway. */}
           {outlook &&
             (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium || outlook.real) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />)}
+
+          {plan && outlook && (
+            <LatePlan
+              lead={[
+                outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
+                outlook.offices.length === 1 ? `The time it posts for this kind of case is ${outlook.offices[0].time}.` : "That is past the time it posts for this kind of case.",
+                "This alone does not mean something is wrong.",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              steps={plan}
+            />
+          )}
+
+          {months.length >= 2 && <MonthProgress months={months} yours={yourMonth} name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"} />}
 
           {nextStatus && c.current_status && (
             <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />
