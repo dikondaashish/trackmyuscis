@@ -110,3 +110,64 @@ export function outcomes(cohort: EngineCohort) {
   const ended = cohort.points.reduce((n, p) => n + (Number.isFinite(p[4]) ? p[4] : 0), 0);
   return { total: cohort.size, approved, ended, waiting: Math.max(0, cohort.size - approved - ended) };
 }
+
+/** Fewer cases than this still waiting at a day, and the odds past it are noise. */
+const MIN_WAITING = 15;
+
+export type DecisionOdds = {
+  /** Days this case has waited, on the cohort's clock. */
+  waited: number;
+  /** Cases that had waited as long as this one, still waiting then. */
+  cases: number;
+  /** For each horizon: the share of those cases approved within that many more days, and the share that left another way. */
+  horizons: { days: number; approved: number; other: number }[];
+  /** Share approved by each day after today, up to the last horizon (or as far as enough cases go). */
+  line: { day: number; approved: number }[];
+};
+
+/**
+ * For a case that has waited `waited` days: of the real cases that had also waited that long,
+ * how many were approved within the next 30 and 90 days (7 and 30 on premium). Read off the
+ * same daily counts as the approval curve, so a case leaving another way is not counted as approved.
+ */
+export function decisionOdds(cohort: EngineCohort, start: number, premium: boolean, now = Date.now()): DecisionOdds | null {
+  const waited = Math.max(0, Math.round((now - start) / 86_400_000));
+  const points = Array.isArray(cohort.points) ? cohort.points.filter((p) => Array.isArray(p) && p.length >= 5 && p.every(Number.isFinite)) : [];
+  const from = points.filter((p) => p[0] <= waited).at(-1);
+  if (!from || from[2] < MIN_WAITING) return null;
+  const marks = premium ? [7, 30] : [30, 90];
+  const last = marks.at(-1)!;
+  let waiting = 1;
+  let approved = 0;
+  let reach = 0;
+  const line: DecisionOdds["line"] = [{ day: 0, approved: 0 }];
+  for (const [day, atRisk, riskAfter, approvals, competing] of points) {
+    if (day <= waited) continue;
+    if (day - waited > last || atRisk < MIN_WAITING) break;
+    approved += (waiting * approvals) / atRisk;
+    waiting *= 1 - (approvals + competing) / atRisk;
+    reach = day - waited;
+    if (approvals > 0) line.push({ day: reach, approved });
+    if (riskAfter < MIN_WAITING) break;
+  }
+  // Enough cases kept waiting past the last day with an event when the cohort goes on beyond it.
+  const further = points.some((p) => p[0] - waited > last && p[1] >= MIN_WAITING);
+  if (further) reach = last;
+  const horizons = marks
+    .filter((days) => days <= reach)
+    .map((days) => {
+      const upto = points.filter((p) => p[0] > waited && p[0] - waited <= days);
+      let w = 1;
+      let a = 0;
+      let o = 0;
+      for (const [, atRisk, , approvals, competing] of upto) {
+        a += (w * approvals) / atRisk;
+        o += (w * competing) / atRisk;
+        w *= 1 - (approvals + competing) / atRisk;
+      }
+      return { days, approved: a, other: o };
+    });
+  if (!horizons.length) return null;
+  if (line.at(-1)!.day < reach) line.push({ day: reach, approved: horizons.at(-1)!.days === reach ? horizons.at(-1)!.approved : approved });
+  return { waited, cases: from[2], horizons, line };
+}

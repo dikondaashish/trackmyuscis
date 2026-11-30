@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
-import { caseEngineEnabled, engine, type EngineCohort, type EngineNext } from "@/lib/case-engine/client";
+import { caseEngineEnabled, engine, type EngineActivity, type EngineCohort, type EngineNext } from "@/lib/case-engine/client";
 
-export type Timing = { cohorts: Record<string, EngineCohort>; next: Record<string, EngineNext> };
+export type Timing = { cohorts: Record<string, EngineCohort>; next: Record<string, EngineNext>; activity: Record<string, EngineActivity> };
 
 /**
  * How long real cases took and where they went after each status, from the case engine:
@@ -15,10 +15,10 @@ export async function engineTiming(): Promise<Timing | null> {
     return null;
   }
   try {
-    const { cohorts, next } = await engine.timing();
+    const { cohorts, next, activity } = await engine.timing();
     cacheLife("hours");
     if (!cohorts || typeof cohorts !== "object") return null;
-    return { cohorts, next: next && typeof next === "object" ? next : {} };
+    return { cohorts, next: next && typeof next === "object" ? next : {}, activity: activity && typeof activity === "object" ? activity : {} };
   } catch {
     cacheLife("minutes");
     return null;

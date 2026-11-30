@@ -49,7 +49,20 @@ export type EngineNext = {
   windowDays: number;
   destinations: { to: string; cases: number; days: [number, number, number] | null }[];
 };
-export type EngineTiming = { asOf: string; cohorts: Record<string, EngineCohort>; next?: Record<string, EngineNext> };
+/** Recent decisions and status updates for one kind of case, dated by USCIS's own history. Counts only. */
+export type EngineActivity = {
+  /** Approvals per day: last month, then this month so far. days[0] is the 1st. */
+  pace: { month: string; days: number[] }[];
+  outcomes: { windowDays: number; approved: number; denied: number; withdrawn: number; statuses: { status: string; cases: number }[] };
+  daily: { windowDays: number; days: { date: string; approved: number; evidence: number; premium: number; other: number }[] };
+};
+export type EngineTiming = {
+  asOf: string;
+  cohorts: Record<string, EngineCohort>;
+  next?: Record<string, EngineNext>;
+  /** Keyed by kind ("initial_opt", "stem_extension"). */
+  activity?: Record<string, EngineActivity>;
+};
 
 export type EngineStatusEvent = {
   event: "case.status_changed";

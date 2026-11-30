@@ -330,7 +330,7 @@ export function RealCasesLocked({ name, cases, premium }: { name: string; cases:
           Charts from {count.format(cases)} real {name} cases we track
         </h3>
         <p className="mt-0.5 text-small text-slate">
-          Approval times on {premium ? "premium" : "regular"} processing, where your case sits among them, and which months USCIS is approving now.
+          This month&apos;s approvals against last month, how recent decisions went, approval times on {premium ? "premium" : "regular"} processing with your case marked, and which months USCIS is approving now.
         </p>
       </div>
       <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
