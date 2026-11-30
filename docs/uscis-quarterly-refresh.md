@@ -23,3 +23,19 @@ Between quarterly files, the "Newest month" panel in the same section reads `src
 3. Check the line it prints: the month and about 11 rows (I-130, I-360, I-485 by type, I-751, I-765, N-400).
 
 The monthly report doesn't split I-765 or I-130 by category, so for those the panel says it covers all of them. It is kept apart from the quarterly charts because a month is about a third of a quarter. The mapping is in `src/lib/uscis-monthly.ts`.
+
+## Numbers for one kind of petition
+
+Some forms have their own quarterly file that splits them further than the all-forms file. The case page uses these first, from `src/lib/uscis-detail-data.json`:
+
+- Form I-129 by classification (H-1B, L-1, O, P, R-1, TN, H-2A, H-2B), with how many decisions had a request for evidence (RFE): "Nonimmigrant Worker Petitions by Case Status and Request for Evidence (RFE)" (`i129_quarterly_request_for_evidence_fy<YYYY>_q<N>…xlsx`). It is monthly; the script adds the months up into quarters.
+- Form I-140 by preference (EB-1A to EB-3 other workers): "Form I-140 by Fiscal Year, Quarter and Case Status" (`i140_fy<YYYY>_q<N>…xlsx`).
+- Form I-821D, initial and renewal: "Deferred Action for Childhood Arrivals (DACA) Quarterly Report" (`daca_performance_data_fy<YYYY>_q<N>…xlsx`).
+
+Each file covers one fiscal year, so to fill six quarters keep the newest file and the previous year's fourth-quarter file of each.
+
+1. Put the six files in one folder.
+2. Run `python3 -I scripts/uscis-detail-to-json.py <folder>`.
+3. Check the lines it prints: 10 I-129 classifications, 8 I-140 preferences and DACA initial and renewal, each ending with the same quarter as the all-forms file.
+
+The mapping from our categories is in `detailNumbers` in `src/lib/uscis-quarterly.ts`. Re-entry permits and refugee travel documents use the all-forms I-131 travel document row, which USCIS renamed in FY2026; both names are joined there.
