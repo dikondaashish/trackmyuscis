@@ -15,7 +15,9 @@ import { StatusTimeline } from "@/components/app/StatusTimeline";
 import { CasePurpose } from "@/components/app/CasePurpose";
 import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
-import { asksFilingCategory, suggestCategory } from "@/lib/filing-category";
+import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
+import { uscisNumbers } from "@/lib/uscis-quarterly";
+import { UscisNumbersCard } from "@/components/app/UscisNumbersCard";
 import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
 import { CaseOutlook, CaseOutlookLocked } from "@/components/app/CaseOutlook";
@@ -26,8 +28,10 @@ import { StatusNext } from "@/components/app/StatusNext";
 import { LatePlan } from "@/components/app/LatePlan";
 import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
 import { caseNumbers } from "@/lib/case-numbers";
-import { caseCharts, monthGrid, outcomes } from "@/lib/case-charts";
+import { caseCharts, decisionOdds, monthGrid, outcomes } from "@/lib/case-charts";
+import { DecisionOddsCard } from "@/components/app/DecisionOddsCard";
 import { RealCaseCharts, RealCasesLocked } from "@/components/app/RealCaseCharts";
+import { RecentActivityCard, validActivity } from "@/components/app/RecentActivityCard";
 import { CaseGroup, CaseSectionNav } from "@/components/app/CaseSectionNav";
 import { CaseProgress } from "@/components/app/CaseProgress";
 import { lateSteps } from "@/lib/late-plan";
@@ -123,6 +127,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const chartCohort = paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
   const chartStart = outlook?.premium ? outlook.premium.startedOn : (outlook?.receivedOn ?? null);
   const charts = chartCohort ? caseCharts(chartCohort, Boolean(outlook?.premium), chartStart) : null;
+  // The odds are worked out for every case of a tracked kind, so the plan card can name them; only a plan shows them.
+  const oddsCohort = chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
+  // On regular processing, count the days the same way the estimate above does.
+  const oddsNow = !outlook?.premium && outlook?.daysWaiting != null && chartStart !== null ? chartStart + outlook.daysWaiting * 86_400_000 : undefined;
+  const oddsAny = oddsCohort && chartStart !== null && !caseFinished(c.current_status) ? decisionOdds(oddsCohort, chartStart, Boolean(outlook?.premium), oddsNow) : null;
+  const odds = paid ? oddsAny : null;
   const grid = chartCohort ? monthGrid(validMonths(chartCohort.months), Boolean(outlook?.premium)) : null;
   const chartStatus = chartCohort ? outcomes(chartCohort) : null;
   const step = form ? currentStep(form.milestones, c) : -1;
@@ -137,7 +147,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const outlookHasMore = Boolean(outlook && (outlook.offices.length || outlook.premium || outlook.real));
   // Real-case data this case could show with a plan (used for the locked teaser and the plan list).
   const lockedCohort = !paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
-  const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus);
+  // What USCIS has done lately with this kind of case: only for the kinds we track, and only with a plan.
+  const activity = paid && realKind ? validActivity(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]) : null;
+  const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus || activity);
   const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30);
   const showNext = Boolean(nextStatus && c.current_status);
   const purposeOpen = asksCategory && !c.filing_category;
@@ -145,13 +157,19 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const hasActions = Boolean(plan) || biometricsAsking || !c.uscis_not_found;
   const hasDetails = (asksCategory && !purposeOpen) || Boolean(c.biometrics_attended_date) || timeline.length > 0;
 
+  // USCIS's own quarterly counts for this form and category.
+  const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
+  const numbersUscis = uscisNumbers(c.form_type, c.filing_category, savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null);
+
   // What a plan gives on this case, only the parts it can actually show here.
   const included = [
     "An email the moment USCIS changes the status",
     outlookHasMore && (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
+    oddsAny && `Your chance of a decision in the next ${outlook?.premium ? "7 and 30" : "30 and 90"} days`,
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
     (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
     nextStatus && nextStatus.destinations.length > 1 && "Every status cases moved to next, and when",
+    numbersUscis && "USCIS's own numbers for your kind of case, as charts",
   ].filter((x): x is string => Boolean(x));
 
   const sections = [
@@ -159,6 +177,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     outlook && { id: "timing", label: "Decision date" },
     hasActions && { id: "actions", label: "What you can do" },
     (realShown || realLocked || showNext) && { id: "real", label: "Real cases" },
+    numbersUscis && { id: "uscis", label: "USCIS data" },
     hasDetails && { id: "details", label: "Details" },
   ].filter((x): x is { id: string; label: string } => Boolean(x));
 
@@ -285,6 +304,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
               )}
               {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
+              {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium)} name={kindName} />}
             </CaseGroup>
           )}
           {!outlook && purposeOpen && (
@@ -324,6 +344,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               lead={`${kindName} cases we track: how long they took and where they went next. What happened to others, not a promise about yours.`}
               badge={hasPlan && realShown ? <IncludedBadge /> : undefined}
             >
+              {activity && <RecentActivityCard activity={activity} name={kindName} />}
               {months.length >= 2 && <MonthProgress months={months} yours={yourMonth} name={kindName} />}
               {(charts || grid || chartStatus) && (
                 <RealCaseCharts
@@ -337,6 +358,17 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               )}
               {realLocked && lockedCohort && <RealCasesLocked name={kindName} cases={lockedCohort.size} premium={Boolean(outlook?.premium)} />}
               {nextStatus && c.current_status && <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />}
+            </CaseGroup>
+          )}
+
+          {numbersUscis && (
+            <CaseGroup
+              id="uscis"
+              title="Across the U.S."
+              lead="How USCIS is doing with this kind of case nationwide, from the numbers it publishes."
+              badge={hasPlan ? <IncludedBadge /> : undefined}
+            >
+              <UscisNumbersCard numbers={numbersUscis} full={paid} />
             </CaseGroup>
           )}
 
