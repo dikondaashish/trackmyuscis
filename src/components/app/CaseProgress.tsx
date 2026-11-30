@@ -5,8 +5,23 @@ import { focusRing } from "@/lib/ui";
  * Where the case is in the steps most cases of its form go through: a segmented bar, the step
  * it is on and the one after it, and the full list one click away.
  */
-export function CaseProgress({ form, milestones, step }: { form: string; milestones: string[]; step: number }) {
+export function CaseProgress({
+  form,
+  milestones,
+  step,
+  waiting = false,
+  notes = {},
+}: {
+  form: string;
+  milestones: string[];
+  step: number;
+  /** The current step hasn't happened yet: the case is waiting for it (a decision, an interview). */
+  waiting?: boolean;
+  /** A short line under a step, by index, such as the day the owner said biometrics were done. */
+  notes?: Record<number, string>;
+}) {
   const known = step >= 0;
+  const done = Object.entries(notes).filter(([i]) => Number(i) < step);
   const next = known && step < milestones.length - 1 ? milestones[step + 1] : null;
   return (
     <div className="mt-4 border-t border-border pt-4">
@@ -17,7 +32,7 @@ export function CaseProgress({ form, milestones, step }: { form: string; milesto
               <span className="text-slate tabular-nums">
                 Step {step + 1} of {milestones.length}:
               </span>{" "}
-              {milestones[step]}
+              {waiting ? `Waiting for ${milestones[step].charAt(0).toLowerCase()}${milestones[step].slice(1)}` : milestones[step]}
             </>
           ) : (
             `Typical steps for Form ${form}`
@@ -25,6 +40,12 @@ export function CaseProgress({ form, milestones, step }: { form: string; milesto
         </p>
         {next && <p className="text-caption text-slate">Next: {next}</p>}
       </div>
+      {done.map(([i, note]) => (
+        <p key={i} className="mt-0.5 flex items-center gap-1 text-caption text-teal">
+          <Check aria-hidden className="size-3" strokeWidth={3} />
+          {milestones[Number(i)].replace(/,? if required$/i, "")}: {note.charAt(0).toLowerCase() + note.slice(1)}
+        </p>
+      ))}
       <div aria-hidden className="mt-2 flex gap-0.5">
         {milestones.map((m, i) => (
           <span key={m} className={`h-1.5 flex-1 first:rounded-l-full last:rounded-r-full ${i < step ? "bg-teal" : i === step ? "bg-blue" : "bg-border"}`} />
@@ -50,6 +71,7 @@ export function CaseProgress({ form, milestones, step }: { form: string; milesto
                 {m}
                 {i === step && <span className="ml-2 rounded-full bg-ice px-2 py-0.5 text-caption font-medium text-blue">You are here</span>}
                 {i < step && <span className="sr-only"> (done)</span>}
+                {notes[i] && <span className="block text-caption font-normal text-slate">{notes[i]}</span>}
               </span>
             </li>
           ))}

@@ -135,7 +135,14 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const odds = paid ? oddsAny : null;
   const grid = chartCohort ? monthGrid(validMonths(chartCohort.months), Boolean(outlook?.premium)) : null;
   const chartStatus = chartCohort ? outcomes(chartCohort) : null;
-  const step = form ? currentStep(form.milestones, c) : -1;
+  const step = form ? currentStep(form.milestones, c, c.biometrics_attended_date) : -1;
+  // The day the owner said they went to biometrics, shown on that step.
+  const biometricsStep = form ? form.milestones.findIndex((m) => /biometric/i.test(m)) : -1;
+  const stepNotes: Record<number, string> =
+    biometricsStep >= 0 && c.biometrics_attended_date && /^\d{4}-\d{2}-\d{2}$/.test(c.biometrics_attended_date)
+      ? { [biometricsStep]: `Done ${shortDay(c.biometrics_attended_date)}, as you told us` }
+      : {};
+  const stepWaiting = Boolean(form && step >= 0 && !caseFinished(c.current_status) && /interview|decision|produced|mailed/i.test(form.milestones[step]));
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
     const { data: others } = await supabase.from("cases").select("form_type").neq("id", c.id).returns<{ form_type: string | null }[]>();
@@ -283,7 +290,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               </div>
             )}
             {form ? (
-              <CaseProgress form={form.form} milestones={form.milestones} step={step} />
+              <CaseProgress form={form.form} milestones={form.milestones} step={step} waiting={stepWaiting} notes={stepNotes} />
             ) : (
               <p className="mt-4 max-w-prose border-t border-border pt-4 text-small text-slate">
                 {c.form_type
@@ -477,6 +484,11 @@ function IncludedBadge() {
       In your plan
     </span>
   );
+}
+
+/** "2026-11-02" as "Nov 2, 2026". */
+function shortDay(ymd: string) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(Date.parse(`${ymd}T00:00:00Z`));
 }
 
 /** A case with nothing left to watch gets no plan offer; a plan it already has keeps showing. */

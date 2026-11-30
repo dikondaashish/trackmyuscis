@@ -324,9 +324,10 @@ export function caseOutlook(
 
 /**
  * Which of the form's usual steps the case has reached, as an index into its milestones, read
- * from the status and history wording. -1 when it can't be told.
+ * from the status and history wording. -1 when it can't be told. Once biometrics are done (USCIS
+ * says so, or the owner confirmed the day they went), the case is at the step after them.
  */
-export function currentStep(milestones: string[], c: Dated): number {
+export function currentStep(milestones: string[], c: Dated, biometricsDone: string | null = null): number {
   const find = (re: RegExp) => milestones.findIndex((m) => re.test(m));
   const status = c.current_status ?? "";
   if (!status) return -1;
@@ -334,7 +335,10 @@ export function currentStep(milestones: string[], c: Dated): number {
   const seen = (re: RegExp) => texts.some((t) => re.test(t));
 
   const reached = [0];
-  if (seen(/biometric|fingerprint/i)) reached.push(find(/biometric/i));
+  const biometrics = find(/biometric/i);
+  if (seen(/biometric|fingerprint/i)) reached.push(biometrics);
+  if (biometrics >= 0 && (biometricsDone || seen(/fingerprints? (?:were|was) taken|biometrics?\b.*\b(?:completed|taken)/i)))
+    reached.push(Math.min(biometrics + 1, milestones.length - 1));
   if (/review|processing|evidence/i.test(status)) reached.push(find(/review/i));
   if (seen(/interview/i)) reached.push(find(/interview/i));
   if (caseFinished(status)) {
