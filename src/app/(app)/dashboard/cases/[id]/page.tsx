@@ -221,9 +221,16 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           sub: outlook.premium.daysLeft >= 0 ? `Premium deadline · ${outlook.premium.daysLeft} business days left` : "Premium deadline has passed",
         }
       : outlook.real?.half != null
-        ? { text: day(outlook.real.half), sub: "Half of cases like yours by then" }
+        ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" }
         : oneOffice && outlook.receivedOn !== null
-          ? { text: day(oneOffice.by), sub: "8 in 10 cases are decided by then" }
+          ? {
+              text: day(oneOffice.by),
+              label: oneOffice.elapsed > 1 ? "USCIS's usual time ended" : undefined,
+              sub:
+                oneOffice.elapsed > 1
+                  ? "From USCIS's posted processing time only. Your case is past it"
+                  : "From USCIS's posted processing time only: 8 in 10 cases by then",
+            }
           : null;
   const withUscis = daysIn(numberOf("With USCIS for"));
   const inStatus = daysIn(numberOf("In this status for"));
@@ -265,7 +272,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         ? {
             key: "decision",
             icon: "calendar",
-            label: outlook?.premium ? "USCIS should act by" : "Expected decision",
+            label: outlook?.premium ? "USCIS should act by" : ("label" in decision && decision.label) || "Expected decision",
             value: { text: decision.text },
             sub: decision.sub,
             accent: true,
