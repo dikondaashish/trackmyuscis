@@ -171,9 +171,9 @@ export function CasePurpose({
       <section id="purpose" aria-labelledby={titleId} className={`${appPanel} jump-target`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id={titleId} className={sectionLabel}>
+            <h3 id={titleId} className={sectionLabel}>
               {answeredLabel[formType] ?? "Case for"}
-            </h2>
+            </h3>
             <p className="mt-1 text-small font-medium text-midnight">
               {current.label}
               {current.code && <span className="font-normal text-slate"> · {current.code}</span>}
@@ -206,9 +206,9 @@ export function CasePurpose({
 
   return (
     <section id="purpose" aria-labelledby={titleId} className={`${appPanel} jump-target`}>
-      <h2 id={titleId} className="text-small font-semibold text-midnight">
+      <h3 id={titleId} className="text-small font-semibold text-midnight">
         {purpose.question}
-      </h2>
+      </h3>
       <p className="mt-1 max-w-prose text-small text-slate">{purpose.why}</p>
       <div className="mt-3 max-w-md">
         <PurposeForm

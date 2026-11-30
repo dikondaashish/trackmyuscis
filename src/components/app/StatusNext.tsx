@@ -14,9 +14,9 @@ export function StatusNext({ status, kind, next, all }: { status: string; kind: 
   const more = next.destinations.length - shown.length;
   return (
     <section aria-labelledby="next-title" className={appPanel}>
-      <h2 id="next-title" className="text-caption font-medium text-slate">
+      <h3 id="next-title" className="text-caption font-medium text-slate">
         What happened after this status
-      </h2>
+      </h3>
       <p className="mt-2 max-w-prose text-small text-slate">
         {count.format(next.total)} real {kind} cases moved on from <span className="font-medium text-midnight">{status}</span> in the last{" "}
         {next.windowDays} days.

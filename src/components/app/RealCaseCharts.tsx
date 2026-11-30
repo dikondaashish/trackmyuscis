@@ -1,5 +1,6 @@
 import type { Band, CaseCharts, outcomes } from "@/lib/case-charts";
-import { appPanel } from "@/lib/ui";
+import { BarChart3, Lock } from "lucide-react";
+import { appBtnPrimary, appPanel } from "@/lib/ui";
 
 const count = new Intl.NumberFormat("en-US");
 const monthName = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -34,9 +35,9 @@ export function RealCaseCharts({
   const clock = premium ? "after premium processing started" : "after USCIS received the case";
   return (
     <section aria-labelledby="charts-title" className={appPanel}>
-      <h2 id="charts-title" className="text-caption font-medium text-slate">
+      <h3 id="charts-title" className="text-caption font-medium text-slate">
         How long real cases took
-      </h2>
+      </h3>
       <p className="mt-2 max-w-prose text-small text-slate">
         {charts ? "Approved " : ""}
         {name} cases on {premium ? "premium" : "regular"} processing that we track. Days count {clock}.
@@ -97,7 +98,7 @@ function StatusRing({ status, premium }: { status: Outcomes; premium: boolean })
   ];
   return (
     <div className="rounded-xl border border-border p-4">
-      <h3 className="text-small font-semibold text-midnight">Where these cases are now</h3>
+      <h4 className="text-small font-semibold text-midnight">Where these cases are now</h4>
       <RingAndTable total={status.total} totalLabel="cases" caption="Tracked cases by where they are now" head="Now" slices={slices} />
     </div>
   );
@@ -108,7 +109,7 @@ function Ring({ charts }: { charts: CaseCharts }) {
   const n = charts.ring.length;
   return (
     <div className="rounded-xl border border-border p-4">
-      <h3 className="text-small font-semibold text-midnight">By time to approval</h3>
+      <h4 className="text-small font-semibold text-midnight">By time to approval</h4>
       <RingAndTable
         total={charts.approved}
         totalLabel="approved"
@@ -203,7 +204,7 @@ function Spread({ charts }: { charts: CaseCharts }) {
   const last = charts.bins.at(-1)!.from + charts.binDays - 1;
   return (
     <div className="rounded-xl border border-border p-4">
-      <h3 className="text-small font-semibold text-midnight">Approvals by day</h3>
+      <h4 className="text-small font-semibold text-midnight">Approvals by day</h4>
       <p className="text-caption text-slate">Each bar is {charts.binDays} days.</p>
       <div className="relative mt-3">
         <div className="flex h-32 items-end gap-0.5 border-b border-border" role="img" aria-label={`Approvals by day, from day ${first} to day ${last}${mine !== null ? `; your case is at day ${charts.waited}` : ""}`}>
@@ -245,7 +246,7 @@ function MonthGrid({ grid, premium }: { grid: Grid; premium: boolean }) {
   const level = (v: number) => (v === 0 ? -1 : Math.min(SHADES.length - 1, Math.floor((v / max) * SHADES.length)));
   return (
     <div className="mt-4 rounded-xl border border-border p-4">
-      <h3 className="text-small font-semibold text-midnight">Approvals by month {premium ? "premium started" : "received"}</h3>
+      <h4 className="text-small font-semibold text-midnight">Approvals by month {premium ? "premium started" : "received"}</h4>
       <p className="text-caption text-slate">How each month&apos;s cases were approved, by speed. Darker means more cases, not slower. The last columns are not yet approved.</p>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[34rem] table-fixed border-separate border-spacing-1 text-small">
@@ -310,5 +311,31 @@ function MonthGrid({ grid, premium }: { grid: Grid; premium: boolean }) {
         More cases
       </div>
     </div>
+  );
+}
+
+/**
+ * For a case with no plan: what the charts above would show, with the real number of cases
+ * behind them, and the way to unlock them. Nothing from the charts themselves is in the page.
+ */
+export function RealCasesLocked({ name, cases, premium }: { name: string; cases: number; premium: boolean }) {
+  return (
+    <section aria-labelledby="real-locked-title" className={`${appPanel} flex flex-col gap-4 sm:flex-row sm:items-center`}>
+      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-ice text-blue">
+        <BarChart3 className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 id="real-locked-title" className="flex items-center gap-1.5 text-small font-semibold text-midnight">
+          <Lock aria-hidden className="size-3.5 text-slate" />
+          Charts from {count.format(cases)} real {name} cases we track
+        </h3>
+        <p className="mt-0.5 text-small text-slate">
+          Approval times on {premium ? "premium" : "regular"} processing, where your case sits among them, and which months USCIS is approving now.
+        </p>
+      </div>
+      <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
+        Unlock
+      </a>
+    </section>
   );
 }

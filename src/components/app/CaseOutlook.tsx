@@ -40,9 +40,9 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
   return (
     <section aria-labelledby="outlook-title" className={appPanel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="outlook-title" className="text-caption font-medium text-slate">
-          When to expect a decision
-        </h2>
+        <h3 id="outlook-title" className="text-caption font-medium text-slate">
+          Estimate for your case
+        </h3>
         {late !== null && !premium && (
           <StatusBadge tone={late ? "warning" : slow ? "info" : "success"}>{late ? "Past normal time" : slow ? "Longer than most" : "Within normal time"}</StatusBadge>
         )}
@@ -259,9 +259,9 @@ export function CaseOutlookLocked({ outlook }: { outlook: Outlook }) {
           <span aria-hidden className="mx-auto flex size-9 items-center justify-center rounded-lg bg-ice text-blue">
             <Lock className="size-4" />
           </span>
-          <h2 id="outlook-locked-title" className="mt-2 text-small font-semibold text-midnight">
+          <h3 id="outlook-locked-title" className="mt-2 text-small font-semibold text-midnight">
             When to expect a decision
-          </h2>
+          </h3>
           <p className="mt-1 text-caption text-slate">
             {outlook.real ? "When real cases like yours are approved" : "The date most cases like yours are decided by"}, whether yours is late{outlook.premium ? ", and your premium processing deadline" : ""}.
           </p>

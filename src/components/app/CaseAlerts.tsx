@@ -32,6 +32,7 @@ export function CaseAlerts({
   justPaid,
   finished,
   welcomeUntil,
+  included = [],
 }: {
   caseId: string;
   state: CaseAlertState;
@@ -43,6 +44,8 @@ export function CaseAlerts({
   finished: boolean;
   /** A new account's welcome price on a Case Pass ends then; null when there is none. */
   welcomeUntil: string | null;
+  /** What a plan gives on this case, in plain words; only the parts this case can actually show. */
+  included?: string[];
 }) {
   const router = useRouter();
   const [plan, setPlan] = useState<PlanId>("pass");
@@ -66,8 +69,19 @@ export function CaseAlerts({
 
   const title = (
     <h2 id="alerts-title" className="text-caption font-medium text-slate">
-      Email alerts
+      Plan for this case
     </h2>
+  );
+
+  const list = included.length > 0 && (
+    <ul className="mt-3 flex flex-col gap-1.5">
+      {included.map((item) => (
+        <li key={item} className="flex items-start gap-2 text-small text-midnight">
+          <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" strokeWidth={2.5} />
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 
   if (state.kind === "on") {
@@ -89,6 +103,7 @@ export function CaseAlerts({
           On for this case
         </p>
         <p className="mt-1 text-small text-slate">{detail}</p>
+        {list}
         {emailsOff && (
           <p className="mt-2 text-small text-amber">
             Case emails are turned off in your settings, so nothing is sent.{" "}
@@ -144,9 +159,16 @@ export function CaseAlerts({
   return (
     <section aria-labelledby="alerts-title" className={appPanel}>
       {title}
-      <p className="mt-2 text-small text-midnight">
-        Get an email the moment USCIS changes this case&apos;s status, and see when to expect a decision.
-      </p>
+      {list ? (
+        <>
+          <p className="mt-2 text-small font-semibold text-midnight">Unlock everything for this case</p>
+          {list}
+        </>
+      ) : (
+        <p className="mt-2 text-small text-midnight">
+          Get an email the moment USCIS changes this case&apos;s status, and see when to expect a decision.
+        </p>
+      )}
 
       {state.familyCasesLeft > 0 ? (
         <>
@@ -178,7 +200,7 @@ export function CaseAlerts({
           </fieldset>
           <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan })} className={`${appBtnPrimary} mt-3 w-full`}>
             {busy && <Spinner />}
-            {busy ? "Opening payment…" : `Turn on alerts · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
+            {busy ? "Opening payment…" : `${list ? "Unlock this case" : "Turn on alerts"} · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
           </button>
           <p className="mt-2 text-caption text-slate">
             You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months.

@@ -21,9 +21,9 @@ export function MonthProgress({ months, yours, name }: { months: EngineMonth[]; 
   const total = months.reduce((n, m) => n + m.cases, 0);
   return (
     <section aria-labelledby="months-title" className={appPanel}>
-      <h2 id="months-title" className="text-caption font-medium text-slate">
+      <h3 id="months-title" className="text-caption font-medium text-slate">
         How far USCIS has got
-      </h2>
+      </h3>
       <p className="mt-2 max-w-prose text-small text-slate">
         Real {name} cases approved so far, by the month USCIS received them.
       </p>

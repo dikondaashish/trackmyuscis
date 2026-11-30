@@ -27,7 +27,9 @@ import { LatePlan } from "@/components/app/LatePlan";
 import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
 import { caseNumbers } from "@/lib/case-numbers";
 import { caseCharts, monthGrid, outcomes } from "@/lib/case-charts";
-import { RealCaseCharts } from "@/components/app/RealCaseCharts";
+import { RealCaseCharts, RealCasesLocked } from "@/components/app/RealCaseCharts";
+import { CaseGroup, CaseSectionNav } from "@/components/app/CaseSectionNav";
+import { CaseProgress } from "@/components/app/CaseProgress";
 import { lateSteps } from "@/lib/late-plan";
 import { caseOutlook, currentStep } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
@@ -130,6 +132,36 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     suggested = suggestCategory(c.form_type, (others ?? []).map((o) => o.form_type));
   }
 
+  const kindName = c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit";
+  const hasPlan = Boolean(alerts && alerts.state.kind === "on");
+  const outlookHasMore = Boolean(outlook && (outlook.offices.length || outlook.premium || outlook.real));
+  // Real-case data this case could show with a plan (used for the locked teaser and the plan list).
+  const lockedCohort = !paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
+  const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus);
+  const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30);
+  const showNext = Boolean(nextStatus && c.current_status);
+  const purposeOpen = asksCategory && !c.filing_category;
+  const biometricsAsking = asksBiometrics(c.current_status, c.status_history) && !c.biometrics_attended_date;
+  const hasActions = Boolean(plan) || biometricsAsking || !c.uscis_not_found;
+  const hasDetails = (asksCategory && !purposeOpen) || Boolean(c.biometrics_attended_date) || timeline.length > 0;
+
+  // What a plan gives on this case, only the parts it can actually show here.
+  const included = [
+    "An email the moment USCIS changes the status",
+    outlookHasMore && (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
+    pastPosted && "A step-by-step plan for a late case, with letters to copy",
+    (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
+    nextStatus && nextStatus.destinations.length > 1 && "Every status cases moved to next, and when",
+  ].filter((x): x is string => Boolean(x));
+
+  const sections = [
+    { id: "overview", label: "Status" },
+    outlook && { id: "timing", label: "Decision date" },
+    hasActions && { id: "actions", label: "What you can do" },
+    (realShown || realLocked || showNext) && { id: "real", label: "Real cases" },
+    hasDetails && { id: "details", label: "Details" },
+  ].filter((x): x is { id: string; label: string } => Boolean(x));
+
   return (
     <>
       <header className="enter mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -137,6 +169,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           <div className="flex flex-wrap items-center gap-2">
             <h1 className={`${appTitle} break-words`}>{caseTitle(c)}</h1>
             {form && <span className="rounded-full border border-border bg-white px-2 text-caption leading-5 font-medium text-slate">{form.form}</span>}
+            {hasPlan && (
+              <a href="#alerts-title" className={`inline-flex items-center gap-1 rounded-full bg-teal/10 px-2 text-caption leading-5 font-medium text-teal ${focusRing}`}>
+                <Check aria-hidden className="size-3" strokeWidth={3} />
+                Plan on
+              </a>
+            )}
           </div>
           <div className="flex items-center gap-0.5">
             <span className="text-small text-slate tabular-nums tracking-wide">{c.receipt_number}</span>
@@ -149,42 +187,45 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         />
       </header>
 
+      <CaseSectionNav items={sections} />
+
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="stagger flex min-w-0 flex-col gap-4" style={{ "--stagger-base": "120ms" } as React.CSSProperties}>
-          <section aria-labelledby="status-title" className={panel}>
+        <div className="stagger flex min-w-0 flex-col gap-8" style={{ "--stagger-base": "120ms" } as React.CSSProperties}>
+          <section id="overview" aria-labelledby="status-title" className={`${panel} scroll-mt-12 lg:scroll-mt-0`}>
             <h2 id="status-title" className={sectionLabel}>
               Status
             </h2>
             {status ? (
               <>
-                <div className="mt-2">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <StatusBadge tone={status.tone}>{statusStage(status.name)}</StatusBadge>
                 </div>
-                <div className="mt-3 rounded-xl border border-border bg-cloud p-4 sm:p-5">
-                  <p className="text-body font-semibold text-midnight">{status.name}</p>
-                  <Link href={`/dashboard/statuses#${statusId(status.name)}`} className={`${link} mt-0.5`}>
-                    What does this status mean? Read the full guide
-                    <ArrowRight aria-hidden className="size-3.5" />
-                  </Link>
-                  {status.meaning && <p className="mt-2 max-w-prose text-small text-midnight">{status.meaning}</p>}
-                  {c.status_description && (
-                    <p className="mt-2 max-w-prose text-small text-slate">
+                <p className="mt-2 text-body font-semibold text-midnight">{status.name}</p>
+                {status.meaning && <p className="mt-1 max-w-prose text-small text-midnight">{status.meaning}</p>}
+                <Link href={`/dashboard/statuses#${statusId(status.name)}`} className={`${link} mt-0.5`}>
+                  What this status means
+                  <ArrowRight aria-hidden className="size-3.5" />
+                </Link>
+                {c.status_description && (
+                  <div className="mt-3 rounded-lg border border-border bg-cloud p-3">
+                    <p className="text-caption font-medium text-slate">USCIS says</p>
+                    <p className="mt-1 max-w-prose text-small text-midnight">
                       <UscisText text={plainStatusText(c.status_description)} />
                     </p>
-                  )}
-                  {numbers.length > 0 ? (
-                    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3 sm:grid-cols-4">
-                      {numbers.map((n) => (
-                        <div key={n.label}>
-                          <dt className="text-caption text-slate">{n.label}</dt>
-                          <dd className="text-small font-semibold text-midnight tabular-nums">{n.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    changed && <p className="mt-3 text-caption text-slate">Changed {changed}</p>
-                  )}
-                </div>
+                  </div>
+                )}
+                {numbers.length > 0 ? (
+                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                    {numbers.map((n) => (
+                      <div key={n.label}>
+                        <dt className="text-caption text-slate">{n.label}</dt>
+                        <dd className="text-small font-semibold text-midnight tabular-nums">{n.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  changed && <p className="mt-3 text-caption text-slate">Changed {changed}</p>
+                )}
               </>
             ) : c.uscis_not_found ? (
               <>
@@ -222,109 +263,103 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 <CheckOnUscisButton receipt={c.receipt_number} />
               </div>
             )}
-          </section>
-
-          {/* The estimate comes with a plan on this case. Free while paid plans are off, and when there is nothing to show anyway. */}
-          {outlook &&
-            (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium || outlook.real) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />)}
-
-          {plan && outlook && (
-            <LatePlan
-              lead={[
-                outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
-                outlook.offices.length === 1 ? `The time it posts for this kind of case is ${outlook.offices[0].time}.` : "That is past the time it posts for this kind of case.",
-                "This alone does not mean something is wrong.",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              steps={plan}
-            />
-          )}
-
-          {months.length >= 2 && <MonthProgress months={months} yours={yourMonth} name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"} />}
-
-          {(charts || grid || chartStatus) && (
-            <RealCaseCharts
-              name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"}
-              premium={Boolean(outlook?.premium)}
-              charts={charts}
-              grid={grid}
-              status={chartStatus}
-              waited={outlook?.premium ? null : (outlook?.daysWaiting ?? null)}
-            />
-          )}
-
-          {nextStatus && c.current_status && (
-            <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />
-          )}
-
-          {!c.uscis_not_found && <CaseTools receipt={c.receipt_number} first={toolsForStatus(c.current_status, outlook?.late ?? null)} />}
-
-          {asksCategory && (
-            <CasePurpose
-              caseId={c.id}
-              formType={c.form_type!}
-              saved={c.filing_category}
-              premiumSince={premiumSince(c)}
-              suggested={suggested}
-            />
-          )}
-
-          <BiometricsAttendance
-            caseId={c.id}
-            saved={c.biometrics_attended_date}
-            scheduledOn={biometricsScheduledOn(c.status_history)}
-            asking={asksBiometrics(c.current_status, c.status_history)}
-          />
-
-          {timeline.length > 0 && <StatusTimeline entries={timeline} className={panel} />}
-
-          <section aria-labelledby="steps-title" className={panel}>
-            <h2 id="steps-title" className={sectionLabel}>
-              {form ? `Typical steps for Form ${form.form}` : "Typical steps"}
-            </h2>
             {form ? (
-              <>
-                <ol className="mt-3">
-                  {form.milestones.map((m, i) => (
-                    <li key={m} className="relative flex gap-3 pb-3.5 last:pb-0">
-                      {i < form.milestones.length - 1 && (
-                        <span
-                          aria-hidden
-                          className="grow-y absolute top-6 bottom-0 left-[11px] w-px bg-border"
-                          style={{ animationDelay: `${450 + i * 120}ms` }}
-                        />
-                      )}
-                      <span
-                        className={`pop flex size-6 shrink-0 items-center justify-center rounded-full border text-caption font-medium tabular-nums ${
-                          i < step ? "border-teal bg-teal text-white" : i === step ? "border-blue bg-blue text-white" : "border-border bg-white text-slate"
-                        }`}
-                        style={{ animationDelay: `${380 + i * 120}ms` }}
-                      >
-                        {i < step ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
-                      </span>
-                      <span className={`pt-0.5 text-small ${i === step ? "font-semibold text-midnight" : i < step ? "text-slate" : "text-midnight"}`}>
-                        {m}
-                        {i === step && <span className="ml-2 rounded-full bg-ice px-2 py-0.5 text-caption font-medium text-blue">You are here</span>}
-                        {i < step && <span className="sr-only"> (done)</span>}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-4 text-caption text-slate">Most {form.form} cases follow these steps. Yours may skip one or add one, like a request for evidence.</p>
-              </>
+              <CaseProgress form={form.form} milestones={form.milestones} step={step} />
             ) : (
-              <p className="mt-2 max-w-prose text-small text-slate">
+              <p className="mt-4 max-w-prose border-t border-border pt-4 text-small text-slate">
                 {c.form_type
                   ? `We don't have a step guide for Form ${c.form_type} yet. Your USCIS notices list what comes next.`
                   : "The typical steps show here once USCIS tells us which form this case is for, usually with the first status check."}
               </p>
             )}
           </section>
+
+          {outlook && (
+            <CaseGroup
+              id="timing"
+              title="When to expect a decision"
+              lead={outlook.real ? "From the real cases we track and USCIS's posted processing times." : "From USCIS's posted processing times, applied to your case's own dates."}
+              badge={hasPlan && outlookHasMore ? <IncludedBadge /> : undefined}
+            >
+              {purposeOpen && (
+                <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
+              )}
+              {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
+            </CaseGroup>
+          )}
+          {!outlook && purposeOpen && (
+            <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
+          )}
+
+          {hasActions && (
+            <CaseGroup
+              id="actions"
+              title="What you can do"
+              lead={plan ? "Steps that usually help a late case, in order, and the official tools for yours." : "The next things to do for this case, and the official tools for it."}
+              badge={hasPlan && plan ? <IncludedBadge /> : undefined}
+            >
+              {plan && outlook && (
+                <LatePlan
+                  lead={[
+                    outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
+                    outlook.offices.length === 1 ? `The time it posts for this kind of case is ${outlook.offices[0].time}.` : "That is past the time it posts for this kind of case.",
+                    "This alone does not mean something is wrong.",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  steps={plan}
+                />
+              )}
+              {biometricsAsking && (
+                <BiometricsAttendance caseId={c.id} saved={c.biometrics_attended_date} scheduledOn={biometricsScheduledOn(c.status_history)} asking />
+              )}
+              {!c.uscis_not_found && <CaseTools receipt={c.receipt_number} first={toolsForStatus(c.current_status, outlook?.late ?? null)} />}
+            </CaseGroup>
+          )}
+
+          {(realShown || realLocked || showNext) && (
+            <CaseGroup
+              id="real"
+              title="Real cases like yours"
+              lead={`${kindName} cases we track: how long they took and where they went next. What happened to others, not a promise about yours.`}
+              badge={hasPlan && realShown ? <IncludedBadge /> : undefined}
+            >
+              {months.length >= 2 && <MonthProgress months={months} yours={yourMonth} name={kindName} />}
+              {(charts || grid || chartStatus) && (
+                <RealCaseCharts
+                  name={kindName}
+                  premium={Boolean(outlook?.premium)}
+                  charts={charts}
+                  grid={grid}
+                  status={chartStatus}
+                  waited={outlook?.premium ? null : (outlook?.daysWaiting ?? null)}
+                />
+              )}
+              {realLocked && lockedCohort && <RealCasesLocked name={kindName} cases={lockedCohort.size} premium={Boolean(outlook?.premium)} />}
+              {nextStatus && c.current_status && <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />}
+            </CaseGroup>
+          )}
+
+          {hasDetails && (
+            <CaseGroup id="details" title="Case details" lead="What you told us about this case, and every status USCIS has given it.">
+              {asksCategory && !purposeOpen && (
+                <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
+              )}
+              {c.biometrics_attended_date && (
+                <BiometricsAttendance
+                  caseId={c.id}
+                  saved={c.biometrics_attended_date}
+                  scheduledOn={biometricsScheduledOn(c.status_history)}
+                  asking={asksBiometrics(c.current_status, c.status_history)}
+                />
+              )}
+              {timeline.length > 0 && <StatusTimeline entries={timeline} className={panel} />}
+            </CaseGroup>
+          )}
         </div>
 
         <aside className="stagger flex flex-col gap-4" style={{ "--stagger-base": "220ms" } as React.CSSProperties}>
-          {alerts && <CaseAlerts {...alerts} />}
+          {alerts && <CaseAlerts {...alerts} included={included} />}
           <section aria-labelledby="receipt-title" className={panel}>
             <h2 id="receipt-title" className={sectionLabel}>
               About this receipt number
@@ -399,6 +434,16 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         </aside>
       </div>
     </>
+  );
+}
+
+/** Marks a part of the page that comes with the person's plan, so they can see what they pay for. */
+function IncludedBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-teal/10 px-2 text-caption leading-5 font-medium text-teal">
+      <Check aria-hidden className="size-3" strokeWidth={3} />
+      In your plan
+    </span>
   );
 }
 
