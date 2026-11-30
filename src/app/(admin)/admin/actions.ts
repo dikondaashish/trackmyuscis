@@ -10,6 +10,7 @@ import { detectType, EXTENSION_FOR } from "@/lib/documents/file-check";
 import { emailEnabled, sendEmail } from "@/lib/email/send";
 import { deliverWelcome } from "@/lib/email/send-welcome";
 import { LAWYER_PHOTO_BUCKET, LAWYER_PHOTO_MAX_BYTES } from "@/lib/lawyer-photo";
+import { covers } from "@/lib/billing/entitlement";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncUserCases } from "@/lib/case-engine/sync";
 
@@ -267,21 +268,41 @@ export async function findLawyers(query: string): Promise<{ ok: true; rows: Lawy
   return { ok: true, rows: (data ?? []) as LawyerRow[] };
 }
 
-export type AccountHit = { id: string; email: string | null; name: string; createdAt: string; cases: number };
+/** "Free" when the account has no plan covering a case right now; otherwise each plan it holds, best first. */
+export type AccountHit = { id: string; email: string | null; name: string; createdAt: string; cases: number; plans: string[] };
 
-/** Up to 25 accounts, newest first, with how many cases each has saved. */
+const PLAN_ORDER = ["Family Pass", "Case Pass", "Monthly", "Launch (free)"];
+
+/** The label for one alert_plans row. */
+const planLabel = (p: { kind: string; source: string }) =>
+  p.kind === "monthly" ? "Monthly" : p.kind === "launch" ? "Launch (free)" : p.source === "family" ? "Family Pass" : "Case Pass";
+
+/** Up to 25 accounts, newest first, with how many cases each has saved and the plans they hold. */
 async function withCaseCounts(rows: { user_id: string; email: string | null; first_name: string | null; last_name: string | null; created_at: string }[]): Promise<AccountHit[]> {
   const db = createAdminClient()!;
   const ids = rows.map((r) => r.user_id);
-  const { data: cases } = ids.length ? await db.from("cases").select("user_id").in("user_id", ids) : { data: [] };
+  const [{ data: cases }, { data: alertPlans }] = ids.length
+    ? await Promise.all([
+        db.from("cases").select("user_id").in("user_id", ids),
+        db.from("alert_plans").select("user_id, kind, source, status, expires_at").in("user_id", ids).eq("status", "active"),
+      ])
+    : [{ data: [] }, { data: [] }];
   const tally = new Map<string, number>();
   for (const c of cases ?? []) tally.set(c.user_id as string, (tally.get(c.user_id as string) ?? 0) + 1);
+  const held = new Map<string, Set<string>>();
+  for (const p of alertPlans ?? []) {
+    if (!covers(p)) continue;
+    const set = held.get(p.user_id as string) ?? new Set<string>();
+    set.add(planLabel(p));
+    held.set(p.user_id as string, set);
+  }
   return rows.map((r) => ({
     id: r.user_id,
     email: r.email,
     name: [r.first_name, r.last_name].filter(Boolean).join(" "),
     createdAt: r.created_at,
     cases: tally.get(r.user_id) ?? 0,
+    plans: [...(held.get(r.user_id) ?? [])].sort((a, b) => PLAN_ORDER.indexOf(a) - PLAN_ORDER.indexOf(b)),
   }));
 }
 
