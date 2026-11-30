@@ -75,10 +75,10 @@ The country is saved in `cases.chargeability`, the same column the employment gr
 
 ## Premium processing
 
-I-129 case pages show how much premium processing is used for the form across the U.S. from `src/lib/uscis-premium-data.json`. It comes from "Form I-907, Request for Premium Processing Service By Underlying Form Number and Request Type" (`i907_premium_processing_fy<YYYY>_q<N>…xlsx`), one file per quarter. Older files can sit under `/document/reports/` instead of `/document/data/`; search the data page for "I-907" to find them.
+I-129, I-140 and student I-765 case pages show how much premium processing is used for the form across the U.S. from `src/lib/uscis-premium-data.json`. It comes from "Form I-907, Request for Premium Processing Service By Underlying Form Number and Request Type" (`i907_premium_processing_fy<YYYY>_q<N>…xlsx`), one file per quarter. Older files can sit under `/document/reports/` instead of `/document/data/`; search the data page for "I-907" to find them.
 
 1. Put the files for the same six quarters as the all-forms file in one folder.
 2. Run `python3 -I scripts/uscis-premium-to-json.py <folder>`.
 3. Check the lines it prints: one per quarter, with I-129, I-140, I-539 and I-765.
 
-"About N in 100" divides requests filed with a new petition by the form's new filings that quarter in the all-forms file. USCIS's report doesn't split I-129 by visa type. The data also covers I-140, I-539 and I-765; the card is only on I-129 pages for now.
+"About N in 100" divides requests filed with a new petition by the form's new filings that quarter in the all-forms file. USCIS's report doesn't split a form by type. The card shows on I-129 and I-140 cases, and on student I-765 cases (pre-completion OPT, OPT and STEM OPT), where the share is out of those three categories in the I-765 file. The data also covers I-539, which has no card yet.

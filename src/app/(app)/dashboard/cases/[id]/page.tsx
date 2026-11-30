@@ -212,8 +212,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const asksBirth = Boolean(familyPreference(c.form_type, c.filing_category));
   const birthOpen = asksBirth && !c.chargeability;
   const queue = asksBirth ? familyQueue(c.form_type, c.filing_category, c.chargeability) : null;
-  // I-129: how much premium processing is used for the form across the U.S.
-  const premiumUse = c.form_type === "I-129" ? premiumNumbers("I-129") : null;
+  // I-129, I-140 and student I-765: how much premium processing is used for the form across the U.S.
+  const premiumUse = premiumNumbers(c.form_type, c.filing_category);
   const hasDetails =
     (asksCategory && !purposeOpen) ||
     (asksOffice && !officeOpen) ||
@@ -580,7 +580,14 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               {queue && <FamilyQueueCard queue={queue} />}
               {numbersOffice && <OfficeNumbersCard numbers={numbersOffice} />}
               {numbersUscis && <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} />}
-              {premiumUse && <PremiumCard form="I-129" quarters={premiumUse} kind={numbersUscis?.kind ?? null} yours={Boolean(outlook?.premium)} full={paid} />}
+              {premiumUse && (
+                <PremiumCard
+                  use={premiumUse}
+                  kind={c.form_type === "I-129" ? (numbersUscis?.kind ?? null) : null}
+                  yours={Boolean(outlook?.premium)}
+                  full={paid}
+                />
+              )}
             </CaseGroup>
           )}
         </div>

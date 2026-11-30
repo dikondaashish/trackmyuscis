@@ -204,3 +204,9 @@ export function wholeForm(form: string): QuarterRow[] | null {
   const keys = Object.keys(FORMS).filter((k) => FORMS[k].form === form);
   return keys.length === 1 ? rows([FORMS[keys[0]].q]) : null;
 }
+
+/** Form I-765 filings for these eligibility codes in USCIS's file (C03B for OPT), added together by quarter. */
+export function i765Rows(codes: string[]): QuarterRow[] | null {
+  const found = codes.map((c) => I765[c]).filter(Boolean);
+  return found.length ? rows(found.map((f) => f.q)) : null;
+}
