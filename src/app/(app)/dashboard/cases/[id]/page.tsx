@@ -320,7 +320,6 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     hasActions && { id: "actions", label: "What you can do" },
     (realShown || realLocked || showNext) && { id: "real", label: "Real cases" },
     numbersUscis && { id: "uscis", label: "USCIS data" },
-    hasDetails && { id: "details", label: "Details" },
   ].filter((x): x is { id: string; label: string } => Boolean(x));
 
   return (
@@ -526,9 +525,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               <UscisNumbersCard numbers={numbersUscis} full={paid} />
             </CaseGroup>
           )}
+        </div>
 
+        <aside className="stagger flex flex-col gap-4" style={{ "--stagger-base": "220ms" } as React.CSSProperties}>
+          {alerts && <CaseAlerts {...alerts} included={included} />}
           {hasDetails && (
-            <CaseGroup id="details" title="Case details" lead="What you told us about this case, and every status USCIS has given it.">
+            <section id="details" aria-labelledby="details-title" className="flex scroll-mt-32 flex-col gap-3 lg:scroll-mt-16">
+              <div>
+                <h2 id="details-title" className="text-small font-semibold text-midnight">
+                  Case details
+                </h2>
+                <p className="mt-0.5 text-caption text-slate">What you told us about this case, and every status USCIS has given it.</p>
+              </div>
               {asksCategory && !purposeOpen && (
                 <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
               )}
@@ -541,12 +549,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 />
               )}
               {timeline.length > 0 && <StatusTimeline entries={timeline} className={panel} />}
-            </CaseGroup>
+            </section>
           )}
-        </div>
-
-        <aside className="stagger flex flex-col gap-4" style={{ "--stagger-base": "220ms" } as React.CSSProperties}>
-          {alerts && <CaseAlerts {...alerts} included={included} />}
           <section aria-labelledby="receipt-title" className={panel}>
             <h2 id="receipt-title" className={sectionLabel}>
               About this receipt number
