@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Lock } from "lucide-react";
 import { approvalRate, type QuarterRow, type UscisNumbers } from "@/lib/uscis-quarterly";
+import type { UscisMonth } from "@/lib/uscis-monthly";
 import { appBtnPrimary } from "@/lib/ui";
 import { ChartCard, Chip } from "@/components/app/charts/ChartCard";
 import { BarChart } from "@/components/app/charts/BarChart";
@@ -20,7 +21,7 @@ const short = (q: QuarterRow) => q.label.replace(/ \d{2}(\d{2})$/, " ’$1");
  * grid: the headline numbers (for everyone), then with a plan the filed-and-decided bars, the
  * waiting line and the approval rate, each answering on hover, with the full table.
  */
-export function UscisNumbersCard({ numbers, full }: { numbers: UscisNumbers; full: boolean }) {
+export function UscisNumbersCard({ numbers, month, full }: { numbers: UscisNumbers; month: UscisMonth | null; full: boolean }) {
   const quarters = numbers.quarters;
   const latest = quarters.at(-1)!;
   const before = quarters.at(-2);
@@ -44,7 +45,7 @@ export function UscisNumbersCard({ numbers, full }: { numbers: UscisNumbers; ful
         title="USCIS's own numbers"
         right={<Chip tone="info">Latest: {latest.label}</Chip>}
         sub={`${numbers.covers}, across the U.S., from the data USCIS publishes each quarter.`}
-        note="Counts from USCIS's quarterly reports, as published. They cover everyone who filed this kind of case, not only cases we track."
+        note={`Counts from USCIS's quarterly reports${month ? " and its monthly report" : ""}, as published. They cover everyone who filed this kind of case, not only cases we track.`}
       >
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile label="Approval rate" tone value={rate === null ? null : <CountUp value={rate} format="pct1" />}>
@@ -64,6 +65,7 @@ export function UscisNumbersCard({ numbers, full }: { numbers: UscisNumbers; ful
             {keepUp !== null && <span className="text-caption text-slate">{keepUp >= 1 ? "Catching up on the line" : "The line is growing"}</span>}
           </Tile>
         </dl>
+        {month && <NewestMonth month={month} />}
         {!full && (
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
             <p className="flex-1 text-small text-slate">
@@ -216,5 +218,51 @@ function Change({ up, bad, text }: { up: boolean; bad?: boolean; text: string })
         {text}
       </span>
     </span>
+  );
+}
+
+/**
+ * USCIS's newest month, from the report it posts each month: the same counts for one month,
+ * kept apart from the quarters (a month is about a third of a quarter, so it can't sit in the
+ * same bars). Says so when the report covers more than this case's own category.
+ */
+function NewestMonth({ month }: { month: UscisMonth }) {
+  const m = month.counts;
+  const decided = m.approved !== null && m.denied !== null ? m.approved + m.denied : null;
+  const rate = decided ? m.approved! / decided : null;
+  const stuck = m.pending && m.pendingOver6 !== null ? m.pendingOver6 / m.pending : null;
+  const facts = [
+    { label: "Filed", value: m.received === null ? null : count.format(m.received) },
+    { label: "Approved", value: m.approved === null ? null : count.format(m.approved) },
+    { label: "Denied", value: m.denied === null ? null : count.format(m.denied) },
+    { label: "Approval rate", value: rate === null ? null : pct1(rate) },
+    { label: "Waiting at month end", value: m.pending === null ? null : compact.format(m.pending) },
+    { label: "Average time to decide", value: m.avgMonths === null ? null : `${m.avgMonths} months` },
+  ].filter((f): f is { label: string; value: string } => f.value !== null);
+  return (
+    <div className="mt-4 rounded-xl border border-border p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-small font-semibold text-midnight">Newest month: {month.label}</p>
+        <Chip tone="info">USCIS monthly report</Chip>
+      </div>
+      <p className="mt-0.5 text-caption text-slate">
+        {month.covers}
+        {month.broader ? ". USCIS's monthly report doesn't split it by category, so these are for all of them." : "."}
+      </p>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
+        {facts.map((f) => (
+          <div key={f.label}>
+            <dt className="text-caption text-slate">{f.label}</dt>
+            <dd className="text-small font-semibold text-midnight tabular-nums">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {stuck !== null && (
+        <p className="mt-3 text-caption text-slate">
+          <span className="font-semibold text-midnight tabular-nums">{Math.round(stuck * 100)}%</span> of the cases waiting at the end of {month.label} had
+          waited more than six months. The average time counts every case USCIS finished that month.
+        </p>
+      )}
+    </div>
   );
 }
