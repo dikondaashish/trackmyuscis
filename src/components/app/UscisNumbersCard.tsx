@@ -36,6 +36,10 @@ export function UscisNumbersCard({ numbers, month, full }: { numbers: UscisNumbe
   const rateHi = Math.min(1, Math.ceil((Math.max(...known) + 0.03) * 20) / 20);
   const showWaiting = pending.filter((p) => p !== null).length >= 2;
   const showRate = known.length >= 2;
+  const rfeShares = quarters.map((q) => (q.rfe ? q.rfe.withRfe / q.rfe.decided : null));
+  const knownRfe = rfeShares.filter((r): r is number => r !== null);
+  const rfeTop = Math.min(1, Math.max(0.1, Math.ceil((Math.max(0, ...knownRfe) + 0.02) * 20) / 20));
+  const showRfe = knownRfe.length >= 2;
 
   return (
     <>
@@ -44,7 +48,7 @@ export function UscisNumbersCard({ numbers, month, full }: { numbers: UscisNumbe
         wide
         title="USCIS's own numbers"
         right={<Chip tone="info">Latest: {latest.label}</Chip>}
-        sub={`${numbers.covers}, across the U.S., from the data USCIS publishes each quarter.`}
+        sub={`${numbers.covers}, across the U.S., from the data USCIS publishes each quarter.${numbers.note ? ` ${numbers.note}` : ""}`}
         note={`Counts from USCIS's quarterly reports${month ? " and its monthly report" : ""}, as published. They cover everyone who filed this kind of case, not only cases we track.`}
       >
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -65,12 +69,13 @@ export function UscisNumbersCard({ numbers, month, full }: { numbers: UscisNumbe
             {keepUp !== null && <span className="text-caption text-slate">{keepUp >= 1 ? "Catching up on the line" : "The line is growing"}</span>}
           </Tile>
         </dl>
+        {latest.rfe && <RfeFacts q={latest} kind={numbers.kind ?? "petitions"} />}
         {month && <NewestMonth month={month} />}
         {!full && (
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
             <p className="flex-1 text-small text-slate">
               <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
-              Six quarters of filings, decisions and the waiting line as charts you can explore, with the full table.
+              Six quarters of filings, decisions{showRfe ? ", requests for evidence" : ""} and the waiting line as charts you can explore, with the full table.
             </p>
             <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
               Unlock
@@ -190,9 +195,81 @@ export function UscisNumbersCard({ numbers, month, full }: { numbers: UscisNumbe
               />
             </ChartCard>
           )}
+          {showRfe && (
+            <ChartCard
+              id="uscis-rfe"
+              wide
+              title="Requests for evidence, by quarter"
+              sub={`Share of decided ${numbers.kind ?? "petitions"} where USCIS first asked for more documents.`}
+            >
+              <LineChart
+                label="Share of decided petitions that had a request for evidence, by quarter."
+                titles={quarters.map((q) => q.label)}
+                ticks={[0, quarters.length - 1].map((i) => ({ i, label: short(quarters[i]) }))}
+                format="pct1"
+                axisFormat="pct"
+                yMin={0}
+                yMax={rfeTop}
+                yStep={rfeTop > 0.3 ? 0.1 : 0.05}
+                height={180}
+                dots
+                series={[{ key: "rfe", label: "Had an RFE", color: C.line, area: true, values: rfeShares }]}
+                notes={quarters.map((q) =>
+                  q.rfe
+                    ? `${count.format(q.rfe.withRfe)} of ${count.format(q.rfe.decided)} decisions; ${q.rfe.withRfe ? pct1(q.rfe.approvedAfterRfe / q.rfe.withRfe) : "–"} of those approved`
+                    : null,
+                )}
+              />
+            </ChartCard>
+          )}
         </>
       )}
     </>
+  );
+}
+
+/**
+ * Requests for evidence in the newest quarter, from USCIS's nonimmigrant worker file: how often
+ * USCIS asked for more documents before deciding, and how those cases ended.
+ */
+function RfeFacts({ q, kind }: { q: QuarterRow; kind: string }) {
+  const r = q.rfe!;
+  const share = r.withRfe / r.decided;
+  const after = r.withRfe ? r.approvedAfterRfe / r.withRfe : null;
+  const without = r.decided - r.withRfe;
+  const approvedWithout = q.approved !== null && without > 0 ? (q.approved - r.approvedAfterRfe) / without : null;
+  const facts = [
+    { label: "Had an RFE", value: `${Math.round(share * 100)}%`, sub: `${count.format(r.withRfe)} of ${count.format(r.decided)} decided` },
+    after === null
+      ? null
+      : { label: "Approved after an RFE", value: `${Math.round(after * 100)}%`, sub: `${count.format(r.approvedAfterRfe)} of ${count.format(r.withRfe)}` },
+    approvedWithout === null
+      ? null
+      : {
+          label: "Approved with no RFE",
+          value: `${Math.round(approvedWithout * 100)}%`,
+          sub: `${count.format(q.approved! - r.approvedAfterRfe)} of ${count.format(without)}`,
+        },
+  ].filter((f): f is { label: string; value: string; sub: string } => f !== null);
+  return (
+    <div className="mt-4 rounded-xl border border-border p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-small font-semibold text-midnight">Requests for evidence (RFE)</p>
+        <Chip tone="info">{q.label}</Chip>
+      </div>
+      <p className="mt-0.5 text-caption text-slate">
+        An RFE is a letter asking for more documents before USCIS decides. These are {kind} decided in the quarter.
+      </p>
+      <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-3">
+        {facts.map((f) => (
+          <div key={f.label}>
+            <dt className="text-caption text-slate">{f.label}</dt>
+            <dd className="text-h3 text-midnight tabular-nums">{f.value}</dd>
+            <dd className="text-caption text-slate tabular-nums">{f.sub}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
