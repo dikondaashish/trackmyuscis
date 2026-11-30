@@ -29,6 +29,9 @@ import { CasePurpose } from "@/components/app/CasePurpose";
 import { FieldOfficeQuestion } from "@/components/app/FieldOfficeQuestion";
 import { OfficeNumbersCard } from "@/components/app/OfficeNumbersCard";
 import { asksFieldOffice, officeGroups, officeNumbers } from "@/lib/field-office";
+import { asksGreenCardLine, ebPlace } from "@/lib/eb-inventory";
+import { GreenCardLineQuestion } from "@/components/app/GreenCardLineQuestion";
+import { EbInventoryCard } from "@/components/app/EbInventoryCard";
 import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
@@ -195,7 +198,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const officeOpen = asksOffice && !c.field_office;
   const offices = asksOffice ? officeGroups() : [];
   const numbersOffice = officeNumbers(c.form_type, c.filing_category, c.field_office);
-  const hasDetails = (asksCategory && !purposeOpen) || (asksOffice && !officeOpen) || Boolean(c.biometrics_attended_date) || timeline.length > 0;
+  // Employment-based I-485: where it sits in USCIS's inventory of pending applications.
+  const asksLine = asksGreenCardLine(c.form_type, c.filing_category);
+  const lineOpen = asksLine && !(c.eb_preference && c.chargeability && c.priority_date);
+  const place = asksLine ? ebPlace(c.eb_preference, c.chargeability, c.priority_date) : null;
+  const hasDetails =
+    (asksCategory && !purposeOpen) || (asksOffice && !officeOpen) || (asksLine && !lineOpen) || Boolean(c.biometrics_attended_date) || timeline.length > 0;
 
   // USCIS's own quarterly counts for this form and category.
   const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
@@ -328,7 +336,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     outlook && { id: "timing", label: "Decision date" },
     hasActions && { id: "actions", label: "What you can do" },
     (realShown || realLocked || showNext) && { id: "real", label: "Real cases" },
-    (numbersUscis || numbersOffice) && { id: "uscis", label: "USCIS data" },
+    (numbersUscis || numbersOffice || asksLine) && { id: "uscis", label: "USCIS data" },
   ].filter((x): x is { id: string; label: string } => Boolean(x));
 
   return (
@@ -525,18 +533,26 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             </CaseGroup>
           )}
 
-          {(numbersUscis || numbersOffice) && (
+          {(numbersUscis || numbersOffice || asksLine) && (
             <CaseGroup
               id="uscis"
               title="Across the U.S."
               grid
               lead={
-                numbersOffice
-                  ? "How USCIS is doing with this kind of case at your field office and nationwide, from the numbers it publishes."
-                  : "How USCIS is doing with this kind of case nationwide, from the numbers it publishes."
+                asksLine
+                  ? "Where your case sits in the green card line, and how USCIS is doing with this kind of case, from the numbers it publishes."
+                  : numbersOffice
+                    ? "How USCIS is doing with this kind of case at your field office and nationwide, from the numbers it publishes."
+                    : "How USCIS is doing with this kind of case nationwide, from the numbers it publishes."
               }
               badge={hasPlan ? <IncludedBadge /> : undefined}
             >
+              {lineOpen && (
+                <div className="xl:col-span-2">
+                  <GreenCardLineQuestion caseId={c.id} preference={c.eb_preference} country={c.chargeability} priorityDate={c.priority_date} />
+                </div>
+              )}
+              {place && <EbInventoryCard place={place} full={paid} />}
               {numbersOffice && <OfficeNumbersCard numbers={numbersOffice} />}
               {numbersUscis && <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} />}
             </CaseGroup>
@@ -557,6 +573,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
               )}
               {asksOffice && !officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
+              {asksLine && !lineOpen && (
+                <GreenCardLineQuestion caseId={c.id} preference={c.eb_preference} country={c.chargeability} priorityDate={c.priority_date} />
+              )}
               {c.biometrics_attended_date && (
                 <BiometricsAttendance
                   caseId={c.id}

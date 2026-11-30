@@ -25,11 +25,15 @@ export type CaseRow = {
   biometrics_attended_date: string | null;
   /** USCIS field office code the owner says handles the case ("SNJ"); see field-office.ts. */
   field_office: string | null;
+  /** Employment-based I-485 only, the owner's answers: preference (eb2), country of chargeability (india) and priority date (first of the month). */
+  eb_preference: string | null;
+  chargeability: string | null;
+  priority_date: string | null;
   created_at: string;
 };
 
 export const CASE_COLUMNS =
-  "id, receipt_number, label, form_type, current_status, status_changed_at, last_checked_at, status_description, status_history, engine_registered_at, filing_category, uscis_not_found, checks_stopped, biometrics_attended_date, field_office, created_at";
+  "id, receipt_number, label, form_type, current_status, status_changed_at, last_checked_at, status_description, status_history, engine_registered_at, filing_category, uscis_not_found, checks_stopped, biometrics_attended_date, field_office, eb_preference, chargeability, priority_date, created_at";
 
 export const formFor = (code: string | null) => (code ? FORMS.find((f) => f.form === code) : undefined);
 
