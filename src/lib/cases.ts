@@ -23,11 +23,13 @@ export type CaseRow = {
   checks_stopped: boolean;
   /** YYYY-MM-DD the owner says they completed biometrics; their own record. */
   biometrics_attended_date: string | null;
+  /** USCIS field office code the owner says handles the case ("SNJ"); see field-office.ts. */
+  field_office: string | null;
   created_at: string;
 };
 
 export const CASE_COLUMNS =
-  "id, receipt_number, label, form_type, current_status, status_changed_at, last_checked_at, status_description, status_history, engine_registered_at, filing_category, uscis_not_found, checks_stopped, biometrics_attended_date, created_at";
+  "id, receipt_number, label, form_type, current_status, status_changed_at, last_checked_at, status_description, status_history, engine_registered_at, filing_category, uscis_not_found, checks_stopped, biometrics_attended_date, field_office, created_at";
 
 export const formFor = (code: string | null) => (code ? FORMS.find((f) => f.form === code) : undefined);
 

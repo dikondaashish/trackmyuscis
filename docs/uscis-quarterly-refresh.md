@@ -39,3 +39,16 @@ Each file covers one fiscal year, so to fill six quarters keep the newest file a
 3. Check the lines it prints: 10 I-129 classifications, 8 I-140 preferences and DACA initial and renewal, each ending with the same quarter as the all-forms file.
 
 The mapping from our categories is in `detailNumbers` in `src/lib/uscis-quarterly.ts`. Re-entry permits and refugee travel documents use the all-forms I-131 travel document row, which USCIS renamed in FY2026; both names are joined there.
+
+## Field office numbers
+
+When someone picks their field office on an N-400, I-485 or I-130 case, the page shows USCIS's newest quarter for that office from `src/lib/uscis-office-data.json`. The same choice also picks that office's posted processing time.
+
+1. Download the newest quarter of these three files from the same data page:
+   - "Form N-400, Application for Naturalization, by Category of Naturalization, Case Status, and USCIS Field Office Location" (`n400_performance_data_fy<YYYY>_q<N>…xlsx`)
+   - "I-130, Petition for Alien Relative, by Category, Case Status, and USCIS Field Office or Service Center Location" (`i130_performance_data_fy<YYYY>_q<N>…xlsx`)
+   - "Application for Adjustment of Status (Form I-485) Quarterly Report" (`i485_performance_data_fy<YYYY>_q<N>…xlsx`)
+2. Put them in one folder and run `python3 -I scripts/uscis-offices-to-json.py <folder>`. It stops if the three files are for different quarters.
+3. Check the lines it prints: about 90 offices for N-400 and about 96 for I-130 and I-485 (those also list service centers).
+
+USCIS hides very small counts with "D"; they are stored as null and show as a dash. The office list people choose from comes from the processing times snapshot, and the mapping from our categories is in `src/lib/field-office.ts`.

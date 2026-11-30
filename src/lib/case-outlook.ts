@@ -168,7 +168,7 @@ function premiumStart(c: Dated): number | null {
 /** Counts weekdays forward. Federal holidays are not skipped, so the real date can be a day or two later. */
 function addBusinessDays(from: number, days: number) {
   let t = from;
-  for (let left = days; left > 0; ) {
+  for (let left = days; left > 0;) {
     t += DAY;
     const weekday = new Date(t).getUTCDay();
     if (weekday !== 0 && weekday !== 6) left--;
@@ -230,7 +230,7 @@ export type CaseOutlook = {
 
 /** Null when there is nothing to work out: no status yet, not found, or USCIS has finished with the case. */
 export function caseOutlook(
-  c: Dated & Pick<CaseRow, "form_type" | "filing_category" | "uscis_not_found">,
+  c: Dated & Pick<CaseRow, "form_type" | "filing_category" | "uscis_not_found"> & { field_office?: string | null },
   asksPurpose: boolean,
   timing: Record<string, EngineCohort> | null = null,
   now = Date.now(),
@@ -242,7 +242,10 @@ export function caseOutlook(
   const code = (c.filing_category && PT_CATEGORY[c.filing_category]) || (c.form_type ? PT_WHOLE_FORM[c.form_type] : undefined);
   const category = code ? PT_LATEST.forms[c.form_type ?? ""]?.find((k) => k.code === code) : undefined;
   // A time that covers only part of a category (adoption cases, EB-4 and EB-5) isn't this case's time.
-  const rows: PtOffice[] = (category?.offices ?? []).filter((o) => !isPartial(o));
+  let rows: PtOffice[] = (category?.offices ?? []).filter((o) => !isPartial(o));
+  // When the time differs by field office, the one the owner picked.
+  const mine = rows.length > 3 && c.field_office ? rows.filter((o) => o.code === c.field_office) : null;
+  if (mine?.length) rows = mine;
 
   let missing: CaseOutlook["missing"] = null;
   if (received === null) missing = "received";
@@ -275,7 +278,8 @@ export function caseOutlook(
   const days = premiumDays(c.form_type, c.filing_category);
   const due = started !== null && days ? addBusinessDays(started, days) : null;
 
-  const premium = started !== null && days && due !== null ? { startedOn: started, days, due, daysLeft: due >= today ? businessDaysBetween(today, due) : -1 } : null;
+  const premium =
+    started !== null && days && due !== null ? { startedOn: started, days, due, daysLeft: due >= today ? businessDaysBetween(today, due) : -1 } : null;
 
   // Real cases: the same kind, on the same clock (from the premium start once there is one).
   let real: CaseOutlook["real"] = null;
