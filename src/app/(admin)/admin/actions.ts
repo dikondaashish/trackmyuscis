@@ -8,6 +8,7 @@ import { cleanApplication, lines, validateApplication, type ApplicationErrors, t
 import { LAWYERS_TAG } from "@/lib/directory-listings";
 import { detectType, EXTENSION_FOR } from "@/lib/documents/file-check";
 import { emailEnabled, sendEmail } from "@/lib/email/send";
+import { deliverWelcome } from "@/lib/email/send-welcome";
 import { LAWYER_PHOTO_BUCKET, LAWYER_PHOTO_MAX_BYTES } from "@/lib/lawyer-photo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncUserCases } from "@/lib/case-engine/sync";
@@ -343,4 +344,24 @@ export async function syncAccountCases(userId: string): Promise<AdminResult> {
   }
   await audit(me.userId, "account.cases_synced", { type: "account", id: userId });
   return { ok: true, message: "Checked. The statuses below are up to date." };
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Sends the welcome email, exactly as new accounts get it, to any address: for checking how it looks and lands. */
+export async function sendTestWelcomeEmail(to: string, firstName?: string): Promise<AdminResult> {
+  const me = await requireAdmin();
+  if (!me) return NOT_ALLOWED;
+  const address = typeof to === "string" ? to.trim().slice(0, 320) : "";
+  if (!EMAIL.test(address)) return { ok: false, message: "Enter a full email address." };
+  if (!emailEnabled()) return { ok: false, message: "Email isn't set up in this deployment (the SMTP settings are missing)." };
+  const name = typeof firstName === "string" ? firstName.trim().slice(0, 80) || null : null;
+  try {
+    await deliverWelcome(address, name);
+  } catch (e) {
+    console.error("Test welcome email failed:", e instanceof Error ? e.message : "unknown error");
+    return { ok: false, message: "The email server didn't accept it. Check the Vercel logs for the reason." };
+  }
+  await audit(me.userId, "email.test_welcome", { type: "account", id: me.userId }, { to: address });
+  return { ok: true, message: `Sent to ${address}. Check the inbox (and the Promotions and Spam tabs).` };
 }
