@@ -33,13 +33,23 @@ export type OutgoingEmail = {
   replyTo?: string;
   /** One-click unsubscribe (RFC 8058), shown by Gmail and Apple Mail next to the sender. */
   unsubscribeUrl?: string;
+  /** A different sender name for this email, from the same EMAIL_FROM address. */
+  fromName?: string;
 };
+
+/** EMAIL_FROM with its name swapped: "TrackMyUSCIS <hi@x.com>" or "hi@x.com" → { name, address }. */
+function sender(fromName: string | undefined) {
+  const from = process.env.EMAIL_FROM!;
+  if (!fromName) return from;
+  const address = from.match(/<([^>]+)>/)?.[1] ?? from.trim();
+  return { name: fromName, address };
+}
 
 export async function sendEmail(message: OutgoingEmail) {
   const t = transport();
   if (!t) throw new Error("Email is not configured");
   await t.sendMail({
-    from: process.env.EMAIL_FROM,
+    from: sender(message.fromName),
     to: message.to,
     replyTo: message.replyTo,
     subject: message.subject,
