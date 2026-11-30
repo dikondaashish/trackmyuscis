@@ -52,3 +52,13 @@ When someone picks their field office on an N-400, I-485 or I-130 case, the page
 3. Check the lines it prints: about 90 offices for N-400 and about 96 for I-130 and I-485 (those also list service centers).
 
 USCIS hides very small counts with "D"; they are stored as null and show as a dash. The office list people choose from comes from the processing times snapshot, and the mapping from our categories is in `src/lib/field-office.ts`.
+
+## The green card line (employment-based I-485)
+
+When someone gives the category, country of chargeability and priority date on an employment-based I-485 case, the page shows how many pending applications in that line have an earlier priority date. It reads `src/lib/uscis-eb-inventory-data.json`, from "Pending Applications for Employment-Based Preference Categories as of <date>" (`eb_inventory_<month>_<year>…xlsx`) on the same data page. USCIS posts it about once a month.
+
+1. Download the newest file.
+2. Run `python3 -I scripts/uscis-eb-inventory-to-json.py <file.xlsx>`. It replaces the previous one.
+3. Check the lines it prints: the "as of" date and about 35 lines (5 countries by EB-1, EB-2, EB-3, EB-3 other workers, EB-4, EB-4 religious workers and EB-5).
+
+India's EB-2 and EB-3 are on their own sheet with older years; the script joins them. Every EB-5 set-aside is added into one EB-5 line. The mapping and the "ahead of you" sums are in `src/lib/eb-inventory.ts`.
