@@ -62,3 +62,13 @@ When someone gives the category, country of chargeability and priority date on a
 3. Check the lines it prints: the "as of" date and about 35 lines (5 countries by EB-1, EB-2, EB-3, EB-3 other workers, EB-4, EB-4 religious workers and EB-5).
 
 India's EB-2 and EB-3 are on their own sheet with older years; the script joins them. Every EB-5 set-aside is added into one EB-5 line. The mapping and the "ahead of you" sums are in `src/lib/eb-inventory.ts`.
+
+## Family preference relatives waiting for a visa
+
+When someone gives their relative's country of birth on a family preference I-130 (F1, F2A, F2B, F3 or F4), the page shows how many approved petitions in that category and country are waiting for a visa number. It reads `src/lib/uscis-i130-awaiting-data.json`, from "Form I-130, (Awaiting Visa Availability)" (`i130_awaiting_a_visa_availability_fy<YYYY>_q<N>…xlsx`) on the same data page, posted each quarter.
+
+1. Download the newest file.
+2. Run `python3 -I scripts/uscis-i130-awaiting-to-json.py <file.xlsx>`.
+3. Check the line it prints: the "as of" date, the visa bulletin month, six rows (China, India, Mexico, Philippines, all others and the total) and five categories.
+
+The country is saved in `cases.chargeability`, the same column the employment green card line uses. Our categories map to F1–F4 in `src/lib/family-preference.ts`.
