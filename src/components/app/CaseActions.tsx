@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, Check, Copy, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { USCIS_CASE_STATUS } from "@/lib/content";
-import { appBtnDanger, appBtnPrimary, appBtnSecondary, appIconBtn, appLink } from "@/lib/ui";
+import { appBtnDanger, appBtnPrimary, appBtnSecondary, appIconBtn, appLink, focusRing } from "@/lib/ui";
 import { Dialog } from "./Dialog";
 
 import { CaseForm, type AfterAdd } from "./CaseForm";
@@ -378,5 +378,25 @@ export function EditRemoveButtons({
         </div>
       </Dialog>
     </>
+  );
+}
+
+/** Copies a longer text, like a message to adapt. */
+export function CopyTextButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        if (await copy(text)) {
+          setDone(true);
+          setTimeout(() => setDone(false), 1600);
+        }
+      }}
+      className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-white px-2.5 text-caption font-medium text-midnight hover:bg-cloud ${focusRing}`}
+    >
+      {done ? <Check aria-hidden className="size-3.5 text-teal" /> : <Copy aria-hidden className="size-3.5" />}
+      <span aria-live="polite">{done ? "Copied" : label}</span>
+    </button>
   );
 }
