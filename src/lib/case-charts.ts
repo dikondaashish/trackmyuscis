@@ -81,15 +81,17 @@ export function caseCharts(cohort: EngineCohort, premium: boolean, start: number
   };
 }
 
-/** Each month's approvals, grouped into the same bands. Months without enough approvals to show are dropped. */
+/** Each month's approvals, grouped into the same bands, plus the cases that switched to premium or are still waiting. */
 export function monthGrid(months: EngineMonth[], premium: boolean) {
   const bands = bandsFor(premium);
   const rows = months
-    .filter((m) => Array.isArray(m.bands) && Number.isFinite(m.bandDays) && (m.bandDays ?? 0) > 0 && m.approved > 0)
+    .filter((m) => Array.isArray(m.bands) && Number.isFinite(m.bandDays) && (m.bandDays ?? 0) > 0)
     .map((m) => ({
       month: m.month,
       cases: m.cases,
       approved: m.approved,
+      switched: m.switched,
+      waiting: Math.max(0, m.cases - m.approved - m.switched),
       cells: bands.map((band) =>
         m.bands!.reduce((n, count, i) => {
           const start = i * (m.bandDays ?? 30);
@@ -97,5 +99,14 @@ export function monthGrid(months: EngineMonth[], premium: boolean) {
         }, 0),
       ),
     }));
-  return rows.length >= 2 ? { bands, rows } : null;
+  // A grid needs at least two months to compare, and at least one approval to spread.
+  return rows.length >= 2 && rows.some((r) => r.approved > 0) ? { bands, rows } : null;
+}
+
+/** Where every tracked case of this kind is now. Ended another way is mostly cases that switched to premium. */
+export function outcomes(cohort: EngineCohort) {
+  if (!Array.isArray(cohort.points) || !(cohort.size > 0)) return null;
+  const approved = cohort.points.reduce((n, p) => n + (Number.isFinite(p[3]) ? p[3] : 0), 0);
+  const ended = cohort.points.reduce((n, p) => n + (Number.isFinite(p[4]) ? p[4] : 0), 0);
+  return { total: cohort.size, approved, ended, waiting: Math.max(0, cohort.size - approved - ended) };
 }

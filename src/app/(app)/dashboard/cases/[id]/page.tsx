@@ -26,7 +26,7 @@ import { StatusNext } from "@/components/app/StatusNext";
 import { LatePlan } from "@/components/app/LatePlan";
 import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
 import { caseNumbers } from "@/lib/case-numbers";
-import { caseCharts, monthGrid } from "@/lib/case-charts";
+import { caseCharts, monthGrid, outcomes } from "@/lib/case-charts";
 import { RealCaseCharts } from "@/components/app/RealCaseCharts";
 import { lateSteps } from "@/lib/late-plan";
 import { caseOutlook, currentStep } from "@/lib/case-outlook";
@@ -122,6 +122,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const chartStart = outlook?.premium ? outlook.premium.startedOn : (outlook?.receivedOn ?? null);
   const charts = chartCohort ? caseCharts(chartCohort, Boolean(outlook?.premium), chartStart) : null;
   const grid = chartCohort ? monthGrid(validMonths(chartCohort.months), Boolean(outlook?.premium)) : null;
+  const chartStatus = chartCohort ? outcomes(chartCohort) : null;
   const step = form ? currentStep(form.milestones, c) : -1;
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
@@ -242,8 +243,15 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
 
           {months.length >= 2 && <MonthProgress months={months} yours={yourMonth} name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"} />}
 
-          {(charts || grid) && (
-            <RealCaseCharts name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"} premium={Boolean(outlook?.premium)} charts={charts} grid={grid} />
+          {(charts || grid || chartStatus) && (
+            <RealCaseCharts
+              name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"}
+              premium={Boolean(outlook?.premium)}
+              charts={charts}
+              grid={grid}
+              status={chartStatus}
+              waited={outlook?.premium ? null : (outlook?.daysWaiting ?? null)}
+            />
           )}
 
           {nextStatus && c.current_status && (
