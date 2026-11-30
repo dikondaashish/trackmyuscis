@@ -20,6 +20,9 @@ import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
 import { CaseOutlook, CaseOutlookLocked } from "@/components/app/CaseOutlook";
 import { engineTiming } from "@/lib/case-engine/timing";
+import { toolsForStatus } from "@/lib/case-tools";
+import { CaseTools } from "@/components/app/CaseTools";
+import { StatusNext } from "@/components/app/StatusNext";
 import { caseOutlook, currentStep } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
@@ -78,7 +81,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     };
   }
   const asksCategory = asksFilingCategory(c.form_type);
-  const outlook = caseOutlook(c, asksCategory, await engineTiming());
+  const timing = await engineTiming();
+  const outlook = caseOutlook(c, asksCategory, timing?.cohorts ?? null);
+  // Where real cases went after this status: only for the kinds of case we have enough of.
+  const realKind = c.form_type === "I-765" && (c.filing_category === "c3b" || c.filing_category === "c3c");
+  const nextStatus = realKind && c.current_status ? (timing?.next[c.current_status.trim()] ?? null) : null;
+  const paid = !alerts || alerts.state.kind === "on";
   const step = form ? currentStep(form.milestones, c) : -1;
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
@@ -181,6 +189,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           {/* The estimate comes with a plan on this case. Free while paid plans are off, and when there is nothing to show anyway. */}
           {outlook &&
             (!alerts || alerts.state.kind === "on" || !(outlook.offices.length || outlook.premium || outlook.real) ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />)}
+
+          {nextStatus && c.current_status && (
+            <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />
+          )}
+
+          {!c.uscis_not_found && <CaseTools receipt={c.receipt_number} first={toolsForStatus(c.current_status, outlook?.late ?? null)} />}
 
           {asksCategory && (
             <CasePurpose
