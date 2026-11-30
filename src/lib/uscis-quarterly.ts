@@ -198,3 +198,9 @@ export function approvalRate(q: QuarterRow): number | null {
   if (q.approved === null || q.denied === null || q.approved + q.denied === 0) return null;
   return q.approved / (q.approved + q.denied);
 }
+
+/** Every filing of a form that USCIS reports as one row (Form I-129, say), by quarter; null when it splits the form into several rows. */
+export function wholeForm(form: string): QuarterRow[] | null {
+  const keys = Object.keys(FORMS).filter((k) => FORMS[k].form === form);
+  return keys.length === 1 ? rows([FORMS[keys[0]].q]) : null;
+}

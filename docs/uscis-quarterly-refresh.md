@@ -72,3 +72,13 @@ When someone gives their relative's country of birth on a family preference I-13
 3. Check the line it prints: the "as of" date, the visa bulletin month, six rows (China, India, Mexico, Philippines, all others and the total) and five categories.
 
 The country is saved in `cases.chargeability`, the same column the employment green card line uses. Our categories map to F1–F4 in `src/lib/family-preference.ts`.
+
+## Premium processing
+
+I-129 case pages show how much premium processing is used for the form across the U.S. from `src/lib/uscis-premium-data.json`. It comes from "Form I-907, Request for Premium Processing Service By Underlying Form Number and Request Type" (`i907_premium_processing_fy<YYYY>_q<N>…xlsx`), one file per quarter. Older files can sit under `/document/reports/` instead of `/document/data/`; search the data page for "I-907" to find them.
+
+1. Put the files for the same six quarters as the all-forms file in one folder.
+2. Run `python3 -I scripts/uscis-premium-to-json.py <folder>`.
+3. Check the lines it prints: one per quarter, with I-129, I-140, I-539 and I-765.
+
+"About N in 100" divides requests filed with a new petition by the form's new filings that quarter in the all-forms file. USCIS's report doesn't split I-129 by visa type. The data also covers I-140, I-539 and I-765; the card is only on I-129 pages for now.
