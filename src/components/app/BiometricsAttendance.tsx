@@ -146,9 +146,9 @@ export function BiometricsAttendance({
 
   return (
     <section id="biometrics" aria-labelledby={titleId} className={`${appPanel} jump-target`}>
-      <h2 id={titleId} className="text-caption font-medium text-slate">
+      <h3 id={titleId} className="text-caption font-medium text-slate">
         Biometrics appointment
-      </h2>
+      </h3>
 
       {editing ? (
         <div className="mt-2 max-w-sm">

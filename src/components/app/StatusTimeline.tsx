@@ -14,9 +14,9 @@ export function StatusTimeline({
 }) {
   return (
     <section aria-labelledby="history-title" className={className}>
-      <h2 id="history-title" className="text-caption font-medium text-slate">
+      <h3 id="history-title" className="text-caption font-medium text-slate">
         Status history
-      </h2>
+      </h3>
       <TimelineList entries={entries} className="mt-3" />
       <p className="mt-4 text-caption text-slate">
         From USCIS, newest first{entries.some((e) => e.byYou) ? ", with the dates you confirmed" : ""}.

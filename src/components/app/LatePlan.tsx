@@ -8,11 +8,10 @@ import { appLink, appPanel, focusRing } from "@/lib/ui";
 export function LatePlan({ lead, steps }: { lead: string; steps: LateStep[] }) {
   return (
     <section aria-labelledby="late-title" className={appPanel}>
-      <h2 id="late-title" className="text-caption font-medium text-slate">
+      <h3 id="late-title" className="text-caption font-medium text-slate">
         Your case is taking longer than normal
-      </h2>
+      </h3>
       <p className="mt-2 max-w-prose text-small text-midnight">{lead}</p>
-      <p className="mt-1 max-w-prose text-small text-slate">What you can do, in the order it usually makes sense.</p>
       <ol className="mt-3 flex flex-col gap-2">
         {steps.map((step, i) => (
           <li key={step.id}>
