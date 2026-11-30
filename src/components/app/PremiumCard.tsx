@@ -37,7 +37,11 @@ export function PremiumCard({ use, kind, yours, full }: { use: PremiumUse; kind:
         sub={`${per100 === null ? `Premium processing requests for Form ${form} in ${latest.label}` : `${use.filedWhat} came with premium processing in ${latest.label}`}.${
           kind ? ` USCIS's premium report counts every Form ${form} together, not only ${kind}.` : use.note ? ` ${use.note}` : ""
         }${yours ? " Your case is on premium processing too." : ""}`}
-        note={`From USCIS's quarterly report of premium processing requests (Form I-907), as published. "About ${per100 ?? "–"} in 100" compares requests filed with a new ${noun} to ${use.filedWhat} in the same quarter, so it is close, not exact.`}
+        note={`From USCIS's quarterly report of premium processing requests (Form I-907), as published.${
+          per100 === null
+            ? ""
+            : ` "About ${per100} in 100" compares requests filed with a new ${noun} to ${use.filedWhat} in the same quarter, so it is close, not exact.`
+        }`}
       >
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {tiles.map((t, i) => (
@@ -53,7 +57,8 @@ export function PremiumCard({ use, kind, yours, full }: { use: PremiumUse; kind:
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
             <p className="flex-1 text-small text-slate">
               <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
-              {quarters.length} quarters of premium processing requests as a chart, with how many new {noun}s came with it each quarter.
+              {quarters.length} quarters of premium processing requests as a chart
+              {per100 === null ? "." : `, with how many new ${noun}s came with it each quarter.`}
             </p>
             <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
               Unlock

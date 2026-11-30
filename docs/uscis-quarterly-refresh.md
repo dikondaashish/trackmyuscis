@@ -75,7 +75,7 @@ The country is saved in `cases.chargeability`, the same column the employment gr
 
 ## Premium processing
 
-I-129, I-140 and student I-765 case pages show how much premium processing is used for the form across the U.S. from `src/lib/uscis-premium-data.json`. It comes from "Form I-907, Request for Premium Processing Service By Underlying Form Number and Request Type" (`i907_premium_processing_fy<YYYY>_q<N>…xlsx`), one file per quarter. Older files can sit under `/document/reports/` instead of `/document/data/`; search the data page for "I-907" to find them.
+I-129, I-140, student I-765 and F, M or J change-of-status I-539 case pages show how much premium processing is used for the form across the U.S. (I-539 shows counts only, since premium is offered for just that one kind of I-539) from `src/lib/uscis-premium-data.json`. It comes from "Form I-907, Request for Premium Processing Service By Underlying Form Number and Request Type" (`i907_premium_processing_fy<YYYY>_q<N>…xlsx`), one file per quarter. Older files can sit under `/document/reports/` instead of `/document/data/`; search the data page for "I-907" to find them.
 
 1. Put the files for the same six quarters as the all-forms file in one folder.
 2. Run `python3 -I scripts/uscis-premium-to-json.py <folder>`.
