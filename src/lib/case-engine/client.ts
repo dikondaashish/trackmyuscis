@@ -55,6 +55,8 @@ export type EngineActivity = {
   pace: { month: string; days: number[] }[];
   outcomes: { windowDays: number; approved: number; denied: number; withdrawn: number; statuses: { status: string; cases: number }[] };
   daily: { windowDays: number; days: { date: string; approved: number; evidence: number; premium: number; other: number }[] };
+  /** How long cases approved lately on regular processing took from receipt: 25th, 50th, 75th percentile days. Null with too few. */
+  recent?: { windowDays: number; cases: number; days: [number, number, number] } | null;
 };
 export type EngineTiming = {
   asOf: string;
@@ -119,8 +121,7 @@ async function call<T>(method: "GET" | "POST" | "DELETE", query: Record<string, 
 export const engine = {
   list: (userId: string) => call<{ cases: EngineCase[] }>("GET", { userRef: userId }).then((r) => r.cases),
   /** Idempotent: an already-registered receipt returns the saved case. */
-  add: (userId: string, receiptNumber: string) =>
-    call<{ case: EngineCase }>("POST", {}, { userRef: userId, receiptNumber }).then((r) => r.case),
+  add: (userId: string, receiptNumber: string) => call<{ case: EngineCase }>("POST", {}, { userRef: userId, receiptNumber }).then((r) => r.case),
   /**
    * One more USCIS lookup for a receipt it didn't recognize. The engine allows it at most
    * hourly per case; `rechecked` is false when it didn't look again.
