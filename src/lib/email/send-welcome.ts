@@ -30,7 +30,8 @@ export async function sendWelcomeOnce(userId: string) {
 
   try {
     const message = welcomeEmail({ firstName: claimed.first_name, offer: paidPlansShown() });
-    await sendEmail({ to: claimed.email, replyTo: COMPANY.email.support, ...message });
+    // A person's name as the sender helps Gmail treat it as a personal note (Primary tab).
+    await sendEmail({ to: claimed.email, replyTo: COMPANY.email.support, fromName: `Karthik at ${COMPANY.product}`, ...message });
   } catch (e) {
     console.error("Welcome email failed:", e instanceof Error ? e.message : "unknown error");
     await db.from("profiles").update({ welcome_sent_at: null }).eq("user_id", userId);
