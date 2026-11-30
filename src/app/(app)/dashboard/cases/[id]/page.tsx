@@ -34,6 +34,7 @@ import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
 import type { CaseAlertState } from "@/lib/billing/plans";
 import { PLAN_COLUMNS, alertState, type AlertPlanRow } from "@/lib/billing/entitlement";
+import { welcomePriceUntil } from "@/lib/billing/welcome";
 
 export const metadata = pageMetadata({
   title: "Case",
@@ -84,6 +85,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       finished: caseFinished(c.current_status),
       emailsOff: !account.preferences.emailNotifications,
       justPaid: (await searchParams).alerts === "on",
+      welcomeUntil: welcomePriceUntil(account.createdAt, plans ?? []),
     };
   }
   const asksCategory = asksFilingCategory(c.form_type);

@@ -29,6 +29,8 @@ export type OutgoingEmail = {
   subject: string;
   html: string;
   text: string;
+  /** Where replies go, when not the sender address. */
+  replyTo?: string;
   /** One-click unsubscribe (RFC 8058), shown by Gmail and Apple Mail next to the sender. */
   unsubscribeUrl?: string;
 };
@@ -39,6 +41,7 @@ export async function sendEmail(message: OutgoingEmail) {
   await t.sendMail({
     from: process.env.EMAIL_FROM,
     to: message.to,
+    replyTo: message.replyTo,
     subject: message.subject,
     html: message.html,
     text: message.text,

@@ -10,6 +10,8 @@ import { covers } from "@/lib/billing/entitlement";
 
 export type Account = {
   id: string;
+  /** When the account was made (ISO), for things that happen only right after sign-up. */
+  createdAt: string;
   email: string;
   firstName: string | null;
   lastName: string | null;
@@ -96,6 +98,7 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
 
   return {
     id: user.id,
+    createdAt: user.created_at,
     email,
     firstName,
     lastName,

@@ -99,7 +99,7 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
             secondary={{ label: "Skip for now", onClick: afterPurpose }}
           />
         ) : next?.kind === "alerts" ? (
-          <AlertsStep key={next.caseId} caseId={next.caseId} familyCasesLeft={next.familyCasesLeft} onDone={close} />
+          <AlertsStep key={next.caseId} caseId={next.caseId} familyCasesLeft={next.familyCasesLeft} welcomeUntil={next.welcomeUntil} onDone={close} />
         ) : next?.kind === "not-found" ? (
           <NotFoundStep
             key={next.caseId}

@@ -5,11 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { PASS_MONTHS, PLANS, planPrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
+import { welcomePrice } from "@/lib/billing/welcome";
+import { WelcomePriceNote } from "./WelcomePriceNote";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel, focusRing } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 const on = (iso: string | null) => (iso ? day.format(new Date(iso)) : null);
+
+/** The Case Pass line while a welcome price is on. */
+export const passWelcomeDetail = `${welcomePrice} once (normally ${planPrice("pass")}), until USCIS decides this case`;
 
 export const CHOICES: { id: Extract<PlanId, "monthly" | "pass">; label: string; detail: string }[] = [
   { id: "pass", label: PLANS.pass.name, detail: `${planPrice("pass")} once, until USCIS decides this case` },
@@ -26,6 +31,7 @@ export function CaseAlerts({
   emailsOff,
   justPaid,
   finished,
+  welcomeUntil,
 }: {
   caseId: string;
   state: CaseAlertState;
@@ -35,6 +41,8 @@ export function CaseAlerts({
   justPaid: boolean;
   /** USCIS has finished with the case (decided, or the card is made or mailed). */
   finished: boolean;
+  /** A new account's welcome price on a Case Pass ends then; null when there is none. */
+  welcomeUntil: string | null;
 }) {
   const router = useRouter();
   const [plan, setPlan] = useState<PlanId>("pass");
@@ -152,6 +160,7 @@ export function CaseAlerts({
         </>
       ) : (
         <>
+          {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
           <fieldset className="mt-3 flex flex-col gap-2">
             <legend className="sr-only">Choose a plan</legend>
             {CHOICES.map((choice) => (
@@ -162,14 +171,14 @@ export function CaseAlerts({
                 <input type="radio" name="alert-plan" value={choice.id} checked={plan === choice.id} onChange={() => setPlan(choice.id)} className="mt-1 accent-blue" />
                 <span className="min-w-0">
                   <span className="block text-small font-semibold text-midnight">{choice.label}</span>
-                  <span className="block text-caption text-slate">{choice.detail}</span>
+                  <span className="block text-caption text-slate">{welcomeUntil && choice.id === "pass" ? passWelcomeDetail : choice.detail}</span>
                 </span>
               </label>
             ))}
           </fieldset>
           <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan })} className={`${appBtnPrimary} mt-3 w-full`}>
             {busy && <Spinner />}
-            {busy ? "Opening payment…" : `Turn on alerts · ${planPrice(plan)}`}
+            {busy ? "Opening payment…" : `Turn on alerts · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
           </button>
           <p className="mt-2 text-caption text-slate">
             You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months.

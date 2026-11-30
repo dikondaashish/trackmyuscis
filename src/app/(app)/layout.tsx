@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { after } from "next/server";
+import { sendWelcomeOnce, isNewAccount } from "@/lib/email/send-welcome";
 import { getAccount } from "@/lib/account";
 import { focusRing } from "@/lib/ui";
 import { AppNav, AppNavView } from "@/components/app/AppNav";
@@ -21,6 +23,13 @@ async function SidebarAccount() {
 
 async function MobileMenu() {
   return <MobileAppMenu account={await getAccount()} />;
+}
+
+/** Sends a brand-new account its welcome email once, after the page is sent. Renders nothing. */
+async function WelcomeEmail() {
+  const account = await getAccount();
+  if (isNewAccount(account.createdAt)) after(() => sendWelcomeOnce(account.id));
+  return null;
 }
 
 /**
@@ -63,6 +72,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
+        <Suspense fallback={null}>
+          <WelcomeEmail />
+        </Suspense>
       </div>
     </div>
   );
