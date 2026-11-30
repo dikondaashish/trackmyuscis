@@ -5,7 +5,20 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount } from "@/lib/account";
 import { caseEngineEnabled } from "@/lib/case-engine/client";
-import { CASE_COLUMNS, caseStatus, caseTitle, formFor, receiptFacts, lastStatusChange, plainStatusText, premiumSince, shortDate, statusStage, statusTimeline, type CaseRow } from "@/lib/cases";
+import {
+  CASE_COLUMNS,
+  caseStatus,
+  caseTitle,
+  formFor,
+  receiptFacts,
+  lastStatusChange,
+  plainStatusText,
+  premiumSince,
+  shortDate,
+  statusStage,
+  statusTimeline,
+  type CaseRow,
+} from "@/lib/cases";
 import { USCIS_PROCESSING_TIMES, officialFormUrl, statusId } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -18,7 +31,7 @@ import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
 import { uscisNumbers } from "@/lib/uscis-quarterly";
 import { UscisNumbersCard } from "@/components/app/UscisNumbersCard";
-import { appLink, appPage, appPanel, appTitle, focusRing } from "@/lib/ui";
+import { appLink, appPageWide, appPanel, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
 import { CaseOutlook, CaseOutlookLocked } from "@/components/app/CaseOutlook";
 import { engineTiming } from "@/lib/case-engine/timing";
@@ -31,7 +44,8 @@ import { caseNumbers } from "@/lib/case-numbers";
 import { caseCharts, decisionOdds, monthGrid, outcomes } from "@/lib/case-charts";
 import { DecisionOddsCard } from "@/components/app/DecisionOddsCard";
 import { RealCaseCharts, RealCasesLocked } from "@/components/app/RealCaseCharts";
-import { RecentActivityCard, validActivity } from "@/components/app/RecentActivityCard";
+import { RecentActivity, hasActivity, validActivity } from "@/components/app/RecentActivityCard";
+import { CaseSummary, type SummaryTile } from "@/components/app/CaseSummary";
 import { CaseGroup, CaseSectionNav } from "@/components/app/CaseSectionNav";
 import { CaseProgress } from "@/components/app/CaseProgress";
 import { lateSteps } from "@/lib/late-plan";
@@ -55,8 +69,11 @@ const sectionLabel = "text-caption font-medium text-slate";
 
 export default function CasePage({ params, searchParams }: PageProps<"/dashboard/cases/[id]">) {
   return (
-    <div className={appPage}>
-      <Link href="/dashboard" className={`-ml-1 inline-flex min-h-8 items-center gap-1 rounded px-1 text-small font-medium text-slate hover:text-midnight ${focusRing}`}>
+    <div className={appPageWide}>
+      <Link
+        href="/dashboard"
+        className={`-ml-1 inline-flex min-h-8 items-center gap-1 rounded px-1 text-small font-medium text-slate hover:text-midnight ${focusRing}`}
+      >
         <ArrowLeft aria-hidden className="size-3.5" />
         Your cases
       </Link>
@@ -104,7 +121,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const numbers = caseNumbers(c);
   const day = (t: number) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(t);
   // Past the time USCIS posts at every office that handles it (or past the date it takes questions about).
-  const pastPosted = Boolean(outlook && !outlook.premium && (outlook.late === true || (outlook.offices.length > 0 && outlook.offices.every((o) => o.elapsed >= 1))));
+  const pastPosted = Boolean(
+    outlook && !outlook.premium && (outlook.late === true || (outlook.offices.length > 0 && outlook.offices.every((o) => o.elapsed >= 1))),
+  );
   const inquiries = [...new Set((outlook?.offices ?? []).map((o) => o.inquiry))];
   const plan =
     paid && outlook && pastPosted
@@ -131,7 +150,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const oddsCohort = chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
   // On regular processing, count the days the same way the estimate above does.
   const oddsNow = !outlook?.premium && outlook?.daysWaiting != null && chartStart !== null ? chartStart + outlook.daysWaiting * 86_400_000 : undefined;
-  const oddsAny = oddsCohort && chartStart !== null && !caseFinished(c.current_status) ? decisionOdds(oddsCohort, chartStart, Boolean(outlook?.premium), oddsNow) : null;
+  const oddsAny =
+    oddsCohort && chartStart !== null && !caseFinished(c.current_status) ? decisionOdds(oddsCohort, chartStart, Boolean(outlook?.premium), oddsNow) : null;
   const odds = paid ? oddsAny : null;
   const grid = chartCohort ? monthGrid(validMonths(chartCohort.months), Boolean(outlook?.premium)) : null;
   const chartStatus = chartCohort ? outcomes(chartCohort) : null;
@@ -146,7 +166,10 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
     const { data: others } = await supabase.from("cases").select("form_type").neq("id", c.id).returns<{ form_type: string | null }[]>();
-    suggested = suggestCategory(c.form_type, (others ?? []).map((o) => o.form_type));
+    suggested = suggestCategory(
+      c.form_type,
+      (others ?? []).map((o) => o.form_type),
+    );
   }
 
   const kindName = c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit";
@@ -156,7 +179,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const lockedCohort = !paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
   // What USCIS has done lately with this kind of case: only for the kinds we track, and only with a plan.
   const activity = paid && realKind ? validActivity(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]) : null;
-  const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus || activity);
+  const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus || hasActivity(activity));
   const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30);
   const showNext = Boolean(nextStatus && c.current_status);
   const purposeOpen = asksCategory && !c.filing_category;
@@ -166,18 +189,116 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
 
   // USCIS's own quarterly counts for this form and category.
   const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
-  const numbersUscis = uscisNumbers(c.form_type, c.filing_category, savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null);
+  const numbersUscis = uscisNumbers(
+    c.form_type,
+    c.filing_category,
+    savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null,
+  );
 
   // What a plan gives on this case, only the parts it can actually show here.
   const included = [
     "An email the moment USCIS changes the status",
-    outlookHasMore && (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
+    outlookHasMore &&
+      (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
     oddsAny && `Your chance of a decision in the next ${outlook?.premium ? "7 and 30" : "30 and 90"} days`,
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
     (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
     nextStatus && nextStatus.destinations.length > 1 && "Every status cases moved to next, and when",
     numbersUscis && "USCIS's own numbers for your kind of case, as charts",
   ].filter((x): x is string => Boolean(x));
+
+  // The case at a glance: only numbers we have, with paid ones shown as "Unlock" when there is no plan.
+  const finished = caseFinished(c.current_status);
+  const numberOf = (label: string) => numbers.find((n) => n.label === label)?.value;
+  const daysIn = (value: string | undefined) => (value && /^\d+ days?$/.test(value) ? Number.parseInt(value, 10) : null);
+  const outlookLocked = Boolean(alerts && !hasPlan && outlookHasMore);
+  const oneOffice = outlook && outlook.offices.length === 1 ? outlook.offices[0] : null;
+  const decision = !outlook
+    ? null
+    : outlook.premium
+      ? {
+          text: day(outlook.premium.due),
+          sub: outlook.premium.daysLeft >= 0 ? `Premium deadline · ${outlook.premium.daysLeft} business days left` : "Premium deadline has passed",
+        }
+      : outlook.real?.half != null
+        ? { text: day(outlook.real.half), sub: "Half of cases like yours by then" }
+        : oneOffice && outlook.receivedOn !== null
+          ? { text: day(oneOffice.by), sub: "8 in 10 cases are decided by then" }
+          : null;
+  const withUscis = daysIn(numberOf("With USCIS for"));
+  const inStatus = daysIn(numberOf("In this status for"));
+  const updates = numberOf("Updates from USCIS");
+  const tileList: (SummaryTile | null)[] = [
+    withUscis !== null
+      ? {
+          key: "with",
+          icon: "clock",
+          label: "With USCIS",
+          value: { number: withUscis, unit: withUscis === 1 ? "day" : "days" },
+          sub: outlook?.receivedOn != null ? `Since ${day(outlook.receivedOn)}` : undefined,
+        }
+      : finished && numberOf("Received by USCIS")
+        ? { key: "with", icon: "clock", label: "Received by USCIS", value: { text: numberOf("Received by USCIS")! } }
+        : null,
+    inStatus !== null
+      ? {
+          key: "status",
+          icon: "hourglass",
+          label: "In this status",
+          value: { number: inStatus, unit: inStatus === 1 ? "day" : "days" },
+          sub: changed ? `Since ${changed}` : undefined,
+        }
+      : finished && changed
+        ? { key: "status", icon: "hourglass", label: "Last update", value: { text: changed } }
+        : null,
+    outlook && outlookLocked
+      ? {
+          key: "decision",
+          icon: "calendar",
+          label: "Expected decision",
+          value: { text: "" },
+          locked: true,
+          sub: "When cases like yours are decided",
+          accent: true,
+        }
+      : decision
+        ? {
+            key: "decision",
+            icon: "calendar",
+            label: outlook?.premium ? "USCIS should act by" : "Expected decision",
+            value: { text: decision.text },
+            sub: decision.sub,
+            accent: true,
+          }
+        : null,
+    odds
+      ? {
+          key: "odds",
+          icon: "chance",
+          label: `Decision within ${odds.horizons[0].days} days`,
+          value: { number: odds.horizons[0].approved, percent: true },
+          sub: "Of real cases that waited as long",
+        }
+      : oddsAny
+        ? {
+            key: "odds",
+            icon: "chance",
+            label: `Decision within ${oddsAny.horizons[0].days} days`,
+            value: { text: "" },
+            locked: true,
+            sub: "Your chance, from real cases",
+          }
+        : updates
+          ? {
+              key: "updates",
+              icon: "updates",
+              label: "Updates from USCIS",
+              value: { number: Number(updates) },
+              sub: numberOf("Last checked") ? `Last checked ${numberOf("Last checked")}` : undefined,
+            }
+          : null,
+  ];
+  const tiles = tileList.filter((t): t is SummaryTile => t !== null);
 
   const sections = [
     { id: "overview", label: "Status" },
@@ -196,7 +317,10 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             <h1 className={`${appTitle} break-words`}>{caseTitle(c)}</h1>
             {form && <span className="rounded-full border border-border bg-white px-2 text-caption leading-5 font-medium text-slate">{form.form}</span>}
             {hasPlan && (
-              <a href="#alerts-title" className={`inline-flex items-center gap-1 rounded-full bg-teal/10 px-2 text-caption leading-5 font-medium text-teal ${focusRing}`}>
+              <a
+                href="#alerts-title"
+                className={`inline-flex items-center gap-1 rounded-full bg-teal/10 px-2 text-caption leading-5 font-medium text-teal ${focusRing}`}
+              >
                 <Check aria-hidden className="size-3" strokeWidth={3} />
                 Plan on
               </a>
@@ -213,20 +337,30 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         />
       </header>
 
+      <CaseSummary tiles={tiles} />
+
       <CaseSectionNav items={sections} />
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="stagger flex min-w-0 flex-col gap-8" style={{ "--stagger-base": "120ms" } as React.CSSProperties}>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="stagger flex min-w-0 flex-col gap-10" style={{ "--stagger-base": "120ms" } as React.CSSProperties}>
           <section id="overview" aria-labelledby="status-title" className={`${panel} scroll-mt-12 lg:scroll-mt-0`}>
-            <h2 id="status-title" className={sectionLabel}>
-              Status
-            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="status-title" className={sectionLabel}>
+                Status
+              </h2>
+              {(numberOf("Last checked") || (tiles.length === 0 && changed)) && (
+                <p className="text-caption text-slate">
+                  {numberOf("Last checked") ? `Checked ${numberOf("Last checked")}` : `Changed ${changed}`}
+                  {updates && tiles.every((t) => t.key !== "updates") ? ` · ${updates} ${updates === "1" ? "update" : "updates"} from USCIS` : ""}
+                </p>
+              )}
+            </div>
             {status ? (
               <>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <StatusBadge tone={status.tone}>{statusStage(status.name)}</StatusBadge>
                 </div>
-                <p className="mt-2 text-body font-semibold text-midnight">{status.name}</p>
+                <p className="mt-2 text-title text-midnight">{status.name}</p>
                 {status.meaning && <p className="mt-1 max-w-prose text-small text-midnight">{status.meaning}</p>}
                 <Link href={`/dashboard/statuses#${statusId(status.name)}`} className={`${link} mt-0.5`}>
                   What this status means
@@ -240,18 +374,6 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                     </p>
                   </div>
                 )}
-                {numbers.length > 0 ? (
-                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-                    {numbers.map((n) => (
-                      <div key={n.label}>
-                        <dt className="text-caption text-slate">{n.label}</dt>
-                        <dd className="text-small font-semibold text-midnight tabular-nums">{n.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  changed && <p className="mt-3 text-caption text-slate">Changed {changed}</p>
-                )}
               </>
             ) : c.uscis_not_found ? (
               <>
@@ -259,8 +381,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   <StatusBadge tone="warning">Not found at USCIS</StatusBadge>
                 </div>
                 <p className="mt-2.5 max-w-prose text-small text-midnight">
-                  USCIS doesn&apos;t recognize {c.receipt_number}. Check it against your receipt notice (Form I-797C). If
-                  it&apos;s wrong, remove this case and add the right number.
+                  USCIS doesn&apos;t recognize {c.receipt_number}. Check it against your receipt notice (Form I-797C). If it&apos;s wrong, remove this case and
+                  add the right number.
                 </p>
                 <p className="mt-1.5 max-w-prose text-small text-slate">
                   {c.checks_stopped
@@ -304,7 +426,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             <CaseGroup
               id="timing"
               title="When to expect a decision"
-              lead={outlook.real ? "From the real cases we track and USCIS's posted processing times." : "From USCIS's posted processing times, applied to your case's own dates."}
+              lead={
+                outlook.real
+                  ? "From the real cases we track and USCIS's posted processing times."
+                  : "From USCIS's posted processing times, applied to your case's own dates."
+              }
               badge={hasPlan && outlookHasMore ? <IncludedBadge /> : undefined}
             >
               {purposeOpen && (
@@ -322,14 +448,20 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             <CaseGroup
               id="actions"
               title="What you can do"
-              lead={plan ? "Steps that usually help a late case, in order, and the official tools for yours." : "The next things to do for this case, and the official tools for it."}
+              lead={
+                plan
+                  ? "Steps that usually help a late case, in order, and the official tools for yours."
+                  : "The next things to do for this case, and the official tools for it."
+              }
               badge={hasPlan && plan ? <IncludedBadge /> : undefined}
             >
               {plan && outlook && (
                 <LatePlan
                   lead={[
                     outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
-                    outlook.offices.length === 1 ? `The time it posts for this kind of case is ${outlook.offices[0].time}.` : "That is past the time it posts for this kind of case.",
+                    outlook.offices.length === 1
+                      ? `The time it posts for this kind of case is ${outlook.offices[0].time}.`
+                      : "That is past the time it posts for this kind of case.",
                     "This alone does not mean something is wrong.",
                   ]
                     .filter(Boolean)
@@ -348,10 +480,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             <CaseGroup
               id="real"
               title="Real cases like yours"
+              grid
               lead={`${kindName} cases we track: how long they took and where they went next. What happened to others, not a promise about yours.`}
               badge={hasPlan && realShown ? <IncludedBadge /> : undefined}
             >
-              {activity && <RecentActivityCard activity={activity} name={kindName} />}
+              {activity && <RecentActivity activity={activity} name={kindName} />}
               {months.length >= 2 && <MonthProgress months={months} yours={yourMonth} name={kindName} />}
               {(charts || grid || chartStatus) && (
                 <RealCaseCharts
@@ -372,6 +505,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             <CaseGroup
               id="uscis"
               title="Across the U.S."
+              grid
               lead="How USCIS is doing with this kind of case nationwide, from the numbers it publishes."
               badge={hasPlan ? <IncludedBadge /> : undefined}
             >

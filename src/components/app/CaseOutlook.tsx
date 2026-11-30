@@ -5,6 +5,7 @@ import { PT_CHECKED } from "@/lib/processing-times";
 import { longDate } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { appBtnPrimary, appLink, appPanel } from "@/lib/ui";
+import { InView, SplitBar } from "@/components/app/charts/Pieces";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const on = (t: number) => day.format(t);
@@ -44,7 +45,9 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
           Estimate for your case
         </h3>
         {late !== null && !premium && (
-          <StatusBadge tone={late ? "warning" : slow ? "info" : "success"}>{late ? "Past normal time" : slow ? "Longer than most" : "Within normal time"}</StatusBadge>
+          <StatusBadge tone={late ? "warning" : slow ? "info" : "success"}>
+            {late ? "Past normal time" : slow ? "Longer than most" : "Within normal time"}
+          </StatusBadge>
         )}
       </div>
 
@@ -178,23 +181,20 @@ function Fact({ label, hint, children }: { label: string; hint?: string; childre
 /** What happened to the real cases: one bar split into approved, switched to premium and still waiting. */
 function Outcomes({ soFar, premium }: { soFar: NonNullable<NonNullable<Outlook["real"]>["soFar"]>; premium: boolean }) {
   const parts = [
-    { name: "approved", part: soFar.approved, bar: "bg-teal" },
-    ...(premium ? [] : [{ name: "switched to premium", part: soFar.switched, bar: "bg-blue" }]),
-    { name: "still waiting", part: Math.max(0, 1 - soFar.approved - (premium ? 0 : soFar.switched)), bar: "bg-border" },
-  ].filter((p) => p.part >= 0.005);
+    { label: "Approved", value: soFar.approved, color: "#087F79" },
+    ...(premium ? [] : [{ label: "Switched to premium", value: soFar.switched, color: "#285AC7" }]),
+    { label: "Still waiting", value: Math.max(0, 1 - soFar.approved - (premium ? 0 : soFar.switched)), color: "#DDE6F0" },
+  ];
+  const shown = parts.filter((p) => p.value >= 0.005);
   return (
-    <div className="mt-2.5">
-      <div role="img" aria-label={parts.map((p) => `${Math.round(p.part * 100)}% ${p.name}`).join(", ")} className="flex h-2 gap-0.5 overflow-hidden rounded-full">
-        {parts.map((p) => (
-          <div key={p.name} className={`h-full ${p.bar}`} style={{ width: `${Math.max(p.part * 100, 2)}%` }} />
-        ))}
-      </div>
+    <div className="mt-3">
+      <SplitBar parts={parts} label="What happened to cases like yours" format="pct" />
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-slate">
-        {parts.map((p) => (
-          <li key={p.name} className="inline-flex items-center gap-1.5">
-            <span aria-hidden className={`size-2 rounded-full ${p.bar}`} />
+        {shown.map((p) => (
+          <li key={p.label} className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="size-2 rounded-full" style={{ background: p.color }} />
             <span>
-              <span className="font-semibold text-midnight">{Math.round(p.part * 100)}%</span> {p.name}
+              <span className="font-semibold text-midnight">{Math.round(p.value * 100)}%</span> {p.label.toLowerCase()}
             </span>
           </li>
         ))}
@@ -203,24 +203,27 @@ function Outcomes({ soFar, premium }: { soFar: NonNullable<NonNullable<Outlook["
   );
 }
 
-/** How much of the usual time has gone: teal while inside it, amber once past. */
+/** How much of the usual time has gone: teal while inside it, amber once past. It fills in on view. */
 function Bar({ elapsed, label = "of that time has passed" }: { elapsed: number; label?: string }) {
   const percent = Math.round(Math.min(1, Math.max(0, elapsed)) * 100);
   const over = elapsed > 1;
   return (
-    <div className="mt-2.5">
+    <InView className="mt-3">
       <div
         role="progressbar"
         aria-label="Share of that time that has passed"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="h-1.5 overflow-hidden rounded-full bg-border"
+        className="relative h-2 overflow-hidden rounded-full bg-border"
       >
-        <div className={`h-full rounded-full ${over ? "bg-amber" : "bg-teal"}`} style={{ width: `${Math.max(percent, 2)}%` }} />
+        <div className={`grow-on-view h-full rounded-full ${over ? "bg-amber" : "bg-teal"}`} style={{ width: `${Math.max(percent, 2)}%` }} />
       </div>
-      <p className="mt-1 text-caption text-slate">{over ? "Longer than 8 in 10 cases take" : `${percent}% ${label}`}</p>
-    </div>
+      <div className="mt-1.5 flex justify-between text-caption text-slate">
+        <span>{over ? "Longer than 8 in 10 cases take" : `${percent}% ${label}`}</span>
+        {!over && <span className="tabular-nums">{100 - percent}% to go</span>}
+      </div>
+    </InView>
   );
 }
 
@@ -263,7 +266,8 @@ export function CaseOutlookLocked({ outlook }: { outlook: Outlook }) {
             When to expect a decision
           </h3>
           <p className="mt-1 text-caption text-slate">
-            {outlook.real ? "When real cases like yours are approved" : "The date most cases like yours are decided by"}, whether yours is late{outlook.premium ? ", and your premium processing deadline" : ""}.
+            {outlook.real ? "When real cases like yours are approved" : "The date most cases like yours are decided by"}, whether yours is late
+            {outlook.premium ? ", and your premium processing deadline" : ""}.
           </p>
           <a href="#alerts-title" className={`${appBtnPrimary} mt-3 w-full`}>
             Upgrade to unlock
