@@ -1,4 +1,4 @@
-import type { Band, CaseCharts } from "@/lib/case-charts";
+import type { Band, CaseCharts, outcomes } from "@/lib/case-charts";
 import { appPanel } from "@/lib/ui";
 
 const count = new Intl.NumberFormat("en-US");
@@ -9,13 +9,28 @@ const pct = (part: number) => `${Math.round(part * 100)}%`;
 const SHADES = ["#C9D8F4", "#93B2EA", "#5D88DB", "#285AC7", "#10223D"];
 const shadeFor = (i: number, n: number) => SHADES[Math.round((i / Math.max(1, n - 1)) * (SHADES.length - 1))];
 
-type Grid = { bands: Band[]; rows: { month: string; cases: number; approved: number; cells: number[] }[] };
+type Grid = { bands: Band[]; rows: { month: string; cases: number; approved: number; switched: number; waiting: number; cells: number[] }[] };
+type Outcomes = NonNullable<ReturnType<typeof outcomes>>;
 
 /**
  * Charts from real tracked cases of the same kind: how long approved cases took (ring and
  * spread, with the person's own day marked) and how each receipt month's approvals were spread.
  */
-export function RealCaseCharts({ name, premium, charts, grid }: { name: string; premium: boolean; charts: CaseCharts | null; grid: Grid | null }) {
+export function RealCaseCharts({
+  name,
+  premium,
+  charts,
+  grid,
+  status,
+  waited,
+}: {
+  name: string;
+  premium: boolean;
+  charts: CaseCharts | null;
+  grid: Grid | null;
+  status: Outcomes | null;
+  waited: number | null;
+}) {
   const clock = premium ? "after premium processing started" : "after USCIS received the case";
   return (
     <section aria-labelledby="charts-title" className={appPanel}>
@@ -23,7 +38,8 @@ export function RealCaseCharts({ name, premium, charts, grid }: { name: string; 
         How long real cases took
       </h2>
       <p className="mt-2 max-w-prose text-small text-slate">
-        Approved {name} cases on {premium ? "premium" : "regular"} processing that we track. Days count {clock}.
+        {charts ? "Approved " : ""}
+        {name} cases on {premium ? "premium" : "regular"} processing that we track. Days count {clock}.
       </p>
 
       {charts && (
@@ -39,11 +55,25 @@ export function RealCaseCharts({ name, premium, charts, grid }: { name: string; 
           </div>
         </>
       )}
+      {!charts && status && (
+        <>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            <Tile label="Cases we track" value={count.format(status.total)} />
+            <Tile label="Approved so far" value={count.format(status.approved)} tone />
+            {waited !== null && <Tile label="Your case so far" value={`${waited} days`} />}
+          </dl>
+          <div className="mt-4">
+            <StatusRing status={status} premium={premium} />
+          </div>
+        </>
+      )}
       {grid && <MonthGrid grid={grid} premium={premium} />}
 
       <p className="mt-4 text-caption text-slate">
-        {charts ? `From ${count.format(charts.approved)} approved cases. ` : ""}Cases still waiting aren&apos;t in these charts, so they lean toward the faster
-        ones. They show what happened to other cases, not your chances.
+        {charts
+          ? `From ${count.format(charts.approved)} approved cases. Cases still waiting aren't in the time charts, so they lean toward the faster ones. `
+          : `Too few of these cases are approved yet to chart how long approval takes. That shows here once ${count.format(30)} are. `}
+        It shows what happened to other cases, not your chances.
       </p>
     </section>
   );
@@ -58,81 +88,109 @@ function Tile({ label, value, tone }: { label: string; value: string; tone?: boo
   );
 }
 
+/** Round chart: where every tracked case of this kind is now. */
+function StatusRing({ status, premium }: { status: Outcomes; premium: boolean }) {
+  const slices = [
+    { label: "Approved", cases: status.approved, color: "#087F79" },
+    { label: premium ? "Ended another way" : "Switched to premium or closed", cases: status.ended, color: "#285AC7" },
+    { label: "Still waiting", cases: status.waiting, color: "#DDE6F0" },
+  ];
+  return (
+    <div className="rounded-xl border border-border p-4">
+      <h3 className="text-small font-semibold text-midnight">Where these cases are now</h3>
+      <RingAndTable total={status.total} totalLabel="cases" caption="Tracked cases by where they are now" head="Now" slices={slices} />
+    </div>
+  );
+}
+
 /** Round chart: approved cases split by how long they took, with the same numbers as a list beside it. */
 function Ring({ charts }: { charts: CaseCharts }) {
-  const r = 52;
-  const length = 2 * Math.PI * r;
-  const gap = 2;
   const n = charts.ring.length;
-  const shares = charts.ring.map((slice) => slice.cases / charts.approved);
-  const arcs = charts.ring.map((slice, i) => ({
-    ...slice,
-    i,
-    share: shares[i],
-    dash: Math.max(0, shares[i] * length - gap),
-    offset: shares.slice(0, i).reduce((sum, x) => sum + x * length, 0),
-  }));
   return (
     <div className="rounded-xl border border-border p-4">
       <h3 className="text-small font-semibold text-midnight">By time to approval</h3>
-      <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-        <svg viewBox="0 0 128 128" className="size-36 shrink-0 -rotate-90" role="img" aria-label={arcs.map((a) => `${a.band.label}: ${pct(a.share)}`).join(", ")}>
-          <circle cx="64" cy="64" r={r} fill="none" stroke="#EAF1FC" strokeWidth="14" />
-          {arcs
-            .filter((a) => a.cases > 0)
-            .map((a) => (
-              <circle
-                key={a.band.label}
-                cx="64"
-                cy="64"
-                r={r}
-                fill="none"
-                stroke={shadeFor(a.i, n)}
-                strokeWidth="14"
-                strokeDasharray={`${a.dash} ${length}`}
-                strokeDashoffset={-a.offset}
-              >
-                <title>{`${a.band.label}: ${count.format(a.cases)} cases (${pct(a.share)})`}</title>
-              </circle>
-            ))}
-          <text x="64" y="62" textAnchor="middle" className="rotate-90 fill-midnight text-[20px] font-semibold" style={{ transformOrigin: "64px 64px" }}>
-            {count.format(charts.approved)}
-          </text>
-          <text x="64" y="78" textAnchor="middle" className="rotate-90 fill-slate text-[10px]" style={{ transformOrigin: "64px 64px" }}>
-            approved
-          </text>
-        </svg>
-        <table className="w-full text-small">
-          <caption className="sr-only">Approved cases by time to approval</caption>
-          <thead>
-            <tr className="text-caption text-slate">
-              <th scope="col" className="pb-1 text-left font-normal">
-                Took
+      <RingAndTable
+        total={charts.approved}
+        totalLabel="approved"
+        caption="Approved cases by time to approval"
+        head="Took"
+        slices={charts.ring.map((slice, i) => ({ label: slice.band.label, cases: slice.cases, color: shadeFor(i, n) }))}
+      />
+    </div>
+  );
+}
+
+/** A ring with a 2px gap between slices, and the same numbers as a table beside it. */
+function RingAndTable({
+  total,
+  totalLabel,
+  caption,
+  head,
+  slices,
+}: {
+  total: number;
+  totalLabel: string;
+  caption: string;
+  head: string;
+  slices: { label: string; cases: number; color: string }[];
+}) {
+  const r = 52;
+  const length = 2 * Math.PI * r;
+  const shares = slices.map((slice) => (total ? slice.cases / total : 0));
+  const arcs = slices.map((slice, i) => ({
+    ...slice,
+    share: shares[i],
+    dash: Math.max(0, shares[i] * length - 2),
+    offset: shares.slice(0, i).reduce((sum, x) => sum + x * length, 0),
+  }));
+  return (
+    <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+      <svg viewBox="0 0 128 128" className="size-36 shrink-0 -rotate-90" role="img" aria-label={arcs.map((a) => `${a.label}: ${pct(a.share)}`).join(", ")}>
+        <circle cx="64" cy="64" r={r} fill="none" stroke="#EAF1FC" strokeWidth="14" />
+        {arcs
+          .filter((a) => a.cases > 0)
+          .map((a) => (
+            <circle key={a.label} cx="64" cy="64" r={r} fill="none" stroke={a.color} strokeWidth="14" strokeDasharray={`${a.dash} ${length}`} strokeDashoffset={-a.offset}>
+              <title>{`${a.label}: ${count.format(a.cases)} cases (${pct(a.share)})`}</title>
+            </circle>
+          ))}
+        <text x="64" y="62" textAnchor="middle" className="rotate-90 fill-midnight text-[20px] font-semibold" style={{ transformOrigin: "64px 64px" }}>
+          {count.format(total)}
+        </text>
+        <text x="64" y="78" textAnchor="middle" className="rotate-90 fill-slate text-[10px]" style={{ transformOrigin: "64px 64px" }}>
+          {totalLabel}
+        </text>
+      </svg>
+      <table className="w-full text-small">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="text-caption text-slate">
+            <th scope="col" className="pb-1 text-left font-normal">
+              {head}
+            </th>
+            <th scope="col" className="pb-1 text-right font-normal">
+              Cases
+            </th>
+            <th scope="col" className="pb-1 text-right font-normal">
+              Share
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {arcs.map((a) => (
+            <tr key={a.label}>
+              <th scope="row" className="py-1 text-left font-normal text-midnight">
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: a.color }} />
+                  {a.label}
+                </span>
               </th>
-              <th scope="col" className="pb-1 text-right font-normal">
-                Cases
-              </th>
-              <th scope="col" className="pb-1 text-right font-normal">
-                Share
-              </th>
+              <td className="py-1 text-right font-medium text-midnight tabular-nums">{count.format(a.cases)}</td>
+              <td className="py-1 text-right text-slate tabular-nums">{pct(a.share)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {arcs.map((a) => (
-              <tr key={a.band.label}>
-                <th scope="row" className="py-1 text-left font-normal text-midnight">
-                  <span className="inline-flex items-center gap-2">
-                    <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: shadeFor(a.i, n) }} />
-                    {a.band.label}
-                  </span>
-                </th>
-                <td className="py-1 text-right font-medium text-midnight tabular-nums">{count.format(a.cases)}</td>
-                <td className="py-1 text-right text-slate tabular-nums">{pct(a.share)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -188,9 +246,9 @@ function MonthGrid({ grid, premium }: { grid: Grid; premium: boolean }) {
   return (
     <div className="mt-4 rounded-xl border border-border p-4">
       <h3 className="text-small font-semibold text-midnight">Approvals by month {premium ? "premium started" : "received"}</h3>
-      <p className="text-caption text-slate">How each month&apos;s approvals were spread across speeds. Darker means more cases, not slower.</p>
+      <p className="text-caption text-slate">How each month&apos;s cases were approved, by speed. Darker means more cases, not slower. The last columns are not yet approved.</p>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[28rem] table-fixed border-separate border-spacing-1 text-small">
+        <table className="w-full min-w-[34rem] table-fixed border-separate border-spacing-1 text-small">
           <caption className="sr-only">Approved cases by month and time to approval</caption>
           <thead>
             <tr className="text-caption text-slate">
@@ -202,6 +260,14 @@ function MonthGrid({ grid, premium }: { grid: Grid; premium: boolean }) {
                   {b.label.replace(" days", "")}
                 </th>
               ))}
+              {!premium && (
+                <th scope="col" className="font-normal">
+                  Switched
+                </th>
+              )}
+              <th scope="col" className="font-normal">
+                Waiting
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -223,6 +289,14 @@ function MonthGrid({ grid, premium }: { grid: Grid; premium: boolean }) {
                     </td>
                   );
                 })}
+                {!premium && (
+                  <td title={`Switched to premium: ${count.format(r.switched)} of ${count.format(r.cases)}`} className="h-8 rounded-md border border-border text-center text-slate tabular-nums">
+                    {count.format(r.switched)}
+                  </td>
+                )}
+                <td title={`Still waiting: ${count.format(r.waiting)} of ${count.format(r.cases)}`} className="h-8 rounded-md border border-border text-center text-slate tabular-nums">
+                  {count.format(r.waiting)}
+                </td>
               </tr>
             ))}
           </tbody>
