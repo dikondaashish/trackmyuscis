@@ -88,7 +88,18 @@ export function AccountSearch({
                     <Link href={`/admin/accounts/${a.id}`} className={`${appLink} font-semibold [overflow-wrap:anywhere]`}>
                       {a.email ?? "No email"}
                     </Link>
-                    {a.name && <span className="block text-slate">{a.name}</span>}
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {a.name && <span className="text-slate">{a.name}</span>}
+                      {a.plans.length === 0 ? (
+                        <span className="rounded-full border border-border bg-cloud px-2 py-0.5 text-xs font-medium text-slate">Free</span>
+                      ) : (
+                        a.plans.map((p) => (
+                          <span key={p} className="rounded-full bg-ice px-2 py-0.5 text-xs font-semibold text-blue">
+                            {p}
+                          </span>
+                        ))
+                      )}
+                    </span>
                   </td>
                   <td className="px-3 py-3 text-right text-midnight tabular-nums">{a.cases}</td>
                   <td className={`${rowPad} py-3 text-right text-slate tabular-nums`}>{day(a.createdAt)}</td>
