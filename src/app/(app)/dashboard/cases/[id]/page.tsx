@@ -26,6 +26,8 @@ import { StatusNext } from "@/components/app/StatusNext";
 import { LatePlan } from "@/components/app/LatePlan";
 import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
 import { caseNumbers } from "@/lib/case-numbers";
+import { caseCharts, monthGrid } from "@/lib/case-charts";
+import { RealCaseCharts } from "@/components/app/RealCaseCharts";
 import { lateSteps } from "@/lib/late-plan";
 import { caseOutlook, currentStep } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
@@ -112,6 +114,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const monthKind = realKind && !outlook?.premium ? (c.filing_category === "c3b" ? "initial_opt" : "stem_extension") : null;
   const months = paid && monthKind ? validMonths(timing?.cohorts[`${monthKind}:regular_unconfirmed`]?.months) : [];
   const yourMonth = outlook?.receivedOn != null ? new Date(outlook.receivedOn).toISOString().slice(0, 7) : null;
+  // Charts from real cases of the same kind, on the same clock as this case.
+  const chartKind = realKind && outlook ? (c.filing_category === "c3b" ? "initial_opt" : "stem_extension") : null;
+  const chartCohort = paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
+  const chartStart = outlook?.premium ? outlook.premium.startedOn : (outlook?.receivedOn ?? null);
+  const charts = chartCohort ? caseCharts(chartCohort, Boolean(outlook?.premium), chartStart) : null;
+  const grid = chartCohort ? monthGrid(validMonths(chartCohort.months), Boolean(outlook?.premium)) : null;
   const step = form ? currentStep(form.milestones, c) : -1;
   let suggested: ReturnType<typeof suggestCategory> = null;
   if (asksCategory && !c.filing_category) {
@@ -231,6 +239,10 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           )}
 
           {months.length >= 2 && <MonthProgress months={months} yours={yourMonth} name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"} />}
+
+          {(charts || grid) && (
+            <RealCaseCharts name={c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit"} premium={Boolean(outlook?.premium)} charts={charts} grid={grid} />
+          )}
 
           {nextStatus && c.current_status && (
             <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />
