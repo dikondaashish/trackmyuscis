@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Lock, Timer } from "lucide-react";
+import { Lock, Timer } from "lucide-react";
 import type { CaseOutlook as Outlook } from "@/lib/case-outlook";
 import { PT_CHECKED } from "@/lib/processing-times";
 import { longDate } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { appBtnPrimary, appLink, appPanel } from "@/lib/ui";
+import { appBtnPrimary, appPanel } from "@/lib/ui";
 import { InView, SplitBar } from "@/components/app/charts/Pieces";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -19,7 +19,7 @@ function waited(days: number) {
 const MISSING: Record<NonNullable<Outlook["missing"]>, string> = {
   received: "This shows once USCIS gives the date it received your case, usually with the first status.",
   purpose: "Tell us what this case is for, in the box below, and we'll work out when most cases like it are decided.",
-  office: "The time for this kind of case depends on your local field office.",
+  office: "The time for this kind of case depends on your field office. Choose yours below and we'll use its time.",
   none: "USCIS doesn't post a separate processing time for this kind of case.",
 };
 
@@ -122,12 +122,6 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
       )}
 
       {outlook.missing && !premium && <p className="mt-2 max-w-prose text-small text-slate">{MISSING[outlook.missing]}</p>}
-      {outlook.missing === "office" && (
-        <Link href="/dashboard/processing-times" className={`${appLink} mt-2`}>
-          Find your office&apos;s time
-          <ArrowRight aria-hidden className="size-3.5" />
-        </Link>
-      )}
 
       {(outlook.receivedOn !== null || asked !== null) && (
         <dl className="mt-4 divide-y divide-border border-t border-border text-small">

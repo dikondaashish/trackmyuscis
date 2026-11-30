@@ -26,6 +26,9 @@ import { CheckOnUscisButton, CopyButton, EditRemoveButtons, RecheckButton } from
 import { CaseSkeleton } from "@/components/app/Skeletons";
 import { StatusTimeline } from "@/components/app/StatusTimeline";
 import { CasePurpose } from "@/components/app/CasePurpose";
+import { FieldOfficeQuestion } from "@/components/app/FieldOfficeQuestion";
+import { OfficeNumbersCard } from "@/components/app/OfficeNumbersCard";
+import { asksFieldOffice, officeGroups, officeNumbers } from "@/lib/field-office";
 import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
@@ -187,7 +190,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const purposeOpen = asksCategory && !c.filing_category;
   const biometricsAsking = asksBiometrics(c.current_status, c.status_history) && !c.biometrics_attended_date;
   const hasActions = Boolean(plan) || biometricsAsking || !c.uscis_not_found;
-  const hasDetails = (asksCategory && !purposeOpen) || Boolean(c.biometrics_attended_date) || timeline.length > 0;
+  // The field office, for the forms USCIS reports per office: asked until answered, then kept with the details.
+  const asksOffice = asksFieldOffice(c.form_type);
+  const officeOpen = asksOffice && !c.field_office;
+  const offices = asksOffice ? officeGroups() : [];
+  const numbersOffice = officeNumbers(c.form_type, c.filing_category, c.field_office);
+  const hasDetails = (asksCategory && !purposeOpen) || (asksOffice && !officeOpen) || Boolean(c.biometrics_attended_date) || timeline.length > 0;
 
   // USCIS's own quarterly counts for this form and category.
   const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
@@ -320,7 +328,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     outlook && { id: "timing", label: "Decision date" },
     hasActions && { id: "actions", label: "What you can do" },
     (realShown || realLocked || showNext) && { id: "real", label: "Real cases" },
-    numbersUscis && { id: "uscis", label: "USCIS data" },
+    (numbersUscis || numbersOffice) && { id: "uscis", label: "USCIS data" },
   ].filter((x): x is { id: string; label: string } => Boolean(x));
 
   return (
@@ -451,12 +459,14 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
               )}
               {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
+              {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
               {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium)} name={kindName} />}
             </CaseGroup>
           )}
           {!outlook && purposeOpen && (
             <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
           )}
+          {!outlook && officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
 
           {hasActions && (
             <CaseGroup
@@ -515,15 +525,20 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             </CaseGroup>
           )}
 
-          {numbersUscis && (
+          {(numbersUscis || numbersOffice) && (
             <CaseGroup
               id="uscis"
               title="Across the U.S."
               grid
-              lead="How USCIS is doing with this kind of case nationwide, from the numbers it publishes."
+              lead={
+                numbersOffice
+                  ? "How USCIS is doing with this kind of case at your field office and nationwide, from the numbers it publishes."
+                  : "How USCIS is doing with this kind of case nationwide, from the numbers it publishes."
+              }
               badge={hasPlan ? <IncludedBadge /> : undefined}
             >
-              <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} />
+              {numbersOffice && <OfficeNumbersCard numbers={numbersOffice} />}
+              {numbersUscis && <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} />}
             </CaseGroup>
           )}
         </div>
@@ -541,6 +556,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               {asksCategory && !purposeOpen && (
                 <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
               )}
+              {asksOffice && !officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
               {c.biometrics_attended_date && (
                 <BiometricsAttendance
                   caseId={c.id}
