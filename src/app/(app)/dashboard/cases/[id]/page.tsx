@@ -36,6 +36,8 @@ import { familyPreference } from "@/lib/family-preference";
 import { familyQueue } from "@/lib/i130-awaiting";
 import { BirthCountryQuestion } from "@/components/app/BirthCountryQuestion";
 import { FamilyQueueCard } from "@/components/app/FamilyQueueCard";
+import { premiumNumbers } from "@/lib/uscis-premium";
+import { PremiumCard } from "@/components/app/PremiumCard";
 import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
@@ -210,6 +212,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const asksBirth = Boolean(familyPreference(c.form_type, c.filing_category));
   const birthOpen = asksBirth && !c.chargeability;
   const queue = asksBirth ? familyQueue(c.form_type, c.filing_category, c.chargeability) : null;
+  // I-129: how much premium processing is used for the form across the U.S.
+  const premiumUse = c.form_type === "I-129" ? premiumNumbers("I-129") : null;
   const hasDetails =
     (asksCategory && !purposeOpen) ||
     (asksOffice && !officeOpen) ||
@@ -576,6 +580,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               {queue && <FamilyQueueCard queue={queue} />}
               {numbersOffice && <OfficeNumbersCard numbers={numbersOffice} />}
               {numbersUscis && <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} />}
+              {premiumUse && <PremiumCard form="I-129" quarters={premiumUse} kind={numbersUscis?.kind ?? null} yours={Boolean(outlook?.premium)} full={paid} />}
             </CaseGroup>
           )}
         </div>
