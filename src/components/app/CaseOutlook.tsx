@@ -15,13 +15,6 @@ function waited(days: number) {
   return `${months} months`;
 }
 
-/** "About 1 in 7", or a percentage once it is a third or more. */
-function share(part: number) {
-  if (part < 0.02) return "Almost none";
-  if (part >= 0.3) return `About ${Math.round(part * 100)}%`;
-  return `About 1 in ${Math.round(1 / part)}`;
-}
-
 const MISSING: Record<NonNullable<Outlook["missing"]>, string> = {
   received: "This shows once USCIS gives the date it received your case, usually with the first status.",
   purpose: "Tell us what this case is for, in the box below, and we'll work out when most cases like it are decided.",
@@ -38,6 +31,9 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
   const { offices, premium, late, real } = outlook;
   const one = offices.length === 1 ? offices[0] : null;
   const count = new Intl.NumberFormat("en-US");
+  // The day USCIS takes questions from: the latest across offices once late, else the earliest.
+  const days = offices.map((o) => o.inquiry).filter((d): d is number => d !== null);
+  const asked = late === null || !days.length ? null : late ? Math.max(...days) : Math.min(...days);
   // Past the time 8 in 10 cases take, at every office listed, but not yet past USCIS's own cut-off.
   const slow = offices.length > 0 && offices.every((o) => o.elapsed > 1);
 
@@ -67,8 +63,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
               {premium.daysLeft >= 0
                 ? `${premium.daysLeft} of ${premium.days} business days left, counted from ${on(premium.startedOn)}, when the clock started. `
                 : `The clock started ${on(premium.startedOn)}. `}
-              In that time USCIS has to approve, deny or ask for more evidence. A request for evidence stops the clock; it starts again when USCIS gets your
-              reply. Federal holidays can move the date a day or two.
+              A request for evidence pauses the clock.
             </p>
           </div>
         </div>
@@ -77,38 +72,18 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
       {real?.soFar && (
         <>
           <p className="mt-3 text-body font-semibold text-midnight">
-            {share(real.soFar.approved)} of cases like yours were approved in the next {real.soFar.days} days
+            {1 - real.soFar.approved - real.soFar.switched >= 0.5 ? "Most cases like yours were still waiting" : "No clear date yet for cases like yours"}{" "}
+            {real.soFar.days} days later
           </p>
-          <p className="mt-0.5 max-w-prose text-small text-slate">
-            This comes from {count.format(real.soFar.waiting)} real {real.name} cases that had waited as long as yours
-            {real.premium ? ", counted from the day premium processing started" : ""}.
-            {!real.premium && real.soFar.switched >= 0.05 ? ` ${share(real.soFar.switched)} switched to premium processing instead.` : ""} Too few cases have waited
-            longer than that for us to give a date yet. This fills in as more are decided.
-            {outlook.receivedOn !== null && ` Yours was received ${on(outlook.receivedOn)}, ${waited(outlook.daysWaiting ?? 0)} ago.`}
-          </p>
-          {one && !premium && (
-            <p className="mt-3 text-small text-slate">
-              USCIS&apos;s own posted time for these cases is {one.time}, which is {on(one.by)}.
-            </p>
-          )}
+          <Outcomes soFar={real.soFar} premium={real.premium} />
         </>
       )}
 
       {real && real.half !== null && (
         <>
           <p className="mt-3 text-body font-semibold text-midnight">Half of cases like yours are approved by {on(real.half)}</p>
-          <p className="mt-0.5 max-w-prose text-small text-slate">
-            {real.most !== null ? `9 in 10 are approved by ${on(real.most)}. ` : ""}
-            This comes from {count.format(real.cases)} real {real.name} cases, looking only at the ones that had waited as long as yours
-            {real.premium ? ", counted from the day premium processing started" : ""}.
-            {outlook.receivedOn !== null && ` Yours was received ${on(outlook.receivedOn)}, ${waited(outlook.daysWaiting ?? 0)} ago.`}
-          </p>
+          {real.most !== null && <p className="mt-0.5 text-small text-slate">9 in 10 by {on(real.most)}</p>}
           <Bar elapsed={real.elapsed} label="of the usual wait has passed" />
-          {one && !premium && (
-            <p className="mt-3 text-small text-slate">
-              USCIS&apos;s own posted time for these cases is {one.time}, which is {on(one.by)}.
-            </p>
-          )}
         </>
       )}
 
@@ -117,33 +92,24 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
           <p className="mt-3 text-body font-semibold text-midnight">
             {premium ? "Without premium processing, most" : "Most"} cases like this {one.elapsed > 1 ? "were" : "are"} decided by {on(one.by)}
           </p>
-          <p className="mt-0.5 max-w-prose text-small text-slate">
-            USCIS finishes 8 in 10 of these cases within {one.time}. Yours was received {on(outlook.receivedOn)}, {waited(outlook.daysWaiting ?? 0)} ago.
-          </p>
           <Bar elapsed={one.elapsed} />
         </>
       )}
 
       {!real && offices.length > 1 && outlook.receivedOn !== null && (
-        <>
-          <p className="mt-3 max-w-prose text-small text-slate">
-            Yours was received {on(outlook.receivedOn)}, {waited(outlook.daysWaiting ?? 0)} ago. USCIS finishes 8 in 10 of these cases within the time below, which
-            depends on the office that has it.
-          </p>
-          <ul className="mt-3 flex flex-col gap-3">
-            {offices.map((o) => (
-              <li key={o.office}>
-                <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small">
-                  <span className="font-semibold text-midnight">{o.office}</span>
-                  <span className="text-slate">
-                    {o.time}, so by {on(o.by)}
-                  </span>
-                </p>
-                <Bar elapsed={o.elapsed} />
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="mt-3 flex flex-col gap-3">
+          {offices.map((o) => (
+            <li key={o.office}>
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small">
+                <span className="font-semibold text-midnight">{o.office}</span>
+                <span className="text-slate">
+                  {o.time}, so by {on(o.by)}
+                </span>
+              </p>
+              <Bar elapsed={o.elapsed} />
+            </li>
+          ))}
+        </ul>
       )}
 
       {outlook.missing && !premium && <p className="mt-2 max-w-prose text-small text-slate">{MISSING[outlook.missing]}</p>}
@@ -154,42 +120,79 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
         </Link>
       )}
 
-      {late !== null && offices[0]?.inquiry != null && (
-        <div className="mt-4 border-t border-border pt-3">
-          <p className="max-w-prose text-small text-slate">
-            {late ? (
-              <>
-                <span className="font-semibold text-midnight">You can ask USCIS about this case now.</span> It takes questions about cases received before{" "}
-                {on(Math.max(...offices.map((o) => o.inquiry ?? 0)))}, and yours was.
-              </>
-            ) : (
-              <>
-                <span className="font-semibold text-midnight">Too early to ask USCIS about a delay.</span> Right now it only takes questions about cases
-                received before {on(Math.min(...offices.map((o) => o.inquiry ?? 0)))}. USCIS moves that date about once a month.
-              </>
-            )}
-          </p>
-          {late && (
-            <Link href="/dashboard/answers/contact-uscis-about-delayed-case" className={`${appLink} mt-1.5`}>
-              How to ask USCIS about a late case
-              <ArrowRight aria-hidden className="size-3.5" />
-            </Link>
+      {(outlook.receivedOn !== null || asked !== null) && (
+        <dl className="mt-4 divide-y divide-border border-t border-border text-small">
+          {outlook.receivedOn !== null && (
+            <Fact label="Received">
+              {on(outlook.receivedOn)} · {waited(outlook.daysWaiting ?? 0)} ago
+            </Fact>
           )}
-        </div>
+          {real && one && !premium && (
+            <Fact label="USCIS's posted time">
+              {one.time} · {on(one.by)}
+            </Fact>
+          )}
+          {asked !== null && (
+            <Fact label="Ask USCIS about a delay">
+              {late ? (
+                <Link href="/dashboard/answers/contact-uscis-about-delayed-case" className="font-medium text-blue underline-offset-2 hover:underline">
+                  You can now. See how
+                </Link>
+              ) : (
+                <>Not yet · only cases received before {on(asked)}</>
+              )}
+            </Fact>
+          )}
+        </dl>
       )}
 
-      {real && (
+      {(real || offices.length > 0) && (
         <p className="mt-3 text-caption text-slate">
-          Real cases are ones tracked through our service with USCIS&apos;s own case status data. An estimate, not a promise.
-        </p>
-      )}
-      {!real && offices.length > 0 && (
-        <p className="mt-3 text-caption text-slate">
-          {outlook.category ? `USCIS category: ${outlook.category.replace(/\.$/, "")}. ` : ""}From USCIS&apos;s posted processing times, read {longDate(PT_CHECKED)}. An estimate, not
-          a promise.
+          {real
+            ? `From ${count.format(real.soFar ? real.soFar.waiting : real.cases)} real ${real.name} cases that had waited as long as yours${real.premium ? ", counted from the premium start" : ""}.`
+            : `From USCIS's posted processing times, read ${longDate(PT_CHECKED)}.`}{" "}
+          An estimate, not a promise.
         </p>
       )}
     </section>
+  );
+}
+
+/** One line of the facts list: label on the left, value on the right. */
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
+      <dt className="text-slate">{label}</dt>
+      <dd className="font-medium text-midnight">{children}</dd>
+    </div>
+  );
+}
+
+/** What happened to the real cases: one bar split into approved, switched to premium and still waiting. */
+function Outcomes({ soFar, premium }: { soFar: NonNullable<NonNullable<Outlook["real"]>["soFar"]>; premium: boolean }) {
+  const parts = [
+    { name: "approved", part: soFar.approved, bar: "bg-teal" },
+    ...(premium ? [] : [{ name: "switched to premium", part: soFar.switched, bar: "bg-blue" }]),
+    { name: "still waiting", part: Math.max(0, 1 - soFar.approved - (premium ? 0 : soFar.switched)), bar: "bg-border" },
+  ].filter((p) => p.part >= 0.005);
+  return (
+    <div className="mt-2.5">
+      <div role="img" aria-label={parts.map((p) => `${Math.round(p.part * 100)}% ${p.name}`).join(", ")} className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+        {parts.map((p) => (
+          <div key={p.name} className={`h-full ${p.bar}`} style={{ width: `${Math.max(p.part * 100, 2)}%` }} />
+        ))}
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-slate">
+        {parts.map((p) => (
+          <li key={p.name} className="inline-flex items-center gap-1.5">
+            <span aria-hidden className={`size-2 rounded-full ${p.bar}`} />
+            <span>
+              <span className="font-semibold text-midnight">{Math.round(p.part * 100)}%</span> {p.name}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
