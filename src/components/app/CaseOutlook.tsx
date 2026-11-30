@@ -63,7 +63,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
               {premium.daysLeft >= 0
                 ? `${premium.daysLeft} of ${premium.days} business days left, counted from ${on(premium.startedOn)}, when the clock started. `
                 : `The clock started ${on(premium.startedOn)}. `}
-              A request for evidence pauses the clock.
+              In that time USCIS has to approve, deny or ask for more evidence. It is not a promise of approval. A request for evidence pauses the clock.
             </p>
           </div>
         </div>
@@ -75,6 +75,9 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
             {1 - real.soFar.approved - real.soFar.switched >= 0.5 ? "Most cases like yours were still waiting" : "No clear date yet for cases like yours"}{" "}
             {real.soFar.days} days later
           </p>
+          <p className="mt-0.5 max-w-prose text-small text-slate">
+            We can&apos;t give a date yet: too few cases have waited longer than yours. One will show here as more are decided.
+          </p>
           <Outcomes soFar={real.soFar} premium={real.premium} />
         </>
       )}
@@ -82,7 +85,9 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
       {real && real.half !== null && (
         <>
           <p className="mt-3 text-body font-semibold text-midnight">Half of cases like yours are approved by {on(real.half)}</p>
-          {real.most !== null && <p className="mt-0.5 text-small text-slate">9 in 10 by {on(real.most)}</p>}
+          <p className="mt-0.5 max-w-prose text-small text-slate">
+            {real.most !== null ? `9 in 10 by ${on(real.most)}. ` : ""}Based on what happened to real cases after they had waited as long as yours.
+          </p>
           <Bar elapsed={real.elapsed} label="of the usual wait has passed" />
         </>
       )}
@@ -92,6 +97,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
           <p className="mt-3 text-body font-semibold text-midnight">
             {premium ? "Without premium processing, most" : "Most"} cases like this {one.elapsed > 1 ? "were" : "are"} decided by {on(one.by)}
           </p>
+          <p className="mt-0.5 max-w-prose text-small text-slate">USCIS finishes 8 in 10 of these cases within {one.time}.</p>
           <Bar elapsed={one.elapsed} />
         </>
       )}
@@ -133,7 +139,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
             </Fact>
           )}
           {asked !== null && (
-            <Fact label="Ask USCIS about a delay">
+            <Fact label="Ask USCIS about a delay" hint={late ? undefined : "USCIS moves this date about once a month."}>
               {late ? (
                 <Link href="/dashboard/answers/contact-uscis-about-delayed-case" className="font-medium text-blue underline-offset-2 hover:underline">
                   You can now. See how
@@ -159,11 +165,12 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
 }
 
 /** One line of the facts list: label on the left, value on the right. */
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
       <dt className="text-slate">{label}</dt>
       <dd className="font-medium text-midnight">{children}</dd>
+      {hint && <dd className="w-full text-caption text-slate">{hint}</dd>}
     </div>
   );
 }
