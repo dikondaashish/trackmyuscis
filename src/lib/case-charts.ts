@@ -1,0 +1,101 @@
+import type { EngineCohort, EngineMonth } from "@/lib/case-engine/client";
+
+/** Fewer approved cases than this and the shapes below are noise. */
+export const MIN_APPROVED = 30;
+
+export type Band = { label: string; from: number; to: number | null };
+
+/** Speed bands in days, the same for the ring and the month grid. Premium days count from the premium start. */
+export function bandsFor(premium: boolean): Band[] {
+  const edges = premium ? [14, 28, 42] : [120, 150, 180, 210];
+  const bands: Band[] = edges.map((to, i) => ({ from: i ? edges[i - 1] : 0, to, label: i ? `${edges[i - 1]}–${to - 1} days` : `Under ${to} days` }));
+  bands.push({ from: edges.at(-1)!, to: null, label: `${edges.at(-1)}+ days` });
+  return bands;
+}
+
+/** Approvals on each day since the start, from the cohort's daily counts. */
+export function approvalDays(cohort: EngineCohort): { day: number; approvals: number }[] {
+  if (!Array.isArray(cohort.points)) return [];
+  return cohort.points
+    .filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[3]) && p[3] > 0)
+    .map((p) => ({ day: p[0], approvals: p[3] }));
+}
+
+export type CaseCharts = {
+  approved: number;
+  /** Of the approved cases, how many fell in each band. */
+  ring: { band: Band; cases: number }[];
+  /** Day by which half, and the middle half, of approved cases were approved. */
+  median: number;
+  middle: [number, number];
+  /** Approvals per bin of `binDays`, from the first bin with any to the last. */
+  bins: { from: number; cases: number }[];
+  binDays: number;
+  /** Share of approved cases approved by `waited` days. Null without a day. */
+  byYourDay: number | null;
+  waited: number | null;
+};
+
+export function caseCharts(cohort: EngineCohort, premium: boolean, start: number | null, now = Date.now()): CaseCharts | null {
+  const waited = start === null ? null : Math.max(0, Math.round((now - start) / 86_400_000));
+  const days = approvalDays(cohort);
+  const approved = days.reduce((n, d) => n + d.approvals, 0);
+  if (approved < MIN_APPROVED) return null;
+
+  const at = (q: number) => {
+    const target = q * approved;
+    let seen = 0;
+    for (const d of days) {
+      seen += d.approvals;
+      if (seen >= target) return d.day;
+    }
+    return days.at(-1)!.day;
+  };
+
+  const bands = bandsFor(premium);
+  const ring = bands.map((band) => ({
+    band,
+    cases: days.filter((d) => d.day >= band.from && (band.to === null || d.day < band.to)).reduce((n, d) => n + d.approvals, 0),
+  }));
+
+  const binDays = premium ? 3 : 7;
+  const counts = new Map<number, number>();
+  for (const d of days) {
+    const bin = Math.floor(d.day / binDays) * binDays;
+    counts.set(bin, (counts.get(bin) ?? 0) + d.approvals);
+  }
+  const first = Math.min(...counts.keys());
+  const last = Math.max(...counts.keys(), waited === null ? 0 : Math.floor(waited / binDays) * binDays);
+  const bins: CaseCharts["bins"] = [];
+  for (let from = first; from <= last; from += binDays) bins.push({ from, cases: counts.get(from) ?? 0 });
+
+  return {
+    approved,
+    ring,
+    median: at(0.5),
+    middle: [at(0.25), at(0.75)],
+    bins,
+    binDays,
+    byYourDay: waited === null ? null : days.filter((d) => d.day <= waited).reduce((n, d) => n + d.approvals, 0) / approved,
+    waited,
+  };
+}
+
+/** Each month's approvals, grouped into the same bands. Months without enough approvals to show are dropped. */
+export function monthGrid(months: EngineMonth[], premium: boolean) {
+  const bands = bandsFor(premium);
+  const rows = months
+    .filter((m) => Array.isArray(m.bands) && Number.isFinite(m.bandDays) && (m.bandDays ?? 0) > 0 && m.approved > 0)
+    .map((m) => ({
+      month: m.month,
+      cases: m.cases,
+      approved: m.approved,
+      cells: bands.map((band) =>
+        m.bands!.reduce((n, count, i) => {
+          const start = i * (m.bandDays ?? 30);
+          return start >= band.from && (band.to === null || start < band.to) && Number.isFinite(count) ? n + count : n;
+        }, 0),
+      ),
+    }));
+  return rows.length >= 2 ? { bands, rows } : null;
+}
