@@ -32,7 +32,13 @@ export type EngineCase = {
 
 /** A point is [day, cases still waiting on that day, still waiting after it, approved that day, ended another way]. */
 export type EngineCohort = { size: number; approvals: number; points: number[][] };
-export type EngineTiming = { asOf: string; cohorts: Record<string, EngineCohort> };
+/** Where real cases went after a status: counts, and days since USCIS received the case (25th, 50th, 75th percentile). */
+export type EngineNext = {
+  total: number;
+  windowDays: number;
+  destinations: { to: string; cases: number; days: [number, number, number] | null }[];
+};
+export type EngineTiming = { asOf: string; cohorts: Record<string, EngineCohort>; next?: Record<string, EngineNext> };
 
 export type EngineStatusEvent = {
   event: "case.status_changed";
