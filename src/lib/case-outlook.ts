@@ -153,8 +153,21 @@ export function receivedOn(c: Dated): number | null {
   return Number.isFinite(t) ? t : null;
 }
 
+/** A history line where USCIS approved or denied the case itself (not a fee waiver, expedite or premium request). */
+const DECISION = /\b(approved|denied)\b/i;
+const NOT_A_DECISION = /\b(expedite|fee waiver|premium[- ]processing|reopen\w*|recommended|reschedul\w*)\b/i;
+
+/** The day USCIS approved or denied the case, from its history (the earliest such line), or null. */
+export function decidedOn(c: Dated): number | null {
+  const dates = history(c)
+    .filter((h) => DECISION.test(h.completedText) && !NOT_A_DECISION.test(h.completedText))
+    .map((h) => readDate(h.date))
+    .filter((t): t is number => t !== null);
+  return dates.length ? Math.min(...dates) : null;
+}
+
 /** The day the premium-processing clock started (its latest start), or null when the case isn't premium. */
-function premiumStart(c: Dated): number | null {
+export function premiumStart(c: Dated): number | null {
   const dates = history(c)
     .filter((h) => /premium[- ]processing/i.test(h.completedText))
     .map((h) => readDate(h.date))
