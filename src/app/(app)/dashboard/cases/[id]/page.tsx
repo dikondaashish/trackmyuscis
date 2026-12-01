@@ -38,7 +38,7 @@ import { BirthCountryQuestion } from "@/components/app/BirthCountryQuestion";
 import { FamilyQueueCard } from "@/components/app/FamilyQueueCard";
 import { premiumNumbers } from "@/lib/uscis-premium";
 import { PremiumCard } from "@/components/app/PremiumCard";
-import { lastDecided, predictDecision, validLastDecided } from "@/lib/last-decided";
+import { lastDecided, predictDecision, queuePrediction, validLastDecided } from "@/lib/last-decided";
 import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
@@ -231,23 +231,28 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null,
   );
 
-  // Our prediction for a case still waiting on regular processing: from the last cases like it that
-  // USCIS decided (the case engine's for OPT and STEM OPT, every account's saved cases otherwise).
+  // Our prediction for a case still waiting on regular processing, for every form: from the last
+  // cases like it that USCIS decided. OPT and STEM OPT use the case engine's first; otherwise (or
+  // when it has too few) every account's saved cases and timelines people shared publicly.
   const lastCases =
     !outlook || outlook.premium || outlook.receivedOn === null || caseFinished(c.current_status)
       ? null
-      : realKind
-        ? validLastDecided(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]?.last)
-        : await lastDecided(c.form_type, c.filing_category);
+      : ((realKind ? validLastDecided(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]?.last) : null) ??
+        (await lastDecided(c.form_type, c.filing_category)));
   const prediction =
     lastCases && outlook?.receivedOn != null && outlook.daysWaiting != null ? predictDecision(lastCases, outlook.receivedOn, outlook.daysWaiting) : null;
+  // No 5 decided cases of this form yet: USCIS's own pace (cases waiting ÷ cases decided a month).
+  const pace =
+    !prediction && outlook && !outlook.premium && outlook.receivedOn != null && outlook.daysWaiting != null && numbersUscis && !caseFinished(c.current_status)
+      ? queuePrediction(numbersUscis.quarters, outlook.receivedOn, outlook.daysWaiting)
+      : null;
 
   // What a plan gives on this case, only the parts it can actually show here.
   const included = [
     "An email the moment USCIS changes the status",
     outlookHasMore &&
       (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
-    prediction && "Our predicted decision date, from the last cases like yours that got a decision",
+    (prediction || pace) && "Our predicted decision date for your case",
     oddsAny && `Your chance of a decision in the next ${outlook?.premium ? "7 and 30" : "30 and 90"} days`,
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
     (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
@@ -281,16 +286,25 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       ? `${prediction.shortest} days`
       : `${prediction.shortest}–${prediction.longest} days`
     : "";
+  const like = prediction?.scope === "form" ? `Form ${c.form_type} cases` : "cases like yours";
+  const sharedNote = !prediction?.shared ? "" : prediction.shared === prediction.cases ? ". Shared on Reddit" : `. ${prediction.shared} shared on Reddit`;
   const ours = prediction
     ? prediction.kind === "date"
-      ? { text: day(prediction.on), sub: `Based on the last ${prediction.cases} decided cases like yours (${took})` }
+      ? { text: day(prediction.on), sub: `Based on the last ${prediction.cases} decided ${like} (${took})${sharedNote}` }
       : {
           text: prediction.kind === "soon" ? "Any day now" : "Taking longer",
-          sub: `The last ${prediction.cases} decided cases like yours took ${took}. Yours is at ${outlook!.daysWaiting}`,
+          sub: `The last ${prediction.cases} decided ${like} took ${took}. Yours is at ${outlook!.daysWaiting}${sharedNote}`,
         }
-    : outlook?.real?.half != null && !outlook.premium
-      ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" }
-      : null;
+    : pace
+      ? pace.kind === "date"
+        ? { text: day(pace.on), sub: `From USCIS's own numbers: about ${pace.months} months of Form ${c.form_type} cases waiting, at its pace ${pace.span}` }
+        : {
+            text: pace.kind === "soon" ? "Any day now" : "Taking longer",
+            sub: `At USCIS's pace ${pace.span}, Form ${c.form_type} cases wait about ${pace.months} months. Yours is at ${outlook!.daysWaiting} days`,
+          }
+      : outlook?.real?.half != null && !outlook.premium
+        ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" }
+        : null;
   const withUscis = daysIn(numberOf("With USCIS for"));
   const inStatus = daysIn(numberOf("In this status for"));
   const updates = numberOf("Updates from USCIS");
@@ -311,14 +325,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       ? {
           key: "ours",
           icon: "spark",
-          label: prediction ? "Our prediction" : "Our estimate",
+          label: prediction || pace ? "Our prediction" : "Our estimate",
           value: { text: "" },
           locked: true,
-          sub: prediction ? "From the last cases like yours that got a decision" : "From real cases like yours",
+          sub: prediction
+            ? "From the last cases like yours that got a decision"
+            : pace
+              ? "From USCIS's own numbers for your form"
+              : "From real cases like yours",
           accent: true,
         }
       : ours
-        ? { key: "ours", icon: "spark", label: prediction ? "Our prediction" : "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
+        ? { key: "ours", icon: "spark", label: prediction || pace ? "Our prediction" : "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
         : null,
     inStatus !== null
       ? {
