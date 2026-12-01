@@ -1,7 +1,9 @@
 /**
- * "Recent decisions for cases like yours": the newest decided cases that match a case, from the
- * cases people track here and from timelines people shared publicly, put together BEFORE the
- * newest ten are taken, so the list is the true ten most recent whatever their source.
+ * "Our prediction" and "Recent decisions for cases like yours": the newest decided cases that
+ * match a case, and the decision date they point to for it. The cases come from the
+ * cases people track here, from the cases our case engine tracks (for the kinds it covers) and
+ * from timelines people shared publicly, put together BEFORE the newest ten are taken, so the
+ * list is the true ten most recent whatever their source.
  *
  * A match has the same form and the same kind of case, and the same processing (regular or
  * premium) where the form offers premium. An unknown is never counted as a match: a timeline that
@@ -11,7 +13,7 @@
  *
  * No imports from the app, so it can be tested on its own.
  */
-import { dayOf, median } from "./days.ts";
+import { dayOf, isoDay, median } from "./days.ts";
 
 export const SHOWN = 10;
 /** With fewer than this many, a middle value says little: the timelines are shown one by one. */
@@ -70,8 +72,11 @@ export type Recent =
   /** The data couldn't be read. Never shown as "no matching cases". */
   | { state: "error" };
 
-/** The newest matching decisions, from every source together. */
-export function pickRecent(criteria: Criteria, candidates: Candidate[]): Recent {
+/**
+ * The newest matching decisions, from every source together. `more` is how many further matches
+ * exist beyond the candidates given (a source that only sends its newest), so the count is true.
+ */
+export function pickRecent(criteria: Criteria, candidates: Candidate[], more = 0): Recent {
   if (criteria.asksCategory && !criteria.category) return { state: "needs_category" };
   const setAside = { premiumUnknown: 0, otherProcessing: 0, otherOffice: 0 };
   const rows: DecisionRow[] = [];
@@ -103,7 +108,7 @@ export function pickRecent(criteria: Criteria, candidates: Candidate[]): Recent 
   return {
     state: "ok",
     rows: shown,
-    matches: rows.length,
+    matches: rows.length + more,
     median: shown.length >= MEDIAN_FROM ? median(shown.map((r) => r.days)) : null,
     from: dates[0] ?? null,
     to: dates[dates.length - 1] ?? null,
@@ -111,23 +116,119 @@ export function pickRecent(criteria: Criteria, candidates: Candidate[]): Recent 
   };
 }
 
+/** Decided cases from the case engine: its newest ones, and how many more matching ones it holds. */
+export type Tracked = { candidates: Candidate[]; more: number };
+
 export type Sources = {
   /** Decided cases people track here, of this form. Throws when they can't be read. */
   platform: () => Promise<Candidate[]>;
   /** Published shared timelines of this form. Throws when they can't be read. */
   shared: () => Promise<Candidate[]>;
+  /** Decided cases the case engine tracks, for the kinds it covers. Throws when they can't be read. */
+  engine?: () => Promise<Tracked>;
 };
 
 /**
- * Read both sources and pick. If either can't be read the answer is "error", never a shorter
- * list: half the data would look like a real, smaller sample.
+ * What the case engine sends for one kind of case, turned into candidates. It sends its newest
+ * decided cases on regular and on premium processing, each as two dates and an outcome, with a
+ * total for each. Anything not shaped like that is left out. `more` is how many decided cases of
+ * the asked-for processing it holds beyond the ones it sent.
+ */
+export function engineCandidates(decided: unknown, category: string, premium: boolean): Tracked {
+  const out: Tracked = { candidates: [], more: 0 };
+  if (!decided || typeof decided !== "object") return out;
+  for (const [key, isPremium] of [
+    ["regular", false],
+    ["premium", true],
+  ] as const) {
+    const group = (decided as Record<string, unknown>)[key] as { total?: unknown; cases?: unknown } | undefined;
+    if (!group || !Array.isArray(group.cases)) continue;
+    let sent = 0;
+    for (const c of group.cases as { received?: unknown; decided?: unknown; outcome?: unknown }[]) {
+      if (!c || typeof c.received !== "string" || typeof c.decided !== "string") continue;
+      if (c.outcome !== "approved" && c.outcome !== "denied") continue;
+      if (dayOf(c.received) === null || dayOf(c.decided) === null) continue;
+      sent++;
+      out.candidates.push({
+        source: "platform",
+        category,
+        premium: isPremium,
+        office: null,
+        receivedOn: c.received.slice(0, 10),
+        decidedOn: c.decided.slice(0, 10),
+        outcome: c.outcome,
+      });
+    }
+    if (isPremium === premium && typeof group.total === "number" && Number.isFinite(group.total)) out.more = Math.max(0, Math.floor(group.total) - sent);
+  }
+  return out;
+}
+
+/**
+ * The engine's cases without those already among the cases tracked here. A case can be tracked
+ * in both places and must count once; neither side shares a receipt number, so a twin is the same
+ * kind, received day, decision day and outcome. One tracked case removes one engine case.
+ */
+export function withoutTwins(engine: Candidate[], platform: Candidate[]): Candidate[] {
+  const key = (c: Candidate) => `${c.category}|${c.receivedOn}|${c.decidedOn}|${c.outcome}`;
+  const seen = new Map<string, number>();
+  for (const p of platform) seen.set(key(p), (seen.get(key(p)) ?? 0) + 1);
+  return engine.filter((e) => {
+    const left = seen.get(key(e)) ?? 0;
+    if (left > 0) seen.set(key(e), left - 1);
+    return left === 0;
+  });
+}
+
+/**
+ * Read every source and pick. If one can't be read the answer is "error", never a shorter
+ * list: part of the data would look like a real, smaller sample.
  */
 export async function recentDecisions(criteria: Criteria, sources: Sources): Promise<Recent> {
   if (criteria.asksCategory && !criteria.category) return { state: "needs_category" };
   try {
-    const [platform, shared] = await Promise.all([sources.platform(), sources.shared()]);
-    return pickRecent(criteria, [...platform, ...shared]);
+    const [platform, shared, engine] = await Promise.all([sources.platform(), sources.shared(), sources.engine?.() ?? null]);
+    const tracked = engine ? withoutTwins(engine.candidates, platform) : [];
+    return pickRecent(criteria, [...platform, ...tracked, ...shared], engine?.more ?? 0);
   } catch {
     return { state: "error" };
   }
+}
+
+/** Days added on top of the typical wait, so the date errs on the late side. Always shown to the person. */
+export const MARGIN_DAYS = 3;
+
+export type Prediction = {
+  /**
+   * date: the predicted day is still ahead. soon: it has passed, but cases like this one have
+   * taken longer. late: this case has waited longer than every one of them.
+   */
+  kind: "date" | "soon" | "late";
+  /** The predicted decision day: received + typical + margin. */
+  on: string;
+  /** The median wait of the matching cases, in whole days. */
+  typical: number;
+  margin: number;
+  /** typical + margin. */
+  total: number;
+  cases: number;
+  shortest: number;
+  longest: number;
+};
+
+/**
+ * Our prediction for a case still waiting: the day USCIS received it, plus the median wait of the
+ * matching decisions shown, plus MARGIN_DAYS. Made from however many matches there are (one is
+ * enough), so the count always goes with it. Null with no matches or no received date.
+ */
+export function predictDecision(rows: DecisionRow[], receivedOn: string, waited: number): Prediction | null {
+  const received = dayOf(receivedOn);
+  const middle = median(rows.map((r) => r.days));
+  if (received === null || middle === null) return null;
+  const typical = Math.round(middle);
+  const total = typical + MARGIN_DAYS;
+  const waits = rows.map((r) => r.days);
+  const [shortest, longest] = [Math.min(...waits), Math.max(...waits)];
+  const kind = waited > longest + MARGIN_DAYS ? "late" : waited > total ? "soon" : "date";
+  return { kind, on: isoDay(received + total), typical, margin: MARGIN_DAYS, total, cases: rows.length, shortest, longest };
 }

@@ -1,10 +1,15 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { caseEngineEnabled } from "@/lib/case-engine/client";
+import { engineTiming } from "@/lib/case-engine/timing";
 import { firstDecision, premiumStart, receivedOn } from "@/lib/case-outlook";
 import { asksFilingCategory } from "@/lib/filing-category";
 import { asksFieldOffice } from "@/lib/field-office";
 import { dayOfTime, isoDay } from "@/lib/community-timelines/days";
 import { premiumOffered } from "@/lib/community-timelines/parse";
-import { recentDecisions, type Candidate, type Recent } from "@/lib/community-timelines/recent";
+import { engineCandidates, recentDecisions, type Candidate, type Recent } from "@/lib/community-timelines/recent";
+
+/** The kinds of case the case engine tracks in numbers, by our own code for the kind. */
+const ENGINE_KIND: Record<string, Record<string, string>> = { "I-765": { c3b: "initial_opt", c3c: "stem_extension" } };
 
 type CaseRow = {
   receipt_number: string;
@@ -33,9 +38,11 @@ export type RecentFor = {
 };
 
 /**
- * "Recent decisions for cases like yours" for one case: decided cases people track here plus
- * published timelines people shared publicly, of the same form and kind, read fresh on every
- * page load (nothing is cached, so a corrected or withdrawn timeline is gone on the next load).
+ * "Recent decisions for cases like yours" for one case: decided cases people track here, the
+ * newest decided cases our case engine tracks (OPT and STEM OPT work permits, where it holds far
+ * more than we do) and published timelines people shared publicly, of the same form and kind.
+ * Our own cases and the timelines are read fresh on every page load, so a corrected or withdrawn
+ * timeline is gone on the next load; the engine's are read about once an hour.
  * Server only: it reads with the secret key, and only dates, days, outcome and source leave it.
  * Null when the form isn't known yet. "error" when the data can't be read, which is never shown
  * as "no matching cases".
@@ -46,6 +53,7 @@ export async function recentForCase(c: RecentFor): Promise<Recent | null> {
   const asks = asksFilingCategory(form);
   const category = asks ? c.category : null;
   const admin = createAdminClient();
+  const engineKind = category ? ENGINE_KIND[form]?.[category] : undefined;
   return recentDecisions(
     { form, category, asksCategory: asks, premiumOffered: premiumOffered(form, category), premium: c.premium, office: asksFieldOffice(form) ? c.office : null },
     {
@@ -77,6 +85,16 @@ export async function recentForCase(c: RecentFor): Promise<Recent | null> {
         }
         return [...byReceipt.values()];
       },
+      // Left out where the engine isn't set up (a preview without its keys). Where it is, no
+      // answer is an error: without its cases the list would be a much smaller, different sample.
+      engine:
+        engineKind && category && caseEngineEnabled()
+          ? async () => {
+              const timing = await engineTiming();
+              if (!timing) throw new Error("case engine unavailable");
+              return engineCandidates(timing.activity[engineKind]?.decided, category, c.premium);
+            }
+          : undefined,
       async shared() {
         if (!admin) throw new Error("not configured");
         const all = admin

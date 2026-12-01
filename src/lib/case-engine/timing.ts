@@ -5,8 +5,9 @@ export type Timing = { cohorts: Record<string, EngineCohort>; next: Record<strin
 
 /**
  * How long real cases took and where they went after each status, from the case engine:
- * counts only. Read at most about once an hour; null when the engine is off or didn't
- * answer (the page then falls back to USCIS's posted time).
+ * counts, plus the received date, decision date and outcome of its newest decided cases.
+ * Read at most about once an hour; null when the engine is off or didn't answer (the page
+ * then falls back to USCIS's posted time).
  */
 export async function engineTiming(): Promise<Timing | null> {
   "use cache";
