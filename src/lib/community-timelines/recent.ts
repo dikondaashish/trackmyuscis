@@ -1,5 +1,6 @@
 /**
- * "Recent decisions for cases like yours": the newest decided cases that match a case, from the
+ * "Our prediction" and "Recent decisions for cases like yours": the newest decided cases that
+ * match a case, and the decision date they point to for it. The cases come from the
  * cases people track here and from timelines people shared publicly, put together BEFORE the
  * newest ten are taken, so the list is the true ten most recent whatever their source.
  *
@@ -11,7 +12,7 @@
  *
  * No imports from the app, so it can be tested on its own.
  */
-import { dayOf, median } from "./days.ts";
+import { dayOf, isoDay, median } from "./days.ts";
 
 export const SHOWN = 10;
 /** With fewer than this many, a middle value says little: the timelines are shown one by one. */
@@ -130,4 +131,42 @@ export async function recentDecisions(criteria: Criteria, sources: Sources): Pro
   } catch {
     return { state: "error" };
   }
+}
+
+/** Days added on top of the typical wait, so the date errs on the late side. Always shown to the person. */
+export const MARGIN_DAYS = 3;
+
+export type Prediction = {
+  /**
+   * date: the predicted day is still ahead. soon: it has passed, but cases like this one have
+   * taken longer. late: this case has waited longer than every one of them.
+   */
+  kind: "date" | "soon" | "late";
+  /** The predicted decision day: received + typical + margin. */
+  on: string;
+  /** The median wait of the matching cases, in whole days. */
+  typical: number;
+  margin: number;
+  /** typical + margin. */
+  total: number;
+  cases: number;
+  shortest: number;
+  longest: number;
+};
+
+/**
+ * Our prediction for a case still waiting: the day USCIS received it, plus the median wait of the
+ * matching decisions shown, plus MARGIN_DAYS. Made from however many matches there are (one is
+ * enough), so the count always goes with it. Null with no matches or no received date.
+ */
+export function predictDecision(rows: DecisionRow[], receivedOn: string, waited: number): Prediction | null {
+  const received = dayOf(receivedOn);
+  const middle = median(rows.map((r) => r.days));
+  if (received === null || middle === null) return null;
+  const typical = Math.round(middle);
+  const total = typical + MARGIN_DAYS;
+  const waits = rows.map((r) => r.days);
+  const [shortest, longest] = [Math.min(...waits), Math.max(...waits)];
+  const kind = waited > longest + MARGIN_DAYS ? "late" : waited > total ? "soon" : "date";
+  return { kind, on: isoDay(received + total), typical, margin: MARGIN_DAYS, total, cases: rows.length, shortest, longest };
 }
