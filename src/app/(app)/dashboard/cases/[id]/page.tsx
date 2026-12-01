@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Scale } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount } from "@/lib/account";
 import { caseEngineEnabled } from "@/lib/case-engine/client";
@@ -69,6 +69,8 @@ import { caseFinished } from "@/lib/case-finished";
 import type { CaseAlertState } from "@/lib/billing/plans";
 import { PLAN_COLUMNS, alertState, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { welcomePriceUntil } from "@/lib/billing/welcome";
+import { lawyersForCase } from "@/lib/case-lawyers";
+import { LAWYER_HELP_TEXT, lawyerHelpFor } from "@/lib/lawyer-match";
 
 export const metadata = pageMetadata({
   title: "Case",
@@ -107,6 +109,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   if (!c) notFound();
 
   const facts = receiptFacts(c.receipt_number);
+  // A status where many people get a lawyer's help (an RFE, an intent to deny, a denial), and lawyers for this case.
+  const lawyerHelp = lawyerHelpFor(c.current_status);
+  const lawyersHref = lawyersForCase(c);
   const form = formFor(c.form_type);
   const status = caseStatus(c);
   const autoChecks = caseEngineEnabled();
@@ -459,6 +464,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                     </p>
                   </div>
                 )}
+                {lawyerHelp && (
+                  <div className="mt-3 flex gap-3 rounded-lg bg-ice p-3">
+                    <Scale aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
+                    <div className="min-w-0">
+                      <p className="max-w-prose text-small text-midnight">{LAWYER_HELP_TEXT[lawyerHelp]}</p>
+                      <Link href={lawyersHref} className={`${link} mt-0.5`}>
+                        See lawyers for this kind of case
+                        <ArrowRight aria-hidden className="size-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </>
             ) : c.uscis_not_found ? (
               <>
@@ -723,7 +740,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 </li>
               )}
               <li>
-                <Link href="/lawyers" className={link}>
+                <Link href={lawyersHref} className={link}>
                   Find an immigration lawyer
                   <ArrowRight aria-hidden className="size-3.5" />
                 </Link>
