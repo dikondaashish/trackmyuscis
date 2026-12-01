@@ -15,7 +15,6 @@
 import { dayOf, dayOfTime, isoDay } from "./days.ts";
 import { premiumOffered, reading, type Office, type RawPost, type ReviewReason, type Timeline } from "./parse.ts";
 
-export const AI_EXTRACTOR = "ai-1";
 export const AI_MODEL = "gemini-3.8-flash";
 
 export type AiConfig = { apiKey: string; model?: string; fetch?: typeof fetch; /** Reasoning effort, for models that take one. */ thinking?: "low" | null };

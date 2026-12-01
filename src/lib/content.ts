@@ -10,14 +10,6 @@ import { PAID_PLANS_LIVE, PLANS, planPrice } from "@/lib/billing/plans";
 
 export const USCIS_PROCESSING_TIMES = "https://egov.uscis.gov/processing-times/";
 
-/** How to read the official processing-times tool (public page and dashboard). */
-export const PROCESSING_STEPS = [
-  "Open the official USCIS processing times page.",
-  "Choose your form, then the category on your receipt notice.",
-  "Choose the office named on your receipt notice (Form I-797C).",
-  "Read the time shown: most cases at that office finish within it.",
-];
-
 export const PROCESSING_TIPS = [
   {
     title: "It is a range, not a promise",

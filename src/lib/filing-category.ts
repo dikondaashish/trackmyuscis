@@ -341,6 +341,3 @@ export function suggestCategory(formType: string | null, otherForms: (string | n
   if (has("I-539")) return "c26";
   return null;
 }
-
-/** Every allowed code, for the database check. */
-export const ALL_CATEGORY_CODES = Object.values(FORM_PURPOSES).flatMap((p) => p.options.map((o) => o.value));
