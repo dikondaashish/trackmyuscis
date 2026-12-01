@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/**/*.test.ts\"",
     "indexnow": "node scripts/indexnow.mjs",
     "image": "node --env-file=.env.local scripts/generate-image.mjs"
   },

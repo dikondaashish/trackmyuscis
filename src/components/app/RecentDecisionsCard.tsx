@@ -1,0 +1,213 @@
+import { Lock } from "lucide-react";
+import { MEDIAN_FROM, SHOWN, type Recent } from "@/lib/community-timelines/recent";
+import { dayOf, timeOfDay } from "@/lib/community-timelines/days";
+import { appBtnPrimary, appPanel } from "@/lib/ui";
+
+const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+/** "Nov 20, 2026" for "2026-11-20". */
+const day = (iso: string) => {
+  const n = dayOf(iso);
+  return n === null ? iso : dayFormat.format(timeOfDay(n));
+};
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+const SOURCE = { platform: "Platform-tracked", reddit: "Reddit self-reported" } as const;
+
+export type YourCase = { kind: "pending"; days: number } | { kind: "decided"; days: number } | null;
+
+function Outcome({ outcome }: { outcome: "approved" | "denied" }) {
+  return (
+    <span
+      className={`inline-flex rounded-full px-2 text-caption leading-5 font-medium ${outcome === "approved" ? "bg-teal/10 text-teal" : "bg-red/10 text-red"}`}
+    >
+      {outcome === "approved" ? "Approved" : "Denied"}
+    </span>
+  );
+}
+
+const TITLE = "Recent decisions for cases like yours";
+
+/** For a case without a plan: what the list holds, and the way to it. */
+export function RecentDecisionsLocked({ matches }: { matches: number }) {
+  return (
+    <section aria-labelledby="recent-decisions-title" className={`${appPanel} flex flex-col gap-4 sm:flex-row sm:items-center`}>
+      <div className="min-w-0 flex-1">
+        <h3 id="recent-decisions-title" className="flex items-center gap-1.5 text-small font-semibold text-midnight">
+          <Lock aria-hidden className="size-3.5 text-slate" />
+          {TITLE}
+        </h3>
+        <p className="mt-0.5 text-small text-slate">
+          {matches === 1 ? "The one decided case" : `The ${Math.min(matches, SHOWN)} most recent decided cases`} of the same form and kind as yours: when USCIS
+          received each, when it decided, how many days that took and how it ended, next to your own days waiting.
+        </p>
+      </div>
+      <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
+        Unlock
+      </a>
+    </section>
+  );
+}
+
+/**
+ * The newest decided cases of the same form and kind as this one, from cases tracked here and
+ * timelines people shared publicly, in decision-date order, with this case's own days beside
+ * them. What happened to others; never a predicted date for this case.
+ */
+export function RecentDecisionsCard({
+  recent,
+  yours,
+  form,
+  uscisTime,
+  officeGiven,
+}: {
+  recent: Recent;
+  yours: YourCase;
+  form: string;
+  /** USCIS's posted processing time for this kind of case, when it posts one ("8 months"). */
+  uscisTime: string | null;
+  /** The owner told us the case's field office, so other offices' decisions are left out. */
+  officeGiven: boolean;
+}) {
+  const yourLine = yours ? (
+    <p className="text-small text-slate">
+      Your case:{" "}
+      <strong className="font-semibold text-midnight tabular-nums">
+        {days(yours.days)} {yours.kind === "pending" ? "pending" : "to a decision"}
+      </strong>
+    </p>
+  ) : null;
+  const head = (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h3 id="recent-decisions-title" className="text-small font-semibold text-midnight">
+        {TITLE}
+      </h3>
+      {yourLine}
+    </div>
+  );
+  const posted = uscisTime ? (
+    <p className="mt-2 text-small text-slate">
+      USCIS&apos;s posted processing time for this kind of case is <strong className="font-semibold text-midnight">{uscisTime}</strong>.
+    </p>
+  ) : null;
+
+  if (recent.state === "error")
+    return (
+      <section aria-labelledby="recent-decisions-title" className={appPanel}>
+        {head}
+        <p role="status" className="mt-3 text-small text-slate">
+          We couldn&apos;t load recent decisions just now. That is a problem on our side, not a sign that there are none. Reload the page in a minute.
+        </p>
+      </section>
+    );
+
+  if (recent.state === "needs_category")
+    return (
+      <section aria-labelledby="recent-decisions-title" className={appPanel}>
+        {head}
+        <p className="mt-3 text-small text-slate">
+          Tell us what kind of Form {form} case this is (the question on this page) and we&apos;ll list decisions for cases of the same kind. We don&apos;t mix
+          different kinds together.
+        </p>
+      </section>
+    );
+
+  const { rows, matches, median, from, to, setAside } = recent;
+  const notes = [
+    setAside.premiumUnknown > 0 &&
+      `${setAside.premiumUnknown} more shared ${setAside.premiumUnknown === 1 ? "timeline doesn't" : "timelines don't"} say whether premium processing was used, so ${setAside.premiumUnknown === 1 ? "it isn't" : "they aren't"} counted.`,
+    officeGiven && setAside.otherOffice > 0 && `${setAside.otherOffice} at other field offices ${setAside.otherOffice === 1 ? "is" : "are"} left out.`,
+    officeGiven && rows.some((r) => !r.office) && "Decisions that don't name a field office are included.",
+  ].filter((x): x is string => Boolean(x));
+
+  if (!rows.length)
+    return (
+      <section aria-labelledby="recent-decisions-title" className={appPanel}>
+        {head}
+        <p className="mt-3 text-small text-slate">
+          No decided cases like yours yet: none tracked here and none shared publicly with the same form, kind and processing. We add new ones every day.
+        </p>
+        {posted}
+        {notes.length > 0 && <p className="mt-2 text-caption text-slate">{notes.join(" ")}</p>}
+      </section>
+    );
+
+  const span = from && to ? (from === to ? `decided ${day(from)}` : `decided ${day(from)} to ${day(to)}`) : "";
+  return (
+    <section aria-labelledby="recent-decisions-title" className={appPanel}>
+      {head}
+      {median !== null ? (
+        <p className="mt-3 text-small text-slate">
+          <span className="text-h3 text-midnight tabular-nums">{days(Math.round(median))}</span>{" "}
+          <span>
+            is the median wait of the {rows.length} most recent decisions ({span}).
+          </span>
+        </p>
+      ) : (
+        <p className="mt-3 text-small text-slate">
+          {rows.length === 1 ? "Only 1 matching decision" : `Only ${rows.length} matching decisions`} so far ({span}), too few for a typical wait
+          {rows.length < MEDIAN_FROM ? `: we show a median from ${MEDIAN_FROM}` : ""}. {rows.length === 1 ? "Here it is." : "Here they are."}
+        </p>
+      )}
+
+      {/* From 640px: a table. */}
+      <div className="mt-3 hidden sm:block">
+        <table className="w-full border-collapse text-left text-small">
+          <caption className="sr-only">The {rows.length} most recent decided cases like yours, newest decision first</caption>
+          <thead>
+            <tr className="border-b border-border text-caption text-slate">
+              <th scope="col" className="py-2 pr-3 font-medium">
+                Received
+              </th>
+              <th scope="col" className="py-2 pr-3 font-medium">
+                Decided
+              </th>
+              <th scope="col" className="py-2 pr-3 text-right font-medium">
+                Days
+              </th>
+              <th scope="col" className="py-2 pr-3 pl-4 font-medium">
+                Outcome
+              </th>
+              <th scope="col" className="py-2 font-medium">
+                Source
+              </th>
+            </tr>
+          </thead>
+          <tbody className="tabular-nums">
+            {rows.map((r, i) => (
+              <tr key={i} className="border-b border-border last:border-0">
+                <td className="py-2 pr-3 text-slate">{day(r.receivedOn)}</td>
+                <td className="py-2 pr-3 text-midnight">{day(r.decidedOn)}</td>
+                <td className="py-2 pr-3 text-right font-medium text-midnight">{r.days}</td>
+                <td className="py-2 pr-3 pl-4">
+                  <Outcome outcome={r.outcome} />
+                </td>
+                <td className="py-2 text-slate">{SOURCE[r.source]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* On phones: the same rows, two lines each. */}
+      <ul className="mt-3 divide-y divide-border sm:hidden">
+        {rows.map((r, i) => (
+          <li key={i} className="py-2.5">
+            <p className="flex items-center justify-between gap-3 text-small">
+              <span className="font-medium text-midnight tabular-nums">{days(r.days)}</span>
+              <Outcome outcome={r.outcome} />
+            </p>
+            <p className="mt-0.5 text-caption text-slate tabular-nums">
+              Received {day(r.receivedOn)}, decided {day(r.decidedOn)}
+            </p>
+            <p className="text-caption text-slate">{SOURCE[r.source]}</p>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-3 text-caption text-slate">
+        Days run from the day USCIS received a case to its first approval or denial.{" "}
+        {matches > rows.length ? `These are the newest ${rows.length} of ${matches} matches. ` : ""}
+        {rows.some((r) => r.source === "reddit") ? "Self-reported timelines come from public Reddit posts and are not checked against USCIS. " : ""}
+        {notes.join(" ")} What happened to other cases, not a prediction for yours.
+      </p>
+    </section>
+  );
+}

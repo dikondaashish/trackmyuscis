@@ -1,8 +1,10 @@
 /**
- * Collect posts that share USCIS case timelines from immigration subreddits, with the Reddit
- * commercial API (app-only OAuth). Writes the raw posts (id, subreddit, date, title, text) to a
- * JSON file outside the repo; scripts/reddit-timelines.mjs then reads them and keeps only the
- * form, kind and dates. Respects Reddit's rate-limit headers and pauses when few requests are left.
+ * A one-time wide read of immigration subreddits with the Reddit commercial API (app-only
+ * OAuth), for a first load or a newly added subreddit. The daily job
+ * (/api/community-timelines/sync) keeps things current after that, so this is rarely needed again.
+ * Writes the raw posts (id, subreddit, date, last edit, title, text) to a JSON file OUTSIDE the
+ * repo; scripts/community-timelines.ts then reads them and keeps only the form, kind and dates.
+ * Respects Reddit's rate-limit headers and pauses when few requests are left.
  *
  * Usage: node --env-file=.env.local scripts/reddit-collect.mjs <out.json> [--since-days N]
  * Needs REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET. Merges into <out.json> if it exists.
@@ -107,11 +109,19 @@ async function listing(base, label) {
     const kids = j?.data?.children ?? [];
     let old = false;
     for (const k of kids) {
-      const d = k.data;
-      if (!d?.id || !d.is_self) continue;
-      if (d.created_utc < since) old = true;
+      if (k.data?.created_utc < since) old = true;
+      // A native crosspost is read as the post it points to, so one timeline is one post.
+      const d = k.data?.crosspost_parent_list?.[0] ?? k.data;
+      if (!d?.id || (d === k.data && !d.is_self)) continue;
       if (posts.has(d.id)) continue;
-      posts.set(d.id, { id: d.id, subreddit: d.subreddit, created: d.created_utc, title: d.title ?? "", text: d.selftext ?? "" });
+      posts.set(d.id, {
+        id: d.id,
+        subreddit: d.subreddit,
+        created: d.created_utc,
+        edited: typeof d.edited === "number" ? d.edited : null,
+        title: d.title ?? "",
+        text: d.selftext ?? "",
+      });
       added++;
     }
     after = j?.data?.after;

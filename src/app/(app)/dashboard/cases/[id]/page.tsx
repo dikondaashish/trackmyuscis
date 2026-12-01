@@ -38,7 +38,8 @@ import { BirthCountryQuestion } from "@/components/app/BirthCountryQuestion";
 import { FamilyQueueCard } from "@/components/app/FamilyQueueCard";
 import { premiumNumbers } from "@/lib/uscis-premium";
 import { PremiumCard } from "@/components/app/PremiumCard";
-import { lastDecided, predictDecision, queuePrediction, validLastDecided } from "@/lib/last-decided";
+import { recentForCase } from "@/lib/recent-decisions";
+import { RecentDecisionsCard, RecentDecisionsLocked, type YourCase } from "@/components/app/RecentDecisionsCard";
 import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
 import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-category";
@@ -63,7 +64,7 @@ import { CaseSummary, type SummaryTile } from "@/components/app/CaseSummary";
 import { CaseGroup, CaseSectionNav } from "@/components/app/CaseSectionNav";
 import { CaseProgress } from "@/components/app/CaseProgress";
 import { lateSteps } from "@/lib/late-plan";
-import { caseOutlook, currentStep } from "@/lib/case-outlook";
+import { caseOutlook, currentStep, firstDecision, premiumStart, receivedOn } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
 import type { CaseAlertState } from "@/lib/billing/plans";
@@ -236,28 +237,34 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null,
   );
 
-  // Our prediction for a case still waiting on regular processing, for every form: from the last
-  // cases like it that USCIS decided. OPT and STEM OPT use the case engine's first; otherwise (or
-  // when it has too few) every account's saved cases and timelines people shared publicly.
-  const lastCases =
-    !outlook || outlook.premium || outlook.receivedOn === null || caseFinished(c.current_status)
-      ? null
-      : ((realKind ? validLastDecided(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]?.last) : null) ??
-        (await lastDecided(c.form_type, c.filing_category)));
-  const prediction =
-    lastCases && outlook?.receivedOn != null && outlook.daysWaiting != null ? predictDecision(lastCases, outlook.receivedOn, outlook.daysWaiting) : null;
-  // No 5 decided cases of this form yet: USCIS's own pace (cases waiting ÷ cases decided a month).
-  const pace =
-    !prediction && outlook && !outlook.premium && outlook.receivedOn != null && outlook.daysWaiting != null && numbersUscis && !caseFinished(c.current_status)
-      ? queuePrediction(numbersUscis.quarters, outlook.receivedOn, outlook.daysWaiting)
-      : null;
+  // Recent decisions for cases like this one: decided cases tracked here and timelines people
+  // shared publicly, by the same rule for every form. What happened to others, never a date
+  // worked out for this case.
+  const recent = c.uscis_not_found
+    ? null
+    : await recentForCase({
+        receipt: c.receipt_number,
+        form: c.form_type,
+        category: c.filing_category,
+        office: c.field_office,
+        premium: premiumStart(c) !== null,
+      });
+  const recentRows = recent?.state === "ok" && recent.rows.length > 0 ? recent : null;
+  const ownReceived = receivedOn(c);
+  const ownDecision = firstDecision(c);
+  const yours: YourCase =
+    ownDecision && ownReceived !== null && ownDecision.on > ownReceived
+      ? { kind: "decided", days: Math.round((ownDecision.on - ownReceived) / 86_400_000) }
+      : !caseFinished(c.current_status) && outlook?.daysWaiting != null
+        ? { kind: "pending", days: outlook.daysWaiting }
+        : null;
 
   // What a plan gives on this case, only the parts it can actually show here.
   const included = [
     "An email the moment USCIS changes the status",
     outlookHasMore &&
       (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
-    (prediction || pace) && "Our predicted decision date for your case",
+    recentRows && "The most recent decisions for cases like yours, with days and outcome",
     oddsAny && `Your chance of a decision in the next ${outlook?.premium ? "7 and 30" : "30 and 90"} days`,
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
     (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
@@ -285,31 +292,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           ? { label: "USCIS's usual time ended", text: day(oneOffice.by), sub: "From USCIS's posted processing time only. Your case is past it" }
           : { label: "USCIS's estimate", text: day(oneOffice.by), sub: "From USCIS's posted processing time only: 8 in 10 cases by then" }
         : null;
-  // Our own date: the last decided cases like this one, applied to this case.
-  const took = prediction
-    ? prediction.shortest === prediction.longest
-      ? `${prediction.shortest} days`
-      : `${prediction.shortest}–${prediction.longest} days`
-    : "";
-  const like = prediction?.scope === "form" ? `Form ${c.form_type} cases` : "cases like yours";
-  const sharedNote = !prediction?.shared ? "" : prediction.shared === prediction.cases ? ". Shared on Reddit" : `. ${prediction.shared} shared on Reddit`;
-  const ours = prediction
-    ? prediction.kind === "date"
-      ? { text: day(prediction.on), sub: `Based on the last ${prediction.cases} decided ${like} (${took})${sharedNote}` }
-      : {
-          text: prediction.kind === "soon" ? "Any day now" : "Taking longer",
-          sub: `The last ${prediction.cases} decided ${like} took ${took}. Yours is at ${outlook!.daysWaiting}${sharedNote}`,
-        }
-    : pace
-      ? pace.kind === "date"
-        ? { text: day(pace.on), sub: `From USCIS's own numbers: about ${pace.months} months of Form ${c.form_type} cases waiting, at its pace ${pace.span}` }
-        : {
-            text: pace.kind === "soon" ? "Any day now" : "Taking longer",
-            sub: `At USCIS's pace ${pace.span}, Form ${c.form_type} cases wait about ${pace.months} months. Yours is at ${outlook!.daysWaiting} days`,
-          }
-      : outlook?.real?.half != null && !outlook.premium
-        ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" }
-        : null;
+  // Our own estimate, for the kinds of case with enough tracked cases to make one.
+  const ours =
+    outlook?.real?.half != null && !outlook.premium ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" } : null;
   const withUscis = daysIn(numberOf("With USCIS for"));
   const inStatus = daysIn(numberOf("In this status for"));
   const updates = numberOf("Updates from USCIS");
@@ -325,24 +310,34 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       : finished && numberOf("Received by USCIS")
         ? { key: "with", icon: "clock", label: "Received by USCIS", value: { text: numberOf("Received by USCIS")! } }
         : null,
-    // Our date takes the place of "In this status" (which then only shows when there is room).
-    ours && !paid
+    // Recent decisions take the place of "In this status" (which then only shows when there is room).
+    recentRows && !paid
       ? {
           key: "ours",
           icon: "spark",
-          label: prediction || pace ? "Our prediction" : "Our estimate",
+          label: "Recent decisions for cases like yours",
           value: { text: "" },
           locked: true,
-          sub: prediction
-            ? "From the last cases like yours that got a decision"
-            : pace
-              ? "From USCIS's own numbers for your form"
-              : "From real cases like yours",
+          sub: "The newest decided cases, with days and outcome",
           accent: true,
         }
-      : ours
-        ? { key: "ours", icon: "spark", label: prediction || pace ? "Our prediction" : "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
-        : null,
+      : recentRows
+        ? {
+            key: "ours",
+            icon: "spark",
+            label: "Recent decisions for cases like yours",
+            value: recentRows.median !== null ? { number: Math.round(recentRows.median), unit: "days" } : { text: `${recentRows.rows.length} so far` },
+            sub:
+              recentRows.median !== null
+                ? `Median wait of the ${recentRows.rows.length} most recent${yours?.kind === "pending" ? `. Yours: ${yours.days} days pending` : ""}`
+                : "Too few for a median. Each one is listed below",
+            accent: true,
+          }
+        : ours && !paid
+          ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: "" }, locked: true, sub: "From real cases like yours", accent: true }
+          : ours
+            ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
+            : null,
     inStatus !== null
       ? {
           key: "status",
@@ -390,6 +385,21 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // At most four, the most useful first; shown in the order above.
   const keep = new Set(["ours", "uscis", "with", "odds", "updates", "status"].filter((k) => tileList.some((t) => t?.key === k)).slice(0, 4));
   const tiles = tileList.filter((t): t is SummaryTile => t !== null && keep.has(t.key));
+
+  const recentCard =
+    recent && c.form_type ? (
+      !paid && recentRows ? (
+        <RecentDecisionsLocked matches={recentRows.matches} />
+      ) : (
+        <RecentDecisionsCard
+          recent={recent}
+          yours={yours}
+          form={c.form_type}
+          uscisTime={outlook && outlook.offices.length === 1 ? outlook.offices[0].time : null}
+          officeGiven={Boolean(asksOffice && c.field_office)}
+        />
+      )
+    ) : null;
 
   const sections = [
     { id: "overview", label: "Status" },
@@ -541,8 +551,10 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
               {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
               {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium)} name={kindName} />}
+              {recentCard}
             </CaseGroup>
           )}
+          {!outlook && recentCard}
           {!outlook && purposeOpen && (
             <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
           )}

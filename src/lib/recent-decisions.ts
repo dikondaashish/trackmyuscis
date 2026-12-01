@@ -1,0 +1,104 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import { firstDecision, premiumStart, receivedOn } from "@/lib/case-outlook";
+import { asksFilingCategory } from "@/lib/filing-category";
+import { asksFieldOffice } from "@/lib/field-office";
+import { dayOfTime, isoDay } from "@/lib/community-timelines/days";
+import { premiumOffered } from "@/lib/community-timelines/parse";
+import { recentDecisions, type Candidate, type Recent } from "@/lib/community-timelines/recent";
+
+type CaseRow = {
+  receipt_number: string;
+  filing_category: string | null;
+  field_office: string | null;
+  status_history: { date: string; completedText: string }[] | null;
+  status_description: string | null;
+  current_status: string | null;
+};
+type SharedRow = {
+  filing_category: string | null;
+  premium: boolean | null;
+  office: string | null;
+  received_on: string;
+  decided_on: string;
+  outcome: "approved" | "denied";
+};
+
+export type RecentFor = {
+  receipt: string;
+  form: string | null;
+  category: string | null;
+  office: string | null;
+  /** This case is on premium processing. */
+  premium: boolean;
+};
+
+/**
+ * "Recent decisions for cases like yours" for one case: decided cases people track here plus
+ * published timelines people shared publicly, of the same form and kind, read fresh on every
+ * page load (nothing is cached, so a corrected or withdrawn timeline is gone on the next load).
+ * Server only: it reads with the secret key, and only dates, days, outcome and source leave it.
+ * Null when the form isn't known yet. "error" when the data can't be read, which is never shown
+ * as "no matching cases".
+ */
+export async function recentForCase(c: RecentFor): Promise<Recent | null> {
+  if (!c.form) return null;
+  const form = c.form;
+  const asks = asksFilingCategory(form);
+  const category = asks ? c.category : null;
+  const admin = createAdminClient();
+  return recentDecisions(
+    { form, category, asksCategory: asks, premiumOffered: premiumOffered(form, category), premium: c.premium, office: asksFieldOffice(form) ? c.office : null },
+    {
+      async platform() {
+        if (!admin) throw new Error("not configured");
+        const all = admin
+          .from("cases")
+          .select("receipt_number, filing_category, field_office, status_history, status_description, current_status")
+          .eq("form_type", form);
+        const { data, error } = await (category ? all.eq("filing_category", category) : all.is("filing_category", null)).limit(5000).returns<CaseRow[]>();
+        if (error) throw new Error(error.message);
+        // A receipt saved by more than one account counts once; this case itself is not its own peer.
+        const byReceipt = new Map<string, Candidate>();
+        for (const row of data ?? []) {
+          const receipt = String(row.receipt_number).toUpperCase();
+          if (receipt === c.receipt.toUpperCase()) continue;
+          const received = receivedOn(row);
+          const decision = firstDecision(row);
+          if (received === null || !decision || decision.on <= received) continue;
+          byReceipt.set(receipt, {
+            source: "platform",
+            category: row.filing_category,
+            premium: premiumStart(row) !== null,
+            office: row.field_office,
+            receivedOn: isoDay(dayOfTime(received)),
+            decidedOn: isoDay(dayOfTime(decision.on)),
+            outcome: decision.outcome,
+          });
+        }
+        return [...byReceipt.values()];
+      },
+      async shared() {
+        if (!admin) throw new Error("not configured");
+        const all = admin
+          .from("community_timelines")
+          .select("filing_category, premium, office, received_on, decided_on, outcome")
+          .eq("form_type", form)
+          .eq("status", "published");
+        const { data, error } = await (category ? all.eq("filing_category", category) : all.is("filing_category", null))
+          .order("decided_on", { ascending: false })
+          .limit(2000)
+          .returns<SharedRow[]>();
+        if (error) throw new Error(error.message);
+        return (data ?? []).map((t) => ({
+          source: "reddit" as const,
+          category: t.filing_category,
+          premium: t.premium,
+          office: t.office,
+          receivedOn: t.received_on,
+          decidedOn: t.decided_on,
+          outcome: t.outcome,
+        }));
+      },
+    },
+  );
+}

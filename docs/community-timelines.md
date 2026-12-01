@@ -1,32 +1,202 @@
-# Shared case timelines (Reddit)
+# Recent decisions for cases like yours
 
-The "Our prediction" tile on a case page uses the last 5 decided cases like it: for OPT and STEM
-OPT the case engine's first, then every account's saved cases plus timelines people shared on
-Reddit (`public.community_timelines`). With fewer than 5 of the same kind it uses every kind of the
-same form, and the tile says "Form I-485 cases" instead of "cases like yours". A form with
-fewer than 5 decided cases altogether falls back to USCIS's own quarterly numbers: cases waiting
-divided by cases decided per month over the last year (`queuePrediction` in `src/lib/last-decided.ts`),
-so every pending case on regular processing gets a date.
+The case page lists the ten most recent decided cases that match the case being viewed, with the
+owner's own days pending beside them. It is a record of what happened to other cases. It never
+works out a decision date for the owner's case.
 
-Only the form, its kind, the received and decision dates, the outcome and a premium flag are
-stored. No username, post text or receipt number, and the raw posts stay outside the repo.
+Two sources, put together before the newest ten are taken:
 
-## Refresh (about once a week, or daily)
+- **Platform-tracked**: cases people track here (`public.cases`), once USCIS's own history shows an
+  approval or denial.
+- **Reddit self-reported**: timelines people shared in public posts (`public.community_timelines`,
+  rows with `status = 'published'`).
 
-Needs `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` (Reddit commercial API, app-only),
-`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local`.
+Code: `src/lib/community-timelines/` (no imports from the app, so it runs in the site, the daily
+job, tests and the command line), `src/lib/recent-decisions.ts` (the server read) and
+`src/components/app/RecentDecisionsCard.tsx`.
 
-1. Collect posts into a folder outside the repo. Add `--since-days 14` to read only recent posts;
-   the file is merged, so the same file can be reused:
-   `node --env-file=.env.local scripts/reddit-collect.mjs ~/reddit/posts.json --since-days 14`
-   It obeys Reddit's rate-limit headers (it waits when 10 or fewer requests are left).
-2. Read the timelines and store them; ones already stored are skipped, new ones are dated today
-   (needs `SUPABASE_SECRET_KEY` in `.env.local`; without it, run without `--store` and load the
-   JSON file it writes through the Supabase SQL editor):
-   `node --env-file=.env.local scripts/reddit-timelines.mjs ~/reddit/posts.json --store`
-3. The page reads the table on every load, so nothing needs a deploy.
+## What counts as a match
 
-The reader is strict: a form needs both a received (or filed) date and a later approved or denied
-date in the post. Priority dates, biometrics, RFEs, interviews and card delivery are never read as
-either. A case kind is set only when exactly one kind fits the post. Check a sample after changing
-`scripts/reddit-timelines.mjs`: `--show 40` prints the first 40.
+The same rule for every form (`recent.ts`):
+
+| | Rule |
+| --- | --- |
+| Form | Same form. |
+| Kind of case | Same kind (`filing_category`). A timeline whose kind isn't stated matches nothing, and another kind never fills the list. If the owner hasn't picked a kind, the card asks for it. |
+| Processing | Where the kind can use premium processing (I-129, I-140, student I-765, F/M/J change-of-status I-539): same as the case, regular or premium. A timeline that doesn't say is **set aside and counted on the card**, never read as regular. |
+| Office | Only for N-400, I-485 and I-130, and only when both the case and the timeline give an office: then they must be the same. A timeline that names no office is included. |
+| Decision | The first approval or denial. An RFE, interview, transfer, biometrics, or a card being produced or mailed is a milestone, not a decision. |
+| Days | Calendar days from the day USCIS received the case to that decision, counted on dates alone (`days.ts`), so the hour, the time zone and rounding can't shift it by a day. |
+
+What the card shows: each match's received date, decision date, days, outcome and source; the
+owner's days pending; and
+
+- 5 to 10 matches: the median of the waits shown, and the dates they span;
+- 1 to 4: each timeline and the count, with no median;
+- none: an empty state and USCIS's posted processing time, when it posts one;
+- data couldn't be read: an error message. Never "no matching cases".
+
+The premium deadline card and USCIS's own estimate are separate and unchanged.
+
+## What is stored
+
+Only the form, kind, received and decision dates, outcome, premium flag and office of each
+timeline, plus for its post: Reddit's post id, the subreddit, the dates it was posted and edited,
+and a fingerprint (hash) of its text. No username, title, text or receipt number is stored, logged
+or sent to the browser. Posts are held in memory only while they are read. Every table is private:
+only the server's secret key can read or write it.
+
+| Table | Holds |
+| --- | --- |
+| `community_timelines` | One row per stated case. Identity: `(source, source_id, form_type, case_index)`. |
+| `community_posts` | One row per post that stated, or may yet state, a timeline: what is needed to read it again. Posts that stated nothing are forgotten after two weeks. |
+| `community_sync_state` | Each feed's checkpoint: the newest post time already saved. |
+| `community_sync_runs` | One row per run, with its counts. The last successful run is the newest row with `status = 'ok'`. |
+
+`status` on a timeline: `published` (shown), `review` (held for a person, reasons in
+`review_reasons`), `duplicate` (the same text posted again as a new post; `duplicate_of` points to
+the first), `withdrawn` (the post no longer states it, or can't be found).
+
+## Duplicates, crossposts and edits
+
+- **Same post, many sightings.** Identity is Reddit's own post id, so a post found by four searches
+  or on three days is one row. The table's unique key and a per-post lock in
+  `community_apply_batch` hold that even for two workers at the same moment. A version of a post
+  already stored (same text fingerprint) isn't read again at all.
+- **Native crossposts** carry the post they point to and are read as that original, under its id.
+- **Several cases in one post** are kept apart: an I-130 and an I-485 are two rows, and two cases
+  of one form (a refiling, two people) get `case_index` 0, 1, …
+- **Edits.** The dates are not the identity, so an edited date updates the same row
+  (`corrected`), and a sign-off from review is cleared.
+- **Same form, dates and outcome in two different posts** may be one person posting twice or two
+  people. Nothing is merged: the earliest post stays published and later ones go to `review` with
+  `suspected_duplicate`. Authors are never looked at.
+- **Deletions.** A post Reddit returns as removed or deleted loses its timelines. A failed request
+  changes nothing. A post missing from a lookup that itself worked is counted, and only after three
+  such lookups in a row are its timelines withdrawn.
+
+## The reader
+
+`parse.ts` (rules). A timeline is kept only when the post states the form, the received (or filed)
+date, the decision date and the outcome. Nothing is guessed: the kind, premium and office stay
+null unless stated, and the post date is never used as a date ("approved today" gives no timeline).
+A timeline that is stated but doubtful is stored for review instead of being dropped:
+
+| `review_reasons` | Meaning |
+| --- | --- |
+| `ambiguous_date` | 03/04/2026 could be March 4 or April 3, nothing in the post shows which, and both give a valid timeline. |
+| `short_timeline` | Decided within 14 days without stated premium processing. Kept so a real fast decision survives. |
+| `duration_mismatch` | The post says "approved in 8 months" and the dates give something else. |
+| `multiple_cases` | Several cases of one form that can't be told apart cleanly. |
+| `suspected_duplicate` | See above. |
+| `readers_disagree` | Only with the AI reader on: the rules and the AI don't state the same timeline. |
+
+### How good it is
+
+Measured on 100 hand-labelled posts (multi-form posts, denials, RFEs, edited posts, ambiguous dates,
+short timelines, and 36 posts that should give nothing). 60 were used to tune the rules; **40 were
+never looked at while tuning**, and those are the honest numbers:
+
+| On the 40 held-out posts (39 stated timelines) | Published | Correct | Wrong | Stated timelines missed |
+| --- | --- | --- | --- | --- |
+| First reader (live before this change) | 29 | 24 | 5 | 15 |
+| Rules reader | 24 | 21 | 3 | 12 |
+| AI reader alone, after its checks (`gemini-3.8-flash`, low effort) | 31 | 31 | 0 | 8 |
+| Rules checked by the AI reader (`combine`) | 24 | 24 | 0 | 5 |
+| Rules checked by a fast model (`gemini-3.5-flash-lite`) | 13 | 13 | 0 | 9 |
+
+The sample over-represents hard posts on purpose, so these are not rates for all posts. Still:
+roughly 1 published row in 8 from the rules reader alone is wrong (usually a filing date read
+where a receipt date was also given, or a date about something else). Re-reading the 681 rows of
+the first reader with these rules: 447 confirmed, 40 corrected, 37 held for review, 157 withdrawn.
+
+The labels and the raw posts are kept outside the repo. To re-measure after changing the reader,
+label a fresh set: the 60 tuning posts no longer tell you anything.
+
+### The AI reader (off)
+
+`ai.ts` asks a Google model for the same four facts with a quote from the post for each, and then
+checks every case before it counts: each quote must be in the post word for word, the received
+quote must hold the received date as written, the decision quote must hold the decision date and
+say approved or denied, and the same limits as the rules apply. It can find a timeline the rules
+miss; it cannot add a date the post doesn't state. `extract.ts` combines the two: both agree →
+published; only the rules, or a disagreement → review; only the AI (and it passed the checks) →
+added.
+
+The held-out comparison passes the bar (more correct published rows, fewer wrong ones). It is
+still **off**, and stays off until both of these are true:
+
+1. The Google API key is on a paid tier whose terms cover sending Reddit content to it. On the
+   free tier Google may use what is sent to improve its products, which our Reddit terms don't allow.
+2. `GOOGLE_API_KEY` and `COMMUNITY_AI=on` are set in the deployed environment.
+
+At about 6 seconds a post (8 at a time) and about 18 posts a day worth asking, it fits the daily
+job. The fast model does not qualify: with it, fewer correct rows are published than with the
+rules alone.
+
+## The daily sync
+
+`vercel.json` calls `/api/community-timelines/sync` every day at 08:00 UTC (`sync.ts`):
+
+1. Start a run; if one is still going, stop (one run at a time; a run with no sign of life for 30
+   minutes is closed as failed by the next one).
+2. For each subreddit: read `/new` back to its checkpoint minus a 6-hour overlap (3 days on a
+   feed's first read), oldest post first. Each chunk of posts and the checkpoint are saved in one
+   database transaction, so a run that fails or runs out of time continues from there.
+3. Read up to 1,000 held posts again by id, least recently checked first, for edits and deletions.
+4. Close the run with its counts: `new`, `unchanged`, `corrected`, `removed`, `duplicate`,
+   `review`, `rejected` (posts with nothing to keep), `same_version` (not read again), `fetched`,
+   `rechecked`, `missing`, `feeds`, `unfinished`.
+
+It reads Reddit's rate-limit headers on every answer, waits when 10 or fewer requests are left, and
+retries a failed request with a growing pause. The page reads the tables on every load and caches
+nothing, so a corrected or withdrawn timeline is gone on the next load.
+
+Deployed environment variables: `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` (Reddit commercial API,
+app-only), `CRON_SECRET`, `SUPABASE_SECRET_KEY`, and optionally `GOOGLE_API_KEY` with
+`COMMUNITY_AI=on`. Until the two Reddit variables are set the route answers 503 and nothing runs.
+
+Checking on it:
+
+```sql
+select id, started_at, finished_at, status, counts, error from public.community_sync_runs order by id desc limit 7;
+select status, count(*) from public.community_timelines group by 1;
+```
+
+## Review
+
+```sql
+-- What is waiting, newest decision first.
+select id, form_type, filing_category, received_on, decided_on, outcome, premium, review_reasons, source_id
+from public.community_timelines where status = 'review' order by decided_on desc;
+
+-- Open the post (reddit.com/comments/<source_id>), check it, then confirm one:
+update public.community_timelines set cleared = true, status = 'published' where id = 123;
+```
+
+A confirmed row stays published on later runs unless its post is edited to say something else.
+
+## One-time loads
+
+After the reader changes, or to add history for a new subreddit:
+
+```bash
+# A wide read into a file OUTSIDE the repo (rarely needed; the daily job keeps things current).
+node --env-file=.env.local scripts/reddit-collect.mjs ~/reddit/posts.json
+
+# What the reader finds, and how stored rows compare.
+node --experimental-strip-types scripts/community-timelines.ts read ~/reddit/posts.json
+node --experimental-strip-types scripts/community-timelines.ts audit ~/reddit/posts.json stored.json
+
+# Store it (needs SUPABASE_SECRET_KEY in .env.local). Running it twice changes nothing.
+node --env-file=.env.local --experimental-strip-types scripts/community-timelines.ts apply ~/reddit/posts.json
+```
+
+Without the secret key on the machine, `sql` writes the same batches as SQL files for the Supabase
+SQL editor. To make the deployed job read every held post again with a new reader, call the route
+with `?force=1`.
+
+## Tests
+
+`npm test` (see `tests/community/README.md`). The sync tests run against a real Postgres with these
+migrations applied.
