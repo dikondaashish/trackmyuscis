@@ -3,6 +3,11 @@
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
 import type { Block, BlogPost, BlogTopic } from "./types";
+import { i131StatusCheck } from "./posts/i-131-status-check";
+import { h1bTransfer } from "./posts/h1b-transfer";
+import { h1bExtension } from "./posts/h1b-extension-6-year-limit";
+import { naturalizationInterviewAndOath } from "./posts/naturalization-interview-and-oath";
+import { nvcCaseStatus } from "./posts/nvc-case-status";
 import { i485StatusCheck } from "./posts/i-485-status-check";
 import { eadStatusCheck } from "./posts/ead-status-check";
 import { h1bLayoffGracePeriod } from "./posts/h1b-layoff-60-day-grace-period";
@@ -39,6 +44,11 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  nvcCaseStatus,
+  h1bTransfer,
+  naturalizationInterviewAndOath,
+  i131StatusCheck,
+  h1bExtension,
   i485StatusCheck,
   h1bLayoffGracePeriod,
   citizenshipTestQuestions,

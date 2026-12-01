@@ -25,6 +25,11 @@ TrackMyUSCIS itself had 1 impression in Search Console (new property, data since
 
 | Post | Target searches |
 |---|---|
+| [NVC case status](/blog/nvc-case-status) (2026-12-01; NVC's dates change weekly, see the file header) | nvc case status, national visa center case status, nvc timeframes |
+| [H-1B transfer](/blog/h1b-transfer) (2026-12-01) | h1b transfer, h1b change of employer, h1b portability |
+| [H-1B extension and the 6-year limit](/blog/h1b-extension-6-year-limit) (2026-12-01) | h1b extension, h1b 6 year limit, 240 day rule |
+| [Naturalization interview and oath](/blog/naturalization-interview-and-oath) (2026-12-01) | naturalization interview, oath ceremony, n-445 |
+| [I-131 status check](/blog/i-131-status-check) (2026-12-01) | i-131 status, advance parole processing time, reentry permit |
 | [I-485 status check](/blog/i-485-status-check) (2026-12-01) | i485 status, i485 processing time, green card status |
 | [EAD status check](/blog/ead-status-check) (2026-12-01) | ead status check, i-765 status, ead processing time by category |
 | [H-1B layoff: 60-day grace period](/blog/h1b-layoff-60-day-grace-period) (2026-12-01) | h1b grace period, h1b layoff, h1b 60 days |
@@ -75,7 +80,7 @@ Official numbers read on 2026-11-24: I-765 (c)(3) 6 months, I-765 (c)(26) standa
 
 Keyword Planner volumes checked the same day (US, monthly): uscis phone number and uscis customer service 10K to 100K; h1b case status 10K to 100K; what happens after biometrics appointment, uscis expedite request, uscis emma chat, uscis infopass appointment 1K to 10K; ioe receipt number, new card is being produced, card was mailed to me, case was approved, fingerprint fee was received, interview was scheduled, we have taken an action on your case, oath ceremony will be scheduled, rfe response time, i-751 status, n-400 case status, i-130 case status 100 to 1K each.
 
-**Easy next posts from this data:** done on 2026-11-28 (I-751, N-400, I-130 and H-1B status checks, in-person appointments). Not written: RFE response time (the RFE answer page already covers the deadline, and USCIS publishes no time for a decision after a response) and N-400 by field office (the /processing-times/n-400 pages already cover each office). Still open in the same shape: I-131 status check, I-90 status check (I-485 and EAD were written on 2026-12-01). Open facts to confirm before adding them to posts: the I-751 receipt notice extension length, the current I-751, I-130 and I-129 fees, and which civics test version applies.
+**Easy next posts from this data:** done on 2026-11-28 (I-751, N-400, I-130 and H-1B status checks, in-person appointments). Not written: RFE response time (the RFE answer page already covers the deadline, and USCIS publishes no time for a decision after a response) and N-400 by field office (the /processing-times/n-400 pages already cover each office). Still open in the same shape: I-90 status check (I-485, EAD and I-131 were written on 2026-12-01). Open facts to confirm before adding them to posts: the I-751 receipt notice extension length, the current I-751, I-130 and I-129 fees, and which civics test version applies.
 
 ## Next, in priority order
 
@@ -100,7 +105,9 @@ The wider plan for every visa holder (H-1B, L-1, O-1, TN, family, citizenship, h
 - uscis.gov form and citizenship pages can be read with a plain `curl -A "Mozilla/5.0"`; travel.state.gov and ecfr.gov still can't (use Chrome for the bulletin, govinfo.gov for CFR text).
 - USCIS has archived its "Options for nonimmigrant workers following termination of employment" page. The H-1B layoff post says so and leans on 8 CFR 214.1(l)(2) and the current H-1B page. Recheck if USCIS publishes a replacement.
 - The civics test is decided by N-400 filing date (before / on or after October 20, 2025). The blog has a "Citizenship" topic now (N-400 status and the test post).
-- Next in the same batch order: after biometrics (expand the guide), H-1B transfer and extension, N-400 interview and oath, I-131 and I-90 status checks, NVC case status.
+- Second batch the same day: I-131 status, H-1B transfer, H-1B extension, naturalization interview and oath, NVC case status. Next: after biometrics (expand the guide), H-1B lottery (before March registration), PERM processing time, marriage green card, K-1, how to get your I-94, USCIS fees by form.
+- The NVC post quotes NVC's weekly queue dates (`NVC_AS_OF`). Reread the timeframes page in Chrome and update it at least monthly.
+- The I-131 post leans on the August 13, 2026 BIA alert about advance parole; USCIS's travel documents page body still describes the older rule. Recheck when USCIS rewrites that page.
 
 ## Visa Bulletin release day (each month)
 

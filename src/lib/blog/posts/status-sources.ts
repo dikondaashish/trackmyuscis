@@ -67,6 +67,32 @@ export const STATUS_SRC = {
   },
   testExceptions: { label: "USCIS: Exceptions and accommodations", href: "https://www.uscis.gov/citizenship/exceptions-and-accommodations" },
   testUpdates: { label: "USCIS: Civics test updates", href: "https://www.uscis.gov/citizenship/testupdates" },
+  i131: { label: "USCIS: Form I-131, Application for Travel Documents, Parole Documents, and Arrival/Departure Records", href: "https://www.uscis.gov/i-131" },
+  travelDocuments: {
+    label: "USCIS: Travel documents",
+    href: "https://www.uscis.gov/green-card/green-card-processes-and-procedures/travel-documents",
+  },
+  extensionWorkRule: {
+    label: "eCFR: 8 CFR 274a.12(b)(20), working up to 240 days while an extension is pending",
+    href: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-274a/subpart-B/section-274a.12",
+  },
+  ceremonies: {
+    label: "USCIS: Naturalization ceremonies",
+    href: "https://www.uscis.gov/citizenship/learn-about-citizenship/naturalization-ceremonies",
+  },
+  consular: {
+    label: "USCIS: Consular processing",
+    href: "https://www.uscis.gov/green-card/green-card-processes-and-procedures/consular-processing",
+  },
+  nvcTimeframes: {
+    label: "U.S. Department of State: NVC timeframes",
+    href: "https://travel.state.gov/content/travel/en/us-visas/immigrate/nvc-timeframes.html",
+  },
+  nvcProcessing: {
+    label: "U.S. Department of State: Step 2, begin National Visa Center processing",
+    href: "https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-1-submit-a-petition/step-2-begin-nvc-processing.html",
+  },
+  ceac: { label: "U.S. Department of State: Consular Electronic Application Center (CEAC)", href: "https://ceac.state.gov" },
   replaceCard: {
     label: "USCIS: Replace your green card",
     href: "https://www.uscis.gov/green-card/after-we-grant-your-green-card/replace-your-green-card",
