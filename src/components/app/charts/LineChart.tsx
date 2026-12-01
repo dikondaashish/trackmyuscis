@@ -235,29 +235,32 @@ export function LineChart({
           />
         )}
       </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Point</th>
-            {series.map((s) => (
-              <th key={s.key} scope="col">
-                {s.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {titles.map((t, i) => (
-            <tr key={t}>
-              <th scope="row">{t}</th>
+      {/* sr-only on a <table> doesn't clip it (tables ignore its height), so the wrapper hides it. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Point</th>
               {series.map((s) => (
-                <td key={s.key}>{s.values[i] == null ? "–" : fmt(s.values[i]!, format)}</td>
+                <th key={s.key} scope="col">
+                  {s.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {titles.map((t, i) => (
+              <tr key={t}>
+                <th scope="row">{t}</th>
+                {series.map((s) => (
+                  <td key={s.key}>{s.values[i] == null ? "–" : fmt(s.values[i]!, format)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -210,32 +210,35 @@ export function BarChart({
           />
         )}
       </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Column</th>
-            {layers.map((l) => (
-              <th key={l.key} scope="col">
-                {l.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {columns.map((c, ci) => (
-            <tr key={ci}>
-              <th scope="row">
-                {c.title}
-                {c.mark ? ` (${c.mark})` : ""}
-              </th>
-              {layers.map((l, li) => (
-                <td key={l.key}>{fmt(c.values[li] ?? 0, format)}</td>
+      {/* sr-only on a <table> doesn't clip it (tables ignore its height), so the wrapper hides it. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Column</th>
+              {layers.map((l) => (
+                <th key={l.key} scope="col">
+                  {l.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {columns.map((c, ci) => (
+              <tr key={ci}>
+                <th scope="row">
+                  {c.title}
+                  {c.mark ? ` (${c.mark})` : ""}
+                </th>
+                {layers.map((l, li) => (
+                  <td key={l.key}>{fmt(c.values[li] ?? 0, format)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
