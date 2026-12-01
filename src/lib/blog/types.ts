@@ -7,7 +7,7 @@
 import type { StaticImageData } from "next/image";
 import type { AuthorId } from "./authors";
 
-export type BlogTopic = "Visa Bulletin" | "Students & OPT" | "Green card" | "Employment-based" | "Case status";
+export type BlogTopic = "Visa Bulletin" | "Students & OPT" | "Green card" | "Employment-based" | "Citizenship" | "Case status";
 
 export type Block =
   /** A paragraph. */

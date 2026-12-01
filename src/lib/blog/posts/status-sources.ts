@@ -1,6 +1,7 @@
 /**
- * Official sources shared by the status-check posts (I-751, N-400, I-130, H-1B, appointments).
- * All read on 2026-11-28. Processing times come from our saved copy of USCIS's tool
+ * Official sources shared by the status-check posts (I-751, N-400, I-130, H-1B, appointments) and, from
+ * 2026-12-01, the I-485, EAD, H-1B layoff and citizenship test posts (each post's header lists what
+ * was read that day). The first group was read on 2026-11-28. Processing times come from our saved copy of USCIS's tool
  * (src/lib/processing-times-data/2026-11-24.json: published November 20, 2026, checked November 24).
  * Fees for I-751, I-130 and I-129 were NOT on the form pages (they point to the fee schedule), so the
  * posts link to the schedule instead of quoting a number. The N-400 fee is on its page.
@@ -33,6 +34,39 @@ export const STATUS_SRC = {
   },
   fieldOffices: { label: "USCIS: Field offices", href: "https://www.uscis.gov/about-us/find-a-uscis-office/field-offices" },
   appointment: { label: "USCIS: Request an appointment", href: "https://my.uscis.gov/en/appointment/v2" },
+  i485: { label: "USCIS: Form I-485, Application to Register Permanent Residence or Adjust Status", href: "https://www.uscis.gov/i-485" },
+  adjustment: {
+    label: "USCIS: Adjustment of status",
+    href: "https://www.uscis.gov/green-card/green-card-processes-and-procedures/adjustment-of-status",
+  },
+  filingCharts: {
+    label: "USCIS: Adjustment of status filing charts from the Visa Bulletin",
+    href: "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin",
+  },
+  i765: { label: "USCIS: Form I-765, Application for Employment Authorization", href: "https://www.uscis.gov/i-765" },
+  eRequest: { label: "USCIS: e-Request self-service tools", href: "https://egov.uscis.gov/e-request/Intro.do" },
+  afterTermination: {
+    label: "USCIS: Options for nonimmigrant workers following termination of employment (archived page, last updated January 24, 2025)",
+    href: "https://www.uscis.gov/archive/options-for-nonimmigrant-workers-following-termination-of-employment-0",
+  },
+  gracePeriodRule: {
+    label: "eCFR: 8 CFR 214.1(l), period of stay and the 60-day grace period",
+    href: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/section-214.1",
+  },
+  studyForTest: {
+    label: "USCIS: Study for the test",
+    href: "https://www.uscis.gov/citizenship/find-study-materials-and-resources/study-for-the-test",
+  },
+  interviewAndTest: {
+    label: "USCIS: The naturalization interview and test",
+    href: "https://www.uscis.gov/citizenship/learn-about-citizenship/the-naturalization-interview-and-test",
+  },
+  civics128: {
+    label: "USCIS: 128 civics questions and answers, 2025 version (PDF)",
+    href: "https://www.uscis.gov/sites/default/files/document/questions-and-answers/2025-Civics-Test-128-Questions-and-Answers.pdf",
+  },
+  testExceptions: { label: "USCIS: Exceptions and accommodations", href: "https://www.uscis.gov/citizenship/exceptions-and-accommodations" },
+  testUpdates: { label: "USCIS: Civics test updates", href: "https://www.uscis.gov/citizenship/testupdates" },
   replaceCard: {
     label: "USCIS: Replace your green card",
     href: "https://www.uscis.gov/green-card/after-we-grant-your-green-card/replace-your-green-card",
