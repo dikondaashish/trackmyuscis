@@ -25,7 +25,11 @@ TrackMyUSCIS itself had 1 impression in Search Console (new property, data since
 
 | Post | Target searches |
 |---|---|
-| [December 2026 Visa Bulletin](/blog/december-2026-visa-bulletin) (published early, before the bulletin) | visa bulletin december 2026, december visa bulletin, december visa bulletin predictions, when is december visa bulletin coming out |
+| [I-485 status check](/blog/i-485-status-check) (2026-12-01) | i485 status, i485 processing time, green card status |
+| [EAD status check](/blog/ead-status-check) (2026-12-01) | ead status check, i-765 status, ead processing time by category |
+| [H-1B layoff: 60-day grace period](/blog/h1b-layoff-60-day-grace-period) (2026-12-01) | h1b grace period, h1b layoff, h1b 60 days |
+| [Citizenship test questions](/blog/citizenship-test-questions) (2026-12-01) | citizenship test questions, civics test, 2025 civics test |
+| [December 2026 Visa Bulletin](/blog/december-2026-visa-bulletin) (published early; filled in 2026-12-01 with every date and what moved) | visa bulletin december 2026, december visa bulletin, december visa bulletin predictions, when is december visa bulletin coming out |
 | [January 2027 Visa Bulletin](/blog/january-2027-visa-bulletin) (published early, 2026-11-24) | visa bulletin january 2027, january visa bulletin, january visa bulletin predictions, when is january visa bulletin coming out |
 | [OPT processing time 2026](/blog/opt-processing-time-2026) | opt processing time, opt ead processing time, how long does opt take |
 | [STEM OPT extension 2026](/blog/stem-opt-extension-2026) | stem opt processing time, stem opt extension, 180 day rule |
@@ -71,14 +75,14 @@ Official numbers read on 2026-11-24: I-765 (c)(3) 6 months, I-765 (c)(26) standa
 
 Keyword Planner volumes checked the same day (US, monthly): uscis phone number and uscis customer service 10K to 100K; h1b case status 10K to 100K; what happens after biometrics appointment, uscis expedite request, uscis emma chat, uscis infopass appointment 1K to 10K; ioe receipt number, new card is being produced, card was mailed to me, case was approved, fingerprint fee was received, interview was scheduled, we have taken an action on your case, oath ceremony will be scheduled, rfe response time, i-751 status, n-400 case status, i-130 case status 100 to 1K each.
 
-**Easy next posts from this data:** done on 2026-11-28 (I-751, N-400, I-130 and H-1B status checks, in-person appointments). Not written: RFE response time (the RFE answer page already covers the deadline, and USCIS publishes no time for a decision after a response) and N-400 by field office (the /processing-times/n-400 pages already cover each office). Still open in the same shape: I-485 status check, I-765 and EAD status check, I-131 status check, I-90 status check. Open facts to confirm before adding them to posts: the I-751 receipt notice extension length, the current I-751, I-130 and I-129 fees, and which civics test version applies.
+**Easy next posts from this data:** done on 2026-11-28 (I-751, N-400, I-130 and H-1B status checks, in-person appointments). Not written: RFE response time (the RFE answer page already covers the deadline, and USCIS publishes no time for a decision after a response) and N-400 by field office (the /processing-times/n-400 pages already cover each office). Still open in the same shape: I-131 status check, I-90 status check (I-485 and EAD were written on 2026-12-01). Open facts to confirm before adding them to posts: the I-751 receipt notice extension length, the current I-751, I-130 and I-129 fees, and which civics test version applies.
 
 ## Next, in priority order
 
 The wider plan for every visa holder (H-1B, L-1, O-1, TN, family, citizenship, humanitarian, Spanish), with volumes and tool ideas, is in [keyword-research-all-visas.md](keyword-research-all-visas.md). It takes priority over the list below once the student topics are done.
 
 
-1. **Fill in the December 2026 Visa Bulletin post the day it's published** (still "Coming soon" on 2026-11-24). Add the charts and what moved, rewrite the answer, status section and first FAQs, and keep the slug. The file's header lists the steps.
+1. **Fill in the January 2027 Visa Bulletin post the day it's published** (still "Coming soon" on 2026-12-01; December was filled in that day and its charts are `DECEMBER_2026` in the December post). Add the charts and what moved, rewrite the answer, status section and first FAQs, and keep the slug.
    From January 2027 on, publish each month's bulletin page early, around the 1st of the month before (the sister site's Search Console shows "december 2026" searches start weeks ahead), then fill it in on release day.
 2. **Student topics next:** OPT denied (check the I-765 motion rules and I-290B fee on uscis.gov first), OPT biometrics, second master's OPT, E-Verify number vs EIN on the I-983, Real ID for students, renewing an F-1 visa on OPT, changing employers on STEM OPT, OPT to H-1B.
 3. **USCIS processing times in 2026, by form.** Covers I-130, I-485, N-400, I-765 and I-131 together. Needs the official numbers: egov.uscis.gov/processing-times asks for a human check, so read it in a normal browser first.
@@ -90,6 +94,13 @@ The wider plan for every visa holder (H-1B, L-1, O-1, TN, family, citizenship, h
 9. **PERM processing time.** Use flag.dol.gov data.
 10. **Green card interview questions.**
 11. **Spanish posts.** "Boletín de visas" and "estatus de mi caso USCIS" already get impressions in Spanish.
+
+## Notes from 2026-12-01
+
+- uscis.gov form and citizenship pages can be read with a plain `curl -A "Mozilla/5.0"`; travel.state.gov and ecfr.gov still can't (use Chrome for the bulletin, govinfo.gov for CFR text).
+- USCIS has archived its "Options for nonimmigrant workers following termination of employment" page. The H-1B layoff post says so and leans on 8 CFR 214.1(l)(2) and the current H-1B page. Recheck if USCIS publishes a replacement.
+- The civics test is decided by N-400 filing date (before / on or after October 20, 2025). The blog has a "Citizenship" topic now (N-400 status and the test post).
+- Next in the same batch order: after biometrics (expand the guide), H-1B transfer and extension, N-400 interview and oath, I-131 and I-90 status checks, NVC case status.
 
 ## Visa Bulletin release day (each month)
 

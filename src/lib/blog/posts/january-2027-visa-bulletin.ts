@@ -1,5 +1,8 @@
 /**
  * Published before the January 2027 bulletin so the page can rank while people wait for it.
+ * Rechecked 2026-12-01 in Chrome: the State Department index lists December 2026 as current and shows
+ * "Coming Soon" for the next bulletin; USCIS's filing-charts page (updated 11/27/2026) names Dates for
+ * Filing for December. The comparison dates below are now December's.
  * Facts checked 2026-11-24:
  * - Not out: USCIS's filing-charts page still named November 2026, and the Internet Archive had no
  *   copy of a December 2026 or January 2027 bulletin page. The State Department index said
@@ -15,13 +18,13 @@
  */
 import cover from "@/assets/blog/january-2027-visa-bulletin.jpg";
 import type { BlogPost } from "../types";
-import { WATCHED_NOVEMBER_2026 } from "./december-2026-visa-bulletin";
+import { WATCHED_DECEMBER_2026 } from "./december-2026-visa-bulletin";
 
 const BASE = "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin";
 
 const SRC = {
   index: { label: "U.S. Department of State: The Visa Bulletin", href: `${BASE}.html` },
-  november: { label: "U.S. Department of State: Visa Bulletin for November 2026", href: `${BASE}/2027/visa-bulletin-for-november-2026.html` },
+  december: { label: "U.S. Department of State: Visa Bulletin for December 2026", href: `${BASE}/2027/visa-bulletin-for-december-2026.html` },
   jan2026: { label: "U.S. Department of State: Visa Bulletin for January 2026", href: `${BASE}/2026/visa-bulletin-for-january-2026.html` },
   dec2025: { label: "U.S. Department of State: Visa Bulletin for December 2025", href: `${BASE}/2026/visa-bulletin-for-december-2025.html` },
   charts: {
@@ -43,18 +46,18 @@ export const januaryVisaBulletin2027: BlogPost = {
   topic: "Visa Bulletin",
   published: "2026-11-24",
   author: "surya",
-  updated: "2026-11-24",
+  updated: "2026-12-01",
   cover: {
     src: cover,
     alt: "A couple by a snowy window study a chart of date blocks on a laptop as a wall calendar page turns",
   },
   answer:
-    "The January 2027 Visa Bulletin hasn't been published yet, and on November 24, 2026 the December bulletin wasn't out either. The last three January bulletins were online by December 9 to 18, about two to three weeks before the month began. Until a new bulletin appears, November's are the latest official dates. We'll add every January date here the day it's out.",
+    "The January 2027 Visa Bulletin hasn't been published yet. On December 1, 2026 the State Department still listed it as “coming soon”. The last three January bulletins were online by December 9 to 18, about two to three weeks before the month began. Until it appears, December's are the latest official dates, and USCIS accepts the Dates for Filing chart for December. We'll add every January date here the day it's out.",
   takeaways: [
-    "Not out yet: on November 24, 2026, the newest bulletin was still November's. December's comes first.",
+    "Not out yet: on December 1, 2026, the newest bulletin was December's and the next one was listed as “Coming soon”.",
     "The January 2024, 2025 and 2026 bulletins were online by December 16, December 9 and December 18.",
     "Last January, employment dates moved forward in most lines, EB-2 India by two months, while family dates for most countries held. That's history, not a forecast.",
-    "USCIS names the chart to use within about a week of each bulletin. It chose Dates for Filing in January 2026 and in October and November 2026.",
+    "USCIS names the chart to use within about a week of each bulletin. It chose Dates for Filing in January 2026 and in October, November and December 2026.",
     "There are no official predictions for January 2027.",
   ],
   sections: [
@@ -62,7 +65,7 @@ export const januaryVisaBulletin2027: BlogPost = {
       id: "status",
       heading: "Is the January 2027 Visa Bulletin out?",
       blocks: [
-        "Not yet. We checked on November 24, 2026. The newest bulletin was November 2026, and USCIS's filing-charts page still named the November bulletin. The December 2026 bulletin, which comes before January's, hadn't been published either. Our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin) follows that one.",
+        "Not yet. We checked the State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) on December 1, 2026. It lists December 2026 as the current bulletin and shows “Coming soon” for the next one. Every December date is on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin).",
         {
           kind: "callout",
           tone: "info",
@@ -84,11 +87,11 @@ export const januaryVisaBulletin2027: BlogPost = {
             ["January 2024", "Dec 16, 2023", "16"],
             ["January 2025", "Dec 9, 2024", "23"],
             ["January 2026", "Dec 18, 2025", "14"],
-            ["January 2027", "Not out on Nov 24, 2026", "Not known yet"],
+            ["January 2027", "Not out on Dec 1, 2026", "Not known yet"],
           ],
           note: "From the earliest copy in the Internet Archive's Wayback Machine. A bulletin can go online a little before the first saved copy, so these dates are the latest it could have appeared.",
         },
-        "This year's December bulletin is running later than the last three, which were all online by mid-November. The State Department hasn't said why, or whether January's will be later too.",
+        "The State Department hasn't said when January's will appear.",
         "After a bulletin is out, USCIS takes a little longer to say which chart people in the U.S. should use. Its filing-charts page says it expects to name the chart “within one week” of the bulletin's publication.",
         {
           kind: "callout",
@@ -102,15 +105,15 @@ export const januaryVisaBulletin2027: BlogPost = {
       id: "dates-now",
       heading: "The dates to compare against",
       blocks: [
-        "January's dates will be compared with December's once December is out. Until then, November 2026 is the latest official bulletin. These are its dates for the categories people search for most:",
+        "December 2026 is the latest official bulletin, so January's dates will be compared with these. They are December's dates for the categories people search for most:",
         {
           kind: "table",
-          caption: "November 2026 dates for the most-watched categories",
+          caption: "December 2026 dates for the most-watched categories",
           head: ["Category", "Final action", "Dates for filing"],
-          rows: WATCHED_NOVEMBER_2026,
-          note: "Dates are written as the bulletin writes them: 15MAR26 is March 15, 2026, and C means current. Most countries means every country except China (mainland born), India, Mexico and the Philippines. Source: [Visa Bulletin for November 2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-november-2026.html).",
+          rows: WATCHED_DECEMBER_2026,
+          note: "Dates are written as the bulletin writes them: 15MAR26 is March 15, 2026, and C means current. Most countries means every country except China (mainland born), India, Mexico and the Philippines. Source: [Visa Bulletin for December 2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html).",
         },
-        "Every November chart, and what changed from October, is in our [November 2026 Visa Bulletin breakdown](/blog/november-2026-visa-bulletin).",
+        "Every December chart, and the few dates that changed from November, is in our [December 2026 Visa Bulletin breakdown](/blog/december-2026-visa-bulletin).",
       ],
     },
     {
@@ -157,7 +160,7 @@ export const januaryVisaBulletin2027: BlogPost = {
       id: "predictions",
       heading: "Are there official predictions?",
       blocks: [
-        "No. The State Department doesn't publish forecasts for upcoming bulletins. When it expects big changes it sometimes adds a note to a bulletin, and December's bulletin is the place such a note about January would appear. The November 2026 bulletin has no notes about the months ahead, and neither did the January 2026 bulletin a year ago.",
+        "No. The State Department doesn't publish forecasts for upcoming bulletins. When it expects big changes it sometimes adds a note to a bulletin, and December's bulletin is the place such a note about January would appear. The December 2026 bulletin has no notes about how dates will move in the months ahead, and neither did the January 2026 bulletin a year ago.",
         "Predictions you see online are guesses. We don't publish them, because a wrong guess can push someone to rush a filing that gets rejected, or to wait when they didn't need to. What decides the dates, including the yearly and per-country limits, is explained on our [December 2026 page](/blog/december-2026-visa-bulletin#predictions).",
       ],
     },
@@ -174,7 +177,7 @@ export const januaryVisaBulletin2027: BlogPost = {
             ["January 2026", "Dates for Filing", "Dates for Filing"],
             ["October 2026", "Dates for Filing", "Dates for Filing"],
             ["November 2026", "Dates for Filing", "Dates for Filing"],
-            ["December 2026", "Not announced yet", "Not announced yet"],
+            ["December 2026", "Dates for Filing", "Dates for Filing"],
             ["January 2027", "Not announced yet", "Not announced yet"],
           ],
         },
@@ -213,7 +216,7 @@ export const januaryVisaBulletin2027: BlogPost = {
   faq: [
     {
       q: "Is the January 2027 Visa Bulletin out?",
-      a: "Not yet. On November 24, 2026 the newest bulletin was November 2026, and the December bulletin hadn't been published either. We'll update this page the day January's is out.",
+      a: "Not yet. On December 1, 2026 the newest bulletin was December 2026, and the State Department listed the next one as “Coming soon”. We'll update this page the day January's is out.",
     },
     {
       q: "When is the January 2027 Visa Bulletin coming out?",
@@ -221,24 +224,24 @@ export const januaryVisaBulletin2027: BlogPost = {
     },
     {
       q: "Is the December 2026 Visa Bulletin out?",
-      a: "It wasn't on November 24, 2026. The last three December bulletins were online by mid-November, so this one is later than usual. Our December 2026 Visa Bulletin page is updated the day it's published.",
+      a: "Yes. It's the current bulletin. Very little moved from November, and USCIS accepts the Dates for Filing chart for December. Every date is on our December 2026 Visa Bulletin page.",
     },
     {
       q: "Are there official predictions for the January 2027 Visa Bulletin?",
-      a: "No. The State Department doesn't publish forecasts, and the November 2026 bulletin has no notes about coming months. Predictions online are guesses.",
+      a: "No. The State Department doesn't publish forecasts, and the December 2026 bulletin has no notes about how dates will move in coming months. Predictions online are guesses.",
     },
     {
       q: "Will EB-2 India move in January 2027?",
-      a: "No one outside the government knows. EB-2 India's final action date is November 1, 2013 in the November 2026 bulletin. Last January it moved two months, from May 15 to July 15, 2013, but that isn't a forecast.",
+      a: "No one outside the government knows. EB-2 India's final action date is November 1, 2013 in the December 2026 bulletin, the same as in October and November. Last January it moved two months, from May 15 to July 15, 2013, but that isn't a forecast.",
     },
     {
       q: "Will USCIS use the Dates for Filing chart in January 2027?",
-      a: "USCIS will say within about a week of the bulletin. It used Dates for Filing for both family and employment cases in January 2026, and in October and November 2026.",
+      a: "USCIS will say within about a week of the bulletin. It used Dates for Filing for both family and employment cases in January 2026, and in October, November and December 2026.",
     },
   ],
-  sources: [SRC.index, SRC.november, SRC.jan2026, SRC.dec2025, SRC.charts, SRC.archive],
+  sources: [SRC.index, SRC.december, SRC.jan2026, SRC.dec2025, SRC.charts, SRC.archive],
   links: [
-    { href: "/blog/december-2026-visa-bulletin", label: "December 2026 Visa Bulletin: release date and current dates" },
+    { href: "/blog/december-2026-visa-bulletin", label: "December 2026 Visa Bulletin: every date and what moved" },
     { href: "/blog/november-2026-visa-bulletin", label: "November 2026 Visa Bulletin: what moved and which chart to use" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },
     { href: "/forms/i-140", label: "Form I-140: petition for a worker" },

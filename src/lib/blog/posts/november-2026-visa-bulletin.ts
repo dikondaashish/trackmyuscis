@@ -1,7 +1,7 @@
 /**
  * Facts checked 2026-11-23 against the November and October 2026 Visa Bulletins on
  * travel.state.gov and the USCIS "Adjustment of Status Filing Charts" page (updated 11/02/2026).
- * The December 2026 bulletin has its own post (december-2026-visa-bulletin), which reuses NOVEMBER_2026.
+ * The December 2026 bulletin has its own post (december-2026-visa-bulletin), which compares its charts with NOVEMBER_2026.
  */
 import cover from "@/assets/blog/november-2026-visa-bulletin.jpg";
 import type { BlogPost } from "../types";
@@ -9,7 +9,7 @@ import type { BlogPost } from "../types";
 export const BULLETIN_COLS = ["Category", "Most countries", "China", "India", "Mexico", "Philippines"];
 const COLS = BULLETIN_COLS;
 
-/** The November 2026 charts, exactly as the bulletin prints them. Shared with the December post. */
+/** The November 2026 charts, exactly as the bulletin prints them. */
 export const NOVEMBER_2026 = {
   employmentFinal: [
     ["EB-1", "C", "01AUG23", "01FEB23", "C", "C"],
@@ -70,7 +70,7 @@ export const novemberVisaBulletin2026: BlogPost = {
   topic: "Visa Bulletin",
   published: "2026-11-18",
   author: "surya",
-  updated: "2026-11-24",
+  updated: "2026-12-01",
   cover: { src: cover, alt: "An older couple and their adult daughter study a tablet chart of date blocks for family and work categories, some rows moving forward" },
   answer:
     "In the November 2026 Visa Bulletin, most family categories moved forward a full year from October, and EB-2 for most countries moved forward three months. India and China moved little in employment categories. For November, USCIS accepts adjustment of status applications using the Dates for Filing chart for both family and employment cases.",
@@ -79,7 +79,7 @@ export const novemberVisaBulletin2026: BlogPost = {
     "EB-2 for most countries moved from January 1, 2025 to April 1, 2025. EB-1 stays current for most countries.",
     "EB-2 India (November 1, 2013) and EB-2 China (October 1, 2021) did not move.",
     "USCIS says to use the Dates for Filing chart in November for both family and employment-based adjustment.",
-    "The December 2026 bulletin isn't out yet. Follow it on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin).",
+    "The December 2026 bulletin is out now. Every December date is on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin).",
   ],
   sections: [
     {
@@ -190,9 +190,9 @@ export const novemberVisaBulletin2026: BlogPost = {
     },
     {
       id: "december",
-      heading: "What to expect for December",
+      heading: "What changed in December",
       blocks: [
-        "The December 2026 Visa Bulletin hadn't been published when we checked on November 24, 2026. Our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin) covers when it's expected and what to compare, and gets every December date the day it's out. When it is published, the State Department posts it on [its Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html), and USCIS updates its filing-charts page, usually within about a week, to say which chart applies.",
+        "The December 2026 Visa Bulletin is out, and very little moved: one employment date (EB-5 unreserved for China) and a few family dates. USCIS accepts the Dates for Filing chart again in December. Every date and every change is on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin).",
         "We don't publish predictions. Cut-off dates depend on demand the government doesn't make public in advance, and a wrong guess could lead to a rushed or rejected filing.",
       ],
     },
@@ -216,12 +216,12 @@ export const novemberVisaBulletin2026: BlogPost = {
     },
     {
       q: "When is the next Visa Bulletin published?",
-      a: "Usually around the middle of the month before it applies. The December 2026 bulletin wasn't out yet on November 24, 2026. See our December 2026 Visa Bulletin page for updates.",
+      a: "Usually around the middle of the month before it applies. The December 2026 bulletin is out. See our December 2026 Visa Bulletin page for its dates.",
     },
   ],
   sources: [SRC.november, SRC.october, SRC.charts, SRC.bulletin],
   links: [
-    { href: "/blog/december-2026-visa-bulletin", label: "December 2026 Visa Bulletin: release date and what to watch" },
+    { href: "/blog/december-2026-visa-bulletin", label: "December 2026 Visa Bulletin: every date and what moved" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },
     { href: "/forms/i-130", label: "Form I-130: petition for a relative" },
     { href: "/forms/i-140", label: "Form I-140: petition for a worker" },

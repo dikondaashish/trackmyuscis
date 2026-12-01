@@ -16,7 +16,7 @@ export const n400CaseStatus: BlogPost = {
   seoTitle: "N-400 Case Status: Check Your Citizenship Application",
   description:
     "Check your N-400 status with your receipt number, see what each step means from biometrics to the oath, and compare USCIS processing times by field office.",
-  topic: "Case status",
+  topic: "Citizenship",
   published: "2026-11-28",
   author: "charlie",
   updated: "2026-11-28",

@@ -3,6 +3,10 @@
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
 import type { Block, BlogPost, BlogTopic } from "./types";
+import { i485StatusCheck } from "./posts/i-485-status-check";
+import { eadStatusCheck } from "./posts/ead-status-check";
+import { h1bLayoffGracePeriod } from "./posts/h1b-layoff-60-day-grace-period";
+import { citizenshipTestQuestions } from "./posts/citizenship-test-questions";
 import { decemberVisaBulletin2026 } from "./posts/december-2026-visa-bulletin";
 import { januaryVisaBulletin2027 } from "./posts/january-2027-visa-bulletin";
 import { optProcessingTime2026 } from "./posts/opt-processing-time-2026";
@@ -35,6 +39,10 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  i485StatusCheck,
+  h1bLayoffGracePeriod,
+  citizenshipTestQuestions,
+  eadStatusCheck,
   h1bCaseStatus,
   n400CaseStatus,
   i130CaseStatus,
@@ -66,7 +74,7 @@ export const BLOG_POSTS: BlogPost[] = [
 );
 
 /** Topics in the order the blog's filter shows them. */
-export const BLOG_TOPICS: BlogTopic[] = ["Visa Bulletin", "Students & OPT", "Green card", "Employment-based", "Case status"];
+export const BLOG_TOPICS: BlogTopic[] = ["Visa Bulletin", "Students & OPT", "Green card", "Employment-based", "Citizenship", "Case status"];
 
 /** Newest `updated` date across posts, for the sitemap and the feed. */
 export const BLOG_UPDATED = BLOG_POSTS.reduce((max, p) => (p.updated > max ? p.updated : max), "2026-11-23");
