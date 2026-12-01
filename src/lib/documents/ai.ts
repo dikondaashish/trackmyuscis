@@ -28,8 +28,6 @@ export const EMPTY_ANALYSIS: DocumentAnalysis = {
 const MODEL = process.env.DOCUMENT_AI_MODEL || "gemini-3.5-flash";
 const TIMEOUT_MS = 60_000;
 
-export const documentAiEnabled = () => !!process.env.GOOGLE_API_KEY;
-
 const PROMPT = `You read U.S. immigration documents for the person who owns them.
 Look at this document and return JSON only.
 

@@ -25,6 +25,11 @@ TrackMyUSCIS itself had 1 impression in Search Console (new property, data since
 
 | Post | Target searches |
 |---|---|
+| [Marriage green card](/blog/marriage-green-card) (2026-12-01) | marriage green card, green card through marriage, i-130 and i-485 together |
+| [H-1B lottery](/blog/h1b-lottery) (2026-12-01; add the FY 2028 registration dates when USCIS posts them) | h1b lottery, h1b registration, h1b lottery results |
+| [How to get your I-94](/blog/how-to-get-your-i-94) (2026-12-01) | i94, get i-94 online, i94 travel history |
+| [PERM processing time](/blog/perm-processing-time) (2026-12-01; DOL numbers change monthly, see `PERM_AS_OF`) | perm processing time, prevailing wage processing time |
+| [K-1 fiancé visa](/blog/k1-fiance-visa) (2026-12-01; no I-129F time quoted, the form isn't in our snapshot) | k1 visa, k1 visa processing time, fiance visa |
 | [NVC case status](/blog/nvc-case-status) (2026-12-01; NVC's dates change weekly, see the file header) | nvc case status, national visa center case status, nvc timeframes |
 | [H-1B transfer](/blog/h1b-transfer) (2026-12-01) | h1b transfer, h1b change of employer, h1b portability |
 | [H-1B extension and the 6-year limit](/blog/h1b-extension-6-year-limit) (2026-12-01) | h1b extension, h1b 6 year limit, 240 day rule |
@@ -106,6 +111,10 @@ The wider plan for every visa holder (H-1B, L-1, O-1, TN, family, citizenship, h
 - USCIS has archived its "Options for nonimmigrant workers following termination of employment" page. The H-1B layoff post says so and leans on 8 CFR 214.1(l)(2) and the current H-1B page. Recheck if USCIS publishes a replacement.
 - The civics test is decided by N-400 filing date (before / on or after October 20, 2025). The blog has a "Citizenship" topic now (N-400 status and the test post).
 - Second batch the same day: I-131 status, H-1B transfer, H-1B extension, naturalization interview and oath, NVC case status. Next: after biometrics (expand the guide), H-1B lottery (before March registration), PERM processing time, marriage green card, K-1, how to get your I-94, USCIS fees by form.
+- Third batch the same day: H-1B lottery, PERM processing time, how to get your I-94, marriage green card, K-1. Next: after biometrics (expand the guide), USCIS fees by form, affidavit of support (I-864), EB-2 NIW, L-1/O-1/TN guides, DACA renewal, TPS, Spanish posts.
+- flag.dol.gov/processingtimes and cbp.gov can be read with curl; i94.cbp.dhs.gov needs Chrome. PERM numbers update in the first work week of each month: refresh `PERM_AS_OF` then.
+- Add Form I-129F to the monthly processing-time snapshot so the K-1 post can quote a number.
+- Fourteen posts carry the date 2026-12-01. The keyword plan says one post a day; decide whether to stagger publication.
 - The NVC post quotes NVC's weekly queue dates (`NVC_AS_OF`). Reread the timeframes page in Chrome and update it at least monthly.
 - The I-131 post leans on the August 13, 2026 BIA alert about advance parole; USCIS's travel documents page body still describes the older rule. Recheck when USCIS rewrites that page.
 

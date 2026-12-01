@@ -93,6 +93,27 @@ export const STATUS_SRC = {
     href: "https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-1-submit-a-petition/step-2-begin-nvc-processing.html",
   },
   ceac: { label: "U.S. Department of State: Consular Electronic Application Center (CEAC)", href: "https://ceac.state.gov" },
+  h1bCapSeason: {
+    label: "USCIS: H-1B cap season",
+    href: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/h-1b-cap-season",
+  },
+  permTimes: { label: "U.S. Department of Labor: Foreign labor certification processing times", href: "https://flag.dol.gov/processingtimes" },
+  cbpI94: { label: "U.S. Customs and Border Protection: Arrival/Departure Forms: I-94 and I-94W", href: "https://www.cbp.gov/travel/international-visitors/i-94" },
+  i94Site: { label: "U.S. Customs and Border Protection: I-94 website", href: "https://i94.cbp.dhs.gov/home" },
+  immediateRelatives: {
+    label: "USCIS: Green card for immediate relatives of U.S. citizen",
+    href: "https://www.uscis.gov/green-card/green-card-eligibility/green-card-for-immediate-relatives-of-us-citizen",
+  },
+  i864: { label: "USCIS: Form I-864, Affidavit of Support", href: "https://www.uscis.gov/i-864" },
+  removeConditionsMarriage: {
+    label: "USCIS: Remove conditions on permanent residence based on marriage",
+    href: "https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence/remove-conditions-on-permanent-residence-based-on-marriage",
+  },
+  fiance: {
+    label: "USCIS: Visas for fiancé(e)s of U.S. citizens",
+    href: "https://www.uscis.gov/family/family-of-us-citizens/visas-for-fiancees-of-us-citizens",
+  },
+  i129f: { label: "USCIS: Form I-129F, Petition for Alien Fiancé(e)", href: "https://www.uscis.gov/i-129f" },
   replaceCard: {
     label: "USCIS: Replace your green card",
     href: "https://www.uscis.gov/green-card/after-we-grant-your-green-card/replace-your-green-card",

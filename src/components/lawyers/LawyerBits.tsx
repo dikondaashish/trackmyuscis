@@ -22,10 +22,6 @@ export function ModeIcon({ mode, className = "size-4" }: { mode: string; classNa
   return <Icon aria-hidden className={className} />;
 }
 
-/** "Immigration attorney · Licensed in Texas" or "DOJ-accredited representative". */
-export const roleLine = (l: Pick<Listing, "role" | "barState">) =>
-  l.role === "attorney" ? `Immigration attorney · Licensed in ${stateName(l.barState)}` : "DOJ-accredited representative";
-
 /** "Free first consultation", "First consultation $150", or null when the lawyer doesn't show a price. */
 export const consultationPrice = (l: Pick<Listing, "freeConsultation" | "consultationFee">) =>
   l.freeConsultation ? "Free first consultation" : l.consultationFee ? `First consultation $${l.consultationFee.toLocaleString("en-US")}` : null;

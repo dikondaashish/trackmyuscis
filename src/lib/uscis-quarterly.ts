@@ -16,7 +16,6 @@ type DetailRow = { q: Record<string, number[]> };
 const I129 = detail.i129 as unknown as Record<string, DetailRow>;
 const I140 = detail.i140 as unknown as Record<string, DetailRow>;
 const DACA = detail.daca as unknown as Record<string, Record<string, number[]>>;
-export const USCIS_DATA_SOURCE = data.source;
 
 /** Of the petitions decided in a quarter: how many had a request for evidence, and how many of those were approved. */
 export type Rfe = { decided: number; withRfe: number; approvedAfterRfe: number };
