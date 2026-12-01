@@ -20,10 +20,19 @@ them into one predicted decision date ("Our prediction").
 - No prediction for a case on premium processing (it has its own deadline card), a decided case,
   or a case with no matches. Nothing is predicted from USCIS's backlog or from other kinds of case.
 
-Two sources, put together before the newest ten are taken:
+Three sources, put together before the newest ten are taken:
 
 - **Platform-tracked**: cases people track here (`public.cases`), once USCIS's own history shows an
   approval or denial.
+- **Platform-tracked, from the case engine**: for OPT and STEM OPT work permits (I-765 `c3b` and
+  `c3c`) the case engine tracks far more cases than we do, so its newest decided ones join the
+  list under the same label. It sends the 40 newest on regular and on premium processing, each as
+  a received date, a decision date and an outcome (no receipt number, no person), plus a total, so
+  "the newest 10 of N" stays true. Premium is known for every one of them, from USCIS's own
+  history. A case tracked in both places counts once: an engine case with the same kind, received
+  day, decision day and outcome as one of ours is dropped (`withoutTwins`). Read with the rest of
+  the engine's numbers, about once an hour. If the engine doesn't answer, the card shows the
+  loading error rather than a list made from the few cases left.
 - **Reddit self-reported**: timelines people shared in public posts (`public.community_timelines`,
   rows with `status = 'published'`).
 

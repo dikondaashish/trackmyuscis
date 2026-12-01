@@ -239,7 +239,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null,
   );
 
-  // Recent decisions for cases like this one: decided cases tracked here and timelines people
+  // Recent decisions for cases like this one: decided cases tracked here or by the case engine, and timelines people
   // shared publicly, by the same rule for every form. What happened to others, never a date
   // worked out for this case.
   const recent = c.uscis_not_found
