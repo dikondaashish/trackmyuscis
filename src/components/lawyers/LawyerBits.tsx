@@ -5,7 +5,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Building2, CalendarCheck, Languages, MapPin, Phone, ShieldCheck, Star, Video } from "lucide-react";
+import { ArrowRight, Briefcase, Building2, CalendarCheck, ChevronRight, Languages, MapPin, Phone, ShieldCheck, Star, Video } from "lucide-react";
 import { CONSULTATION_MODES, DIRECTORY, PRACTICE_AREAS, US_STATES } from "@/lib/directory";
 import type { Listing, Rating } from "@/lib/directory-listings";
 import { initials } from "@/lib/lawyer-photo";
@@ -42,12 +42,13 @@ export const allLanguages = (languages: string) =>
     .filter(Boolean);
 
 const PHOTO_BOX = {
+  xs: "size-10 text-small",
   sm: "size-14 text-title",
   md: "size-16 text-title",
   lg: "size-24 sm:size-28 text-h3",
   xl: "size-28 sm:size-36 text-h2",
 } as const;
-const PHOTO_SIZES = { sm: "56px", md: "64px", lg: "112px", xl: "144px" } as const;
+const PHOTO_SIZES = { xs: "40px", sm: "56px", md: "64px", lg: "112px", xl: "144px" } as const;
 
 export function LawyerPhoto({ l, size, priority = false }: { l: Pick<Listing, "photoUrl" | "fullName">; size: keyof typeof PHOTO_BOX; priority?: boolean }) {
   return (
@@ -232,5 +233,56 @@ export function ListingCard({ l, preview = false, base = "/lawyers" }: { l: List
         </span>
       </div>
     </article>
+  );
+}
+
+/**
+ * One lawyer as a row in the dashboard's list, styled like the cases table: small photo, name,
+ * firm and city, then consultation, languages and rating. The whole row opens the profile.
+ */
+export function LawyerRow({ l, base }: { l: Listing; base: string }) {
+  const langs = allLanguages(l.languages);
+  const price = consultationPrice(l);
+  const meta = [price, langs.length > 0 ? langs.join(", ") : null].filter(Boolean) as string[];
+  return (
+    <li className="group relative flex items-center gap-3 py-3 pr-10 pl-4 transition-colors duration-200 hover:bg-cloud/70">
+      <LawyerPhoto l={l} size="xs" />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-small font-semibold text-midnight">
+          <Link href={`${base}/${l.slug}`} className={`truncate rounded after:absolute after:inset-0 after:content-[''] ${focusRing}`}>
+            {l.fullName}
+          </Link>
+          <VerifiedMark role={l.role} />
+        </p>
+        <p className="truncate text-caption text-slate">
+          {l.role === "attorney" ? "Attorney" : "Accredited representative"} · {l.firmName} · {l.officeCity}, {l.officeState}
+        </p>
+        {(meta.length > 0 || l.rating) && (
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-caption text-slate">
+            {price && <span className={l.freeConsultation ? "font-medium text-teal" : "font-medium text-midnight"}>{price}</span>}
+            {langs.length > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Languages aria-hidden className="size-3" />
+                {langs.join(", ")}
+              </span>
+            )}
+            {l.rating && (
+              <span className="inline-flex items-center gap-1 text-midnight">
+                <Star aria-hidden className="size-3 fill-blue text-blue" />
+                <span className="font-medium tabular-nums">{l.rating.average.toFixed(1)}</span>
+                <span className="text-slate">
+                  ({l.rating.count}
+                  <span className="sr-only"> {l.rating.count === 1 ? "review" : "reviews"}</span>)
+                </span>
+              </span>
+            )}
+          </p>
+        )}
+      </div>
+      <ChevronRight
+        aria-hidden
+        className="absolute top-1/2 right-4 size-3.5 -translate-y-1/2 text-slate transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+      />
+    </li>
   );
 }
