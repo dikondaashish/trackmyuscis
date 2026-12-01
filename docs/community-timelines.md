@@ -1,8 +1,24 @@
-# Recent decisions for cases like yours
+# Our prediction, and recent decisions for cases like yours
 
 The case page lists the ten most recent decided cases that match the case being viewed, with the
-owner's own days pending beside them. It is a record of what happened to other cases. It never
-works out a decision date for the owner's case.
+owner's own days pending beside them, and for a case still waiting on regular processing it turns
+them into one predicted decision date ("Our prediction").
+
+## The prediction
+
+`predictDecision` in `recent.ts`:
+
+    predicted day = day USCIS received the case + median wait of the matches shown + 3 extra days
+
+- The median is of the same rows the list shows (up to ten), rounded to a whole day.
+- The 3 extra days (`MARGIN_DAYS`) are a margin so the date errs on the late side. They are never
+  hidden: the tile says "plus 3 extra days" and the card spells out the sum.
+- It is made from however many matches there are, even one. The count is always shown, and with
+  fewer than five the card says to treat it as a rough guide.
+- Once the predicted day has passed, the tile says "Any day now" while cases like it have taken
+  longer, and "Taking longer" once the case has waited longer than every match (plus the margin).
+- No prediction for a case on premium processing (it has its own deadline card), a decided case,
+  or a case with no matches. Nothing is predicted from USCIS's backlog or from other kinds of case.
 
 Two sources, put together before the newest ten are taken:
 
@@ -28,8 +44,8 @@ The same rule for every form (`recent.ts`):
 | Decision | The first approval or denial. An RFE, interview, transfer, biometrics, or a card being produced or mailed is a milestone, not a decision. |
 | Days | Calendar days from the day USCIS received the case to that decision, counted on dates alone (`days.ts`), so the hour, the time zone and rounding can't shift it by a day. |
 
-What the card shows: each match's received date, decision date, days, outcome and source; the
-owner's days pending; and
+What the card shows: the prediction and how it is worked out (when there is one); each match's
+received date, decision date, days, outcome and source; the owner's days pending; and
 
 - 5 to 10 matches: the median of the waits shown, and the dates they span;
 - 1 to 4: each timeline and the count, with no median;

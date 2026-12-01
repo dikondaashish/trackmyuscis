@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pickRecent, recentDecisions, type Candidate, type Criteria } from "../../src/lib/community-timelines/recent.ts";
+import {
+  MARGIN_DAYS,
+  pickRecent,
+  predictDecision,
+  recentDecisions,
+  type Candidate,
+  type Criteria,
+  type DecisionRow,
+} from "../../src/lib/community-timelines/recent.ts";
 
 const I485: Criteria = { form: "I-485", category: "i485-family", asksCategory: true, premiumOffered: false, premium: false, office: null };
 const row = (source: Candidate["source"], receivedOn: string, decidedOn: string, more: Partial<Candidate> = {}): Candidate => ({
@@ -127,4 +135,38 @@ test("the office is compared only when both sides give one", () => {
 test("days are whole calendar days", () => {
   const r = pickRecent(I485, [row("platform", "2026-03-07", "2026-03-09"), row("reddit", "2025-12-31", "2026-01-01")]);
   assert.deepEqual(r.state === "ok" && r.rows.map((x) => x.days), [2, 1]);
+});
+
+const waits = (...days: number[]): DecisionRow[] =>
+  days.map((d) => ({ source: "reddit", receivedOn: "2026-01-01", decidedOn: "2026-06-01", days: d, outcome: "approved", office: null }));
+
+test("the prediction is the received date plus the median wait plus 3 extra days", () => {
+  assert.equal(MARGIN_DAYS, 3);
+  // Two matches of 164 and 209 days: median 186.5, rounded to 187, plus 3 is 190 days after May 27.
+  const p = predictDecision(waits(209, 164), "2026-05-27", 188);
+  assert.deepEqual(p, { kind: "date", on: "2026-12-03", typical: 187, margin: 3, total: 190, cases: 2, shortest: 164, longest: 209 });
+});
+
+test("ten matches: the median of the ten, plus 3", () => {
+  const p = predictDecision(waits(233, 262, 235, 273, 234, 241, 239, 257, 261, 273), "2026-03-01", 100);
+  assert.equal(p?.typical, 249);
+  assert.equal(p?.total, 252);
+  assert.equal(p?.on, "2026-11-08");
+});
+
+test("one match is enough, and says so in the count", () => {
+  const p = predictDecision(waits(120), "2026-01-01", 10);
+  assert.deepEqual([p?.cases, p?.typical, p?.on, p?.kind], [1, 120, "2026-05-04", "date"]);
+});
+
+test("once the predicted day has passed it is 'any day now', and past every match 'taking longer'", () => {
+  assert.equal(predictDecision(waits(209, 164), "2026-05-27", 190)?.kind, "date", "the predicted day itself is still a date");
+  assert.equal(predictDecision(waits(209, 164), "2026-05-27", 191)?.kind, "soon");
+  assert.equal(predictDecision(waits(209, 164), "2026-05-27", 212)?.kind, "soon");
+  assert.equal(predictDecision(waits(209, 164), "2026-05-27", 213)?.kind, "late");
+});
+
+test("no matches or no received date: no prediction", () => {
+  assert.equal(predictDecision([], "2026-05-27", 10), null);
+  assert.equal(predictDecision(waits(100), "not a date", 10), null);
 });
