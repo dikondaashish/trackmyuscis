@@ -119,7 +119,7 @@ export default async function DashboardLawyerPage({ params }: PageProps<"/dashbo
             <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
               <div>
                 <p className="text-small text-slate">First consultation</p>
-                <p className={`mt-0.5 ${amount ? "text-h3" : "text-title"} text-midnight tabular-nums`}>{amount ?? "Ask the office"}</p>
+                <p className={`mt-0.5 ${amount ? "text-h3" : "text-small font-semibold"} text-midnight tabular-nums`}>{amount ?? "Ask the office"}</p>
                 {l.consultationModes.length > 0 && (
                   <ul className="mt-3 grid gap-1.5" aria-label="Ways to meet">
                     {l.consultationModes.map((m) => (
@@ -238,7 +238,7 @@ export default async function DashboardLawyerPage({ params }: PageProps<"/dashbo
             {l.rating ? (
               <div className={`mt-2.5 grid gap-4 sm:grid-cols-[8rem_1fr] sm:items-center ${appPanel}`}>
                 <div>
-                  <p className="text-h2 text-midnight tabular-nums">{l.rating.average.toFixed(1)}</p>
+                  <p className="text-h3 text-midnight tabular-nums">{l.rating.average.toFixed(1)}</p>
                   <Stars value={Math.round(l.rating.average)} />
                   <p className="mt-0.5 text-small text-slate">
                     {l.rating.count} {l.rating.count === 1 ? "review" : "reviews"}
@@ -296,7 +296,7 @@ export default async function DashboardLawyerPage({ params }: PageProps<"/dashbo
               </ul>
             )}
             <div className="mt-4">
-              <ReviewForm slug={l.slug} lawyerName={l.fullName} />
+              <ReviewForm slug={l.slug} lawyerName={l.fullName} compact />
             </div>
           </section>
 

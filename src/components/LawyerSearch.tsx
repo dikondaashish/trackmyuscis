@@ -4,13 +4,13 @@ import Form from "next/form";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Search, SearchX } from "lucide-react";
-import { ListingCard, allLanguages } from "@/components/lawyers/LawyerBits";
+import { LawyerRow, ListingCard, allLanguages } from "@/components/lawyers/LawyerBits";
 import { SelectField } from "@/components/ui/SelectField";
 import { COMPANY } from "@/lib/company";
 import { EOIR_PRO_BONO } from "@/lib/content";
 import { PRACTICE_AREAS, US_STATES } from "@/lib/directory";
 import type { Listing } from "@/lib/directory-listings";
-import { appBtnPrimary, appField, appFieldLabel, btnPrimary, field, fieldLabel, focusRing, textLink } from "@/lib/ui";
+import { appBtnPrimary, appCard, appField, appFieldLabel, appLink, appPanel, appSectionTitle, btnPrimary, field, fieldLabel, focusRing, textLink } from "@/lib/ui";
 
 const KIND_OPTIONS = [{ value: "", label: "Any case type" }, ...PRACTICE_AREAS.map((p) => ({ value: p.value, label: p.label }))];
 const kindLabel = (value: string) => PRACTICE_AREAS.find((p) => p.value === value)?.label;
@@ -59,7 +59,7 @@ export function LawyerSearch({
   return (
     <Form action={base} key={`${location}|${kind}|${lang}|${free}|${video}`}>
       <div className="@container">
-        <div className={`grid gap-4 @md:grid-cols-2 ${languages.length > 0 ? "@3xl:grid-cols-3" : ""}`}>
+        <div className={`grid ${compact ? "gap-3" : "gap-4"} @md:grid-cols-2 ${languages.length > 0 ? (compact ? "@xl:grid-cols-3" : "@3xl:grid-cols-3") : ""}`}>
           <div className="min-w-0">
             <label htmlFor="lw-location" className={compact ? appFieldLabel : fieldLabel}>
               State or city
@@ -107,18 +107,32 @@ export function LawyerSearch({
   );
 }
 
-function FreeHelp() {
+function FreeHelp({ compact }: { compact: boolean }) {
   return (
-    <a href={EOIR_PRO_BONO} target="_blank" rel="noopener noreferrer" className={`mt-5 ${btnPrimary}`}>
+    <a href={EOIR_PRO_BONO} target="_blank" rel="noopener noreferrer" className={compact ? `mt-1 ${appLink}` : `mt-5 ${btnPrimary}`}>
       See free legal help
-      <ArrowUpRight aria-hidden className="size-4" />
+      <ArrowUpRight aria-hidden className={compact ? "size-3.5" : "size-4"} />
       <span className="sr-only">(opens justice.gov in a new tab)</span>
     </a>
   );
 }
 
 /** Nothing to show: a calm note with the official free-help list. */
-function EmptyNote({ title, children, help = true }: { title: string; children?: React.ReactNode; help?: boolean }) {
+function EmptyNote({ title, children, help = true, compact = false }: { title: string; children?: React.ReactNode; help?: boolean; compact?: boolean }) {
+  if (compact) {
+    return (
+      <div className={`${appPanel} flex items-start gap-3`}>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ice text-blue">
+          <SearchX aria-hidden className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <p className={appSectionTitle}>{title}</p>
+          {children && <p className="mt-0.5 max-w-xl text-small text-slate">{children}</p>}
+          {help && <FreeHelp compact />}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="rounded-xl border border-dashed border-border bg-white p-6 sm:p-8">
       <span className="flex size-11 items-center justify-center rounded-xl bg-ice text-blue">
@@ -126,12 +140,21 @@ function EmptyNote({ title, children, help = true }: { title: string; children?:
       </span>
       <p className="mt-4 text-title text-midnight">{title}</p>
       {children && <p className="mt-2 max-w-xl text-body text-slate">{children}</p>}
-      {help && <FreeHelp />}
+      {help && <FreeHelp compact={false} />}
     </div>
   );
 }
 
-function Grid({ listings, base }: { listings: Listing[]; base: string }) {
+function Grid({ listings, base, compact }: { listings: Listing[]; base: string; compact: boolean }) {
+  if (compact) {
+    return (
+      <ul className={`${appCard} stagger mt-2.5 divide-y divide-border overflow-hidden`}>
+        {listings.map((l) => (
+          <LawyerRow key={l.slug} l={l} base={base} />
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul className="mt-5 grid gap-4 md:grid-cols-2">
       {listings.map((l) => (
@@ -181,8 +204,8 @@ export function LawyerDirectory({
     return (
       <>
         {search}
-        <div aria-live="polite" className="mt-6">
-          <EmptyNote title={`No listings yet${location ? ` for ${location}` : ""}`}>
+        <div aria-live="polite" className={compact ? "mt-4" : "mt-6"}>
+          <EmptyNote compact={compact} title={`No listings yet${location ? ` for ${location}` : ""}`}>
             The directory is new and we&apos;re checking the first lawyers now. If you need free or low-cost help today, the Department
             of Justice keeps a list of approved legal service providers.
           </EmptyNote>
@@ -220,36 +243,38 @@ export function LawyerDirectory({
   return (
     <>
       {search}
-      <div aria-live="polite" key={`${location}|${knownKind}|${lang}|${free}|${video}`} className="swap mt-8">
-        {note && searched && <p className="mb-1 text-small text-slate">{note}</p>}
+      <div aria-live="polite" key={`${location}|${knownKind}|${lang}|${free}|${video}`} className={`swap ${compact ? "mt-6" : "mt-8"}`}>
+        {note && searched && <p className="mb-0.5 text-caption text-slate">{note}</p>}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <p className="text-body font-semibold text-midnight">{searched ? `${count(near.length)} ${what}` : `${count(listings.length)} listed`}</p>
+          <p className={compact ? appSectionTitle : "text-body font-semibold text-midnight"}>
+            {searched ? `${count(near.length)} ${what}` : `${count(listings.length)} listed`}
+          </p>
           {searched && (
-            <Link href={allHref} className={`text-small ${textLink}`}>
+            <Link href={allHref} className={compact ? appLink : `text-small ${textLink}`}>
               Show all lawyers
             </Link>
           )}
         </div>
 
         {near.length > 0 ? (
-          <Grid listings={near} base={base} />
+          <Grid listings={near} base={base} compact={compact} />
         ) : (
-          <div className="mt-5">
-            <EmptyNote help={elsewhere.length === 0} title={emptyTitle} />
+          <div className={compact ? "mt-2.5" : "mt-5"}>
+            <EmptyNote compact={compact} help={elsewhere.length === 0} title={emptyTitle} />
           </div>
         )}
 
         {elsewhere.length > 0 && (
-          <div className="mt-12">
-            <h3 className="text-h3 text-midnight">Lawyers in other places</h3>
-            <p className="mt-2 max-w-2xl text-body text-slate">
+          <div className={compact ? "mt-8" : "mt-12"}>
+            <h3 className={compact ? appSectionTitle : "text-h3 text-midnight"}>Lawyers in other places</h3>
+            <p className={compact ? "mt-0.5 max-w-2xl text-caption text-slate" : "mt-2 max-w-2xl text-body text-slate"}>
               Immigration law is federal, so a lawyer licensed in any U.S. state can take your case wherever you live.
             </p>
-            <Grid listings={elsewhere} base={base} />
+            <Grid listings={elsewhere} base={base} compact={compact} />
           </div>
         )}
 
-        <p className="mt-8 max-w-3xl text-small text-slate">
+        <p className={compact ? "mt-6 max-w-3xl text-caption text-slate" : "mt-8 max-w-3xl text-small text-slate"}>
           Profiles are written by the lawyers and may be attorney advertising. Being listed is not a recommendation: ask about fees in
           writing and check the license yourself. To report a profile, email{" "}
           <a href={`mailto:${COMPANY.email.support}`} className={`rounded font-medium text-blue underline-offset-2 hover:underline ${focusRing}`}>
