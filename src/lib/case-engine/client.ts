@@ -49,7 +49,9 @@ export type EngineNext = {
   windowDays: number;
   destinations: { to: string; cases: number; days: [number, number, number] | null }[];
 };
-/** Recent decisions and status updates for one kind of case, dated by USCIS's own history. Counts only. */
+/** Recent decisions and status updates for one kind of case, dated by USCIS's own history. Counts, and the newest decided cases. */
+/** The newest decided cases on one kind of processing, and how many there are in all. Two dates and an outcome each: no receipt or person. */
+export type EngineDecided = { total: number; cases: { received: string; decided: string; outcome: "approved" | "denied" }[] };
 export type EngineActivity = {
   /** Approvals per day: last month, then this month so far. days[0] is the 1st. */
   pace: { month: string; days: number[] }[];
@@ -59,6 +61,8 @@ export type EngineActivity = {
   recent?: { windowDays: number; cases: number; days: [number, number, number] } | null;
   /** The last few cases decided on regular processing, whenever that was: days from receipt to decision, shortest first. Null with too few. */
   last?: { cases: number; days: number[] } | null;
+  /** The newest decided cases (approved or denied), newest first: the day USCIS received each, the day it decided, and the outcome. */
+  decided?: Record<"regular" | "premium", EngineDecided>;
 };
 export type EngineTiming = {
   asOf: string;
@@ -135,7 +139,7 @@ export const engine = {
     })),
   remove: (userId: string, receiptNumber?: string) =>
     call<{ removed: number }>("DELETE", receiptNumber ? { userRef: userId, receiptNumber } : { userRef: userId }),
-  /** Counts behind how long cases of each kind took to be approved. No case, person or receipt is in it. */
+  /** Counts behind how long cases of each kind took to be approved, and the dates and outcome of the newest decided ones. No person or receipt is in it. */
   timing: () => call<EngineTiming>("GET", {}, undefined, "/api/partner/timing"),
 };
 

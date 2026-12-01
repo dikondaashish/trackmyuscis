@@ -4,7 +4,9 @@ import {
   MARGIN_DAYS,
   pickRecent,
   predictDecision,
+  engineCandidates,
   recentDecisions,
+  withoutTwins,
   type Candidate,
   type Criteria,
   type DecisionRow,
@@ -169,4 +171,102 @@ test("once the predicted day has passed it is 'any day now', and past every matc
 test("no matches or no received date: no prediction", () => {
   assert.equal(predictDecision([], "2026-05-27", 10), null);
   assert.equal(predictDecision(waits(100), "not a date", 10), null);
+});
+
+const STEM: Criteria = { form: "I-765", category: "c3c", asksCategory: true, premiumOffered: true, premium: false, office: null };
+const engineSends = {
+  regular: {
+    total: 78,
+    cases: [
+      { received: "2026-06-10", decided: "2026-11-28", outcome: "approved" },
+      { received: "2026-06-01", decided: "2026-11-25", outcome: "approved" },
+      { received: "2026-05-20", decided: "2026-11-20", outcome: "denied" },
+    ],
+  },
+  premium: { total: 1, cases: [{ received: "2026-10-01", decided: "2026-10-20", outcome: "approved" }] },
+};
+
+test("the engine's decided cases become platform-tracked candidates, with the count of those it didn't send", () => {
+  const t = engineCandidates(engineSends, "c3c", false);
+  assert.equal(t.candidates.length, 4);
+  assert.ok(t.candidates.every((c) => c.source === "platform" && c.category === "c3c" && c.office === null));
+  assert.deepEqual(
+    t.candidates.map((c) => c.premium),
+    [false, false, false, true],
+  );
+  assert.equal(t.more, 75);
+  // For a premium case, the count that goes with it is the premium one.
+  assert.equal(engineCandidates(engineSends, "c3c", true).more, 0);
+});
+
+test("anything the engine sends that isn't two dates and an outcome is left out", () => {
+  const odd = {
+    regular: {
+      total: 5,
+      cases: [
+        { received: "2026-06-10", decided: "2026-11-28", outcome: "approved" },
+        { received: "2026-06-10", decided: "2026-11-28", outcome: "withdrawn" },
+        { received: "2026-02-30", decided: "2026-11-28", outcome: "approved" },
+        { received: "2026-06-10", outcome: "approved" },
+        null,
+      ],
+    },
+    premium: "nothing",
+  };
+  const t = engineCandidates(odd, "c3b", false);
+  assert.equal(t.candidates.length, 1);
+  assert.equal(t.more, 4);
+  for (const nothing of [undefined, null, "x", {}, { regular: {} }]) assert.deepEqual(engineCandidates(nothing, "c3b", false), { candidates: [], more: 0 });
+});
+
+test("engine, tracked and shared decisions are listed together and the count includes those not sent", async () => {
+  const r = await recentDecisions(STEM, {
+    platform: async () => [row("platform", "2026-06-05", "2026-11-26", { category: "c3c" })],
+    shared: async () => [
+      row("reddit", "2026-04-01", "2026-10-27", { category: "c3c" }),
+      row("reddit", "2026-05-01", "2026-11-22", { category: "c3c", premium: null }),
+    ],
+    engine: async () => engineCandidates(engineSends, "c3c", false),
+  });
+  assert.equal(r.state, "ok");
+  if (r.state !== "ok") return;
+  assert.deepEqual(
+    r.rows.map((x) => `${x.decidedOn} ${x.source} ${x.days}`),
+    ["2026-11-28 platform 171", "2026-11-26 platform 174", "2026-11-25 platform 177", "2026-11-20 platform 184", "2026-10-27 reddit 209"],
+  );
+  // 5 listed + 75 the engine holds beyond the ones it sent; the premium case and the unknown one are set aside.
+  assert.equal(r.matches, 80);
+  assert.equal(r.median, 177);
+  assert.deepEqual(r.setAside, { premiumUnknown: 1, otherProcessing: 1, otherOffice: 0 });
+  // The prediction then rests on those five: 177 days + 3.
+  const p = predictDecision(r.rows, "2026-09-01", 91);
+  assert.equal(p?.on, "2027-02-28");
+  assert.equal(p?.cases, 5);
+});
+
+test("a case tracked here and by the engine counts once", async () => {
+  const ours = [row("platform", "2026-06-01", "2026-11-25", { category: "c3c" })];
+  const theirs = engineCandidates(engineSends, "c3c", false).candidates;
+  assert.equal(withoutTwins(theirs, ours).length, 3);
+  // One of ours removes one of theirs, not every case with those dates.
+  const twice = [...theirs, { ...theirs[1] }];
+  assert.equal(withoutTwins(twice, ours).length, 4);
+  // A different outcome or kind is a different case.
+  assert.equal(withoutTwins(theirs, [row("platform", "2026-06-01", "2026-11-25", { category: "c3c", outcome: "denied" })]).length, 4);
+  assert.equal(withoutTwins(theirs, [row("platform", "2026-06-01", "2026-11-25", { category: "c3b" })]).length, 4);
+
+  const r = await recentDecisions(STEM, { platform: async () => ours, shared: async () => [], engine: async () => ({ candidates: theirs, more: 75 }) });
+  assert.equal(r.state === "ok" && r.rows.length, 3);
+  assert.equal(r.state === "ok" && r.matches, 78);
+});
+
+test("an engine that can't be read is an error, not a list made from the few cases left", async () => {
+  const r = await recentDecisions(STEM, {
+    platform: async () => [row("platform", "2026-06-05", "2026-11-26", { category: "c3c" })],
+    shared: async () => [],
+    engine: async () => {
+      throw new Error("no answer");
+    },
+  });
+  assert.deepEqual(r, { state: "error" });
 });

@@ -48,7 +48,8 @@ export function RecentDecisionsLocked({ matches }: { matches: number }) {
 }
 
 /**
- * The newest decided cases of the same form and kind as this one, from cases tracked here and
+ * The newest decided cases of the same form and kind as this one, from cases tracked here (ours and
+ * the case engine's) and
  * timelines people shared publicly, in decision-date order, with this case's own days beside
  * them. For a case still waiting it also states our prediction and exactly how it is worked out,
  * including the extra days added on top.
