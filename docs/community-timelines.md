@@ -1,14 +1,40 @@
-# Recent decisions for cases like yours
+# Our prediction, and recent decisions for cases like yours
 
 The case page lists the ten most recent decided cases that match the case being viewed, with the
-owner's own days pending beside them. It is a record of what happened to other cases. It never
-works out a decision date for the owner's case.
+owner's own days pending beside them, and for a case still waiting on regular processing it turns
+them into one predicted decision date ("Our prediction").
 
-Two sources, put together before the newest ten are taken:
+## The prediction
+
+`predictDecision` in `recent.ts`:
+
+    predicted day = day USCIS received the case + median wait of the matches shown + 3 extra days
+
+- The median is of the same rows the list shows (up to ten), rounded to a whole day.
+- The 3 extra days (`MARGIN_DAYS`) are a margin so the date errs on the late side. They are never
+  hidden: the tile says "plus 3 extra days" and the card spells out the sum.
+- It is made from however many matches there are, even one. The count is always shown, and with
+  fewer than five the card says to treat it as a rough guide.
+- Once the predicted day has passed, the tile says "Any day now" while cases like it have taken
+  longer, and "Taking longer" once the case has waited longer than every match (plus the margin).
+- No prediction for a case on premium processing (it has its own deadline card), a decided case,
+  or a case with no matches. Nothing is predicted from USCIS's backlog or from other kinds of case.
+
+Three sources, put together before the newest ten are taken:
 
 - **Platform-tracked**: cases people track here (`public.cases`), once USCIS's own history shows an
   approval or denial.
-- **Reddit self-reported**: timelines people shared in public posts (`public.community_timelines`,
+- **Platform-tracked, from the case engine**: for OPT and STEM OPT work permits (I-765 `c3b` and
+  `c3c`) the case engine tracks far more cases than we do, so its newest decided ones join the
+  list under the same label. It sends the 40 newest on regular and on premium processing, each as
+  a received date, a decision date and an outcome (no receipt number, no person), plus a total, so
+  "the newest 10 of N" stays true. Premium is known for every one of them, from USCIS's own
+  history. A case tracked in both places counts once: an engine case with the same kind, received
+  day, decision day and outcome as one of ours is dropped (`withoutTwins`). Read with the rest of
+  the engine's numbers, about once an hour. If the engine doesn't answer, the card shows the
+  loading error rather than a list made from the few cases left.
+- **Community-reported** (the label people see; the page never names Reddit): timelines people
+  shared in public Reddit posts (`public.community_timelines`,
   rows with `status = 'published'`).
 
 Code: `src/lib/community-timelines/` (no imports from the app, so it runs in the site, the daily
@@ -28,8 +54,8 @@ The same rule for every form (`recent.ts`):
 | Decision | The first approval or denial. An RFE, interview, transfer, biometrics, or a card being produced or mailed is a milestone, not a decision. |
 | Days | Calendar days from the day USCIS received the case to that decision, counted on dates alone (`days.ts`), so the hour, the time zone and rounding can't shift it by a day. |
 
-What the card shows: each match's received date, decision date, days, outcome and source; the
-owner's days pending; and
+What the card shows: the prediction and how it is worked out (when there is one); each match's
+received date, decision date, days, outcome and source; the owner's days pending; and
 
 - 5 to 10 matches: the median of the waits shown, and the dates they span;
 - 1 to 4: each timeline and the count, with no median;

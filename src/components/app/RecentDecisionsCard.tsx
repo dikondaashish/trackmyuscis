@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import { MEDIAN_FROM, SHOWN, type Recent } from "@/lib/community-timelines/recent";
+import { SHOWN, type Prediction, type Recent } from "@/lib/community-timelines/recent";
 import { dayOf, timeOfDay } from "@/lib/community-timelines/days";
 import { appBtnPrimary, appPanel } from "@/lib/ui";
 
@@ -10,7 +10,8 @@ const day = (iso: string) => {
   return n === null ? iso : dayFormat.format(timeOfDay(n));
 };
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
-const SOURCE = { platform: "Platform-tracked", reddit: "Reddit self-reported" } as const;
+// What people see. Where a shared timeline was posted is never named to them.
+const SOURCE = { platform: "Platform-tracked", reddit: "Community-reported" } as const;
 
 export type YourCase = { kind: "pending"; days: number } | { kind: "decided"; days: number } | null;
 
@@ -48,18 +49,23 @@ export function RecentDecisionsLocked({ matches }: { matches: number }) {
 }
 
 /**
- * The newest decided cases of the same form and kind as this one, from cases tracked here and
+ * The newest decided cases of the same form and kind as this one, from cases tracked here (ours and
+ * the case engine's) and
  * timelines people shared publicly, in decision-date order, with this case's own days beside
- * them. What happened to others; never a predicted date for this case.
+ * them. For a case still waiting it also states our prediction and exactly how it is worked out,
+ * including the extra days added on top.
  */
 export function RecentDecisionsCard({
   recent,
+  prediction,
   yours,
   form,
   uscisTime,
   officeGiven,
 }: {
   recent: Recent;
+  /** Our predicted decision date for this case, when it is still waiting on regular processing. */
+  prediction: Prediction | null;
   yours: YourCase;
   form: string;
   /** USCIS's posted processing time for this kind of case, when it posts one ("8 months"). */
@@ -134,6 +140,27 @@ export function RecentDecisionsCard({
   return (
     <section aria-labelledby="recent-decisions-title" className={appPanel}>
       {head}
+      {prediction && (
+        <div className="mt-3 rounded-lg bg-ice px-3 py-2.5">
+          <p className="text-small text-slate">
+            Our prediction:{" "}
+            <strong className="text-title text-midnight">
+              {prediction.kind === "date" ? day(prediction.on) : prediction.kind === "soon" ? "any day now" : "taking longer than these cases"}
+            </strong>
+          </p>
+          <p className="mt-1 text-small text-slate">
+            {prediction.cases === 1 ? "The one decided case like yours took" : `The ${prediction.cases} most recent decided cases like yours took`}{" "}
+            {prediction.shortest === prediction.longest ? days(prediction.shortest) : `${prediction.shortest} to ${days(prediction.longest)}`}
+            {prediction.cases > 1 ? `, with a median of ${days(prediction.typical)}` : ""}. We add{" "}
+            <strong className="font-semibold text-midnight">{days(prediction.margin)} extra</strong> on top to be on the safe side, which makes{" "}
+            {days(prediction.total)} from the day USCIS received your case
+            {prediction.kind === "date" ? "." : `: ${day(prediction.on)}.`}{" "}
+            {prediction.kind === "soon" && "That day has passed, but cases like yours have taken longer, so a decision could come any day."}
+            {prediction.kind === "late" && "Your case has now waited longer than every one of them."}
+            {prediction.cases < 5 && ` With only ${prediction.cases === 1 ? "one case" : `${prediction.cases} cases`} to go on, treat it as a rough guide.`}
+          </p>
+        </div>
+      )}
       {median !== null ? (
         <p className="mt-3 text-small text-slate">
           <span className="text-h3 text-midnight tabular-nums">{days(Math.round(median))}</span>{" "}
@@ -143,8 +170,8 @@ export function RecentDecisionsCard({
         </p>
       ) : (
         <p className="mt-3 text-small text-slate">
-          {rows.length === 1 ? "Only 1 matching decision" : `Only ${rows.length} matching decisions`} so far ({span}), too few for a typical wait
-          {rows.length < MEDIAN_FROM ? `: we show a median from ${MEDIAN_FROM}` : ""}. {rows.length === 1 ? "Here it is." : "Here they are."}
+          {rows.length === 1 ? "1 matching decision" : `${rows.length} matching decisions`} so far ({span}).{" "}
+          {rows.length === 1 ? "Here it is." : "Here they are."}
         </p>
       )}
 
@@ -205,8 +232,9 @@ export function RecentDecisionsCard({
       <p className="mt-3 text-caption text-slate">
         Days run from the day USCIS received a case to its first approval or denial.{" "}
         {matches > rows.length ? `These are the newest ${rows.length} of ${matches} matches. ` : ""}
-        {rows.some((r) => r.source === "reddit") ? "Self-reported timelines come from public Reddit posts and are not checked against USCIS. " : ""}
-        {notes.join(" ")} What happened to other cases, not a prediction for yours.
+        {rows.some((r) => r.source === "reddit") ? "Community-reported timelines are shared publicly by applicants and are not checked against USCIS. " : ""}
+        {notes.join(" ")}{" "}
+        {prediction ? "A prediction from other people's cases, not a promise from USCIS." : "What happened to other cases, not a promise about yours."}
       </p>
     </section>
   );

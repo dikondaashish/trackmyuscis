@@ -39,6 +39,8 @@ import { FamilyQueueCard } from "@/components/app/FamilyQueueCard";
 import { premiumNumbers } from "@/lib/uscis-premium";
 import { PremiumCard } from "@/components/app/PremiumCard";
 import { recentForCase } from "@/lib/recent-decisions";
+import { predictDecision } from "@/lib/community-timelines/recent";
+import { dayOfTime, isoDay } from "@/lib/community-timelines/days";
 import { RecentDecisionsCard, RecentDecisionsLocked, type YourCase } from "@/components/app/RecentDecisionsCard";
 import { BiometricsAttendance } from "@/components/app/BiometricsAttendance";
 import { asksBiometrics, biometricsScheduledOn } from "@/lib/biometrics";
@@ -237,7 +239,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null,
   );
 
-  // Recent decisions for cases like this one: decided cases tracked here and timelines people
+  // Recent decisions for cases like this one: decided cases tracked here or by the case engine, and timelines people
   // shared publicly, by the same rule for every form. What happened to others, never a date
   // worked out for this case.
   const recent = c.uscis_not_found
@@ -258,12 +260,20 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       : !caseFinished(c.current_status) && outlook?.daysWaiting != null
         ? { kind: "pending", days: outlook.daysWaiting }
         : null;
+  // Our prediction for a case still waiting on regular processing: the day USCIS received it, plus
+  // the median wait of those matching decisions, plus a few extra days that the page states.
+  // Premium cases have their own deadline instead.
+  const prediction =
+    recentRows && yours?.kind === "pending" && ownReceived !== null && !outlook?.premium
+      ? predictDecision(recentRows.rows, isoDay(dayOfTime(ownReceived)), yours.days)
+      : null;
 
   // What a plan gives on this case, only the parts it can actually show here.
   const included = [
     "An email the moment USCIS changes the status",
     outlookHasMore &&
       (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
+    prediction && "Our predicted decision date for your case",
     recentRows && "The most recent decisions for cases like yours, with days and outcome",
     oddsAny && `Your chance of a decision in the next ${outlook?.premium ? "7 and 30" : "30 and 90"} days`,
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
@@ -295,6 +305,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // Our own estimate, for the kinds of case with enough tracked cases to make one.
   const ours =
     outlook?.real?.half != null && !outlook.premium ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" } : null;
+  const predictionWaits = prediction
+    ? prediction.shortest === prediction.longest
+      ? `${prediction.shortest} days`
+      : `${prediction.shortest} to ${prediction.longest} days`
+    : "";
   const withUscis = daysIn(numberOf("With USCIS for"));
   const inStatus = daysIn(numberOf("In this status for"));
   const updates = numberOf("Updates from USCIS");
@@ -310,34 +325,59 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       : finished && numberOf("Received by USCIS")
         ? { key: "with", icon: "clock", label: "Received by USCIS", value: { text: numberOf("Received by USCIS")! } }
         : null,
-    // Recent decisions take the place of "In this status" (which then only shows when there is room).
-    recentRows && !paid
+    // Our prediction takes the place of "In this status" (which then only shows when there is room).
+    // Without one (premium, or already decided) the tile shows the recent decisions themselves.
+    prediction && !paid
       ? {
           key: "ours",
           icon: "spark",
-          label: "Recent decisions for cases like yours",
+          label: "Our prediction",
           value: { text: "" },
           locked: true,
-          sub: "The newest decided cases, with days and outcome",
+          sub: "From the most recent decided cases like yours",
           accent: true,
         }
-      : recentRows
+      : prediction
         ? {
             key: "ours",
             icon: "spark",
-            label: "Recent decisions for cases like yours",
-            value: recentRows.median !== null ? { number: Math.round(recentRows.median), unit: "days" } : { text: `${recentRows.rows.length} so far` },
+            label: "Our prediction",
+            value: {
+              text: prediction.kind === "date" ? day(Date.parse(`${prediction.on}T00:00:00Z`)) : prediction.kind === "soon" ? "Any day now" : "Taking longer",
+            },
             sub:
-              recentRows.median !== null
-                ? `Median wait of the ${recentRows.rows.length} most recent${yours?.kind === "pending" ? `. Yours: ${yours.days} days pending` : ""}`
-                : "Too few for a median. Each one is listed below",
+              prediction.kind === "date"
+                ? `Based on the ${prediction.cases === 1 ? "one decided case" : `${prediction.cases} most recent decided cases`} like yours (${predictionWaits}), plus ${prediction.margin} extra days`
+                : `The ${prediction.cases === 1 ? "one decided case" : `${prediction.cases} most recent decided cases`} like yours took ${predictionWaits}. Yours is at ${yours!.days}`,
             accent: true,
           }
-        : ours && !paid
-          ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: "" }, locked: true, sub: "From real cases like yours", accent: true }
-          : ours
-            ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
-            : null,
+        : recentRows && !paid
+          ? {
+              key: "ours",
+              icon: "spark",
+              label: "Recent decisions for cases like yours",
+              value: { text: "" },
+              locked: true,
+              sub: "The newest decided cases, with days and outcome",
+              accent: true,
+            }
+          : recentRows
+            ? {
+                key: "ours",
+                icon: "spark",
+                label: "Recent decisions for cases like yours",
+                value: recentRows.median !== null ? { number: Math.round(recentRows.median), unit: "days" } : { text: `${recentRows.rows.length} so far` },
+                sub:
+                  recentRows.median !== null
+                    ? `Median wait of the ${recentRows.rows.length} most recent${yours?.kind === "pending" ? `. Yours: ${yours.days} days pending` : ""}`
+                    : "Too few for a median. Each one is listed below",
+                accent: true,
+              }
+            : ours && !paid
+              ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: "" }, locked: true, sub: "From real cases like yours", accent: true }
+              : ours
+                ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
+                : null,
     inStatus !== null
       ? {
           key: "status",
@@ -393,6 +433,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       ) : (
         <RecentDecisionsCard
           recent={recent}
+          prediction={prediction}
           yours={yours}
           form={c.form_type}
           uscisTime={outlook && outlook.offices.length === 1 ? outlook.offices[0].time : null}
