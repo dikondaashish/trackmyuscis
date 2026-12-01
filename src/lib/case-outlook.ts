@@ -158,15 +158,18 @@ const DECISION = /\b(approved|denied)\b/i;
 const NOT_A_DECISION = /\b(expedite|fee waiver|premium[- ]processing|reopen\w*|recommended|reschedul\w*)\b/i;
 
 /** The day USCIS approved or denied the case, from its history (the earliest such line), or null. */
-export function decidedOn(c: Dated): number | null {
-  const dates = history(c)
+/**
+ * The first decision on a case: the earliest history line saying it was approved or denied
+ * (not an expedite, fee waiver, premium upgrade, reopening or recommendation), with which it was.
+ */
+export function firstDecision(c: Dated): { on: number; outcome: "approved" | "denied" } | null {
+  const lines = history(c)
     .filter((h) => DECISION.test(h.completedText) && !NOT_A_DECISION.test(h.completedText))
-    .map((h) => readDate(h.date))
-    .filter((t): t is number => t !== null);
-  return dates.length ? Math.min(...dates) : null;
+    .map((h) => ({ on: readDate(h.date), outcome: /\bdenied\b/i.test(h.completedText) ? ("denied" as const) : ("approved" as const) }))
+    .filter((d): d is { on: number; outcome: "approved" | "denied" } => d.on !== null)
+    .sort((x, y) => x.on - y.on);
+  return lines[0] ?? null;
 }
-
-/** The day the premium-processing clock started (its latest start), or null when the case isn't premium. */
 export function premiumStart(c: Dated): number | null {
   const dates = history(c)
     .filter((h) => /premium[- ]processing/i.test(h.completedText))
