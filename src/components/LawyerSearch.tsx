@@ -10,7 +10,7 @@ import { COMPANY } from "@/lib/company";
 import { EOIR_PRO_BONO } from "@/lib/content";
 import { PRACTICE_AREAS, US_STATES } from "@/lib/directory";
 import type { Listing } from "@/lib/directory-listings";
-import { btnPrimary, field, fieldLabel, focusRing, textLink } from "@/lib/ui";
+import { appBtnPrimary, appField, appFieldLabel, btnPrimary, field, fieldLabel, focusRing, textLink } from "@/lib/ui";
 
 const KIND_OPTIONS = [{ value: "", label: "Any case type" }, ...PRACTICE_AREAS.map((p) => ({ value: p.value, label: p.label }))];
 const kindLabel = (value: string) => PRACTICE_AREAS.find((p) => p.value === value)?.label;
@@ -26,14 +26,24 @@ function inPlace(l: Listing, place: string) {
   return wanted.every((w) => have.some((h) => h.startsWith(w)));
 }
 
-/** Location + kind of case. Submits to /lawyers, so a search can be shared as a link. */
-export function LawyerSearch({ location = "", kind = "" }: { location?: string; kind?: string }) {
+/** Location + kind of case. Submits to `base` (/lawyers by default), so a search can be shared as a link. `compact` uses the app's control sizes. */
+export function LawyerSearch({
+  location = "",
+  kind = "",
+  base = "/lawyers",
+  compact = false,
+}: {
+  location?: string;
+  kind?: string;
+  base?: string;
+  compact?: boolean;
+}) {
   return (
-    <Form action="/lawyers" key={`${location}|${kind}`}>
+    <Form action={base} key={`${location}|${kind}`}>
       <div className="@container">
         <div className="grid gap-4 @md:grid-cols-2 @3xl:grid-cols-[1.2fr_1fr_auto] @3xl:items-end">
           <div className="min-w-0">
-            <label htmlFor="lw-location" className={fieldLabel}>
+            <label htmlFor="lw-location" className={compact ? appFieldLabel : fieldLabel}>
               State or city
             </label>
             <input
@@ -42,11 +52,11 @@ export function LawyerSearch({ location = "", kind = "" }: { location?: string; 
               defaultValue={location}
               placeholder="e.g. Houston, TX"
               autoComplete="address-level2"
-              className={`mt-2 ${field}`}
+              className={`mt-2 ${compact ? appField : field}`}
             />
           </div>
-          <SelectField id="lw-case" name="case" label="Case type" options={KIND_OPTIONS} defaultValue={kind} />
-          <button type="submit" className={`${btnPrimary} @md:col-span-2 @md:justify-self-start @3xl:col-span-1`}>
+          <SelectField id="lw-case" name="case" label="Case type" options={KIND_OPTIONS} defaultValue={kind} compact={compact} />
+          <button type="submit" className={`${compact ? appBtnPrimary : btnPrimary} @md:col-span-2 @md:justify-self-start @3xl:col-span-1`}>
             <Search aria-hidden className="size-4" />
             Find lawyers
           </button>
@@ -80,23 +90,31 @@ function EmptyNote({ title, children, help = true }: { title: string; children?:
   );
 }
 
-function Grid({ listings }: { listings: Listing[] }) {
+function Grid({ listings, base }: { listings: Listing[]; base: string }) {
   return (
     <ul className="mt-5 grid gap-4 md:grid-cols-2">
       {listings.map((l) => (
         <li key={l.slug}>
-          <ListingCard l={l} />
+          <ListingCard l={l} base={base} />
         </li>
       ))}
     </ul>
   );
 }
 
+type Where = { base?: string; compact?: boolean };
+
 /** The search and its results. Without a search, every listing shows (this is also the prerendered HTML). */
-export function LawyerDirectory({ listings, location = "", kind = "" }: { listings: Listing[]; location?: string; kind?: string }) {
+export function LawyerDirectory({
+  listings,
+  location = "",
+  kind = "",
+  base = "/lawyers",
+  compact = false,
+}: { listings: Listing[]; location?: string; kind?: string } & Where) {
   const search = (
-    <div className="rounded-xl border border-border bg-white p-5 sm:p-6">
-      <LawyerSearch location={location} kind={kindLabel(kind) ? kind : ""} />
+    <div className={`rounded-xl border border-border bg-white ${compact ? "p-4 sm:p-5" : "p-5 sm:p-6"}`}>
+      <LawyerSearch location={location} kind={kindLabel(kind) ? kind : ""} base={base} compact={compact} />
     </div>
   );
 
@@ -131,14 +149,14 @@ export function LawyerDirectory({ listings, location = "", kind = "" }: { listin
             {searched ? `${count(near.length)} ${what}` : `${count(listings.length)} listed`}
           </p>
           {searched && (
-            <Link href="/lawyers#directory" className={`text-small ${textLink}`}>
+            <Link href={compact ? base : `${base}#directory`} className={`text-small ${textLink}`}>
               Show all lawyers
             </Link>
           )}
         </div>
 
         {near.length > 0 ? (
-          <Grid listings={near} />
+          <Grid listings={near} base={base} />
         ) : (
           <div className="mt-5">
             <EmptyNote
@@ -158,7 +176,7 @@ export function LawyerDirectory({ listings, location = "", kind = "" }: { listin
             <p className="mt-2 max-w-2xl text-body text-slate">
               Immigration law is federal, so a lawyer licensed in any U.S. state can take your case wherever you live.
             </p>
-            <Grid listings={elsewhere} />
+            <Grid listings={elsewhere} base={base} />
           </div>
         )}
 
@@ -176,7 +194,7 @@ export function LawyerDirectory({ listings, location = "", kind = "" }: { listin
 }
 
 /** The directory, reading the search from the URL. Wrap in <Suspense> with <LawyerDirectory listings={…} /> as the fallback. */
-export function LawyerDirectoryWithSearch({ listings }: { listings: Listing[] }) {
+export function LawyerDirectoryWithSearch({ listings, ...where }: { listings: Listing[] } & Where) {
   const params = useSearchParams();
-  return <LawyerDirectory listings={listings} location={params.get("location") ?? ""} kind={params.get("case") ?? ""} />;
+  return <LawyerDirectory listings={listings} location={params.get("location") ?? ""} kind={params.get("case") ?? ""} {...where} />;
 }

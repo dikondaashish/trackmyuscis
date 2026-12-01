@@ -6,9 +6,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Briefcase, Building2, CalendarCheck, Languages, MapPin, Phone, ShieldCheck, Star, Video } from "lucide-react";
-import { CONSULTATION_MODES, PRACTICE_AREAS, US_STATES } from "@/lib/directory";
+import { CONSULTATION_MODES, DIRECTORY, PRACTICE_AREAS, US_STATES } from "@/lib/directory";
 import type { Listing, Rating } from "@/lib/directory-listings";
 import { initials } from "@/lib/lawyer-photo";
+import { longDate } from "@/lib/seo";
 import { card, focusRing } from "@/lib/ui";
 
 export const stateName = (code: string | null) => US_STATES.find(([c]) => c === code)?.[1] ?? code ?? "";
@@ -96,6 +97,20 @@ export function Stars({ value, size = "size-4" }: { value: number; size?: string
   );
 }
 
+/** Paid listings are marked "sponsored" for search engines; while listings are free, "nofollow" is enough. */
+export const WEBSITE_REL = DIRECTORY.freeAtLaunch ? "nofollow noopener noreferrer" : "sponsored nofollow noopener noreferrer";
+
+const officeAddress = (l: Listing) =>
+  [l.officeStreet, `${l.officeCity}, ${l.officeState}${l.officeZip ? ` ${l.officeZip}` : ""}`].filter(Boolean).join(", ");
+export const mapsUrl = (l: Listing) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.firmName}, ${officeAddress(l)}`)}`;
+
+/** "Licensed by the Texas bar since 2012. We checked it on November 24, 2026." */
+export function licenseSentence(l: Listing) {
+  const since = l.licensedSince ? ` since ${l.licensedSince}` : "";
+  const by = l.role === "attorney" ? `Licensed by the ${stateName(l.barState)} bar${since}.` : `Accredited by the Department of Justice${since}.`;
+  return `${by} ${l.licenseCheckedOn ? `We checked it on ${longDate(l.licenseCheckedOn)}.` : "We checked it before listing."}`;
+}
+
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
 /** A small teal shield after a name: the license or accreditation was checked. Its meaning is spelled out for screen readers and on hover. */
@@ -128,7 +143,7 @@ export function ConsultationLine({ l }: { l: Listing }) {
  * card; the phone number sits above it so people can call straight from the list. With
  * `preview`, the card renders without links (the example on the "List your practice" page).
  */
-export function ListingCard({ l, preview = false }: { l: Listing; preview?: boolean }) {
+export function ListingCard({ l, preview = false, base = "/lawyers" }: { l: Listing; preview?: boolean; base?: string }) {
   // The example card is a picture of a listing, not a section of the page, so its name is not a heading.
   const Heading = preview ? "p" : "h3";
   const areas = l.practiceAreas.map(areaLabel).filter(Boolean) as string[];
@@ -146,7 +161,7 @@ export function ListingCard({ l, preview = false }: { l: Listing; preview?: bool
               <span className="truncate">{l.fullName}</span>
             ) : (
               <Link
-                href={`/lawyers/${l.slug}`}
+                href={`${base}/${l.slug}`}
                 className="truncate rounded transition-colors duration-200 group-hover:text-blue after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-blue"
               >
                 {l.fullName}

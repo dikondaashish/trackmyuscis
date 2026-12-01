@@ -13,13 +13,15 @@ import {
   areaLabel,
   consultationAmount,
   consultationPrice,
+  licenseSentence,
+  mapsUrl,
   modeLabel,
   stateName,
   telHref,
+  WEBSITE_REL,
 } from "@/components/lawyers/LawyerBits";
 import { ShareLinks } from "@/components/ui/ShareLinks";
 import { COMPANY } from "@/lib/company";
-import { DIRECTORY } from "@/lib/directory";
 import { initials } from "@/lib/lawyer-photo";
 import { getListing, lawyerReviews, listedLawyers, type Listing, type Review } from "@/lib/directory-listings";
 import { abs, breadcrumbSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
@@ -36,9 +38,6 @@ export async function generateStaticParams() {
   const listings = await listedLawyers();
   return listings.length > 0 ? listings.map((l) => ({ slug: l.slug })) : [{ slug: NONE }];
 }
-
-/** Paid listings are marked "sponsored" for search engines; while listings are free, "nofollow" is enough. */
-const WEBSITE_REL = DIRECTORY.freeAtLaunch ? "nofollow noopener noreferrer" : "sponsored nofollow noopener noreferrer";
 
 const title = (l: Listing) => {
   const what = l.role === "attorney" ? "Immigration Lawyer" : "Accredited Representative";
@@ -62,9 +61,6 @@ export async function generateMetadata({ params }: PageProps<"/lawyers/[slug]">)
   if (!l) return {};
   return pageMetadata({ title: title(l), description: description(l), path: `/lawyers/${l.slug}` });
 }
-
-const address = (l: Listing) => [l.officeStreet, `${l.officeCity}, ${l.officeState}${l.officeZip ? ` ${l.officeZip}` : ""}`].filter(Boolean).join(", ");
-const mapsUrl = (l: Listing) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.firmName}, ${address(l)}`)}`;
 
 /** The profile as schema.org data: the practice, the person, and published reviews only. */
 function profileSchema(l: Listing, reviews: Review[]) {
@@ -107,13 +103,6 @@ function profileSchema(l: Listing, reviews: Review[]) {
         }
       : {}),
   };
-}
-
-/** "Licensed by the Texas bar since 2012. We checked it on November 24, 2026." */
-function licenseSentence(l: Listing) {
-  const since = l.licensedSince ? ` since ${l.licensedSince}` : "";
-  const by = l.role === "attorney" ? `Licensed by the ${stateName(l.barState)} bar${since}.` : `Accredited by the Department of Justice${since}.`;
-  return `${by} ${l.licenseCheckedOn ? `We checked it on ${longDate(l.licenseCheckedOn)}.` : "We checked it before listing."}`;
 }
 
 const sectionTitle = "text-h3 text-midnight";
