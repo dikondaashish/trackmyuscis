@@ -33,7 +33,8 @@ Three sources, put together before the newest ten are taken:
   day, decision day and outcome as one of ours is dropped (`withoutTwins`). Read with the rest of
   the engine's numbers, about once an hour. If the engine doesn't answer, the card shows the
   loading error rather than a list made from the few cases left.
-- **Reddit self-reported**: timelines people shared in public posts (`public.community_timelines`,
+- **Community-reported** (the label people see; the page never names Reddit): timelines people
+  shared in public Reddit posts (`public.community_timelines`,
   rows with `status = 'published'`).
 
 Code: `src/lib/community-timelines/` (no imports from the app, so it runs in the site, the daily

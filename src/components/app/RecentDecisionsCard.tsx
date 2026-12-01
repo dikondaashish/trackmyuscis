@@ -10,7 +10,8 @@ const day = (iso: string) => {
   return n === null ? iso : dayFormat.format(timeOfDay(n));
 };
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
-const SOURCE = { platform: "Platform-tracked", reddit: "Reddit self-reported" } as const;
+// What people see. Where a shared timeline was posted is never named to them.
+const SOURCE = { platform: "Platform-tracked", reddit: "Community-reported" } as const;
 
 export type YourCase = { kind: "pending"; days: number } | { kind: "decided"; days: number } | null;
 
@@ -231,7 +232,7 @@ export function RecentDecisionsCard({
       <p className="mt-3 text-caption text-slate">
         Days run from the day USCIS received a case to its first approval or denial.{" "}
         {matches > rows.length ? `These are the newest ${rows.length} of ${matches} matches. ` : ""}
-        {rows.some((r) => r.source === "reddit") ? "Self-reported timelines come from public Reddit posts and are not checked against USCIS. " : ""}
+        {rows.some((r) => r.source === "reddit") ? "Community-reported timelines are shared publicly by applicants and are not checked against USCIS. " : ""}
         {notes.join(" ")}{" "}
         {prediction ? "A prediction from other people's cases, not a promise from USCIS." : "What happened to other cases, not a promise about yours."}
       </p>
