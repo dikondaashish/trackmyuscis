@@ -57,6 +57,8 @@ export type EngineActivity = {
   daily: { windowDays: number; days: { date: string; approved: number; evidence: number; premium: number; other: number }[] };
   /** How long cases approved lately on regular processing took from receipt: 25th, 50th, 75th percentile days. Null with too few. */
   recent?: { windowDays: number; cases: number; days: [number, number, number] } | null;
+  /** The last few cases decided on regular processing, whenever that was: days from receipt to decision, shortest first. Null with too few. */
+  last?: { cases: number; days: number[] } | null;
 };
 export type EngineTiming = {
   asOf: string;
