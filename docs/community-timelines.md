@@ -83,6 +83,15 @@ engine's newest few are left out of it, because a chart of the newest few leans 
   in those words. They stop where fewer than 15 decided cases remain.
 - Shown with a plan; without one the page shows a locked card with the real count. A case USCIS has
   finished with has no plan to buy, so it shows them open.
+- The same decided cases give the estimate in "When to expect a decision" (half and 9 in 10 approved
+  by): of the cases that took longer than this one has waited, when they were approved. The card
+  says it is made from decided cases only, so the real dates can be later.
+- Too few of the exact kind (under 30 approved): the charts, odds and estimate fall back to the
+  kinds USCIS itself handles on one clock with it (`kindGroup` in `src/lib/case-outlook.ts`): on
+  regular processing the kinds USCIS posts a single processing time for (spouse, parent and child
+  of a citizen on Form I-130), on premium processing every kind of the form with the same deadline
+  (Form I-129, and Form I-140 by its 15- or 45-day deadline). The page names the group and says
+  why. The recent-decisions list and the prediction never widen: they match the exact kind only.
 
 ## What is stored
 

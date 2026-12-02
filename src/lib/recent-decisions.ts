@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { caseEngineEnabled } from "@/lib/case-engine/client";
 import { engineTiming } from "@/lib/case-engine/timing";
-import { firstDecision, premiumStart, receivedOn } from "@/lib/case-outlook";
+import { firstDecision, kindGroup, premiumStart, receivedOn, type KindGroup } from "@/lib/case-outlook";
 import { asksFilingCategory } from "@/lib/filing-category";
 import { asksFieldOffice } from "@/lib/field-office";
 import { dayOfTime, isoDay } from "@/lib/community-timelines/days";
@@ -50,14 +50,19 @@ export type RecentFor = {
  * `pool` is every matching decision held in full (tracked here or shared publicly), for the charts
  * of the kinds of case the engine doesn't chart. It never leaves the server as rows.
  */
-export async function recentForCase(c: RecentFor): Promise<{ recent: Recent; pool: DecisionRow[] } | null> {
+export async function recentForCase(
+  c: RecentFor,
+): Promise<{ recent: Recent; pool: DecisionRow[]; wide: { pool: DecisionRow[]; group: KindGroup } | null } | null> {
   if (!c.form) return null;
   const form = c.form;
   const asks = asksFilingCategory(form);
   const category = asks ? c.category : null;
   const admin = createAdminClient();
   const engineKind = category ? ENGINE_KIND[form]?.[category] : undefined;
-  return decisionsFor(
+  // Kinds USCIS handles on one clock with this one: read together, so the charts have a wider
+  // group to fall back on. The list and the prediction still match the exact kind only.
+  const group = engineKind ? null : kindGroup(form, category, c.premium);
+  const found = await decisionsFor(
     { form, category, asksCategory: asks, premiumOffered: premiumOffered(form, category), premium: c.premium, office: asksFieldOffice(form) ? c.office : null },
     {
       async platform() {
@@ -66,7 +71,9 @@ export async function recentForCase(c: RecentFor): Promise<{ recent: Recent; poo
           .from("cases")
           .select("receipt_number, filing_category, field_office, status_history, status_description, current_status")
           .eq("form_type", form);
-        const { data, error } = await (category ? all.eq("filing_category", category) : all.is("filing_category", null)).limit(5000).returns<CaseRow[]>();
+        const { data, error } = await (group ? all.in("filing_category", group.kinds) : category ? all.eq("filing_category", category) : all.is("filing_category", null))
+          .limit(5000)
+          .returns<CaseRow[]>();
         if (error) throw new Error(error.message);
         // A receipt saved by more than one account counts once; this case itself is not its own peer.
         const byReceipt = new Map<string, Candidate>();
@@ -105,7 +112,7 @@ export async function recentForCase(c: RecentFor): Promise<{ recent: Recent; poo
           .select("filing_category, premium, office, received_on, decided_on, outcome")
           .eq("form_type", form)
           .eq("status", "published");
-        const { data, error } = await (category ? all.eq("filing_category", category) : all.is("filing_category", null))
+        const { data, error } = await (group ? all.in("filing_category", group.kinds) : category ? all.eq("filing_category", category) : all.is("filing_category", null))
           .order("decided_on", { ascending: false })
           .limit(2000)
           .returns<SharedRow[]>();
@@ -121,5 +128,7 @@ export async function recentForCase(c: RecentFor): Promise<{ recent: Recent; poo
         }));
       },
     },
+    group?.kinds,
   );
+  return { recent: found.recent, pool: found.pool, wide: group ? { pool: found.wide, group } : null };
 }

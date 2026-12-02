@@ -95,7 +95,10 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
         <>
           <p className="mt-3 text-body font-semibold text-midnight">Half of cases like yours are approved by {on(real.half)}</p>
           <p className="mt-0.5 max-w-prose text-small text-slate">
-            {real.most !== null ? `9 in 10 by ${on(real.most)}. ` : ""}Based on what happened to real cases after they had waited as long as yours.
+            {real.most !== null ? `9 in 10 by ${on(real.most)}. ` : ""}
+            {real.decided
+              ? "Based on decided cases that took longer than yours has so far."
+              : "Based on what happened to real cases after they had waited as long as yours."}
           </p>
           <Bar elapsed={real.elapsed} label="of the usual wait has passed" />
         </>
@@ -159,8 +162,8 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
         <div className="mt-4 flex flex-col gap-x-4 gap-y-1 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
           <p className="flex-1 text-small text-slate">
             <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
-            Our own estimate, from what happened to {count.format(hidden.soFar ? hidden.soFar.waiting : hidden.cases)} real {hidden.name} cases after they
-            had waited as long as yours.
+            Our own estimate, from what happened to {count.format(hidden.soFar ? hidden.soFar.waiting : hidden.cases)} {hidden.decided ? "decided" : "real"}{" "}
+            {hidden.name} cases {hidden.decided ? "that took longer than yours has" : "after they had waited as long as yours"}.
           </p>
           <a href="#alerts-title" className={`${appLink} shrink-0`}>
             Unlock
@@ -171,7 +174,9 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
       {(real || offices.length > 0) && (
         <p className="mt-3 text-caption text-slate">
           {real
-            ? `From ${count.format(real.soFar ? real.soFar.waiting : real.cases)} real ${real.name} cases that had waited as long as yours${real.premium ? ", counted from the premium start" : ""}.`
+            ? real.decided
+              ? `From ${count.format(real.cases)} ${real.name} cases decided in the last 12 months that took longer than yours has, counted from the day USCIS received each. Cases still waiting aren't counted, so the real dates can be later.`
+              : `From ${count.format(real.soFar ? real.soFar.waiting : real.cases)} real ${real.name} cases that had waited as long as yours${real.premium ? ", counted from the premium start" : ""}.`
             : `From USCIS's posted processing times, read ${longDate(PT_CHECKED)}.`}{" "}
           An estimate, not a promise.
         </p>

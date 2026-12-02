@@ -5,6 +5,7 @@
  * Nothing here is a promise; every number is USCIS's own, applied to this case's dates.
  */
 import type { CaseRow } from "@/lib/cases";
+import { FORM_PURPOSES } from "@/lib/filing-category";
 import type { EngineCohort } from "@/lib/case-engine/client";
 import { caseFinished } from "@/lib/case-finished";
 import { PT_LATEST, formatTime, inMonths, isPartial, officeName, type PtOffice } from "@/lib/processing-times";
@@ -89,6 +90,39 @@ function premiumDays(form: string | null, category: string | null): number | nul
 
 const DAY = 86_400_000;
 
+/** Names for the posted-time rows that several kinds of case share, as they read in "decided … cases". */
+const SHARED_ROW: Record<string, string> = {
+  "134A-IR": "immediate relative petition",
+  "141A-RT": "reentry permit and refugee travel document",
+  "140A": "replacement green card",
+};
+
+export type KindGroup = { kinds: string[]; name: string; why: string };
+
+/**
+ * The kinds of case USCIS itself handles on one clock with this one, for when there are too few
+ * decided cases of the exact kind to chart. On regular processing: the kinds USCIS posts a single
+ * processing time for. On premium processing: every kind of the same form with the same deadline.
+ * Null when the kind stands alone, so nothing is ever pooled just because it shares a form.
+ */
+export function kindGroup(form: string | null, category: string | null, premium: boolean): KindGroup | null {
+  if (!form || !category) return null;
+  if (premium) {
+    const days = premiumDays(form, category);
+    if (!days || (form !== "I-129" && form !== "I-140")) return null;
+    const kinds = (FORM_PURPOSES[form]?.options ?? []).map((o) => o.value).filter((k) => premiumDays(form, k) === days);
+    if (!kinds.includes(category)) kinds.push(category);
+    return kinds.length > 1
+      ? { kinds, name: `Form ${form}`, why: `on premium processing they all have the same ${days}-business-day deadline` }
+      : null;
+  }
+  const row = PT_CATEGORY[category];
+  const name = row ? SHARED_ROW[row] : undefined;
+  if (!row || !name) return null;
+  const kinds = Object.keys(PT_CATEGORY).filter((k) => PT_CATEGORY[k] === row);
+  return kinds.length > 1 ? { kinds, name, why: "USCIS posts one processing time for all of them" } : null;
+}
+
 /** Kinds of case with enough real, tracked cases to say how long they take. */
 const REAL_KIND: Record<string, { key: string; name: string }> = {
   c3b: { key: "initial_opt", name: "OPT work permit" },
@@ -126,6 +160,28 @@ export function remainingDays(
     if (most !== null || riskAfter < MIN_WAITING) break;
   }
   return { half, most, through, approved, switched, cases: start[2] };
+}
+
+/**
+ * The same estimate for the kinds of case the engine doesn't chart, from decided cases like this
+ * one: of those that took longer than this case has waited, when half and 9 in 10 were approved.
+ * Days count from the day USCIS received each case. Null where too few cases back it.
+ */
+export function decidedEstimate(cohort: { points: number[][] }, name: string, received: number, now: number): CaseOutlook["real"] {
+  const waited = Math.max(0, Math.round((now - received) / DAY));
+  const left = remainingDays(cohort.points, waited);
+  if (!left || left.half === null) return null;
+  const end = left.most ?? left.half;
+  return {
+    name,
+    cases: left.cases,
+    premium: false,
+    decided: true,
+    half: now + left.half * DAY,
+    soFar: null,
+    most: left.most === null ? null : now + left.most * DAY,
+    elapsed: waited / (waited + end),
+  };
 }
 
 /** USCIS history dates come as "YYYY-MM-DD", ISO timestamps or "MM-DD-YYYY ...". */
@@ -233,6 +289,8 @@ export type CaseOutlook = {
     cases: number;
     /** Counted from the day premium processing started, not the received date. */
     premium: boolean;
+    /** Made from decided cases only (tracked here or shared publicly): nobody still waiting is counted. */
+    decided?: boolean;
     /** Half of them were approved by this day; null when too few cases have waited longer to say. */
     half: number | null;
     /** Without a date: what happened to them over the next `days` days, as shares from 0 to 1. */
