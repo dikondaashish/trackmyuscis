@@ -1,9 +1,18 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { TimelineEntry } from "@/lib/cases";
+import { focusRing } from "@/lib/ui";
+
+/** How many updates the case page shows before "Show earlier updates". */
+const FIRST = 5;
 
 /**
  * A case's USCIS status history as a vertical timeline, newest first. Every step is a filled
  * teal dot on one teal line, so it reads as the journey so far from the bottom (received)
- * up to the current status, which gets a soft ring and a gentle pulse.
+ * up to the current status, which gets a soft ring and a gentle pulse. A long history shows
+ * its newest updates first, with the earlier ones one click away.
  */
 export function StatusTimeline({
   entries,
@@ -12,12 +21,25 @@ export function StatusTimeline({
   entries: TimelineEntry[];
   className?: string;
 }) {
+  const [all, setAll] = useState(false);
+  const more = entries.length - FIRST;
+  const shown = all || more < 2 ? entries : entries.slice(0, FIRST);
   return (
     <section aria-labelledby="history-title" className={className}>
-      <h3 id="history-title" className="text-caption font-medium text-slate">
+      <h3 id="history-title" className="text-small font-semibold text-midnight">
         Status history
       </h3>
-      <TimelineList entries={entries} className="mt-3" />
+      <TimelineList entries={shown} className="stagger mt-4" />
+      {shown.length < entries.length && (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className={`mt-3 -ml-1 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded px-1 text-small font-medium text-blue underline-offset-2 hover:underline ${focusRing}`}
+        >
+          Show {more} earlier updates
+          <ChevronDown aria-hidden className="size-3.5" />
+        </button>
+      )}
       <p className="mt-4 text-caption text-slate">
         From USCIS, newest first{entries.some((e) => e.byYou) ? ", with the dates you confirmed" : ""}.
       </p>

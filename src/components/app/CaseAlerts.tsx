@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { PASS_MONTHS, PLANS, planPrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { WelcomePriceNote } from "./WelcomePriceNote";
@@ -68,7 +68,7 @@ export function CaseAlerts({
   }
 
   const title = (
-    <h2 id="alerts-title" className="text-caption font-medium text-slate">
+    <h2 id="alerts-title" className="text-small font-semibold text-midnight">
       Plan for this case
     </h2>
   );
@@ -103,7 +103,16 @@ export function CaseAlerts({
           On for this case
         </p>
         <p className="mt-1 text-small text-slate">{detail}</p>
-        {list}
+        {/* Already paid for: the list is one click away instead of filling the panel. */}
+        {list && (
+          <details className="disclosure group mt-3 border-t border-border pt-1.5">
+            <summary className={`flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 rounded text-small font-medium text-midnight ${focusRing}`}>
+              What it gives you on this case
+              <ChevronDown aria-hidden className="size-4 shrink-0 text-slate transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="pb-1 [&>ul]:mt-1.5">{list}</div>
+          </details>
+        )}
         {emailsOff && (
           <p className="mt-2 text-small text-amber">
             Case emails are turned off in your settings, so nothing is sent.{" "}

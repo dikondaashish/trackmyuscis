@@ -41,7 +41,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
   return (
     <section aria-labelledby="outlook-title" className={appPanel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="outlook-title" className="text-caption font-medium text-slate">
+        <h3 id="outlook-title" className="text-small font-semibold text-midnight">
           Estimate for your case
         </h3>
         {late !== null && !premium && (
