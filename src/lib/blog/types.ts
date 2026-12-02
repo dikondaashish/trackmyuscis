@@ -37,6 +37,12 @@ export type BlogPost = {
   /** Search and social description, 140–160 characters. */
   description: string;
   topic: BlogTopic;
+  /**
+   * Only on the post for one month's Visa Bulletin. `out` is the day this post got that month's
+   * dates: setting it is what sends the email to the Visa Bulletin list (src/lib/bulletin), so
+   * leave it off while the post still says the bulletin isn't published.
+   */
+  bulletin?: { month: string; out?: string };
   /** ISO dates (YYYY-MM-DD). */
   published: string;
   /** Byline, from authors.ts. */

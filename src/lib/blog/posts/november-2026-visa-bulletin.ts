@@ -68,6 +68,7 @@ export const novemberVisaBulletin2026: BlogPost = {
   description:
     "The November 2026 Visa Bulletin in plain English: every family and employment cut-off date, what moved since October, and which chart USCIS accepts.",
   topic: "Visa Bulletin",
+  bulletin: { month: "November 2026", out: "2026-11-18" },
   published: "2026-11-18",
   author: "surya",
   updated: "2026-12-01",

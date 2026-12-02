@@ -15,6 +15,8 @@
  * On release day: run `python3 scripts/visa-bulletin-charts.py <saved January page> <saved December page>`
  * for the charts and what moved, add them here, rewrite `answer`, `takeaways`, the status section and
  * FAQ 1–3, bump `updated`, and add the USCIS chart choice once USCIS posts it. Keep the slug.
+ * Last, add `out: "<today>"` to `bulletin` below: that is what emails the Visa Bulletin list, within the
+ * hour of the deploy, with `answer` as the body. So set it only once the page is right.
  */
 import cover from "@/assets/blog/january-2027-visa-bulletin.jpg";
 import type { BlogPost } from "../types";
@@ -44,6 +46,7 @@ export const januaryVisaBulletin2027: BlogPost = {
   description:
     "Is the January 2027 Visa Bulletin out? When it's expected, the dates in effect now, what moved last January and which chart USCIS uses. Updated on release.",
   topic: "Visa Bulletin",
+  bulletin: { month: "January 2027" },
   published: "2026-11-24",
   author: "surya",
   updated: "2026-12-01",
