@@ -236,7 +236,7 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
               whether it is past USCIS&apos;s own case inquiry date.
             </p>
             <div className="mt-6">
-              <TimeCheck forms={[timeCheckForm(p)]} checked={longDate(PT_CHECKED)} />
+              <TimeCheck forms={[timeCheckForm(p)]} checked={longDate(PT_CHECKED)} trackBeside />
             </div>
 
             <h2 id="times" className={`mt-14 ${heading}`}>{timesLabel}</h2>
