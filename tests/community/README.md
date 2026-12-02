@@ -9,6 +9,11 @@ Run everything with `npm test` (Node 22.6 or newer; no extra packages).
 - `backfill.test.ts`: the search backfill against the same Postgres: each search's cursor, a run
   that runs out of requests or of time, a search that fails, and a post found by several searches
   and by the daily feed.
+- `pace.test.ts`: how fast a run reads and how it ends, with a store in memory: a feed's slow
+  posts are waited for side by side, a feed or search cut off by the clock saves what it read, and
+  an AI answer that never comes is given up on.
+- `reddit.test.ts`: a crosspost is read as its original, and a profile's name is never kept as the
+  subreddit.
 
 `sync.test.ts` and `backfill.test.ts` need a throwaway Postgres with this repo's two community
 migrations. They are skipped (not failed) when that database isn't running. Both empty the same
