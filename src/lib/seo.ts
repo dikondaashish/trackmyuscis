@@ -4,11 +4,12 @@
  */
 import type { Metadata } from "next";
 import { COMPANY } from "@/lib/company";
+import { PAID_PLANS_LIVE, PLANS, type PlanId } from "@/lib/billing/plans";
 
 export const SITE_NAME = COMPANY.product;
 export const SITE_URL = COMPANY.siteUrl;
 /** Date the site content was last reviewed. Sitemap lastmod and Article dateModified use it. */
-export const CONTENT_UPDATED = "2026-11-20";
+export const CONTENT_UPDATED = "2026-12-01";
 
 export const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path === "/" ? "" : path}`);
 
@@ -43,6 +44,10 @@ export function pageMetadata({ title, description, path, type = "website", noind
 
 /* ------------------------------------------------------------ JSON-LD */
 
+/** The one sentence that says what the product is. About, llms.txt and the schema all use it, so search engines and AI assistants read the same thing everywhere. */
+export const SITE_SUMMARY =
+  "TrackMyUSCIS is an independent USCIS case tracker: save a receipt number in a free account to see the case's status, checked with USCIS about once a day, and when a decision is likely.";
+
 const ORG_ID = `${SITE_URL}/#organization`;
 const SITE_ID = `${SITE_URL}/#website`;
 
@@ -53,7 +58,7 @@ export const organizationSchema = {
   url: SITE_URL,
   logo: abs("/brand/logo-app.png"),
   email: COMPANY.email.support,
-  description: "Independent immigration case-tracking platform. Not affiliated with USCIS or the U.S. government.",
+  description: `${SITE_SUMMARY} Not affiliated with USCIS or the U.S. government.`,
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: COMPANY.email.support, availableLanguage: "English" },
 };
 
@@ -146,6 +151,14 @@ export function articleSchema({ headline, description, path, image }: { headline
   };
 }
 
+const planOffer = (id: PlanId) => ({
+  "@type": "Offer",
+  name: PLANS[id].name,
+  price: (PLANS[id].cents / 100).toFixed(2),
+  priceCurrency: "USD",
+  url: abs("/pricing"),
+});
+
 export const webApplicationSchema = {
   "@type": "WebApplication",
   name: SITE_NAME,
@@ -153,9 +166,24 @@ export const webApplicationSchema = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Web",
   browserRequirements: "Requires a modern web browser",
-  description:
-    "Free USCIS case tracker. Save a receipt number in a free account to see its current status, checked with USCIS about once a day, with plain-English status meanings and official processing times for every office.",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  description: `${SITE_SUMMARY} Plain-English status meanings and official processing times for every office are free to read.`,
+  featureList: [
+    "USCIS case status for each saved receipt number, checked about once a day",
+    "Status history with plain-English meanings",
+    "USCIS's estimate of when a case like yours is usually decided",
+    "A check of whether a case is past USCIS's normal processing time",
+    ...(PAID_PLANS_LIVE
+      ? [
+          "Email alerts when a case status changes",
+          "Steps for a case that is past USCIS's normal processing time",
+          "Decision-date estimates and charts from real decided cases, for kinds of case with enough data",
+        ]
+      : []),
+  ],
+  offers: [
+    { "@type": "Offer", name: "Free account", price: "0", priceCurrency: "USD", url: abs("/pricing") },
+    ...(PAID_PLANS_LIVE ? (["pass", "monthly", "family"] as PlanId[]).map(planOffer) : []),
+  ],
   publisher: { "@id": ORG_ID },
 };
 

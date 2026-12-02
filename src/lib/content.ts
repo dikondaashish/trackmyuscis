@@ -6,7 +6,10 @@
 import { COMPANY } from "@/lib/company";
 import { DISCLAIMER } from "@/lib/site";
 import { STATUS_PAGES, type Tone } from "@/lib/statuses";
-import { PAID_PLANS_LIVE, PLANS, planPrice } from "@/lib/billing/plans";
+import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, planPrice } from "@/lib/billing/plans";
+
+/** Saved cases per account. Kept equal to MAX_CASES in cases.ts, which this file cannot import (it reads the database). */
+const MAX_SAVED_CASES = 10;
 
 export const USCIS_PROCESSING_TIMES = "https://egov.uscis.gov/processing-times/";
 
@@ -498,6 +501,18 @@ export const FAQ: { q: string; a: string }[] = [
     a: `Yes, in a free account. Save your receipt number and we check it with the official USCIS Case Status API about once a day, then show the current status and its history on your dashboard.${PAID_PLANS_LIVE ? ` Email alerts when the status changes cost ${planPrice("pass")} once per case.` : " Email alerts for status changes are not switched on yet."}`,
   },
   {
+    q: "When will USCIS decide my case?",
+    a: `Nobody can promise a date, but a saved case shows an estimate. USCIS's estimate is free: the time within which USCIS finishes 8 in 10 cases like yours, counted from the day it received yours.${PAID_PLANS_LIVE ? " With a plan, and for kinds of case where we have enough real cases, you also see our own estimate from how long cases like yours took." : ""}`,
+  },
+  {
+    q: "How do I know if my case is taking too long?",
+    a: `Your case's page tells you. It compares the day USCIS received your case with the date USCIS posts for asking about a late case, and says whether yours is past it.${PAID_PLANS_LIVE ? " That check is free. A plan adds the steps that usually help a late case, in order, with letters you can copy." : ""}`,
+  },
+  {
+    q: "Which USCIS cases can I track?",
+    a: `Any case with a USCIS receipt number, up to ${MAX_SAVED_CASES} in one account. USCIS's estimate is shown for the forms USCIS posts processing times for, such as Forms I-765, I-485, I-130, I-140, I-129, I-131, I-90, I-751 and N-400.`,
+  },
+  {
     q: "What is a USCIS receipt number?",
     a: "The 13-character number on your receipt notice (Form I-797C): three letters for the office, then ten digits, for example IOE0912345678.",
   },
@@ -508,9 +523,17 @@ export const FAQ: { q: string; a: string }[] = [
   {
     q: "Is it free?",
     a: PAID_PLANS_LIVE
-      ? `Tracking your cases and everything you can read here is free. Email alerts are optional and paid: a ${PLANS.pass.name} is ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month. See the pricing page.`
+      ? `Tracking your cases and everything you can read here is free. A plan is optional and paid: a ${PLANS.pass.name} is ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month. See the pricing page.`
       : "Yes. Everything on the site is free. If we ever add a paid option, it will be optional and listed on the pricing page before it starts.",
   },
+  ...(PAID_PLANS_LIVE
+    ? [
+        {
+          q: "What does a plan add?",
+          a: `An email when USCIS changes your case's status, the steps to take if your case runs late, and, for kinds of case where we have enough real cases, our own estimate of when a decision is likely, with charts. A ${PLANS.pass.name} covers one case until USCIS decides it, for up to ${PASS_MONTHS} months.`,
+        },
+      ]
+    : []),
   {
     q: "Can you give legal advice?",
     a: "No. We explain statuses and timelines in plain language. For advice about your case, talk to a licensed immigration attorney or an accredited representative.",
@@ -530,33 +553,153 @@ export type TextPage = {
   noindex?: boolean;
   body?: string[];
   /** Headed sections after the body, for pages with more to say (About). */
-  sections?: { heading: string; body: string[] }[];
+  sections?: { heading: string; body: (string | string[])[] }[];
   action?: { label: string; href: string; external?: boolean };
 };
 
 /** Short pages rendered by the catch-all route. Key = path without leading slash. */
 export const TEXT_PAGES: Record<string, TextPage> = {
-  alerts: {
-    title: "Case alerts",
-    noindex: true,
-    lead: PAID_PLANS_LIVE ? "Get an email the moment USCIS changes your case's status." : "Email alerts for status changes are not switched on yet.",
-    body: PAID_PLANS_LIVE
-      ? [
-          "Save a receipt number in a free account and we check it with USCIS about once a day. Your dashboard always shows the latest status for free.",
-          `To be emailed when it changes, turn on alerts on the case's page: ${planPrice("pass")} once with a ${PLANS.pass.name}, which covers the case until USCIS decides it, or ${planPrice("monthly")} a month.`,
-        ]
-      : [
+  alerts: PAID_PLANS_LIVE
+    ? {
+        title: "Case alerts and estimates",
+        seoTitle: "USCIS Case Status Email Alerts and Decision Estimates",
+        description:
+          "Get an email when USCIS changes your case status, see when a decision is likely and what to do if your case runs late. Tracking a case is free.",
+        lead: "Get an email when USCIS changes your case, and see when a decision is likely.",
+        body: [
+          "Save a receipt number in a [free account](/sign-up) and we check it with USCIS about once a day. The case's page shows the latest status in plain English, its history, and when USCIS usually decides cases like yours.",
+          `A plan adds an email when the status changes, steps to take if the case runs late, and our own estimate from real cases. It costs ${planPrice("pass")} once per case with a ${PLANS.pass.name}, or ${planPrice("monthly")} a month.`,
+        ],
+        sections: [
+          {
+            heading: "Free with every saved case",
+            body: [
+              [
+                "The current status, checked with USCIS about once a day, with what it means and what usually comes next.",
+                "Every status the case has had, with its date.",
+                "USCIS's estimate: the time within which USCIS finishes 8 in 10 cases like yours, counted from the day it received yours.",
+                "Whether your case is past the date USCIS posts for asking about a late case.",
+                "USCIS's own headline numbers for your form.",
+              ],
+            ],
+          },
+          {
+            heading: "What a plan adds",
+            body: [
+              [
+                "An email as soon as we see that USCIS changed the status, with the new status and USCIS's own description of it.",
+                "If the case is past USCIS's normal time: the steps that usually help, in order, with the official links and letters you can copy.",
+                "Our own estimate, for kinds of case where we have enough real cases: the dates by which half, and 9 in 10, of cases like yours were approved.",
+                "Your chance of a decision in the next 30 and 90 days, and charts of how long real cases took.",
+                "The most recent decisions for cases like yours, with the days each one took.",
+                "USCIS's numbers for your kind of case as charts: cases filed and decided, the waiting line and the approval rate, by quarter.",
+              ],
+              "A case's page lists only the parts it can show for that case, before you pay.",
+            ],
+          },
+          {
+            heading: "Which cases get an estimate from real cases",
+            body: [
+              "Only kinds of case where at least 30 cases like yours were approved in the last 12 months. For other kinds the page shows USCIS's estimate and says that we don't have enough cases yet. [How our estimates work](/estimates) explains the rules.",
+              "Every estimate is general information from past cases. It is not a promise about your case, and we can't change a case or speed it up.",
+            ],
+          },
+          {
+            heading: "What it costs",
+            body: [
+              `A ${PLANS.pass.name} is ${planPrice("pass")} once and covers one case until USCIS decides it, for up to ${PASS_MONTHS} months. Monthly is ${planPrice("monthly")} a month for one case and can be cancelled at any time. A ${PLANS.family.name} is ${planPrice("family")} once for ${PLANS.family.cases} cases. You choose the case after you sign in, and payment is on Stripe's secure page.`,
+            ],
+          },
+        ],
+        action: { label: "See pricing", href: "/pricing" },
+      }
+    : {
+        title: "Case alerts",
+        noindex: true,
+        lead: "Email alerts for status changes are not switched on yet.",
+        body: [
           "Your dashboard already shows the latest status: save a receipt number in a free account and we check it with USCIS about once a day.",
           "You can choose now, in Settings, whether you want emails when alerts start.",
         ],
-    action: PAID_PLANS_LIVE ? { label: "See pricing", href: "/pricing" } : { label: "Create free account", href: "/sign-up" },
+        action: { label: "Create free account", href: "/sign-up" },
+      },
+  estimates: {
+    title: "How our estimates work",
+    seoTitle: "How TrackMyUSCIS Estimates USCIS Decision Dates",
+    description:
+      "Where the decision dates and percentages on a TrackMyUSCIS case page come from: USCIS's posted processing times and real decided cases. Rules and limits.",
+    lead: "Where the dates and percentages on a case's page come from, and what they can't tell you.",
+    body: [
+      "A saved case can show two estimates. One is USCIS's own, from the processing times it posts. The other is ours, from how long real cases like yours took. They are kept apart on the page, and each says what it is made from.",
+    ],
+    sections: [
+      {
+        heading: "USCIS's estimate",
+        body: [
+          "USCIS posts a [processing time](/processing-times) for each form, kind of case and office: the time within which it finished 80% of cases. We read those times every month. For your case we take the time for your form, kind and office and count it from the day USCIS received your case, as shown in the case's own history.",
+          "USCIS also posts the date before which a case must have been received for USCIS to take a question about it. If your case was received before that date, the page says it is past USCIS's normal time.",
+          "Every number here is USCIS's own. It is shown on every saved case, with or without a plan.",
+        ],
+      },
+      {
+        heading: "Our estimate from real cases",
+        body: [
+          "This estimate uses cases that match yours, from two places: cases tracked on TrackMyUSCIS, once USCIS's own history shows a decision, and timelines people shared in public, which the page labels “Community-reported”.",
+          [
+            "Same form and same kind of case. A work permit for a green card applicant is never mixed with one for a student.",
+            "Same processing, regular or premium, where the kind of case can use premium processing. A timeline that doesn't say which is set aside.",
+            "Same office, for forms a field office decides, when both your case and the other case name one.",
+            "Only a real decision counts: the first approval or denial. A request for evidence, an interview or a card being mailed is not a decision.",
+            "Days are calendar days from the day USCIS received the case to the decision.",
+          ],
+          "From those cases we take the ones that waited at least as long as yours has. The estimate is the date by which half of them were approved, and the date by which 9 in 10 were. The chance of a decision in the next 30 and 90 days comes from the same cases.",
+        ],
+      },
+      {
+        heading: "How many cases it takes",
+        body: [
+          [
+            "Nothing is estimated or charted until at least 30 matching cases were approved in the last 12 months.",
+            "The estimate stops at the point where fewer than 15 cases are left to compare with yours.",
+            "The page always shows how many cases are behind a number.",
+          ],
+          "When there are too few cases of your exact kind, we count it together with the kinds USCIS itself handles on one clock: for example the petitions for a spouse, parent or child of a U.S. citizen, which share one posted processing time, or every kind of Form I-129 on premium processing, which share one deadline. The page names the group and says why. Kinds that only share a form are never mixed.",
+          "As of December 2026 there are enough cases for OPT and STEM OPT work permits, family-based and employment-based green card applications (Form I-485), petitions for a spouse, parent or child of a U.S. citizen (Form I-130) and premium-processing petitions for workers (Form I-129). The list changes as cases are decided.",
+        ],
+      },
+      {
+        heading: "Recent decisions",
+        body: [
+          "The page also lists the ten most recent decided cases that match yours, with the day each was received, the day it was decided, the days it took and the outcome. This list never widens to other kinds of case.",
+        ],
+      },
+      {
+        heading: "What the estimates can't tell you",
+        body: [
+          [
+            "They are not a promise. Your case can be decided earlier or later than every case before it.",
+            "Estimates made only from decided cases lean early, because people still waiting aren't counted. The page says so where it applies.",
+            "Shared timelines are reported by the people who posted them. We can't check them against USCIS, and people post approvals more often than denials, so we don't publish an approval rate from them.",
+            "A case on premium processing also shows the deadline USCIS's own rule sets for acting on it. That deadline matters more than any estimate.",
+            "They say nothing about why a case is slow. For advice about your own case, talk to a licensed immigration attorney or a DOJ-accredited representative.",
+          ],
+        ],
+      },
+      {
+        heading: "What we keep from shared timelines",
+        body: [
+          "Only what the estimate needs: the form, the kind of case, the received and decision dates, the outcome, whether it was premium processing and the office. We don't keep a name, a username, the text of a post or a receipt number, and we never look up anyone else's receipt number with USCIS.",
+        ],
+      },
+    ],
+    action: { label: "Track Case", href: "/#track" },
   },
   about: {
     title: "About TrackMyUSCIS",
     seoTitle: "About TrackMyUSCIS: Who We Are and How We Check Facts",
     description:
-      "TrackMyUSCIS is a free, independent case tracker that explains USCIS cases in plain English. What it does, where its facts come from and how it is paid for.",
-    lead: "A free, independent case tracker that explains USCIS cases in plain English.",
+      "TrackMyUSCIS is an independent USCIS case tracker that explains cases in plain English. What it does, where its facts come from and how it is paid for.",
+    lead: "An independent USCIS case tracker that is free to use and explains cases in plain English.",
     body: [
       "USCIS tells you a lot in very few words. A status line or a notice can decide what you do next, and it is often hard to tell what it means. This site explains those words and sends you to the official page for anything that is specific to your case.",
     ],
@@ -568,6 +711,13 @@ export const TEXT_PAGES: Record<string, TextPage> = {
           "[Check a receipt number](/#track) without an account to confirm its format and see which USCIS office issued it. That check runs in your browser, so the number is not sent to us or stored.",
           "Read [what each case status means](/status-explained), the usual steps for [each form](/forms), and short [answers to common USCIS questions](/answers).",
           "Find the official [processing time](/processing-times) for your form and office, and learn how to read it.",
+          "Each saved case also shows USCIS's estimate: when USCIS usually decides cases like yours, and whether yours is past that time.",
+          ...(PAID_PLANS_LIVE
+            ? [
+                "With a [plan](/pricing) you get an email when the status changes, steps to take if the case runs late and, for kinds of case where we have enough real cases, our own estimate of when a decision is likely. See [case alerts and estimates](/alerts) and [how our estimates work](/estimates).",
+              ]
+            : []),
+          "Keep your immigration documents in one place in your account, with a reminder before one expires.",
         ],
       },
       {
@@ -580,14 +730,17 @@ export const TEXT_PAGES: Record<string, TextPage> = {
       {
         heading: "What we don't do",
         body: [
-          `We can't change your case or speed it up, and we see only what USCIS publishes about it: the status and its history.${PAID_PLANS_LIVE ? "" : " Email alerts for status changes are not switched on yet."} [USCIS Case Status Online](https://egov.uscis.gov/) is always the official record.`,
+          `We can't change your case or speed it up. What we show about your case is what USCIS publishes about it: the status and its history.${PAID_PLANS_LIVE ? "" : " Email alerts for status changes are not switched on yet."} [USCIS Case Status Online](https://egov.uscis.gov/) is always the official record.`,
+          "Our estimates come from USCIS's posted processing times and from how long other cases took. They are general information, not a promise about your case.",
           "We are not a law firm and we don't give legal advice. For advice about your case, talk to a licensed immigration attorney or a DOJ-accredited representative.",
         ],
       },
       {
         heading: "How the site is paid for",
         body: [
-          "Everything here is free for people following a case. We earn money from a flat yearly fee that lawyers pay to be listed in the lawyer directory, which is free while it is launching. Lawyers never pay for, review or change our explanations. We never sell your personal information. See [Advertising and Lawyer Directory](/advertising).",
+          PAID_PLANS_LIVE
+            ? `Following a case and everything you can read here is free. We earn money in two ways: optional plans, from ${planPrice("monthly")} a month or ${planPrice("pass")} once per case, which add email alerts, late-case steps and estimates from real cases, and a flat yearly fee that lawyers pay to be listed in the lawyer directory, which is free while it is launching. Lawyers never pay for, review or change our explanations. We never sell your personal information. See [pricing](/pricing) and [Advertising and Lawyer Directory](/advertising).`
+            : "Everything here is free for people following a case. We earn money from a flat yearly fee that lawyers pay to be listed in the lawyer directory, which is free while it is launching. Lawyers never pay for, review or change our explanations. We never sell your personal information. See [Advertising and Lawyer Directory](/advertising).",
         ],
       },
       {

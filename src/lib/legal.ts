@@ -589,7 +589,9 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         id: "how-we-earn",
         heading: "How we make money",
         body: [
-          `${product} is free for people following a case. We earn money from a flat yearly fee that lawyers pay to be listed in our directory, which is free while the directory is launching. Later we may offer optional paid features. We never sell your personal information.`,
+          PAID_PLANS_LIVE
+            ? `Following a case on ${product} is free: saving your cases, seeing each status and reading everything on the site cost nothing. We earn money in two ways. People can buy an optional plan for a case, which adds email alerts, steps for a case that runs late and estimates from real cases; the prices are on the [pricing page](/pricing). Lawyers pay a flat yearly fee to be listed in our directory, which is free while the directory is launching. We never sell your personal information.`
+            : `${product} is free for people following a case. We earn money from a flat yearly fee that lawyers pay to be listed in our directory, which is free while the directory is launching. Later we may offer optional paid features. We never sell your personal information.`,
           "Lawyers never pay for, review or change our guides, status explanations or processing-time information.",
         ],
       },

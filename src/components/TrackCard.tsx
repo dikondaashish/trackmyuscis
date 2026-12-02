@@ -7,7 +7,7 @@ import { card } from "@/lib/ui";
  */
 export function TrackCard({
   title = "Track your case",
-  text = "Enter your receipt number to see which office has it, then save it to follow its status.",
+  text = "Enter your receipt number to see which office has it, then save it to follow its status and see when a decision is likely.",
   stacked = true,
   className = "",
 }: {

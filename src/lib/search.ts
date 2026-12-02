@@ -25,6 +25,20 @@ export type SearchEntry = {
 const PAGES: SearchEntry[] = [
   {
     kind: "Page",
+    title: "Case alerts and estimates",
+    text: "What a saved case shows for free, and what a plan adds: an email when the status changes, steps for a late case and estimates from real cases.",
+    href: "/alerts",
+    more: "email alert notification notify plan pass monthly decision date prediction late delayed",
+  },
+  {
+    kind: "Page",
+    title: "How our estimates work",
+    text: "Where the decision dates and percentages on a case's page come from, the rules behind them and their limits.",
+    href: "/estimates",
+    more: "estimate prediction predicted decision date real cases method chance odds how long",
+  },
+  {
+    kind: "Page",
     title: "USCIS processing times",
     text: "How to check how long USCIS is taking for your form and office, and what the numbers mean.",
     href: "/processing-times",
