@@ -5,6 +5,7 @@ import { pageMetadata, webPageSchema } from "@/lib/seo";
 import { focusRing } from "@/lib/ui";
 import { googleClientId } from "@/lib/auth";
 import { SignUpForm } from "./SignUpForm";
+import { SignUpIntro } from "./SignUpIntro";
 
 export const metadata = pageMetadata({
   title: "Create an account",
@@ -18,7 +19,8 @@ export default function SignUpPage() {
     <>
       <JsonLd data={[webPageSchema({ name: "Create an account", description: "Create a TrackMyUSCIS account.", path: "/sign-up" })]} />
       <AuthShell
-        title="Create your account"
+        title="Create your free account"
+        intro={<SignUpIntro />}
         description={
           <>
             Already have one?{" "}
