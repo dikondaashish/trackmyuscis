@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Info, Link2, ListChecks, ShieldCheck, Zap } from "lucide-react";
 import { BlogBlocks } from "@/components/blog/BlogBlocks";
 import { BlogCard } from "@/components/blog/BlogCard";
+import { BulletinSignup } from "@/components/blog/BulletinSignup";
 import { toBlogCard } from "@/lib/blog/card";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { JsonLd } from "@/components/JsonLd";
@@ -38,7 +39,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
  * One blog post. Answer first (for readers and AI assistants), then key takeaways, the
  * sections, the receipt check, FAQ, official sources and what to read next. The receipt check
  * is on the page itself, worded for the post's topic, and a short prompt jumps to it: beside
- * the article on desktop, under the key takeaways on phones.
+ * the article on desktop, under the key takeaways on phones. A month's Visa Bulletin post has
+ * the email sign-up under the key takeaways instead (src/lib/bulletin).
  * Desktop keeps "On this page" beside the article; a bar at the top shows reading progress.
  */
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
@@ -176,7 +178,13 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 </ul>
               </div>
 
-              <TrackJump prompt={prompt} className="mt-6 lg:hidden" />
+              {/* A Visa Bulletin reader comes back each month for the dates, so that post offers the
+                  email first. The receipt check is still further down and beside the article. */}
+              {p.bulletin ? (
+                <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-6" />
+              ) : (
+                <TrackJump prompt={prompt} className="mt-6 lg:hidden" />
+              )}
 
               <div className="mt-12 space-y-14">
                 {p.sections.map((s) => (

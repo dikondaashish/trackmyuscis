@@ -239,6 +239,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "If you create an account, we store your name, email address and the receipt numbers you choose to save, so you can see them when you sign in.",
             "A case-status service run by our company checks your saved receipt numbers with the official USCIS Case Status API about once a day. It receives only the receipt number and a random account ID, never your name or email.",
             "If case emails are on, we email you when a saved case's status changes. You can turn them off in Settings or from the link in any alert.",
+            "If you sign up for Visa Bulletin emails, we keep only your email address, use it only to tell you when a new bulletin is out, and delete it when you stop them. You don't need an account.",
             "If you sign in with Google, we receive only your name, email address and profile picture from Google, and use them only to run your account.",
             "We don't sell your personal information or share it for targeted advertising.",
             "We don't use advertising cookies. We count page visits and measure page speed with tools that set no cookies and don't follow you to other sites.",
@@ -266,6 +267,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           "Information you give us:",
           [
             "When you email us: your name, email address and what you write.",
+            "When you sign up for Visa Bulletin emails on a blog post: your email address, the page you signed up on, when you confirmed it from the link we sent, and which bulletin we last emailed you. No account is needed and we don't ask for anything else.",
             "When you create an account: your first and last name, your email address and a password (stored only as a secure hash, never in readable form). If you sign in with Google instead, see section 3. If you choose, you can add your date of birth in Settings; it's optional, only you can see it, and you can remove it at any time. We also give every account a random username, such as Calm-River-4821, so it doesn't reveal your name. You can add an optional community profile (a display name, short bio and photo you upload), kept separate from your real name and email. Nobody else can see it today; it's for community features when they launch, and you can change or remove it at any time in Settings.",
             "When you use your account: the receipt numbers you save, any name you give a case (such as \"My work permit\") and the date you saved it.",
             "Your choices in Settings > Preferences: whether we may email you about case updates, and whether your community profile and activity status may be shown to other users once community features launch (both off unless you turn them on).",
@@ -312,6 +314,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "if you apply to the lawyer directory: to check your license, publish your profile, and contact and bill you about it",
             "if you write a review: to check it against our review rules and publish it on the lawyer's profile",
             "to store the documents you upload, read their type, dates and key details with AI, and, if reminders are on, email you before they expire",
+            "if you signed up for Visa Bulletin emails and confirmed your address: to email you once when each month's bulletin is out",
             "to send the account messages you need",
             "to protect the Service, our users and us from fraud, abuse and security threats",
             "to understand, in aggregate, which features are used so we can improve them",
@@ -333,7 +336,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         heading: "6. Who we share it with",
         body: [
           [
-            "Service providers who help us run the Service: Vercel (website hosting and page-visit counts), Cloudflare (protecting and speeding up the site, and page-speed measurements), Supabase (sign-in, our database and file storage for Documents), Google (its Gemini AI reads each document you upload so we can fill in its type, dates and key details), our email provider (to send alerts, reminders and codes) and, if we offer paid plans, payment processing. They may only use it to provide their service to us.",
+            "Service providers who help us run the Service: Vercel (website hosting and page-visit counts), Cloudflare (protecting and speeding up the site, and page-speed measurements), Supabase (sign-in, our database and file storage for Documents), Google (its Gemini AI reads each document you upload so we can fill in its type, dates and key details), our email provider (to send alerts, reminders, codes and Visa Bulletin emails) and, if we offer paid plans, payment processing. They may only use it to provide their service to us.",
             "A case-status service run by our company, which looks up your saved receipt numbers with the official USCIS Case Status API. It receives only each receipt number and a random account ID, and uses them only to check your cases and for the aggregated statistics described in section 5.",
             "A lawyer you choose to contact through the directory, when that feature is live. They receive what you send them.",
             "Authorities, when the law requires it or to protect someone's safety, rights or property.",
@@ -355,6 +358,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           [
             "Server logs: up to 90 days, unless we need them longer to investigate abuse.",
             "Emails with us: up to 24 months after the conversation ends.",
+            "Visa Bulletin emails: your address stays on the list until you stop the emails, and then we delete it. If you never press the link that confirms your address, we delete it after 30 days. Backups are overwritten within a further 90 days.",
             "Lawyer directory applications and listings: while the listing is active, and up to 24 months after it is declined or removed.",
             "Reviews: while the review is published, until you ask us to delete it or until you delete your account.",
             "Documents: until you delete them or your account. Resetting a forgotten Documents passcode deletes them too.",
@@ -378,7 +382,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "tell you what personal information we hold about you and give you a copy",
             "correct information that is wrong",
             "delete your information",
-            "stop sending you emails (every alert email will have an unsubscribe link)",
+            "stop sending you emails (every alert email and every Visa Bulletin email has a link that stops them)",
           ],
           `To make a request, including deleting your account and everything in it, email ${email.privacy} from the address linked to your account, or see [Your Privacy Choices](/privacy-choices). You can also remove any saved case yourself from your dashboard at any time. We will confirm it's you before acting, and reply within 45 days. You may use an authorized agent. If we turn down your request, you can appeal by replying to our answer. We will never treat you differently for using these rights.`,
         ],
@@ -518,7 +522,10 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       {
         id: "emails",
         heading: "Emails",
-        body: ["Every alert or account email will include an unsubscribe link. Messages we must send, such as security notices, can't be switched off while you have an account."],
+        body: [
+          "Every alert or account email will include an unsubscribe link. Messages we must send, such as security notices, can't be switched off while you have an account.",
+          "Visa Bulletin emails are separate from any account. Each one has a \"Stop these emails\" link, and pressing it deletes your address from that list.",
+        ],
       },
       {
         id: "appeals",

@@ -92,6 +92,7 @@ export const decemberVisaBulletin2026: BlogPost = {
   description:
     "The December 2026 Visa Bulletin is out. See every final action and filing date, the few dates that moved since November, and the chart USCIS accepts.",
   topic: "Visa Bulletin",
+  bulletin: { month: "December 2026", out: "2026-11-24" },
   published: "2026-11-24",
   author: "karthik",
   updated: "2026-12-01",
