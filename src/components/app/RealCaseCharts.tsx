@@ -16,10 +16,16 @@ const shadeFor = (i: number, n: number) => SHADES[Math.round((i / Math.max(1, n 
 type Grid = { bands: Band[]; rows: { month: string; cases: number; approved: number; switched: number; waiting: number; cells: number[] }[] };
 type Outcomes = NonNullable<ReturnType<typeof outcomes>>;
 
+/** Where a chart's decided cases came from, for the kinds of case we only hold decided cases of. */
+export type DecidedFrom = { shared: number; tracked: number };
+
 /**
  * Charts from real tracked cases of the same kind, as cards for the chart grid: the summary
  * numbers, how long approved cases took (ring, and bars with the person's own day marked), and
  * how each receipt month's approvals were spread.
+ *
+ * With `decided`, the cases are decided ones from the last 12 months (timelines people shared
+ * publicly and cases tracked here) and every day counts from the day USCIS received the case.
  */
 export function RealCaseCharts({
   name,
@@ -28,6 +34,7 @@ export function RealCaseCharts({
   grid,
   status,
   waited,
+  decided,
 }: {
   name: string;
   premium: boolean;
@@ -35,8 +42,17 @@ export function RealCaseCharts({
   grid: Grid | null;
   status: Outcomes | null;
   waited: number | null;
+  decided?: DecidedFrom;
 }) {
-  const clock = premium ? "after premium processing started" : "after USCIS received the case";
+  const clock =
+    premium && !decided
+      ? "after premium processing started"
+      : `after USCIS received the case${premium ? ", including any time before premium processing started" : ""}`;
+  const from = decided
+    ? [decided.shared > 0 && `${count.format(decided.shared)} community-reported`, decided.tracked > 0 && `${count.format(decided.tracked)} tracked here`]
+        .filter(Boolean)
+        .join(" and ")
+    : "";
   return (
     <>
       {(charts || status) && (
@@ -45,11 +61,17 @@ export function RealCaseCharts({
           wide
           title="How long real cases took"
           right={<Chip tone="info">{premium ? "Premium processing" : "Regular processing"}</Chip>}
-          sub={`${charts ? "Approved " : ""}${name} cases we track. Days count ${clock}.`}
+          sub={
+            decided
+              ? `Approved ${name} cases decided in the last 12 months. Days count ${clock}.`
+              : `${charts ? "Approved " : ""}${name} cases we track. Days count ${clock}.`
+          }
           note={
-            charts
-              ? `From ${count.format(charts.approved)} approved cases. Cases still waiting aren't in the time charts, so they lean toward the faster ones. It shows what happened to other cases, not your chances.`
-              : `Too few of these cases are approved yet to chart how long approval takes. That shows here once ${count.format(30)} are.`
+            charts && decided
+              ? `From ${count.format(charts.approved)} approved cases, of ${count.format(decided.shared + decided.tracked)} decided (${from}). Cases still waiting aren't in these charts, so they lean toward the faster ones. It shows what happened to other cases, not your chances.`
+              : charts
+                ? `From ${count.format(charts.approved)} approved cases. Cases still waiting aren't in the time charts, so they lean toward the faster ones. It shows what happened to other cases, not your chances.`
+                : `Too few of these cases are approved yet to chart how long approval takes. That shows here once ${count.format(30)} are.`
           }
         >
           <dl className="grid gap-3 sm:grid-cols-3">
@@ -132,14 +154,16 @@ function Tile({ label, tone, children }: { label: string; tone?: boolean; childr
 
 /** Bars: approvals per few days, with the bar holding the person's own day marked. */
 function Spread({ charts }: { charts: CaseCharts }) {
-  const mine = charts.waited === null ? null : Math.floor(charts.waited / charts.binDays) * charts.binDays;
+  const tail = charts.tailFrom;
+  const mine = charts.waited === null ? null : tail !== null && charts.waited >= tail ? tail : Math.floor(charts.waited / charts.binDays) * charts.binDays;
   const first = charts.bins[0].from;
   const every = Math.max(1, Math.ceil(charts.bins.length / 5));
+  const lastBar = charts.bins.length - 1;
   return (
     <ChartCard
       id="spread"
       title="Approvals by day"
-      sub={`Each bar is ${charts.binDays} days${mine !== null ? "; the dark one holds your day" : ""}.`}
+      sub={`Each bar is ${charts.binDays} days${tail !== null ? `, and the last one is day ${tail} or later` : ""}${mine !== null ? "; the dark one holds your day" : ""}.`}
       note={
         charts.byYourDay !== null ? (
           <>
@@ -150,12 +174,13 @@ function Spread({ charts }: { charts: CaseCharts }) {
       }
     >
       <BarChart
-        label={`Approvals by day, from day ${first} to day ${charts.bins.at(-1)!.from + charts.binDays - 1}${mine !== null ? `; your case is at day ${charts.waited}` : ""}.`}
+        label={`Approvals by day, from day ${first} to ${tail !== null ? `day ${tail} or later` : `day ${charts.bins.at(-1)!.from + charts.binDays - 1}`}${mine !== null ? `; your case is at day ${charts.waited}` : ""}.`}
         height={200}
         layers={[{ key: "cases", label: "Approved", color: "#5D88DB" }]}
         columns={charts.bins.map((b, i) => ({
-          title: `Days ${b.from}–${b.from + charts.binDays - 1}`,
-          tick: i % every === 0 ? `Day ${b.from}` : undefined,
+          title: b.from === tail ? `Day ${b.from} or later` : `Days ${b.from}–${b.from + charts.binDays - 1}`,
+          // The last bar of a chart with an "or later" bar always says so; a tick too close to it steps aside.
+          tick: b.from === tail ? `${b.from}+` : i % every === 0 && (tail === null || i <= lastBar - every) ? `Day ${b.from}` : undefined,
           values: [b.cases],
           mark: b.from === mine ? "You" : undefined,
           note: b.from === mine ? `Your case is on day ${charts.waited}` : null,
@@ -278,7 +303,7 @@ function Cell({ tip, className, style, children }: { tip: string; className: str
  * For a case with no plan: what the charts above would show, with the real number of cases
  * behind them, and the way to unlock them. Nothing from the charts themselves is in the page.
  */
-export function RealCasesLocked({ name, cases, premium }: { name: string; cases: number; premium: boolean }) {
+export function RealCasesLocked({ name, cases, premium, decided }: { name: string; cases: number; premium: boolean; decided?: boolean }) {
   return (
     <section aria-labelledby="real-locked-title" className={`${appPanel} flex flex-col gap-4 sm:flex-row sm:items-center xl:col-span-2`}>
       <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-ice text-blue">
@@ -287,11 +312,20 @@ export function RealCasesLocked({ name, cases, premium }: { name: string; cases:
       <div className="min-w-0 flex-1">
         <h3 id="real-locked-title" className="flex items-center gap-1.5 text-small font-semibold text-midnight">
           <Lock aria-hidden className="size-3.5 text-slate" />
-          Charts from {count.format(cases)} real {name} cases we track
+          Charts from {count.format(cases)} {decided ? "decided" : "real"} {name} cases{decided ? " like yours" : " we track"}
         </h3>
         <p className="mt-0.5 text-small text-slate">
-          This month&apos;s approvals against last month, how recent decisions went, approval times on {premium ? "premium" : "regular"} processing with your
-          case marked, and which months USCIS is approving now.
+          {decided ? (
+            <>
+              How long approval took on {premium ? "premium" : "regular"} processing, with your case marked: the middle wait, the spread by speed and the
+              approvals day by day, from cases decided in the last 12 months.
+            </>
+          ) : (
+            <>
+              This month&apos;s approvals against last month, how recent decisions went, approval times on {premium ? "premium" : "regular"} processing with
+              your case marked, and which months USCIS is approving now.
+            </>
+          )}
         </p>
       </div>
       <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>

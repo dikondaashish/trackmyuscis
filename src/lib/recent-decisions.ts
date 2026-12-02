@@ -6,7 +6,7 @@ import { asksFilingCategory } from "@/lib/filing-category";
 import { asksFieldOffice } from "@/lib/field-office";
 import { dayOfTime, isoDay } from "@/lib/community-timelines/days";
 import { premiumOffered } from "@/lib/community-timelines/parse";
-import { engineCandidates, recentDecisions, type Candidate, type Recent } from "@/lib/community-timelines/recent";
+import { decisionsFor, engineCandidates, type Candidate, type DecisionRow, type Recent } from "@/lib/community-timelines/recent";
 
 /** The kinds of case the case engine tracks in numbers, by our own code for the kind. */
 const ENGINE_KIND: Record<string, Record<string, string>> = { "I-765": { c3b: "initial_opt", c3c: "stem_extension" } };
@@ -46,15 +46,18 @@ export type RecentFor = {
  * Server only: it reads with the secret key, and only dates, days, outcome and source leave it.
  * Null when the form isn't known yet. "error" when the data can't be read, which is never shown
  * as "no matching cases".
+ *
+ * `pool` is every matching decision held in full (tracked here or shared publicly), for the charts
+ * of the kinds of case the engine doesn't chart. It never leaves the server as rows.
  */
-export async function recentForCase(c: RecentFor): Promise<Recent | null> {
+export async function recentForCase(c: RecentFor): Promise<{ recent: Recent; pool: DecisionRow[] } | null> {
   if (!c.form) return null;
   const form = c.form;
   const asks = asksFilingCategory(form);
   const category = asks ? c.category : null;
   const admin = createAdminClient();
   const engineKind = category ? ENGINE_KIND[form]?.[category] : undefined;
-  return recentDecisions(
+  return decisionsFor(
     { form, category, asksCategory: asks, premiumOffered: premiumOffered(form, category), premium: c.premium, office: asksFieldOffice(form) ? c.office : null },
     {
       async platform() {

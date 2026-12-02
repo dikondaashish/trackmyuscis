@@ -5,12 +5,47 @@ export const MIN_APPROVED = 30;
 
 export type Band = { label: string; from: number; to: number | null };
 
-/** Speed bands in days, the same for the ring and the month grid. Premium days count from the premium start. */
-export function bandsFor(premium: boolean): Band[] {
-  const edges = premium ? [14, 28, 42] : [120, 150, 180, 210];
+/** Bands from their upper edges: under the first, between each pair, and everything from the last on. */
+function bandsFrom(edges: number[]): Band[] {
   const bands: Band[] = edges.map((to, i) => ({ from: i ? edges[i - 1] : 0, to, label: i ? `${edges[i - 1]}–${to - 1} days` : `Under ${to} days` }));
   bands.push({ from: edges.at(-1)!, to: null, label: `${edges.at(-1)}+ days` });
   return bands;
+}
+
+/** Speed bands in days, the same for the ring and the month grid. Premium days count from the premium start. */
+export function bandsFor(premium: boolean): Band[] {
+  return bandsFrom(premium ? [14, 28, 42] : [120, 150, 180, 210]);
+}
+
+/**
+ * How a cohort's time charts are cut: the speed bands, how many days one bar holds, and the day
+ * from which one last bar holds everything slower (so a few very long cases don't flatten the rest).
+ */
+export type ChartShape = { bands: Band[]; binDays: number; tailFrom?: number };
+
+/**
+ * Bands and bars for a kind of case with no fixed ones (anything but the work permits above,
+ * whose bands are set by hand): four round steps around the middle wait, and bars wide enough
+ * that nine cases in ten fit in two dozen of them, with the slowest tenth in one last bar. Null
+ * with no approvals.
+ */
+export function shapeFor(cohort: EngineCohort): ChartShape | null {
+  const days = approvalDays(cohort);
+  const approved = days.reduce((n, d) => n + d.approvals, 0);
+  if (!approved) return null;
+  const at = (share: number) => {
+    let seen = 0;
+    return days.find((d) => (seen += d.approvals) >= approved * share)!.day;
+  };
+  const middle = at(0.5);
+  const unit = middle >= 240 ? 60 : middle >= 90 ? 30 : middle >= 40 ? 15 : 7;
+  const centre = Math.max(unit * 2, Math.round(middle / unit) * unit);
+  const most = at(0.9);
+  const binDays = [3, 5, 7, 14, 30, 60].find((width) => (most - days[0].day) / width <= 24) ?? 90;
+  const tailFrom = (Math.floor(most / binDays) + 1) * binDays;
+  const bands = bandsFrom([centre - unit, centre, centre + unit, centre + unit * 2]);
+  // One bar for "this long or longer" only when it stands in for more than one ordinary bar.
+  return days.at(-1)!.day >= tailFrom + binDays ? { bands, binDays, tailFrom } : { bands, binDays };
 }
 
 /** Approvals on each day since the start, from the cohort's daily counts. */
@@ -31,12 +66,15 @@ export type CaseCharts = {
   /** Approvals per bin of `binDays`, from the first bin with any to the last. */
   bins: { from: number; cases: number }[];
   binDays: number;
+  /** The last bar starts here and holds every case that took this long or longer. Null when every bar is `binDays` wide. */
+  tailFrom: number | null;
   /** Share of approved cases approved by `waited` days. Null without a day. */
   byYourDay: number | null;
   waited: number | null;
 };
 
-export function caseCharts(cohort: EngineCohort, premium: boolean, start: number | null, now = Date.now()): CaseCharts | null {
+/** `shape` replaces the fixed bands and bar width, for cohorts that bring their own (see shapeFor). */
+export function caseCharts(cohort: EngineCohort, premium: boolean, start: number | null, now = Date.now(), shape?: ChartShape | null): CaseCharts | null {
   const waited = start === null ? null : Math.max(0, Math.round((now - start) / 86_400_000));
   const days = approvalDays(cohort);
   const approved = days.reduce((n, d) => n + d.approvals, 0);
@@ -52,20 +90,19 @@ export function caseCharts(cohort: EngineCohort, premium: boolean, start: number
     return days.at(-1)!.day;
   };
 
-  const bands = bandsFor(premium);
+  const bands = shape?.bands ?? bandsFor(premium);
   const ring = bands.map((band) => ({
     band,
     cases: days.filter((d) => d.day >= band.from && (band.to === null || d.day < band.to)).reduce((n, d) => n + d.approvals, 0),
   }));
 
-  const binDays = premium ? 3 : 7;
+  const binDays = shape?.binDays ?? (premium ? 3 : 7);
+  const tail = shape?.tailFrom ?? null;
+  const binOf = (day: number) => (tail !== null && day >= tail ? tail : Math.floor(day / binDays) * binDays);
   const counts = new Map<number, number>();
-  for (const d of days) {
-    const bin = Math.floor(d.day / binDays) * binDays;
-    counts.set(bin, (counts.get(bin) ?? 0) + d.approvals);
-  }
+  for (const d of days) counts.set(binOf(d.day), (counts.get(binOf(d.day)) ?? 0) + d.approvals);
   const first = Math.min(...counts.keys());
-  const last = Math.max(...counts.keys(), waited === null ? 0 : Math.floor(waited / binDays) * binDays);
+  const last = Math.max(...counts.keys(), waited === null ? 0 : binOf(waited));
   const bins: CaseCharts["bins"] = [];
   for (let from = first; from <= last; from += binDays) bins.push({ from, cases: counts.get(from) ?? 0 });
 
@@ -76,6 +113,7 @@ export function caseCharts(cohort: EngineCohort, premium: boolean, start: number
     middle: [at(0.25), at(0.75)],
     bins,
     binDays,
+    tailFrom: tail !== null && last >= tail ? tail : null,
     byYourDay: waited === null ? null : days.filter((d) => d.day <= waited).reduce((n, d) => n + d.approvals, 0) / approved,
     waited,
   };

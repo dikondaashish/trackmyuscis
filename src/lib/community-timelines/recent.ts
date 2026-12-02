@@ -72,13 +72,15 @@ export type Recent =
   /** The data couldn't be read. Never shown as "no matching cases". */
   | { state: "error" };
 
+type SetAside = { premiumUnknown: number; otherProcessing: number; otherOffice: number };
+
 /**
- * The newest matching decisions, from every source together. `more` is how many further matches
- * exist beyond the candidates given (a source that only sends its newest), so the count is true.
+ * Every candidate that matches the case, newest decision first, and how many were left out and
+ * why. The one rule for what "a case like yours" is: the list, the prediction and the charts all
+ * read from it.
  */
-export function pickRecent(criteria: Criteria, candidates: Candidate[], more = 0): Recent {
-  if (criteria.asksCategory && !criteria.category) return { state: "needs_category" };
-  const setAside = { premiumUnknown: 0, otherProcessing: 0, otherOffice: 0 };
+export function matchRows(criteria: Criteria, candidates: Candidate[]): { rows: DecisionRow[]; setAside: SetAside } {
+  const setAside: SetAside = { premiumUnknown: 0, otherProcessing: 0, otherOffice: 0 };
   const rows: DecisionRow[] = [];
   for (const c of candidates) {
     if (c.category !== criteria.category) continue;
@@ -103,6 +105,16 @@ export function pickRecent(criteria: Criteria, candidates: Candidate[], more = 0
   }
   // Newest decision first; on the same day, the later received date, then the source name, so the order never shifts between loads.
   rows.sort((a, b) => b.decidedOn.localeCompare(a.decidedOn) || b.receivedOn.localeCompare(a.receivedOn) || a.source.localeCompare(b.source));
+  return { rows, setAside };
+}
+
+/**
+ * The newest matching decisions, from every source together. `more` is how many further matches
+ * exist beyond the candidates given (a source that only sends its newest), so the count is true.
+ */
+export function pickRecent(criteria: Criteria, candidates: Candidate[], more = 0): Recent {
+  if (criteria.asksCategory && !criteria.category) return { state: "needs_category" };
+  const { rows, setAside } = matchRows(criteria, candidates);
   const shown = rows.slice(0, SHOWN);
   const dates = shown.map((r) => r.decidedOn).sort();
   return {
@@ -183,16 +195,28 @@ export function withoutTwins(engine: Candidate[], platform: Candidate[]): Candid
 /**
  * Read every source and pick. If one can't be read the answer is "error", never a shorter
  * list: part of the data would look like a real, smaller sample.
+ *
+ * `pool` is every matching decision we hold in full: the cases tracked here and the shared
+ * timelines. The case engine's are left out of it, because it sends only its newest few and a
+ * chart made from the newest few would lean toward whatever happened last week.
  */
-export async function recentDecisions(criteria: Criteria, sources: Sources): Promise<Recent> {
-  if (criteria.asksCategory && !criteria.category) return { state: "needs_category" };
+export async function decisionsFor(criteria: Criteria, sources: Sources): Promise<{ recent: Recent; pool: DecisionRow[] }> {
+  if (criteria.asksCategory && !criteria.category) return { recent: { state: "needs_category" }, pool: [] };
   try {
     const [platform, shared, engine] = await Promise.all([sources.platform(), sources.shared(), sources.engine?.() ?? null]);
     const tracked = engine ? withoutTwins(engine.candidates, platform) : [];
-    return pickRecent(criteria, [...platform, ...tracked, ...shared], engine?.more ?? 0);
+    return {
+      recent: pickRecent(criteria, [...platform, ...tracked, ...shared], engine?.more ?? 0),
+      pool: matchRows(criteria, [...platform, ...shared]).rows,
+    };
   } catch {
-    return { state: "error" };
+    return { recent: { state: "error" }, pool: [] };
   }
+}
+
+/** The list alone. */
+export async function recentDecisions(criteria: Criteria, sources: Sources): Promise<Recent> {
+  return (await decisionsFor(criteria, sources)).recent;
 }
 
 /** Days added on top of the typical wait, so the date errs on the late side. Always shown to the person. */
