@@ -67,15 +67,30 @@ export function thing(id: string, subreddit: string, title: string, selftext: st
 }
 export const NOW = Date.UTC(2026, 10, 21, 8);
 
-/** Reddit, from memory. `fail` names subreddits (or "info") whose requests fail. */
+/**
+ * Reddit, from memory. `fail` names subreddits (or "info", or a search as "subreddit:query") whose
+ * requests fail. `searches` holds what each search finds, keyed "subreddit:query", in any order:
+ * it is served newest first, `pageSize` posts a page, with Reddit's kind of cursor (the name of
+ * the last post of the page).
+ */
 export function fakeReddit(
   feeds: Record<string, Thing[]>,
-  options: { fail?: string[]; info?: Record<string, Thing | null> } = {},
+  options: { fail?: string[]; info?: Record<string, Thing | null>; searches?: Record<string, Thing[]>; pageSize?: number } = {},
 ): Reddit & { calls: string[] } {
   const calls: string[] = [];
   const posts = (list: Thing[]) => list.map((t) => normalize(t)).filter((p): p is SourcePost => p !== null);
   return {
     calls,
+    async search(subreddit, query, after) {
+      const key = `${subreddit}:${query}`;
+      calls.push(`search:${key}${after ? `:${after}` : ""}`);
+      if (options.fail?.includes(key)) throw new RedditError(`503 on /r/${subreddit}/search`);
+      const all = [...(options.searches?.[key] ?? [])].sort((a, b) => (b.created_utc ?? 0) - (a.created_utc ?? 0));
+      const from = after ? all.findIndex((t) => `t3_${t.id}` === after) + 1 : 0;
+      const page = all.slice(from, from + (options.pageSize ?? 100));
+      const more = from + page.length < all.length;
+      return { posts: posts(page), after: more ? `t3_${page[page.length - 1].id}` : null };
+    },
     async listNew(subreddit) {
       calls.push(`new:${subreddit}`);
       if (options.fail?.includes(subreddit)) throw new RedditError(`503 on /r/${subreddit}/new`);
@@ -85,7 +100,7 @@ export function fakeReddit(
       calls.push(`info:${ids.length}`);
       if (options.fail?.includes("info")) throw new RedditError("503 on /api/info");
       const all = new Map<string, Thing>();
-      for (const list of Object.values(feeds)) for (const t of list) if (t.id) all.set(t.id, t);
+      for (const list of [...Object.values(feeds), ...Object.values(options.searches ?? {})]) for (const t of list) if (t.id) all.set(t.id, t);
       const out: Thing[] = [];
       for (const id of ids) {
         const t = options.info && id in options.info ? options.info[id] : all.get(id);

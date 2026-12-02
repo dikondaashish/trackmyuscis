@@ -1,13 +1,33 @@
 /**
- * Reddit's commercial Data API, app-only (client credentials): the newest posts of a subreddit
- * and posts by id. Reads the rate-limit headers on every answer, waits when few requests are
+ * Reddit's commercial Data API, app-only (client credentials): the newest posts of a subreddit,
+ * a search inside one subreddit, and posts by id. Reads the rate-limit headers on every answer, waits when few requests are
  * left, and retries temporary failures with a growing pause. Nothing here is stored; a post is
  * held in memory only while it is read.
  */
 import { createHash } from "node:crypto";
 import type { RawPost } from "./parse.ts";
 
-export const SUBREDDITS = ["USCIS", "immigration", "f1visa", "h1b", "greencard", "USCitizenship", "k1visa", "GreenCardProcess", "EB2_NIW"];
+/**
+ * The subreddits whose newest posts are read every day. The last five were added on 2026-12-02,
+ * after the API confirmed each is public and a search of it returned timelines for forms we hold
+ * few of (DACA renewals and advance parole, N-400, I-140, TN and O-1 petitions).
+ */
+export const SUBREDDITS = [
+  "USCIS",
+  "immigration",
+  "f1visa",
+  "h1b",
+  "greencard",
+  "USCitizenship",
+  "k1visa",
+  "GreenCardProcess",
+  "EB2_NIW",
+  "DACA",
+  "Citizenship",
+  "eb_1a",
+  "tnvisa",
+  "O1VisasEB1Greencards",
+];
 const USER_AGENT = "web:case-timelines:v2.0 (timeline sync)";
 
 export type SourcePost = RawPost & {
@@ -62,6 +82,11 @@ export function textHash(post: { title: string; text: string }): string {
 export type Reddit = {
   /** One page of a subreddit's newest posts and the cursor for the next page (null at the end). */
   listNew(subreddit: string, after: string | null): Promise<{ posts: SourcePost[]; after: string | null }>;
+  /**
+   * One page of a search inside one subreddit: posts of the last 12 months, newest first, and the
+   * cursor for the next page (null at the end). Reddit stops a search after about 250 posts.
+   */
+  search(subreddit: string, query: string, after: string | null): Promise<{ posts: SourcePost[]; after: string | null }>;
   /** Posts by id, at most 100. Only posts Reddit returned are in the answer. */
   byIds(ids: string[]): Promise<SourcePost[]>;
 };
@@ -140,6 +165,11 @@ export function redditClient(options: RedditOptions): Reddit & { requests: () =>
     requests: () => requests,
     async listNew(subreddit, after) {
       const j = await get(`/r/${subreddit}/new?limit=100&raw_json=1${after ? `&after=${after}` : ""}`);
+      return { posts: things(j), after: (j as Listing)?.data?.after ?? null };
+    },
+    async search(subreddit, query, after) {
+      const q = encodeURIComponent(query);
+      const j = await get(`/r/${subreddit}/search?q=${q}&restrict_sr=1&sort=new&t=year&limit=100&raw_json=1${after ? `&after=${after}` : ""}`);
       return { posts: things(j), after: (j as Listing)?.data?.after ?? null };
     },
     async byIds(ids) {
