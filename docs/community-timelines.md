@@ -64,6 +64,25 @@ received date, decision date, days, outcome and source; the owner's days pending
 
 The premium deadline card and USCIS's own estimate are separate and unchanged.
 
+## Charts and odds for the other kinds of case
+
+The case engine charts only OPT and STEM OPT work permits. For every other kind, the case page
+builds the same charts from the decided cases we hold in full: cases tracked here and published
+shared timelines that match the case by the rule above (`decisionsFor` returns them as `pool`; the
+engine's newest few are left out of it, because a chart of the newest few leans toward last week).
+
+- `decidedCohort` (`src/lib/community-timelines/cohort.ts`) keeps decisions from the last 12
+  months and counts them day by day in the shape the charts read.
+- Nothing is charted until 30 of them are approved (`MIN_APPROVED`), the same bar as the engine's.
+- The speed bands and bar widths come from the data (`shapeFor`): round steps around the middle
+  wait, with the slowest tenth in one last bar.
+- Days always count from the day USCIS received the case, on premium too, because a shared
+  timeline gives no premium start date. The chart says so.
+- The odds ("approved within 30 and 90 days") are the share of decided cases that took longer than
+  this case has waited. Nobody still waiting is counted, so they lean high, and the card says that
+  in those words. They stop where fewer than 15 decided cases remain.
+- Shown with a plan; without one the page shows a locked card with the real count.
+
 ## What is stored
 
 Only the form, kind, received and decision dates, outcome, premium flag and office of each

@@ -58,7 +58,8 @@ import { StatusNext } from "@/components/app/StatusNext";
 import { LatePlan } from "@/components/app/LatePlan";
 import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
 import { caseNumbers } from "@/lib/case-numbers";
-import { caseCharts, decisionOdds, monthGrid, outcomes } from "@/lib/case-charts";
+import { MIN_APPROVED, caseCharts, decisionOdds, monthGrid, outcomes, shapeFor } from "@/lib/case-charts";
+import { decidedCohort } from "@/lib/community-timelines/cohort";
 import { DecisionOddsCard } from "@/components/app/DecisionOddsCard";
 import { RealCaseCharts, RealCasesLocked } from "@/components/app/RealCaseCharts";
 import { RecentActivity, hasActivity, validActivity } from "@/components/app/RecentActivityCard";
@@ -137,6 +138,22 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const asksCategory = asksFilingCategory(c.form_type);
   const timing = await engineTiming();
   const outlook = caseOutlook(c, asksCategory, timing?.cohorts ?? null);
+  // Recent decisions for cases like this one: decided cases tracked here or by the case engine, and timelines people
+  // shared publicly, by the same rule for every form. What happened to others, never a date
+  // worked out for this case.
+  const onPremium = premiumStart(c) !== null;
+  const found = c.uscis_not_found
+    ? null
+    : await recentForCase({
+        receipt: c.receipt_number,
+        form: c.form_type,
+        category: c.filing_category,
+        office: c.field_office,
+        premium: onPremium,
+      });
+  const recent = found?.recent ?? null;
+  const ownReceived = receivedOn(c);
+  const ownDecision = firstDecision(c);
   // Where real cases went after this status: only for the kinds of case we have enough of.
   const realKind = c.form_type === "I-765" && (c.filing_category === "c3b" || c.filing_category === "c3c");
   const nextStatus = realKind && c.current_status ? (timing?.next[c.current_status.trim()] ?? null) : null;
@@ -168,13 +185,35 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const chartKind = realKind && outlook ? (c.filing_category === "c3b" ? "initial_opt" : "stem_extension") : null;
   const chartCohort = paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
   const chartStart = outlook?.premium ? outlook.premium.startedOn : (outlook?.receivedOn ?? null);
-  const charts = chartCohort ? caseCharts(chartCohort, Boolean(outlook?.premium), chartStart) : null;
+  // Every other kind of case: decided cases like this one from the last 12 months (tracked here or shared
+  // publicly), once enough are approved to chart. Their days always count from the day USCIS received the case.
+  const decidedAll = !realKind && found && ownReceived !== null ? decidedCohort(found.pool) : null;
+  const decided = decidedAll && decidedAll.approvals >= MIN_APPROVED ? decidedAll : null;
+  // This case's own day on those charts: the day it was decided, or today counted the way the rest of the page counts.
+  const decidedNow =
+    ownDecision && ownReceived !== null && ownDecision.on > ownReceived
+      ? ownDecision.on
+      : ownReceived !== null && outlook?.daysWaiting != null
+        ? ownReceived + outlook.daysWaiting * 86_400_000
+        : undefined;
+  const charts = chartCohort
+    ? caseCharts(chartCohort, Boolean(outlook?.premium), chartStart)
+    : paid && decided
+      ? caseCharts(decided, false, ownReceived, decidedNow, shapeFor(decided))
+      : null;
   // The odds are worked out for every case of a tracked kind, so the plan card can name them; only a plan shows them.
   const oddsCohort = chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
   // On regular processing, count the days the same way the estimate above does.
   const oddsNow = !outlook?.premium && outlook?.daysWaiting != null && chartStart !== null ? chartStart + outlook.daysWaiting * 86_400_000 : undefined;
-  const oddsAny =
-    oddsCohort && chartStart !== null && !caseFinished(c.current_status) ? decisionOdds(oddsCohort, chartStart, Boolean(outlook?.premium), oddsNow) : null;
+  const oddsAny = caseFinished(c.current_status)
+    ? null
+    : oddsCohort && chartStart !== null
+      ? decisionOdds(oddsCohort, chartStart, Boolean(outlook?.premium), oddsNow)
+      : !oddsCohort && decided && ownReceived !== null
+        ? decisionOdds(decided, ownReceived, false, decidedNow)
+        : null;
+  // The odds come from decided cases only (no engine cohort for this kind): the card and the tile say so.
+  const oddsDecided = !oddsCohort && decided ? { premium: onPremium } : undefined;
   const odds = paid ? oddsAny : null;
   const grid = chartCohort ? monthGrid(validMonths(chartCohort.months), Boolean(outlook?.premium)) : null;
   const chartStatus = chartCohort ? outcomes(chartCohort) : null;
@@ -195,7 +234,10 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     );
   }
 
-  const kindName = c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit";
+  const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
+  // Read mid-sentence ("real family green card cases"): a leading acronym or visa letter keeps its capitals.
+  const plainName = (savedCategory?.short ?? c.form_type ?? "").replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
+  const kindName = realKind ? (c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit") : plainName;
   const hasPlan = Boolean(alerts && alerts.state.kind === "on");
   const outlookHasMore = Boolean(outlook && (outlook.offices.length || outlook.premium || outlook.real));
   // Real-case data this case could show with a plan (used for the locked teaser and the plan list).
@@ -204,7 +246,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const activityAny = realKind ? validActivity(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]) : null;
   const activity = paid ? activityAny : null;
   const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus || hasActivity(activity));
-  const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30);
+  const decidedLocked = !paid && decided ? decided : null;
+  const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30) || Boolean(decidedLocked);
   const showNext = Boolean(nextStatus && c.current_status);
   const purposeOpen = asksCategory && !c.filing_category;
   const biometricsAsking = asksBiometrics(c.current_status, c.status_history) && !c.biometrics_attended_date;
@@ -232,28 +275,13 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     Boolean(c.biometrics_attended_date);
 
   // USCIS's own quarterly counts for this form and category.
-  const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
   const numbersUscis = uscisNumbers(
     c.form_type,
     c.filing_category,
     savedCategory ? `${savedCategory.label}${savedCategory.code ? ` ${savedCategory.code}` : ""}` : null,
   );
 
-  // Recent decisions for cases like this one: decided cases tracked here or by the case engine, and timelines people
-  // shared publicly, by the same rule for every form. What happened to others, never a date
-  // worked out for this case.
-  const recent = c.uscis_not_found
-    ? null
-    : await recentForCase({
-        receipt: c.receipt_number,
-        form: c.form_type,
-        category: c.filing_category,
-        office: c.field_office,
-        premium: premiumStart(c) !== null,
-      });
   const recentRows = recent?.state === "ok" && recent.rows.length > 0 ? recent : null;
-  const ownReceived = receivedOn(c);
-  const ownDecision = firstDecision(c);
   const yours: YourCase =
     ownDecision && ownReceived !== null && ownDecision.on > ownReceived
       ? { kind: "decided", days: Math.round((ownDecision.on - ownReceived) / 86_400_000) }
@@ -275,7 +303,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
     prediction && "Our predicted decision date for your case",
     recentRows && "The most recent decisions for cases like yours, with days and outcome",
-    oddsAny && `Your chance of a decision in the next ${outlook?.premium ? "7 and 30" : "30 and 90"} days`,
+    oddsAny && `Your chance of a decision in the next ${outlook?.premium && !oddsDecided ? "7 and 30" : "30 and 90"} days`,
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
     (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
     nextStatus && nextStatus.destinations.length > 1 && "Every status cases moved to next, and when",
@@ -388,7 +416,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           icon: "chance",
           label: `Decision within ${odds.horizons[0].days} days`,
           value: { number: odds.horizons[0].approved, percent: true },
-          sub: "Of real cases that waited as long",
+          sub: oddsDecided ? "Of decided cases that took this long" : "Of real cases that waited as long",
         }
       : oddsAny
         ? {
@@ -397,7 +425,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             label: `Decision within ${oddsAny.horizons[0].days} days`,
             value: { text: "" },
             locked: true,
-            sub: "Your chance, from real cases",
+            sub: oddsDecided ? "Your chance, from decided cases like yours" : "Your chance, from real cases",
           }
         : null,
     updates
@@ -606,7 +634,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   )}
                   {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
                   {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
-                  {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium)} name={kindName} />}
+                  {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium) && !oddsDecided} name={kindName} decided={oddsDecided} />}
                   {recentCard}
                 </CaseGroup>
               )}
@@ -616,6 +644,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                     <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
                   )}
                   {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
+                  {odds && <DecisionOddsCard odds={odds} premium={false} name={kindName} decided={oddsDecided} />}
                   {recentCard}
                 </div>
               )}
@@ -701,7 +730,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               id="real"
               title="Real cases like yours"
               grid
-              lead={`${kindName} cases we track: how long they took and where they went next. What happened to others, not a promise about yours.`}
+              lead={
+                realKind
+                  ? `${kindName} cases we track: how long they took and where they went next. What happened to others, not a promise about yours.`
+                  : `Decided ${kindName} cases from the last 12 months, from timelines people shared publicly and cases tracked here: how long they took. What happened to others, not a promise about yours.`
+              }
               badge={hasPlan && realShown ? <IncludedBadge /> : undefined}
             >
               {activity && <RecentActivity activity={activity} name={kindName} />}
@@ -709,14 +742,16 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               {(charts || grid || chartStatus) && (
                 <RealCaseCharts
                   name={kindName}
-                  premium={Boolean(outlook?.premium)}
+                  premium={chartCohort ? Boolean(outlook?.premium) : onPremium}
                   charts={charts}
                   grid={grid}
                   status={chartStatus}
                   waited={outlook?.premium ? null : (outlook?.daysWaiting ?? null)}
+                  decided={!chartCohort && decided ? { shared: decided.shared, tracked: decided.tracked } : undefined}
                 />
               )}
-              {realLocked && lockedCohort && <RealCasesLocked name={kindName} cases={lockedCohort.size} premium={Boolean(outlook?.premium)} />}
+              {lockedCohort && lockedCohort.size >= 30 && <RealCasesLocked name={kindName} cases={lockedCohort.size} premium={Boolean(outlook?.premium)} />}
+              {decidedLocked && <RealCasesLocked name={kindName} cases={decidedLocked.approvals} premium={onPremium} decided />}
               {nextStatus && c.current_status && <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />}
             </CaseGroup>
           )}
