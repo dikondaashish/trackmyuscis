@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
+import { VisitorCount } from "@/components/VisitorCount";
 import { COMPANY } from "@/lib/company";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
 import "./globals.css";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <JsonLd data={[organizationSchema, websiteSchema]} />
         {children}
+        <VisitorCount />
       </body>
     </html>
   );
