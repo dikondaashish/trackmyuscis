@@ -1,4 +1,4 @@
-import { Bookmark, History, RefreshCw } from "lucide-react";
+import { Bookmark, CalendarClock, RefreshCw } from "lucide-react";
 import { TrackCard } from "@/components/TrackCard";
 import { FlowLines } from "@/components/ui/FlowLines";
 
@@ -6,7 +6,7 @@ import { FlowLines } from "@/components/ui/FlowLines";
 const STEPS = [
   { icon: Bookmark, label: "Save your number" },
   { icon: RefreshCw, label: "Checked about once a day" },
-  { icon: History, label: "Status history kept" },
+  { icon: CalendarClock, label: "See when to expect a decision" },
 ];
 
 /**
@@ -21,8 +21,8 @@ export function TrackBand({ className = "" }: { className?: string }) {
         <div>
           <h2 className="text-h2 text-white">Waiting on a case?</h2>
           <p className="mt-3 max-w-xl text-body text-ice/80">
-            Save your receipt number and we check it with USCIS about once a day, so you see the status and its history in one
-            place.
+            Save your receipt number and we check it with USCIS about once a day. You see the status, its history and when
+            USCIS usually decides cases like yours.
           </p>
           <ol className="stagger mt-6 grid gap-3 sm:grid-cols-3">
             {STEPS.map((step, i) => (

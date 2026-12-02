@@ -7,7 +7,8 @@ import { DIRECTORY, directoryFee } from "@/lib/directory";
 import { PT_CHECKED, PT_FORMS, PT_OFFICE_FORMS, officePages, rangeSummary } from "@/lib/processing-times";
 import { FEE_SCHEDULE_EDITION, FORM_FACTS, feeSentence } from "@/lib/form-facts";
 import { STATUS_PAGES, statusHref } from "@/lib/statuses";
-import { PAID_PLANS_LIVE, planPrice } from "@/lib/billing/plans";
+import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, planPrice } from "@/lib/billing/plans";
+import { SITE_SUMMARY } from "@/lib/seo";
 
 /**
  * llms.txt (https://llmstxt.org): a plain summary of the site for AI assistants.
@@ -19,11 +20,19 @@ export function GET() {
   const lines = [
     "# TrackMyUSCIS",
     "",
-    "> TrackMyUSCIS is a free, independent USCIS case tracker. With a free account, people save their U.S. Citizenship and Immigration Services (USCIS) receipt numbers and see each case's current status and history, checked with the official USCIS Case Status API about once a day. The site also explains every case status, each form's fee, documents and steps, and the official processing time for every form and office, in plain English. It is not affiliated with USCIS or the U.S. government and does not give legal advice; USCIS notices and uscis.gov are the official source.",
+    `> ${SITE_SUMMARY} With a free account, people save their U.S. Citizenship and Immigration Services (USCIS) receipt numbers and see each case's current status and history, checked with the official USCIS Case Status API, and USCIS's own estimate for the case.${PAID_PLANS_LIVE ? " An optional paid plan adds email alerts, steps for a late case and estimates from real decided cases." : ""} The site also explains every case status, each form's fee, documents and steps, and the official processing time for every form and office, in plain English. It is not affiliated with USCIS or the U.S. government and does not give legal advice; USCIS notices and uscis.gov are the official source.`,
     "",
     "Key facts:",
     "- A USCIS receipt number is 13 characters: a 3-letter office code (such as IOE, MSC, EAC, WAC, LIN, SRC) followed by 10 digits. It is printed on the receipt notice, Form I-797C.",
-    `- Case tracking is free and needs an account: saved receipt numbers are checked with USCIS about once a day and the dashboard shows the status and its history.${PAID_PLANS_LIVE ? ` Email alerts when a status changes are optional and paid: ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month.` : " Email alerts for status changes are not switched on yet."}`,
+    `- Case tracking is free and needs an account: saved receipt numbers are checked with USCIS about once a day and the dashboard shows the status and its history.${PAID_PLANS_LIVE ? "" : " Email alerts for status changes are not switched on yet."}`,
+    "- Free with every saved case: USCIS's estimate (the time within which USCIS finishes 80% of cases of that form, kind and office, counted from the day USCIS received the case) and whether the case is past the date USCIS posts for asking about a late case.",
+    ...(PAID_PLANS_LIVE
+      ? [
+          `- A paid plan is optional. It adds an email when the status changes, steps for a case that is past USCIS's normal time, and TrackMyUSCIS's own estimate from real decided cases (the dates by which half, and 9 in 10, of matching cases were approved, and the chance of a decision in the next 30 and 90 days).`,
+          `- Plan prices: ${PLANS.pass.name} ${planPrice("pass")} once for one case, covered until USCIS decides it, for up to ${PASS_MONTHS} months; ${PLANS.monthly.name} ${planPrice("monthly")} a month for one case; ${PLANS.family.name} ${planPrice("family")} once for ${PLANS.family.cases} cases.`,
+          "- Estimates from real cases are shown only for kinds of case where at least 30 matching cases were approved in the last 12 months. They are general information, not a promise about any case.",
+        ]
+      : []),
     "- The quick receipt number check on the home page needs no account and runs in the browser; that number is not sent to TrackMyUSCIS or stored, and the check does not show a status.",
     `- Official case status: ${USCIS_CASE_STATUS}`,
     `- Official processing times: ${USCIS_PROCESSING_TIMES}`,
@@ -33,6 +42,13 @@ export function GET() {
     "",
     `- [Case tracker](${url("/sign-up")}): Free account that saves USCIS receipt numbers and shows each case's current status and history, checked about once a day.`,
     `- [Receipt number check](${url("/#track")}): Checks a USCIS receipt number's format and tells you which office issued it. No account needed.`,
+    ...(PAID_PLANS_LIVE
+      ? [
+          `- [Case alerts and estimates](${url("/alerts")}): What a saved case shows for free and what a plan adds: email alerts when the status changes, steps for a late case and decision-date estimates from real cases.`,
+          `- [Pricing](${url("/pricing")}): Free tracking, and the price of each plan.`,
+        ]
+      : []),
+    `- [How our estimates work](${url("/estimates")}): Where the decision dates and percentages on a case's page come from (USCIS's posted processing times and real decided cases), the rules for matching cases, the 30-case minimum and what the estimates can't tell you.`,
     `- [Processing times](${url("/processing-times")}): The official USCIS processing time for each form, category and office, read every month, and how to read the number.`,
     `- [Find an immigration lawyer](${url("/lawyers")}): A directory of license-checked immigration attorneys and DOJ-accredited representatives, searchable by state or city and kind of case, plus where to find free or low-cost legal help and how to check that a lawyer is real. Attorneys are checked with their state bar and representatives on the DOJ roster before a listing appears. Each lawyer has a profile page with their first-consultation fee, how they meet clients (video, phone, in person), office address, languages, education and reviews from TrackMyUSCIS members, which are checked before they are published.`,
     `- [Case statuses explained](${url("/status-explained")}): Plain-English meaning of each common USCIS case status, what to do and what usually comes next. Each status has its own page.`,
@@ -85,7 +101,7 @@ export function GET() {
     "",
     "## Optional",
     "",
-    `- [About](${url("/about")}): What TrackMyUSCIS does, where its information comes from and how it is paid for.`,
+    `- [About](${url("/about")}): What TrackMyUSCIS does, where its information comes from and how it is paid for${PAID_PLANS_LIVE ? " (optional plans for people following a case, and a flat fee from lawyers listed in the directory)" : ""}.`,
     `- [Contact](${url("/contact")}): ${COMPANY.email.support}`,
     `- [List your immigration practice](${url("/lawyers/join")}): For lawyers. Licensed immigration attorneys and DOJ-accredited representatives can apply to be listed in the TrackMyUSCIS lawyer directory. ${DIRECTORY.freeAtLaunch ? `Free while the directory is launching, then a flat ${directoryFee}.` : `A flat ${directoryFee}.`} It is an advertising fee, never a fee per client or a share of legal fees, and every license is checked before a listing appears.`,
     ...POLICY_ORDER.map((k) => `- [${LEGAL_DOCS[k].title}](${url(`/${k}`)}): ${LEGAL_DOCS[k].summary}`),

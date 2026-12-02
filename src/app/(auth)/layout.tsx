@@ -10,7 +10,7 @@ const whiteRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 const POINTS = [
   { icon: ListChecks, title: "Every case in one list", text: "Save up to 10 receipt numbers for you and your family." },
-  { icon: FileText, title: "Statuses in plain English", text: "See what each USCIS status means and what usually comes next." },
+  { icon: FileText, title: "Know what to expect", text: "See what each status means and when USCIS usually decides cases like yours." },
   { icon: BellOff, title: "Free and private", text: "No ads, and we never sell your data. Remove a case any time." },
 ];
 

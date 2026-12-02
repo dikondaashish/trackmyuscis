@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
+import { CasePreview } from "@/components/CasePreview";
 import { FaqList } from "@/components/FaqList";
 import { HeroTracker } from "@/components/HeroTracker";
 import { FlowLines } from "@/components/ui/FlowLines";
@@ -8,15 +9,16 @@ import { SectionIntro } from "@/components/ui/SectionIntro";
 import { RichText } from "@/components/ui/RichText";
 import { ANSWERS } from "@/lib/answers";
 import { BLOG_POSTS } from "@/lib/blog";
-import { FORMS } from "@/lib/content";
+import { FAQ, FORMS } from "@/lib/content";
 import { JsonLd } from "@/components/JsonLd";
-import { pageMetadata, webApplicationSchema, webPageSchema } from "@/lib/seo";
+import { PAID_PLANS_LIVE } from "@/lib/billing/plans";
+import { faqSchema, pageMetadata, webApplicationSchema, webPageSchema } from "@/lib/seo";
 import { cardLink, container, display, lead, rowArrow, section, textLink } from "@/lib/ui";
 
 export const metadata = pageMetadata({
   title: "TrackMyUSCIS: USCIS Case Tracker and Status Meanings",
   description:
-    "Free and independent: track your USCIS case status in a free account, check a receipt number, and read what each status and processing time means.",
+    "Track your USCIS case status in a free account, see when a decision is likely and whether your case is late, and read what each status means.",
   path: "/",
   absoluteTitle: true,
 });
@@ -33,9 +35,9 @@ const TOP_ANSWERS = [
 
 
 /**
- * Five sections, one job each: check a receipt number, pick your form, read the answer to
- * your question, the few things people ask about us, then the newest posts. Everything else
- * is one click away in the header.
+ * Six sections, one job each: check a receipt number, see what a saved case shows, pick your
+ * form, read the answer to your question, the few things people ask about us, then the newest
+ * posts. Everything else is one click away in the header.
  */
 export default function Home() {
   return (
@@ -43,7 +45,8 @@ export default function Home() {
       <JsonLd
         data={[
           webApplicationSchema,
-          webPageSchema({ name: "TrackMyUSCIS: free USCIS case tracker", description: "Track a USCIS case in a free account, check a receipt number, understand case statuses and find official processing times.", path: "/" }),
+          webPageSchema({ name: "TrackMyUSCIS: USCIS case tracker", description: "Track a USCIS case in a free account, see when a decision is likely, understand case statuses and find official processing times.", path: "/" }),
+          faqSchema(FAQ),
         ]}
       />
       {/* 1. Hero: one job, check a receipt number */}
@@ -60,8 +63,8 @@ export default function Home() {
                   <span className="block text-blue">Know your next step.</span>
                 </h1>
                 <p className={`mt-6 max-w-xl ${lead}`}>
-                  Enter your receipt number to confirm it and see which USCIS office has your case. Then read what each
-                  status means and what usually comes next.
+                  Enter your receipt number to confirm it and see which USCIS office has your case. Then save it to see
+                  its status and when a decision is likely.
                 </p>
               </>
             }
@@ -79,8 +82,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. Forms: one small card each */}
-      <section id="case-types" aria-labelledby="case-types-title" className={`bg-white ${section}`}>
+      {/* 2. What a saved case shows: one example case */}
+      <section id="case-page" aria-labelledby="case-page-title" className={`bg-white ${section}`}>
+        <div className={`${container} grid items-start gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
+          <div>
+            <SectionIntro
+              id="case-page-title"
+              title="What you see after you save a case"
+              description={
+                PAID_PLANS_LIVE
+                  ? "A free account shows each case's status and when USCIS usually decides cases like it. A plan adds email alerts, our own estimate from real cases and steps for a late case."
+                  : "A free account shows each case's status, its history and when USCIS usually decides cases like it."
+              }
+            />
+            <Link href="/alerts" className={`mt-6 ${textLink}`}>
+              How alerts and estimates work
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <CasePreview />
+        </div>
+      </section>
+
+      {/* 3. Forms: one small card each */}
+      <section id="case-types" aria-labelledby="case-types-title" className={`bg-cloud ${section}`}>
         <div className={container}>
           <SectionIntro
             id="case-types-title"
@@ -109,8 +134,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. The questions people search for */}
-      <section id="answers" aria-labelledby="answers-title" className={`bg-cloud ${section}`}>
+      {/* 4. The questions people search for */}
+      <section id="answers" aria-labelledby="answers-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -127,16 +152,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. About us, in the questions people ask */}
-      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-white ${section}`}>
+      {/* 5. About us, in the questions people ask */}
+      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <SectionIntro id="faq-title" title="About TrackMyUSCIS" />
           <FaqList />
         </div>
       </section>
 
-      {/* 5. The newest posts */}
-      <section id="latest" aria-labelledby="latest-title" className={`bg-cloud ${section}`}>
+      {/* 6. The newest posts */}
+      <section id="latest" aria-labelledby="latest-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro

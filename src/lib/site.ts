@@ -44,6 +44,7 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
       { href: "/status-explained", label: "Case Statuses" },
       { href: "/processing-times", label: "Processing Times" },
       { href: "/alerts", label: "Case Alerts" },
+      { href: "/estimates", label: "How Estimates Work" },
       { href: "/pricing", label: "Pricing" },
     ],
   },

@@ -6,6 +6,7 @@
  * Inline syntax: [link text](/path or https://…); a string[] in `body` is a bullet list.
  */
 import { SERVICE_CENTERS } from "@/lib/receipt";
+import { PAID_PLANS_LIVE } from "@/lib/billing/plans";
 
 export type AnswerTopic = "Receipt numbers and status" | "Notices and appointments" | "Delays and contacting USCIS";
 
@@ -24,7 +25,7 @@ export type Answer = {
   related: string[];
 };
 
-export const ANSWERS_UPDATED = "2026-11-22";
+export const ANSWERS_UPDATED = "2026-12-01";
 export const TOPICS: AnswerTopic[] = ["Receipt numbers and status", "Notices and appointments", "Delays and contacting USCIS"];
 
 const SRC = {
@@ -41,6 +42,8 @@ const SRC = {
   },
   premium: { label: "USCIS: How to request premium processing", href: "https://www.uscis.gov/forms/all-forms/how-do-i-request-premium-processing" },
   i907: { label: "Form I-907", href: "https://www.uscis.gov/i-907" },
+  onlineAccount: { label: "USCIS: Benefits of a USCIS online account", href: "https://www.uscis.gov/file-online/benefits-of-a-uscis-online-account" },
+  g1145: { label: "Form G-1145, E-Notification of Application/Petition Acceptance", href: "https://www.uscis.gov/g-1145" },
   address: { label: "USCIS: Change of address", href: "https://www.uscis.gov/addresschange" },
   ar11: { label: "Form AR-11", href: "https://www.uscis.gov/ar-11" },
 };
@@ -137,12 +140,57 @@ export const ANSWERS: Answer[] = [
         ],
       },
       {
+        heading: "Have it checked for you",
+        body: [
+          "Save your receipt number in a [free TrackMyUSCIS account](/sign-up) and we check it with USCIS about once a day, so you don't have to type it in again. The case's page shows the status, its history and when USCIS usually decides cases like yours. See [what a saved case shows](/alerts).",
+        ],
+      },
+      {
         heading: "Understanding what it says",
         body: ["Status names can be vague. Our [case status guide](/status-explained) explains each one in plain English and what usually comes next."],
       },
     ],
     sources: [SRC.caseStatus, SRC.contactCenter],
-    related: ["why-has-my-uscis-case-status-not-changed", "what-is-a-uscis-receipt-number", "uscis-case-approved-what-next"],
+    related: ["why-has-my-uscis-case-status-not-changed", "what-is-a-uscis-receipt-number", "uscis-case-status-email-alerts"],
+  },
+  {
+    slug: "uscis-case-status-email-alerts",
+    question: "How do I get an email when my USCIS case status changes?",
+    seoTitle: "USCIS Case Status Email Alerts: How to Get Notified",
+    topic: "Receipt numbers and status",
+    description:
+      "How to hear about a USCIS case status change without checking every day: a USCIS online account, Form G-1145 for the acceptance notice, and email alerts.",
+    short: `A USCIS online account shows your status updates, case history and most notices USCIS sends you. Form G-1145 gets you a text or email when USCIS accepts a form filed by mail, but not later updates.${PAID_PLANS_LIVE ? " For an email at each status change, turn on alerts for a case saved on TrackMyUSCIS." : ""}`,
+    sections: [
+      {
+        heading: "Your USCIS online account",
+        body: [
+          "Create a [USCIS online account](https://my.uscis.gov/) and add your case to it, even if you filed on paper by mail. The account shows the status and history of each case and most of the notices USCIS sends you, and you can answer a request for evidence there.",
+        ],
+      },
+      {
+        heading: "Form G-1145, for the first notice only",
+        body: [
+          "If you file by mail at a USCIS lockbox, clip [Form G-1145](https://www.uscis.gov/g-1145) to the front of your application or petition. USCIS then sends a text message, an email or both when it accepts the form. It doesn't cover later status changes, and it works only with certain forms, which USCIS lists on the form's page.",
+        ],
+      },
+      {
+        heading: "An email at each status change",
+        body: [
+          PAID_PLANS_LIVE
+            ? "Save your receipt number in a [free TrackMyUSCIS account](/sign-up) and we check it with USCIS about once a day. The dashboard always shows the latest status for free. With a [plan](/pricing) we also email you as soon as we see a change, with the new status and USCIS's own description of it. See [what alerts include](/alerts)."
+            : "Save your receipt number in a [free TrackMyUSCIS account](/sign-up) and we check it with USCIS about once a day. The dashboard always shows the latest status.",
+        ],
+      },
+      {
+        heading: "The notice in the mail still counts",
+        body: [
+          "An email or a status line is a heads-up. The notice USCIS mails you, [Form I-797](/answers/what-is-form-i-797), is the official record and tells you what to do and by when. Keep your [address up to date](/answers/how-to-change-address-with-uscis) so it reaches you.",
+        ],
+      },
+    ],
+    sources: [SRC.onlineAccount, SRC.g1145, SRC.caseStatus],
+    related: ["how-to-check-uscis-case-status", "why-has-my-uscis-case-status-not-changed", "what-is-form-i-797"],
   },
   {
     slug: "why-has-my-uscis-case-status-not-changed",
@@ -164,6 +212,7 @@ export const ANSWERS: Answer[] = [
         heading: "How to tell if it's taking too long",
         body: [
           "Compare how long it has been since the received date on your receipt notice with the time shown for your form and office on the [official processing times page](https://egov.uscis.gov/processing-times/). If yours is longer, you can [ask USCIS about it](/answers/contact-uscis-about-delayed-case).",
+          "A case saved in a [free TrackMyUSCIS account](/sign-up) does this comparison for you and says whether it is past USCIS's normal time.",
         ],
       },
       {
@@ -334,6 +383,7 @@ export const ANSWERS: Answer[] = [
         heading: "Reading the result",
         body: [
           "The time shown is how long USCIS is currently taking to complete most cases of that type. Some cases finish sooner and some take longer, and times change as workloads change.",
+          "A case saved in a [free TrackMyUSCIS account](/sign-up) shows that time counted from the day USCIS received your case. For some kinds of case it also shows an estimate from how long real cases took: see [how our estimates work](/estimates).",
         ],
       },
       {

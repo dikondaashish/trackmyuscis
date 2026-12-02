@@ -10,15 +10,15 @@ import { breadcrumbSchema, faqSchema, pageMetadata, webPageSchema } from "@/lib/
 import { FAQ } from "@/lib/content";
 
 export const metadata = pageMetadata({
-  title: "Help Center: Receipt Numbers and Cost",
-  description: "Answers to the questions people ask most: what a USCIS receipt number is, what the receipt check does, what it costs and whether TrackMyUSCIS is part of USCIS.",
+  title: "Help Center: Tracking, Estimates and Cost",
+  description: "Answers to the questions people ask most: when USCIS will decide your case, how to tell if it is late, what a plan adds and what TrackMyUSCIS costs.",
   path: "/help",
 });
 
 export default function HelpPage() {
   return (
     <>
-      <JsonLd data={[webPageSchema({ name: "Help center", description: "Answers about receipt numbers, tracking and cost.", path: "/help" }), breadcrumbSchema([{ name: "Help center", path: "/help" }]), faqSchema(FAQ)]} />
+      <JsonLd data={[webPageSchema({ name: "Help center", description: "Answers about tracking a case, estimates, receipt numbers and cost.", path: "/help" }), breadcrumbSchema([{ name: "Help center", path: "/help" }]), faqSchema(FAQ)]} />
       <PageIntro title="Help center" description="Answers to the questions people ask us most." width={readContainer} />
       <section className={section}>
         <div className={readContainer}>

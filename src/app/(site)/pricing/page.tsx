@@ -5,14 +5,14 @@ import { btnPrimary, card, readContainer, section } from "@/lib/ui";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, pageMetadata, webPageSchema } from "@/lib/seo";
 import { PricingPlans } from "@/components/PricingPlans";
-import { PAID_PLANS_LIVE, PLANS, REFUND_DAYS, planPrice } from "@/lib/billing/plans";
+import { PAID_PLANS_LIVE, REFUND_DAYS, planPrice } from "@/lib/billing/plans";
 import { paidPlansShown } from "@/lib/billing/stripe";
 
 export const metadata = pageMetadata(
   PAID_PLANS_LIVE
     ? {
-        title: "Pricing: Free USCIS Case Tracker, Paid Email Alerts",
-        description: `Tracking your USCIS case is free. Email alerts cost ${planPrice("pass")} once per case with a ${PLANS.pass.name}, or ${planPrice("monthly")} a month. No card needed to start.`,
+        title: "Pricing: Free USCIS Case Tracker, Alerts and Estimates",
+        description: `Tracking your USCIS case is free. A plan adds email alerts, late-case steps and estimates from real cases: ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month.`,
         path: "/pricing",
       }
     : {
@@ -34,11 +34,11 @@ const FREE = [
 
 export default function PricingPage() {
   const paid = paidPlansShown();
-  const summary = paid ? "Tracking your case is free. Email alerts are a small one-time or monthly payment." : "TrackMyUSCIS is free.";
+  const summary = paid ? "Tracking your case is free. A plan adds email alerts, estimates from real cases and steps for a late case, for a small one-time or monthly payment." : "TrackMyUSCIS is free.";
   return (
     <>
       <JsonLd data={[webPageSchema({ name: "Pricing", description: summary, path: "/pricing" }), breadcrumbSchema([{ name: "Pricing", path: "/pricing" }])]} />
-      <PageIntro title="Pricing" description={paid ? "Tracking your case is free. Pay only if you want an email when it changes." : "Everything on TrackMyUSCIS is free."} width={readContainer} />
+      <PageIntro title="Pricing" description={paid ? "Tracking your case is free. A plan adds email alerts, estimates from real cases and help if your case runs late." : "Everything on TrackMyUSCIS is free."} width={readContainer} />
       <section className={section}>
         <div className={readContainer}>
           <div className={`${card} grid overflow-hidden sm:grid-cols-[1fr_1.4fr]`}>
@@ -64,14 +64,21 @@ export default function PricingPage() {
           </div>
           {paid ? (
             <>
-              <h2 className="mt-12 text-center text-h2 text-midnight">Email alerts</h2>
+              <h2 className="mt-12 text-center text-h2 text-midnight">A plan for your case</h2>
               <p className="mx-auto mt-3 max-w-xl text-center text-lead text-slate">
-                Stop checking every day. We email you when USCIS changes your case.
+                Stop checking every day. We email you when USCIS changes your case, and show when a decision is likely.
               </p>
               <div className="mt-8">
                 <PricingPlans />
               </div>
               <p className="mt-8 text-small text-slate">
+                Estimates from real cases are shown only for kinds of case where we have enough of them.{" "}
+                <Link href="/estimates" className="font-medium text-blue underline underline-offset-2">
+                  How our estimates work
+                </Link>
+                .
+              </p>
+              <p className="mt-3 text-small text-slate">
                 A pass is refunded in full if you ask within {REFUND_DAYS} days of paying. Monthly can be cancelled at any time. See the{" "}
                 <Link href="/refunds" className="font-medium text-blue underline underline-offset-2">
                   Refund Policy
