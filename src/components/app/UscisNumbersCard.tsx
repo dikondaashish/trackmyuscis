@@ -21,7 +21,7 @@ const short = (q: QuarterRow) => q.label.replace(/ \d{2}(\d{2})$/, " ’$1");
  * grid: the headline numbers (for everyone), then with a plan the filed-and-decided bars, the
  * waiting line and the approval rate, each answering on hover, with the full table.
  */
-export function UscisNumbersCard({ numbers, month, full }: { numbers: UscisNumbers; month: UscisMonth | null; full: boolean }) {
+export function UscisNumbersCard({ numbers, month, full, canBuy }: { numbers: UscisNumbers; month: UscisMonth | null; full: boolean; canBuy: boolean }) {
   const quarters = numbers.quarters;
   const latest = quarters.at(-1)!;
   const before = quarters.at(-2);
@@ -71,7 +71,7 @@ export function UscisNumbersCard({ numbers, month, full }: { numbers: UscisNumbe
         </dl>
         {latest.rfe && <RfeFacts q={latest} kind={numbers.kind ?? "petitions"} />}
         {month && <NewestMonth month={month} />}
-        {!full && (
+        {!full && canBuy && (
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
             <p className="flex-1 text-small text-slate">
               <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />

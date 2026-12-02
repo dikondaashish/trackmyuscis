@@ -81,7 +81,8 @@ engine's newest few are left out of it, because a chart of the newest few leans 
 - The odds ("approved within 30 and 90 days") are the share of decided cases that took longer than
   this case has waited. Nobody still waiting is counted, so they lean high, and the card says that
   in those words. They stop where fewer than 15 decided cases remain.
-- Shown with a plan; without one the page shows a locked card with the real count.
+- Shown with a plan; without one the page shows a locked card with the real count. A case USCIS has
+  finished with has no plan to buy, so it shows them open.
 
 ## What is stored
 

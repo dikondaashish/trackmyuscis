@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Lock } from "lucide-react";
 import type { LateStep } from "@/lib/late-plan";
 import { CopyTextButton } from "@/components/app/CaseActions";
-import { appLink, appPanel, focusRing } from "@/lib/ui";
+import { appBtnPrimary, appLink, appPanel, focusRing } from "@/lib/ui";
 
 /** For a case past normal time: what the person can do, in order. Each step opens for the detail. */
 export function LatePlan({ lead, steps }: { lead: string; steps: LateStep[] }) {
@@ -58,6 +58,31 @@ export function LatePlan({ lead, steps }: { lead: string; steps: LateStep[] }) {
         ))}
       </ol>
       <p className="mt-3 text-caption text-slate">General information, not legal advice. None of these steps guarantees a faster decision.</p>
+    </section>
+  );
+}
+
+/**
+ * The same fact for a case with no plan: that it is past USCIS's normal time, in plain words.
+ * The steps and letters are the paid part, so only their number is here.
+ */
+export function LatePlanLocked({ lead, steps }: { lead: string; steps: number }) {
+  return (
+    <section aria-labelledby="late-title" className={appPanel}>
+      <h3 id="late-title" className="text-small font-semibold text-midnight">
+        Your case is taking longer than normal
+      </h3>
+      <p className="mt-2 max-w-prose text-small text-midnight">{lead}</p>
+      <div className="mt-3 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
+        <p className="flex-1 text-small text-slate">
+          <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
+          {steps === 1 ? "The step that usually helps a late case" : `The ${steps} steps that usually help a late case, in order`}, with the official links and
+          letters you can copy.
+        </p>
+        <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
+          Unlock
+        </a>
+      </div>
     </section>
   );
 }

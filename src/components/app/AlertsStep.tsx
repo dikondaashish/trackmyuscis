@@ -20,7 +20,7 @@ const OPTIONS: { id: PlanId; label: string; detail: string; tag?: string }[] = [
 /** What a plan gives, said before the prices. Only what is true today. */
 const BENEFITS = [
   "An email as soon as we see USCIS change this case's status",
-  "When to expect a decision, and whether your case is late",
+  "Steps for a late case, and estimates from real cases like yours where we have enough",
   `Full refund on a pass if you ask within ${REFUND_DAYS} days`,
 ];
 

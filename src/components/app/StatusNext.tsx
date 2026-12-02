@@ -11,7 +11,7 @@ const count = new Intl.NumberFormat("en-US");
  * What happened after this status: where real cases of the same kind went next, and how
  * long after USCIS received them. Everyone sees the most common outcome; a plan shows the rest.
  */
-export function StatusNext({ status, kind, next, all }: { status: string; kind: string; next: EngineNext; all: boolean }) {
+export function StatusNext({ status, kind, next, all, canBuy }: { status: string; kind: string; next: EngineNext; all: boolean; canBuy: boolean }) {
   const shown = all ? next.destinations.slice(0, 3) : next.destinations.slice(0, 1);
   const more = next.destinations.length - shown.length;
   return (
@@ -57,7 +57,7 @@ export function StatusNext({ status, kind, next, all }: { status: string; kind: 
           );
         })}
       </InView>
-      {!all && more > 0 && (
+      {!all && canBuy && more > 0 && (
         <a href="#alerts-title" className={`${appLink} mt-2`}>
           Turn on alerts to see {more === 1 ? "the other outcome" : `${more} more outcomes`}
           <ArrowRight aria-hidden className="size-3.5" />

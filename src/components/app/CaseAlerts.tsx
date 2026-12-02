@@ -175,7 +175,7 @@ export function CaseAlerts({
         </>
       ) : (
         <p className="mt-2 text-small text-midnight">
-          Get an email the moment USCIS changes this case&apos;s status, and see when to expect a decision.
+          Get an email the moment USCIS changes this case&apos;s status.
         </p>
       )}
 
