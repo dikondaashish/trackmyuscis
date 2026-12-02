@@ -11,6 +11,7 @@ export function CaseProgress({
   step,
   waiting = false,
   notes = {},
+  className = "",
 }: {
   form: string;
   milestones: string[];
@@ -19,6 +20,7 @@ export function CaseProgress({
   waiting?: boolean;
   /** A short line under a step, by index, such as the day the owner said biometrics were done. */
   notes?: Record<number, string>;
+  className?: string;
 }) {
   const known = step >= 0;
   const next = known && step < milestones.length - 1 ? milestones[step + 1] : null;
@@ -28,9 +30,9 @@ export function CaseProgress({
   const inset = `calc((100% - ${milestones.length - 1} * 0.75rem) / ${milestones.length} / 2)`;
 
   return (
-    <div className="mt-5 border-t border-border pt-5">
+    <div className={className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <p className="text-small font-semibold text-midnight">
+        <h3 className="text-small font-semibold text-midnight">
           {known ? (
             <>
               <span className="text-slate tabular-nums">
@@ -41,11 +43,11 @@ export function CaseProgress({
           ) : (
             `Typical steps for Form ${form}`
           )}
-        </p>
+        </h3>
         {next && <p className="text-caption text-slate">Next: {next}</p>}
       </div>
 
-      <ol className="relative mt-4 flex flex-col gap-3 md:grid md:gap-3" style={{ gridTemplateColumns: `repeat(${milestones.length}, minmax(0, 1fr))` }}>
+      <ol className="relative mt-5 flex flex-col gap-3 md:grid md:gap-3" style={{ gridTemplateColumns: `repeat(${milestones.length}, minmax(0, 1fr))` }}>
         {/* The line behind the dots on wider screens: grey, with the part already done in teal. */}
         <span aria-hidden className="absolute top-[11px] hidden h-0.5 rounded-full bg-border md:block" style={{ left: inset, right: inset }}>
           <span className="grow-x block h-full rounded-full bg-teal" style={{ width: `${done * 100}%` }} />
@@ -59,9 +61,10 @@ export function CaseProgress({
                 <span aria-hidden className={`absolute top-6 bottom-[-12px] left-[11px] w-0.5 md:hidden ${isDone ? "bg-teal" : "bg-border"}`} />
               )}
               <span
-                className={`relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-semibold tabular-nums ring-4 ring-white ${
+                className={`pop relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-semibold tabular-nums ring-4 ring-white ${
                   isDone ? "bg-teal text-white" : current ? "bg-blue text-white" : "border border-border bg-white text-slate"
                 }`}
+                style={{ animationDelay: `${260 + i * 90}ms` }}
               >
                 {current && <span aria-hidden className="ping absolute inset-0 rounded-full bg-blue/40" />}
                 {isDone ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}

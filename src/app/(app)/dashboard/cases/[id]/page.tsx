@@ -48,7 +48,7 @@ import { asksFilingCategory, categoryFor, suggestCategory } from "@/lib/filing-c
 import { uscisNumbers } from "@/lib/uscis-quarterly";
 import { uscisMonth } from "@/lib/uscis-monthly";
 import { UscisNumbersCard } from "@/components/app/UscisNumbersCard";
-import { appLink, appPageWide, appPanel, appTitle, focusRing } from "@/lib/ui";
+import { appCard, appLink, appPageWide, appPanel, appSectionTitle, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
 import { CaseOutlook, CaseOutlookLocked } from "@/components/app/CaseOutlook";
 import { engineTiming } from "@/lib/case-engine/timing";
@@ -63,7 +63,7 @@ import { DecisionOddsCard } from "@/components/app/DecisionOddsCard";
 import { RealCaseCharts, RealCasesLocked } from "@/components/app/RealCaseCharts";
 import { RecentActivity, hasActivity, validActivity } from "@/components/app/RecentActivityCard";
 import { CaseSummary, type SummaryTile } from "@/components/app/CaseSummary";
-import { CaseGroup, CaseSectionNav } from "@/components/app/CaseSectionNav";
+import { CaseGroup, CaseSectionNav, Rise } from "@/components/app/CaseSectionNav";
 import { CaseProgress } from "@/components/app/CaseProgress";
 import { lateSteps } from "@/lib/late-plan";
 import { caseOutlook, currentStep, firstDecision, premiumStart, receivedOn } from "@/lib/case-outlook";
@@ -84,7 +84,8 @@ export const metadata = pageMetadata({
 
 const panel = appPanel;
 const link = appLink;
-const sectionLabel = "text-caption font-medium text-slate";
+/** A small pill beside the case title. */
+const pill = "inline-flex items-center gap-1 rounded-full px-2 text-caption leading-5 font-medium";
 
 export default function CasePage({ params, searchParams }: PageProps<"/dashboard/cases/[id]">) {
   return (
@@ -228,8 +229,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     (asksOffice && !officeOpen) ||
     (asksLine && !lineOpen) ||
     (asksBirth && !birthOpen) ||
-    Boolean(c.biometrics_attended_date) ||
-    timeline.length > 0;
+    Boolean(c.biometrics_attended_date);
 
   // USCIS's own quarterly counts for this form and category.
   const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
@@ -325,12 +325,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       : finished && numberOf("Received by USCIS")
         ? { key: "with", icon: "clock", label: "Received by USCIS", value: { text: numberOf("Received by USCIS")! } }
         : null,
-    // Our prediction takes the place of "In this status" (which then only shows when there is room).
     // Without one (premium, or already decided) the tile shows the recent decisions themselves.
     prediction && !paid
       ? {
           key: "ours",
-          icon: "spark",
+          icon: "forecast",
           label: "Our prediction",
           value: { text: "" },
           locked: true,
@@ -340,7 +339,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       : prediction
         ? {
             key: "ours",
-            icon: "spark",
+            icon: "forecast",
             label: "Our prediction",
             value: {
               text: prediction.kind === "date" ? day(Date.parse(`${prediction.on}T00:00:00Z`)) : prediction.kind === "soon" ? "Any day now" : "Taking longer",
@@ -354,7 +353,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         : recentRows && !paid
           ? {
               key: "ours",
-              icon: "spark",
+              icon: "forecast",
               label: "Recent decisions for cases like yours",
               value: { text: "" },
               locked: true,
@@ -364,7 +363,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           : recentRows
             ? {
                 key: "ours",
-                icon: "spark",
+                icon: "forecast",
                 label: "Recent decisions for cases like yours",
                 value: recentRows.median !== null ? { number: Math.round(recentRows.median), unit: "days" } : { text: `${recentRows.rows.length} so far` },
                 sub:
@@ -374,21 +373,10 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                 accent: true,
               }
             : ours && !paid
-              ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: "" }, locked: true, sub: "From real cases like yours", accent: true }
+              ? { key: "ours", icon: "forecast", label: "Our estimate", value: { text: "" }, locked: true, sub: "From real cases like yours", accent: true }
               : ours
-                ? { key: "ours", icon: "spark", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
+                ? { key: "ours", icon: "forecast", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
                 : null,
-    inStatus !== null
-      ? {
-          key: "status",
-          icon: "hourglass",
-          label: "In this status",
-          value: { number: inStatus, unit: inStatus === 1 ? "day" : "days" },
-          sub: changed ? `Since ${changed}` : undefined,
-        }
-      : finished && changed
-        ? { key: "status", icon: "hourglass", label: "Last update", value: { text: changed } }
-        : null,
     uscisDate && outlookLocked
       ? { key: "uscis", icon: "calendar", label: "USCIS's estimate", value: { text: "" }, locked: true, sub: "When USCIS decides most cases like yours" }
       : uscisDate
@@ -418,13 +406,16 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           icon: "updates",
           label: "Updates from USCIS",
           value: { number: Number(updates) },
-          sub: numberOf("Last checked") ? `Last checked ${numberOf("Last checked")}` : undefined,
+          sub: "Status changes and notices so far",
         }
       : null,
   ];
-  // At most four, the most useful first; shown in the order above.
-  const keep = new Set(["ours", "uscis", "with", "odds", "updates", "status"].filter((k) => tileList.some((t) => t?.key === k)).slice(0, 4));
-  const tiles = tileList.filter((t): t is SummaryTile => t !== null && keep.has(t.key));
+  // At most four, the most useful first: our date, USCIS's date, the wait so far, the chance of a decision soon.
+  // How long the case has been in its status is said under the status itself, so it gets no tile.
+  const tiles = ["ours", "uscis", "with", "odds", "updates"]
+    .map((k) => tileList.find((t) => t?.key === k))
+    .filter((t): t is SummaryTile => Boolean(t))
+    .slice(0, 4);
 
   const recentCard =
     recent && c.form_type ? (
@@ -442,26 +433,35 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       )
     ) : null;
 
+  const hasUscisData = Boolean(numbersUscis || numbersOffice || asksLine || asksBirth);
+  const hasReal = realShown || realLocked || showNext;
   const sections = [
     { id: "overview", label: "Status" },
     outlook && { id: "timing", label: "Decision date" },
     hasActions && { id: "actions", label: "What you can do" },
-    (realShown || realLocked || showNext) && { id: "real", label: "Real cases" },
-    (numbersUscis || numbersOffice || asksLine || asksBirth) && { id: "uscis", label: "USCIS data" },
+    hasReal && { id: "real", label: "Real cases" },
+    hasUscisData && { id: "uscis", label: "Across the U.S." },
   ].filter((x): x is { id: string; label: string } => Boolean(x));
+
+  // The line under the status: how long the case has been in it, as far as we know.
+  const sinceLine = changed ? `${finished ? "Since" : "In this status since"} ${changed}${inStatus !== null && inStatus > 0 ? ` · ${inStatus} ${inStatus === 1 ? "day" : "days"}` : ""}` : null;
+  const checked = numberOf("Last checked");
+  const metaLine = [checked && `Checked ${checked}`, updates && tiles.every((t) => t.key !== "updates") && `${updates} ${updates === "1" ? "update" : "updates"} from USCIS`]
+    .filter(Boolean)
+    .join(" · ");
+  // What sits beside the plan: the decision date and what to do. A case with neither shows the side panels on their own.
+  const hasMain = Boolean(outlook || recentCard || purposeOpen || officeOpen || hasActions);
+  const hasSide = Boolean(alerts || hasDetails);
 
   return (
     <>
-      <header className="enter mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <header className="enter mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h1 className={`${appTitle} break-words`}>{caseTitle(c)}</h1>
-            {form && <span className="rounded-full border border-border bg-white px-2 text-caption leading-5 font-medium text-slate">{form.form}</span>}
+            {form && <span className={`${pill} border border-border bg-white text-slate`}>{form.form}</span>}
             {hasPlan && (
-              <a
-                href="#alerts-title"
-                className={`inline-flex items-center gap-1 rounded-full bg-teal/10 px-2 text-caption leading-5 font-medium text-teal ${focusRing}`}
-              >
+              <a href="#alerts-title" className={`${pill} bg-teal/10 text-teal ${focusRing}`}>
                 <Check aria-hidden className="size-3" strokeWidth={3} />
                 Plan on
               </a>
@@ -478,162 +478,225 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         />
       </header>
 
+      {/* What is happening now: the status in plain words, beside USCIS's own sentence. */}
+      <section
+        id="overview"
+        aria-labelledby="status-title"
+        className={`enter enter-delay ${appCard} mt-3 scroll-mt-32 overflow-hidden lg:scroll-mt-16 ${
+          status && c.status_description ? "xl:grid xl:grid-cols-[minmax(0,1fr)_22rem]" : ""
+        }`}
+      >
+        <div className="min-w-0 p-4 sm:p-6">
+          <h2 id="status-title" className="sr-only">
+            Status
+          </h2>
+          {status ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <StatusBadge tone={status.tone}>{statusStage(status.name)}</StatusBadge>
+                {metaLine && <p className="text-caption text-slate">{metaLine}</p>}
+              </div>
+              <p className="mt-3 text-h3 text-midnight">{status.name}</p>
+              {sinceLine && <p className="mt-1 text-small text-slate tabular-nums">{sinceLine}</p>}
+              {status.meaning && <p className="mt-3 max-w-prose text-small text-midnight">{status.meaning}</p>}
+              <Link href={`/dashboard/statuses#${statusId(status.name)}`} className={`${link} mt-1`}>
+                What this status means
+                <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+              {lawyerHelp && (
+                <div className="mt-3 flex max-w-prose gap-3 rounded-lg bg-ice p-3 sm:p-4">
+                  <Scale aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
+                  <div className="min-w-0">
+                    <p className="text-small text-midnight">{LAWYER_HELP_TEXT[lawyerHelp]}</p>
+                    <Link href={lawyersHref} className={`${link} mt-0.5`}>
+                      See lawyers for this kind of case
+                      <ArrowRight aria-hidden className="size-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : c.uscis_not_found ? (
+            <>
+              <StatusBadge tone="warning">Not found at USCIS</StatusBadge>
+              <p className="mt-3 text-h3 text-midnight">USCIS doesn&apos;t recognize this number</p>
+              <p className="mt-2 max-w-prose text-small text-midnight">
+                Check {c.receipt_number} against your receipt notice (Form I-797C). If it&apos;s wrong, remove this case and add the right number.
+              </p>
+              <p className="mt-1.5 max-w-prose text-small text-slate">
+                {c.checks_stopped
+                  ? "We stopped checking it automatically after two weeks. If the number is right, check again."
+                  : "If you filed in the last few days, it may not be in USCIS's system yet. We'll try again a few times over the next two weeks."}
+              </p>
+              {autoChecks && (
+                <div className="mt-3">
+                  <RecheckButton caseId={c.id} />
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-h3 text-midnight">Not checked yet</p>
+              <p className="mt-1.5 max-w-prose text-small text-slate">
+                {autoChecks
+                  ? "We're checking this with USCIS. The status shows here as soon as it's ready."
+                  : "Automatic updates are on the way. For now, the official status is one click away."}
+              </p>
+            </>
+          )}
+          {/* Only while we have no status of our own to show. */}
+          {!status && (
+            <div className="mt-3">
+              <CheckOnUscisButton receipt={c.receipt_number} />
+            </div>
+          )}
+        </div>
+        {status && c.status_description && (
+          <figure className="min-w-0 border-t border-border bg-cloud/60 p-4 sm:p-6 xl:border-t-0 xl:border-l">
+            <figcaption className={appSectionTitle}>USCIS says</figcaption>
+            <blockquote className="mt-2 max-w-prose text-small text-midnight">
+              <UscisText text={plainStatusText(c.status_description)} />
+            </blockquote>
+          </figure>
+        )}
+      </section>
+
       <CaseSummary tiles={tiles} />
+
+      {/* How far along it is: the steps most cases of this form go through, beside every status USCIS has given this one. */}
+      <section
+        aria-label="Progress"
+        className={`enter enter-delay-2 ${appCard} mt-3 overflow-hidden ${timeline.length > 0 ? "xl:grid xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}
+      >
+        <div className="min-w-0 p-4 sm:p-6">
+          {form ? (
+            <CaseProgress form={form.form} milestones={form.milestones} step={step} waiting={stepWaiting} notes={stepNotes} />
+          ) : (
+            <p className="max-w-prose text-small text-slate">
+              {c.form_type
+                ? `We don't have a step guide for Form ${c.form_type} yet. Your USCIS notices list what comes next.`
+                : "The typical steps show here once USCIS tells us which form this case is for, usually with the first status check."}
+            </p>
+          )}
+        </div>
+        {timeline.length > 0 && (
+          <StatusTimeline entries={timeline} className="min-w-0 border-t border-border bg-cloud/60 p-4 sm:p-6 xl:border-t-0 xl:border-l" />
+        )}
+      </section>
 
       <CaseSectionNav items={sections} />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="stagger flex min-w-0 flex-col gap-10" style={{ "--stagger-base": "120ms" } as React.CSSProperties}>
-          <section id="overview" aria-labelledby="status-title" className={`${panel} scroll-mt-12 lg:scroll-mt-0`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2 id="status-title" className={sectionLabel}>
-                Status
-              </h2>
-              {(numberOf("Last checked") || (tiles.length === 0 && changed)) && (
-                <p className="text-caption text-slate">
-                  {numberOf("Last checked") ? `Checked ${numberOf("Last checked")}` : `Changed ${changed}`}
-                  {updates && tiles.every((t) => t.key !== "updates") ? ` · ${updates} ${updates === "1" ? "update" : "updates"} from USCIS` : ""}
-                </p>
+      {(hasMain || hasSide) && (
+        <div className={`mt-6 grid gap-x-6 gap-y-10 ${hasMain && hasSide ? "lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start" : ""}`}>
+          {hasMain && (
+            <div className="flex min-w-0 flex-col gap-10">
+              {outlook && (
+                <CaseGroup
+                  id="timing"
+                  title="When to expect a decision"
+                  lead={
+                    outlook.real
+                      ? "From the real cases we track and USCIS's posted processing times."
+                      : "From USCIS's posted processing times, applied to your case's own dates."
+                  }
+                  badge={hasPlan && outlookHasMore ? <IncludedBadge /> : undefined}
+                >
+                  {purposeOpen && (
+                    <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
+                  )}
+                  {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
+                  {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
+                  {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium)} name={kindName} />}
+                  {recentCard}
+                </CaseGroup>
+              )}
+              {!outlook && (recentCard || purposeOpen || officeOpen) && (
+                <div className="flex flex-col gap-4">
+                  {purposeOpen && (
+                    <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
+                  )}
+                  {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
+                  {recentCard}
+                </div>
+              )}
+
+              {hasActions && (
+                <CaseGroup
+                  id="actions"
+                  title="What you can do"
+                  lead={
+                    plan
+                      ? "Steps that usually help a late case, in order, and the official tools for yours."
+                      : "The next things to do for this case, and the official tools for it."
+                  }
+                  badge={hasPlan && plan ? <IncludedBadge /> : undefined}
+                >
+                  {plan && outlook && (
+                    <LatePlan
+                      lead={[
+                        outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
+                        outlook.offices.length === 1
+                          ? `The time it posts for this kind of case is ${outlook.offices[0].time}.`
+                          : "That is past the time it posts for this kind of case.",
+                        "This alone does not mean something is wrong.",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      steps={plan}
+                    />
+                  )}
+                  {biometricsAsking && (
+                    <BiometricsAttendance caseId={c.id} saved={c.biometrics_attended_date} scheduledOn={biometricsScheduledOn(c.status_history)} asking />
+                  )}
+                  {!c.uscis_not_found && <CaseTools receipt={c.receipt_number} first={toolsForStatus(c.current_status, outlook?.late ?? null)} />}
+                </CaseGroup>
               )}
             </div>
-            {status ? (
-              <>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <StatusBadge tone={status.tone}>{statusStage(status.name)}</StatusBadge>
-                </div>
-                <p className="mt-2 text-title text-midnight">{status.name}</p>
-                {status.meaning && <p className="mt-1 max-w-prose text-small text-midnight">{status.meaning}</p>}
-                <Link href={`/dashboard/statuses#${statusId(status.name)}`} className={`${link} mt-0.5`}>
-                  What this status means
-                  <ArrowRight aria-hidden className="size-3.5" />
-                </Link>
-                {c.status_description && (
-                  <div className="mt-3 rounded-lg border border-border bg-cloud p-3">
-                    <p className="text-caption font-medium text-slate">USCIS says</p>
-                    <p className="mt-1 max-w-prose text-small text-midnight">
-                      <UscisText text={plainStatusText(c.status_description)} />
-                    </p>
-                  </div>
-                )}
-                {lawyerHelp && (
-                  <div className="mt-3 flex gap-3 rounded-lg bg-ice p-3">
-                    <Scale aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
-                    <div className="min-w-0">
-                      <p className="max-w-prose text-small text-midnight">{LAWYER_HELP_TEXT[lawyerHelp]}</p>
-                      <Link href={lawyersHref} className={`${link} mt-0.5`}>
-                        See lawyers for this kind of case
-                        <ArrowRight aria-hidden className="size-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : c.uscis_not_found ? (
-              <>
-                <div className="mt-2">
-                  <StatusBadge tone="warning">Not found at USCIS</StatusBadge>
-                </div>
-                <p className="mt-2.5 max-w-prose text-small text-midnight">
-                  USCIS doesn&apos;t recognize {c.receipt_number}. Check it against your receipt notice (Form I-797C). If it&apos;s wrong, remove this case and
-                  add the right number.
-                </p>
-                <p className="mt-1.5 max-w-prose text-small text-slate">
-                  {c.checks_stopped
-                    ? "We stopped checking it automatically after two weeks. If the number is right, check again."
-                    : "If you filed in the last few days, it may not be in USCIS's system yet. We'll try again a few times over the next two weeks."}
-                </p>
-                {autoChecks && (
-                  <div className="mt-3">
-                    <RecheckButton caseId={c.id} />
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <p className="mt-1.5 text-body font-semibold text-midnight">Not checked yet</p>
-                <p className="mt-0.5 max-w-prose text-small text-slate">
-                  {autoChecks
-                    ? "We're checking this with USCIS. The status shows here as soon as it's ready."
-                    : "Automatic updates are on the way. For now, the official status is one click away."}
-                </p>
-              </>
-            )}
-            {/* Only while we have no status of our own to show. */}
-            {!status && (
-              <div className="mt-3">
-                <CheckOnUscisButton receipt={c.receipt_number} />
-              </div>
-            )}
-            {form ? (
-              <CaseProgress form={form.form} milestones={form.milestones} step={step} waiting={stepWaiting} notes={stepNotes} />
-            ) : (
-              <p className="mt-4 max-w-prose border-t border-border pt-4 text-small text-slate">
-                {c.form_type
-                  ? `We don't have a step guide for Form ${c.form_type} yet. Your USCIS notices list what comes next.`
-                  : "The typical steps show here once USCIS tells us which form this case is for, usually with the first status check."}
-              </p>
-            )}
-          </section>
-
-          {outlook && (
-            <CaseGroup
-              id="timing"
-              title="When to expect a decision"
-              lead={
-                outlook.real
-                  ? "From the real cases we track and USCIS's posted processing times."
-                  : "From USCIS's posted processing times, applied to your case's own dates."
-              }
-              badge={hasPlan && outlookHasMore ? <IncludedBadge /> : undefined}
-            >
-              {purposeOpen && (
-                <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
-              )}
-              {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
-              {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
-              {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium)} name={kindName} />}
-              {recentCard}
-            </CaseGroup>
-          )}
-          {!outlook && recentCard}
-          {!outlook && purposeOpen && (
-            <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
-          )}
-          {!outlook && officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
-
-          {hasActions && (
-            <CaseGroup
-              id="actions"
-              title="What you can do"
-              lead={
-                plan
-                  ? "Steps that usually help a late case, in order, and the official tools for yours."
-                  : "The next things to do for this case, and the official tools for it."
-              }
-              badge={hasPlan && plan ? <IncludedBadge /> : undefined}
-            >
-              {plan && outlook && (
-                <LatePlan
-                  lead={[
-                    outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
-                    outlook.offices.length === 1
-                      ? `The time it posts for this kind of case is ${outlook.offices[0].time}.`
-                      : "That is past the time it posts for this kind of case.",
-                    "This alone does not mean something is wrong.",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  steps={plan}
-                />
-              )}
-              {biometricsAsking && (
-                <BiometricsAttendance caseId={c.id} saved={c.biometrics_attended_date} scheduledOn={biometricsScheduledOn(c.status_history)} asking />
-              )}
-              {!c.uscis_not_found && <CaseTools receipt={c.receipt_number} first={toolsForStatus(c.current_status, outlook?.late ?? null)} />}
-            </CaseGroup>
           )}
 
-          {(realShown || realLocked || showNext) && (
+          {hasSide && (
+            // With a plan the side panels are short, so they stay beside the estimates while those scroll.
+            <aside className={`flex min-w-0 flex-col gap-4 ${hasMain ? (hasPlan || !alerts ? "lg:sticky lg:top-16" : "") : "max-w-xl"}`}>
+              {alerts && <CaseAlerts {...alerts} included={included} />}
+              {hasDetails && (
+                <section
+                  id="details"
+                  aria-labelledby="details-title"
+                  className={`${appCard} scroll-mt-32 overflow-hidden lg:scroll-mt-16 [&>section]:rounded-none [&>section]:border-0 [&>section]:border-t`}
+                >
+                  <div className="p-4 sm:px-5">
+                    <h2 id="details-title" className={appSectionTitle}>
+                      Case details
+                    </h2>
+                    <p className="mt-0.5 text-caption text-slate">What you told us about this case. The estimates on this page use it.</p>
+                  </div>
+                  {asksCategory && !purposeOpen && (
+                    <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
+                  )}
+                  {asksOffice && !officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
+                  {asksBirth && !birthOpen && <BirthCountryQuestion caseId={c.id} saved={c.chargeability} />}
+                  {asksLine && !lineOpen && (
+                    <GreenCardLineQuestion caseId={c.id} preference={c.eb_preference} country={c.chargeability} priorityDate={c.priority_date} />
+                  )}
+                  {c.biometrics_attended_date && (
+                    <BiometricsAttendance
+                      caseId={c.id}
+                      saved={c.biometrics_attended_date}
+                      scheduledOn={biometricsScheduledOn(c.status_history)}
+                      asking={asksBiometrics(c.current_status, c.status_history)}
+                    />
+                  )}
+                </section>
+              )}
+            </aside>
+          )}
+        </div>
+      )}
+
+      {/* The charts get the full width of the page. */}
+      {(hasReal || hasUscisData) && (
+        <div className="mt-10 flex flex-col gap-10">
+          {hasReal && (
             <CaseGroup
               id="real"
               title="Real cases like yours"
@@ -658,7 +721,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             </CaseGroup>
           )}
 
-          {(numbersUscis || numbersOffice || asksLine || asksBirth) && (
+          {hasUscisData && (
             <CaseGroup
               id="uscis"
               title="Across the U.S."
@@ -699,109 +762,82 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             </CaseGroup>
           )}
         </div>
+      )}
 
-        <aside className="stagger flex flex-col gap-4" style={{ "--stagger-base": "220ms" } as React.CSSProperties}>
-          {alerts && <CaseAlerts {...alerts} included={included} />}
-          {hasDetails && (
-            <section id="details" aria-labelledby="details-title" className="flex scroll-mt-32 flex-col gap-3 lg:scroll-mt-16">
+      {/* Reference, last on every screen: what the receipt number says, and where to read more. */}
+      <Rise className="mt-10 grid gap-4 md:grid-cols-2">
+        <section aria-labelledby="receipt-title" className={panel}>
+          <h2 id="receipt-title" className={appSectionTitle}>
+            About this receipt number
+          </h2>
+          <dl className="mt-3 grid gap-x-6 gap-y-3 text-small sm:grid-cols-2">
+            <div>
+              <dt className="text-caption text-slate">Office</dt>
+              <dd className="font-medium text-midnight">{facts.office ?? `Office code ${facts.prefix}`}</dd>
+            </div>
+            {facts.online && (
               <div>
-                <h2 id="details-title" className="text-small font-semibold text-midnight">
-                  Case details
-                </h2>
-                <p className="mt-0.5 text-caption text-slate">What you told us about this case, and every status USCIS has given it.</p>
+                <dt className="text-caption text-slate">Filed</dt>
+                <dd className="font-medium text-midnight">Online, in a USCIS account</dd>
               </div>
-              {asksCategory && !purposeOpen && (
-                <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
-              )}
-              {asksOffice && !officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
-              {asksBirth && !birthOpen && <BirthCountryQuestion caseId={c.id} saved={c.chargeability} />}
-              {asksLine && !lineOpen && (
-                <GreenCardLineQuestion caseId={c.id} preference={c.eb_preference} country={c.chargeability} priorityDate={c.priority_date} />
-              )}
-              {c.biometrics_attended_date && (
-                <BiometricsAttendance
-                  caseId={c.id}
-                  saved={c.biometrics_attended_date}
-                  scheduledOn={biometricsScheduledOn(c.status_history)}
-                  asking={asksBiometrics(c.current_status, c.status_history)}
-                />
-              )}
-              {timeline.length > 0 && <StatusTimeline entries={timeline} className={panel} />}
-            </section>
-          )}
-          <section aria-labelledby="receipt-title" className={panel}>
-            <h2 id="receipt-title" className={sectionLabel}>
-              About this receipt number
-            </h2>
-            <dl className="mt-3 flex flex-col gap-3 text-small">
+            )}
+            {facts.fiscalYear !== null && (
               <div>
-                <dt className="text-caption text-slate">Office</dt>
-                <dd className="font-medium text-midnight">{facts.office ?? `Office code ${facts.prefix}`}</dd>
+                <dt className="text-caption text-slate">Fiscal year in the number</dt>
+                <dd className="font-medium text-midnight">
+                  FY{facts.fiscalYear} <span className="font-normal text-slate">({facts.fiscalRange})</span>
+                </dd>
               </div>
-              {facts.online && (
-                <div>
-                  <dt className="text-caption text-slate">Filed</dt>
-                  <dd className="font-medium text-midnight">Online, in a USCIS account</dd>
-                </div>
-              )}
-              {facts.fiscalYear !== null && (
-                <div>
-                  <dt className="text-caption text-slate">Fiscal year in the number</dt>
-                  <dd className="font-medium text-midnight">
-                    FY{facts.fiscalYear} <span className="font-normal text-slate">({facts.fiscalRange})</span>
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt className="text-caption text-slate">Saved here</dt>
-                <dd className="font-medium text-midnight">{shortDate.format(new Date(c.created_at))}</dd>
-              </div>
-            </dl>
-            <Link href="/dashboard/answers/uscis-receipt-number-letters" className={`${link} mt-2`}>
-              What the letters mean
-              <ArrowRight aria-hidden className="size-3.5" />
-            </Link>
-          </section>
+            )}
+            <div>
+              <dt className="text-caption text-slate">Saved here</dt>
+              <dd className="font-medium text-midnight">{shortDate.format(new Date(c.created_at))}</dd>
+            </div>
+          </dl>
+          <Link href="/dashboard/answers/uscis-receipt-number-letters" className={`${link} mt-2`}>
+            What the letters mean
+            <ArrowRight aria-hidden className="size-3.5" />
+          </Link>
+        </section>
 
-          <section aria-labelledby="links-title" className={panel}>
-            <h2 id="links-title" className={sectionLabel}>
-              Helpful links
-            </h2>
-            <ul className="mt-1.5 flex flex-col">
-              {form && (
-                <li>
-                  <Link href={`/dashboard/forms/${form.slug}`} className={link}>
-                    Form {form.form} in plain English
-                    <ArrowRight aria-hidden className="size-3.5" />
-                  </Link>
-                </li>
-              )}
+        <section aria-labelledby="links-title" className={panel}>
+          <h2 id="links-title" className={appSectionTitle}>
+            Helpful links
+          </h2>
+          <ul className="mt-2 flex flex-col">
+            {form && (
               <li>
-                <a href={USCIS_PROCESSING_TIMES} target="_blank" rel="noopener noreferrer" className={link}>
-                  Official processing times
+                <Link href={`/dashboard/forms/${form.slug}`} className={link}>
+                  Form {form.form} in plain English
+                  <ArrowRight aria-hidden className="size-3.5" />
+                </Link>
+              </li>
+            )}
+            <li>
+              <a href={USCIS_PROCESSING_TIMES} target="_blank" rel="noopener noreferrer" className={link}>
+                Official processing times
+                <ArrowUpRight aria-hidden className="size-3.5" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+            {form && (
+              <li>
+                <a href={officialFormUrl(form)} target="_blank" rel="noopener noreferrer" className={link}>
+                  Form {form.form} on uscis.gov
                   <ArrowUpRight aria-hidden className="size-3.5" />
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
               </li>
-              {form && (
-                <li>
-                  <a href={officialFormUrl(form)} target="_blank" rel="noopener noreferrer" className={link}>
-                    Form {form.form} on uscis.gov
-                    <ArrowUpRight aria-hidden className="size-3.5" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </li>
-              )}
-              <li>
-                <Link href={lawyersHref} className={link}>
-                  Find an immigration lawyer
-                  <ArrowRight aria-hidden className="size-3.5" />
-                </Link>
-              </li>
-            </ul>
-          </section>
-        </aside>
-      </div>
+            )}
+            <li>
+              <Link href={lawyersHref} className={link}>
+                Find an immigration lawyer
+                <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+            </li>
+          </ul>
+        </section>
+      </Rise>
     </>
   );
 }

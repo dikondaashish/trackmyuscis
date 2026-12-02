@@ -8,7 +8,7 @@ import { appLink, appPanel, focusRing } from "@/lib/ui";
 export function LatePlan({ lead, steps }: { lead: string; steps: LateStep[] }) {
   return (
     <section aria-labelledby="late-title" className={appPanel}>
-      <h3 id="late-title" className="text-caption font-medium text-slate">
+      <h3 id="late-title" className="text-small font-semibold text-midnight">
         Your case is taking longer than normal
       </h3>
       <p className="mt-2 max-w-prose text-small text-midnight">{lead}</p>

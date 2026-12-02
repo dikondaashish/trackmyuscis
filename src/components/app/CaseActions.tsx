@@ -332,18 +332,20 @@ export function EditRemoveButtons({
 
   return (
     <>
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setEditing(true)} className={`${appBtnSecondary} flex-1 sm:flex-none`}>
-          <Pencil aria-hidden className="size-3.5" />
-          Edit
+      {/* On phones: two small icon buttons beside the title, so the status stays at the top of the screen. */}
+      <div className="flex shrink-0 gap-2">
+        <button type="button" onClick={() => setEditing(true)} aria-label="Edit case" className={`${appBtnSecondary} max-sm:w-10 max-sm:px-0`}>
+          <Pencil aria-hidden className="size-4 sm:size-3.5" />
+          <span className="max-sm:hidden">Edit</span>
         </button>
         <button
           type="button"
           onClick={() => setRemoving(true)}
-          className={`${appBtnSecondary} flex-1 hover:border-red/40 hover:text-red sm:flex-none`}
+          aria-label="Remove case"
+          className={`${appBtnSecondary} hover:border-red/40 hover:text-red max-sm:w-10 max-sm:px-0`}
         >
-          <Trash2 aria-hidden className="size-3.5" />
-          Remove
+          <Trash2 aria-hidden className="size-4 sm:size-3.5" />
+          <span className="max-sm:hidden">Remove</span>
         </button>
       </div>
 

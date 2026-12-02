@@ -506,6 +506,25 @@ dd {
     opacity: 1;
     transform: none;
   }
+  /* A section further down a page rises in the first time it scrolls into view (useRise in
+     CaseSectionNav.tsx). It is only hidden once the script has seen it is below the screen, and
+     it ends on a transition, so nothing is left transformed afterwards. */
+  [data-rise="wait"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  [data-rise="in"] {
+    transition:
+      opacity 520ms var(--ease-out),
+      transform 520ms var(--ease-out);
+  }
+  /* The marker under the current tab slides to the next one. */
+  .tab-marker {
+    transition:
+      translate 320ms var(--ease-out),
+      width 320ms var(--ease-out),
+      opacity 200ms ease-out;
+  }
   .grow-x {
     transform-origin: left;
     animation: grow-x 900ms var(--ease-out) 200ms both;
@@ -661,6 +680,7 @@ summary::-webkit-details-marker {
   body {
     background: #fff;
   }
+  [data-rise],
   .enter,
   .swap,
   .page-in,

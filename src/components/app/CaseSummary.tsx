@@ -1,8 +1,8 @@
-import { CalendarCheck, Clock, Hourglass, Lock, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
+import { CalendarCheck, CalendarClock, Clock, Hourglass, Lock, RefreshCw, TrendingUp } from "lucide-react";
 import { focusRing } from "@/lib/ui";
 import { CountUp } from "@/components/app/charts/Pieces";
 
-const ICONS = { clock: Clock, hourglass: Hourglass, calendar: CalendarCheck, chance: TrendingUp, updates: RefreshCw, spark: Sparkles };
+const ICONS = { clock: Clock, hourglass: Hourglass, calendar: CalendarCheck, chance: TrendingUp, updates: RefreshCw, forecast: CalendarClock };
 
 export type SummaryTile = {
   key: string;
@@ -18,17 +18,26 @@ export type SummaryTile = {
 };
 
 /**
- * The case at a glance, under its title: up to four numbers (time with USCIS, time in this
- * status, the expected decision and the chance of one soon), each with one short line.
+ * The case at a glance, under its status: up to four numbers (the expected decision first, then
+ * USCIS's own date, the time with USCIS and the chance of a decision soon), each with one short
+ * line. All in one row when there is room, two to a row below that; on a phone the one to read
+ * first takes a full row, and a tile left alone on its row fills it.
  */
 export function CaseSummary({ tiles }: { tiles: SummaryTile[] }) {
   if (!tiles.length) return null;
+  const n = tiles.length;
+  const lead = Boolean(tiles[0].accent) && n >= 3;
+  const cols = n >= 4 ? "xl:grid-cols-4" : n === 3 ? "xl:grid-cols-3" : "";
+  const span = (i: number) => {
+    if (n < 3) return "";
+    const last = i === n - 1;
+    const phone = lead ? i === 0 || (last && n % 2 === 0) : last && n % 2 === 1;
+    const tablet = n % 2 === 1 && (lead ? i === 0 : last);
+    return `${phone ? "max-sm:col-span-2" : ""} ${tablet ? "sm:max-xl:col-span-2" : ""}`;
+  };
   return (
-    <ul
-      aria-label="This case at a glance"
-      className={`stagger mt-5 grid grid-cols-2 gap-3 ${tiles.length >= 4 ? "lg:grid-cols-4" : tiles.length === 3 ? "lg:grid-cols-3" : ""}`}
-    >
-      {tiles.map((t) => {
+    <ul aria-label="This case at a glance" className={`stagger mt-3 grid grid-cols-2 gap-3 ${cols}`} style={{ "--stagger-base": "160ms" } as React.CSSProperties}>
+      {tiles.map((t, i) => {
         const Icon = ICONS[t.icon];
         const body = (
           <>
@@ -56,12 +65,12 @@ export function CaseSummary({ tiles }: { tiles: SummaryTile[] }) {
                 <span className="tabular-nums">{t.value.text}</span>
               )}
             </p>
-            {t.sub && <p className="mt-0.5 text-caption text-slate">{t.sub}</p>}
+            {t.sub && <p className="mt-1 max-w-prose text-caption text-slate">{t.sub}</p>}
           </>
         );
         const shell = `block h-full rounded-xl border p-3.5 sm:p-4 ${t.accent ? "border-blue/20 bg-ice" : "border-border bg-white"}`;
         return (
-          <li key={t.key} className="min-w-0">
+          <li key={t.key} className={`min-w-0 ${span(i)}`}>
             {t.locked ? (
               <a
                 href="#alerts-title"
