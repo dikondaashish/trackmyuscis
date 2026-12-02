@@ -241,7 +241,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "If case emails are on, we email you when a saved case's status changes. You can turn them off in Settings or from the link in any alert.",
             "If you sign in with Google, we receive only your name, email address and profile picture from Google, and use them only to run your account.",
             "We don't sell your personal information or share it for targeted advertising.",
-            "We don't use advertising cookies. We count page visits with a tool that sets no cookies and doesn't follow you to other sites.",
+            "We don't use advertising cookies. We count page visits and measure page speed with tools that set no cookies and don't follow you to other sites.",
             "We never ask for your A-Number or Social Security number. If you choose to keep documents in Documents (such as a passport or green card), they're stored privately, locked with your passcode, and read by Google's Gemini AI only to fill in their details.",
             `You can ask us to see, correct or delete your information at any time: ${email.privacy}.`,
           ],
@@ -279,6 +279,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           [
             "Standard server logs kept by our hosting provider: IP address, browser type, the pages requested and the time. We use them to keep the site secure and working.",
             "Page-visit counts, from Vercel Web Analytics: the page opened (with any case or account ID removed), the site that linked to it, the time, a rough location (country, region and city) and the kind of device, system and browser. It sets no cookies and isn't tied to your name, your account or your IP address. Our [Cookie Policy](/cookies) explains how it works.",
+            "Page-speed measurements, from Cloudflare Web Analytics: the page opened (without anything after a \"?\"), the site that linked to it, how fast the page loaded, the country and the kind of device, system and browser. It sets no cookies, and Cloudflare says it doesn't identify people by their IP address or browser.",
           ],
           "Please don't email us your A-Number, Social Security number or immigration documents. If you want to keep documents with us, upload them to Documents in your account, where they stay private and locked.",
         ],
@@ -332,7 +333,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         heading: "6. Who we share it with",
         body: [
           [
-            "Service providers who help us run the Service: Vercel (website hosting and page-visit counts), Supabase (sign-in, our database and file storage for Documents), Google (its Gemini AI reads each document you upload so we can fill in its type, dates and key details), our email provider (to send alerts, reminders and codes) and, if we offer paid plans, payment processing. They may only use it to provide their service to us.",
+            "Service providers who help us run the Service: Vercel (website hosting and page-visit counts), Cloudflare (protecting and speeding up the site, and page-speed measurements), Supabase (sign-in, our database and file storage for Documents), Google (its Gemini AI reads each document you upload so we can fill in its type, dates and key details), our email provider (to send alerts, reminders and codes) and, if we offer paid plans, payment processing. They may only use it to provide their service to us.",
             "A case-status service run by our company, which looks up your saved receipt numbers with the official USCIS Case Status API. It receives only each receipt number and a random account ID, and uses them only to check your cases and for the aggregated statistics described in section 5.",
             "A lawyer you choose to contact through the directory, when that feature is live. They receive what you send them.",
             "Authorities, when the law requires it or to protect someone's safety, rights or property.",
@@ -345,7 +346,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       {
         id: "cookies",
         heading: "7. Cookies",
-        body: ["We use only cookies the site needs to work, and we count page visits without cookies. Our [Cookie Policy](/cookies) has the details."],
+        body: ["We use only cookies the site needs to work, and we count page visits and measure page speed without cookies. Our [Cookie Policy](/cookies) has the details."],
       },
       {
         id: "retention",
@@ -387,7 +388,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         heading: "11. California and other U.S. state rights",
         body: [
           "If you live in California or another state with a privacy law, you have the rights above plus the right to opt out of the sale or sharing of your personal information and to limit the use of sensitive personal information. We don't sell or share personal information and we already limit sensitive information to providing the Service, so there is nothing you need to switch off.",
-          `In the past 12 months we have collected these categories: identifiers (such as name, email address and IP address), internet activity (server logs and page-visit counts) and, for account holders, immigration case information you chose to save. We collect them for the purposes in section 4. We honor [Global Privacy Control](${GPC}) signals as a request to opt out, and we don't count page visits from a browser that sends one.`,
+          `In the past 12 months we have collected these categories: identifiers (such as name, email address and IP address), internet activity (server logs, page-visit counts and page-speed measurements) and, for account holders, immigration case information you chose to save. We collect them for the purposes in section 4. We honor [Global Privacy Control](${GPC}) signals as a request to opt out, and our page-visit counting skips any browser that sends one.`,
         ],
       },
       {
@@ -443,9 +444,10 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           `If you don't sign in, ${product} works without setting cookies of its own. Our hosting provider may set strictly necessary cookies to protect the site from attacks and abuse. These don't track you across other sites.`,
           "We do not use advertising, analytics or social-media cookies.",
           "To see which pages are useful, we count page visits with Vercel Web Analytics, a tool from our hosting provider. It sets no cookies. For each visit it records the page opened, the site that linked to it, the time, a rough location (country, region and city) and the kind of device, system and browser. Visitors are told apart by a short-lived code made from the request instead of a cookie, and the visit session is discarded after 24 hours, so a visit isn't tied to you, your account or your IP address and can't be followed to other sites.",
-          "Before a visit is counted, we remove any case or account ID from the page address and everything after a \"?\" except campaign tags. We don't count visits from a browser that sends a [Global Privacy Control](" +
+          "Before Vercel Web Analytics counts a visit, we remove any case or account ID from the page address and everything after a \"?\" except campaign tags. It doesn't count visits from a browser that sends a [Global Privacy Control](" +
             GPC +
             ") signal.",
+          "Cloudflare, which sits in front of the site to protect it and speed it up, also measures how fast pages load, with Cloudflare Web Analytics. It sets no cookies and keeps nothing in your browser. For each page it records the page address (without anything after a \"?\"), the site that linked to it, loading times, the country and the kind of device, system and browser. Cloudflare says it doesn't identify people by their IP address or browser. Unlike our own counting, it sees page addresses as they are and doesn't read Global Privacy Control signals.",
         ],
       },
       {
@@ -495,7 +497,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         heading: "Do not sell or share my personal information",
         body: [
           "We don't sell personal information, and we don't share it for cross-context behavioral advertising. There is nothing to switch off.",
-          `If your browser sends a [Global Privacy Control](${GPC}) signal, we treat it as an opt-out request automatically and don't count your page visits.`,
+          `If your browser sends a [Global Privacy Control](${GPC}) signal, we treat it as an opt-out request automatically, and our page-visit counting skips your browser. Cloudflare's page-speed measurement, described in our [Cookie Policy](/cookies), sets no cookies and doesn't read the signal.`,
         ],
       },
       {
