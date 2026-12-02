@@ -9,6 +9,11 @@ import { supabaseStore } from "@/lib/community-timelines/store-supabase";
 import { runSync } from "@/lib/community-timelines/sync";
 
 export const maxDuration = 300;
+/**
+ * No new post is started after this long. Posts already with the AI reader are still waited for
+ * (45 seconds at most) and then saved, which leaves about half a minute before the limit above.
+ */
+const BUDGET_MS = 225_000;
 
 /** Vercel Cron calls this with "Authorization: Bearer <CRON_SECRET>". */
 function authorized(request: Request) {
@@ -52,7 +57,7 @@ export async function GET(request: Request) {
   if (params.get("backfill") === "1") {
     // 250 requests a pass is a quarter of what Reddit allows in ten minutes, so passes run
     // back to back, and the daily job beside them, stay well inside the limit.
-    const result = await runBackfill({ store, reddit, extract, maxRequests: 250, budgetMs: 240_000, log });
+    const result = await runBackfill({ store, reddit, extract, maxRequests: 250, budgetMs: BUDGET_MS, log });
     if (!result.ran) {
       console.log("[community-timelines] backfill skipped: another run is still going");
       return NextResponse.json({ ok: true, skipped: result.reason });
@@ -71,8 +76,7 @@ export async function GET(request: Request) {
     subreddits: SUBREDDITS,
     // ?force=1 reads every held post again, for after the reader itself has changed.
     force: params.get("force") === "1",
-    // Leave time to save and close the run before the function's own limit.
-    budgetMs: 240_000,
+    budgetMs: BUDGET_MS,
     log,
   });
   if (!result.ran) {

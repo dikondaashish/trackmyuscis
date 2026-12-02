@@ -119,6 +119,10 @@ the first), `withdrawn` (the post no longer states it, or can't be found).
   `community_apply_batch` hold that even for two workers at the same moment. A version of a post
   already stored (same text fingerprint) isn't read again at all.
 - **Native crossposts** carry the post they point to and are read as that original, under its id.
+- **Posts on a profile page.** A post written on someone's profile and crossposted into a subreddit
+  has `u_` and the username where the subreddit's name would be. That is never stored: the post is
+  kept under the subreddit it was listed in, and a profile post read on its own (the recheck by id)
+  gets an empty subreddit (`normalize` in `reddit.ts`).
 - **Several cases in one post** are kept apart: an I-130 and an I-485 are two rows, and two cases
   of one form (a refiling, two people) get `case_index` 0, 1, …
 - **Edits.** The dates are not the identity, so an edited date updates the same row
@@ -178,16 +182,28 @@ miss; it cannot add a date the post doesn't state. `extract.ts` combines the two
 published; only the rules, or a disagreement → review; only the AI (and it passed the checks) →
 added.
 
-The held-out comparison passes the bar (more correct published rows, fewer wrong ones). It is
-still **off**, and stays off until both of these are true:
+The held-out comparison passes the bar (more correct published rows, fewer wrong ones). It runs
+only where both of these are true (in production it was on for the first daily run, on 2026-12-02,
+which asked it about 54 of 308 posts):
 
 1. The Google API key is on a paid tier whose terms cover sending Reddit content to it. On the
    free tier Google may use what is sent to improve its products, which our Reddit terms don't allow.
 2. `GOOGLE_API_KEY` and `COMMUNITY_AI=on` are set in the deployed environment.
 
-At about 6 seconds a post (8 at a time) and about 18 posts a day worth asking, it fits the daily
-job. The fast model does not qualify: with it, fewer correct rows are published than with the
-rules alone.
+**How long it takes.** Measured on 2026-12-02 with made-up posts: one answer takes about 15
+seconds when asked alone and about 7 when 16 are asked at once, and the slowest of 98 took 31. So
+the sync asks 16 at a time (`CONCURRENCY` in `sync.ts`) across a whole feed, which read 64 posts in
+56 seconds with none failed: about one post a second. An answer that has not come after 45 seconds
+(`AI_TIMEOUT_MS` in `ai.ts`) counts as failed, like any failed request: the rules' own answer for
+that post stands, and `ai_failed` in the run's log line counts it.
+
+Before that the sync read 40 posts at a time and waited for each 40 to finish, so every 40 took as
+long as its slowest answer. The first daily run spent its whole 240 seconds on 308 posts (54 of
+them worth asking), left 13 of 14 feeds unfinished and never reached the recheck. At one post a
+second the same 54 take about a minute. About one post in six of the daily feeds is worth asking.
+
+The fast model does not qualify: with it, fewer correct rows are published than with the rules
+alone.
 
 ## The daily sync
 
@@ -195,13 +211,20 @@ rules alone.
 
 1. Start a run; if one is still going, stop (one run at a time; a run with no sign of life for 30
    minutes is closed as failed by the next one).
-2. For each subreddit: read `/new` back to its checkpoint minus a 6-hour overlap (3 days on a
-   feed's first read), oldest post first. Each chunk of posts and the checkpoint are saved in one
-   database transaction, so a run that fails or runs out of time continues from there.
+2. For each subreddit: list `/new` back to its checkpoint minus a 6-hour overlap (3 days on a
+   feed's first read), then read the feed's posts, oldest first, 16 at a time. They are saved 40
+   at a time, each 40 with the checkpoint in one database transaction, so a run that fails
+   continues from there.
 3. Read up to 1,000 held posts again by id, least recently checked first, for edits and deletions.
 4. Close the run with its counts: `new`, `unchanged`, `corrected`, `removed`, `duplicate`,
    `review`, `rejected` (posts with nothing to keep), `same_version` (not read again), `fetched`,
    `rechecked`, `missing`, `feeds`, `unfinished`.
+
+**When time runs out.** The function may run 300 seconds. After 225 (`BUDGET_MS` in the route) no
+new feed and no new post is started. Posts already with the AI reader are waited for, 45 seconds
+at most, and everything read is saved: that is the oldest part of the feed, so its checkpoint moves
+to the last post saved and the next run goes on from there. The feed counts as `unfinished`, and
+so does every feed after it. The recheck is skipped in such a run.
 
 The subreddits are `SUBREDDITS` in `reddit.ts`: USCIS, immigration, f1visa, h1b, greencard,
 USCitizenship, k1visa, GreenCardProcess, EB2_NIW and, added on 2026-12-02, DACA, Citizenship, eb_1a,
@@ -260,8 +283,8 @@ is recognised by its id and the fingerprint of its text and not read again (`sam
 counts). That covers a search that was cut off halfway too: it is listed again, which costs up to
 3 requests, and only the posts not yet saved go to the reader.
 
-**Limits of one pass.** It stops starting searches after 250 requests or 240 seconds, whichever
-comes first (the function's own limit is 300 seconds). Reddit's limit is 1,000 requests in a
+**Limits of one pass.** It stops starting searches, and posts, after 250 requests or 225 seconds,
+whichever comes first (the function's own limit is 300 seconds; see "When time runs out" above). Reddit's limit is 1,000 requests in a
 ten-minute window (its headers showed 1,000 on 2026-12-02), so passes run back to back stay inside
 it, and the client still waits when Reddit says few requests are left. In the dry run a search
 request took about 1.5 seconds, so the clock, not the request count, is what ends a pass.
@@ -304,7 +327,7 @@ before it had already found. Then the 70 that were kept, on their own:
 | Different posts | 8,007 |
 | Posts that state a timeline | 756 (962 timelines: 869 to publish, 93 held for review) |
 | Posts that give a received date but no decision yet (kept to be read again) | 1,051 |
-| Passes | 2 or 3 with the rules reader; about 8 if the AI reader is on (it adds about 6 seconds for each post worth asking) |
+| Passes | 2 or 3 with the rules reader. With the AI reader on, about 10 to 17: it reads about one post a second, and how many of the 8,007 are worth asking was not measured (a quarter would make 10 passes, half 17). `remaining` in each answer says how many searches are left |
 
 Approved in the last 12 months, for the thin kinds (some of these are posts we already hold; the
 overlap was not measured):
@@ -376,4 +399,6 @@ with `?force=1`.
 ## Tests
 
 `npm test` (see `tests/community/README.md`). The sync and backfill tests run against a real
-Postgres with these migrations applied.
+Postgres with these migrations applied. `pace.test.ts` (reading a feed side by side, running out of
+time, an AI answer that never comes) and `reddit.test.ts` (no username as a subreddit) need no
+database.

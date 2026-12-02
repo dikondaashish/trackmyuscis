@@ -77,7 +77,7 @@ export type SyncOptions = {
   force?: boolean;
   /** Posts read at the same time (only matters when the reader waits on the AI). */
   concurrency?: number;
-  /** Stop starting new feeds after this long, so a time-limited function ends cleanly. */
+  /** Start no new feed and no new post after this long, so a time-limited function ends cleanly. */
   budgetMs?: number;
   now?: () => number;
   kind?: string;
@@ -89,21 +89,31 @@ export type SyncResult =
   | { ran: true; run: number; status: "ok" | "failed"; counts: Record<string, number>; failedFeeds: string[]; error: string | null };
 
 export const feedName = (subreddit: string) => `reddit:r/${subreddit}:new`;
+/** Posts saved in one database call. */
 const CHUNK = 40;
+/**
+ * Posts read at the same time. Only the AI reader waits, so this is how many of its answers are
+ * waited for at once: 16 at a time read 64 posts in 56 seconds with none failed (2026-12-02).
+ */
+export const CONCURRENCY = 16;
 
-/** Run a task over a list, a few at a time, keeping the order of the answers. */
-export async function pool<T, R>(items: T[], size: number, task: (item: T) => Promise<R>): Promise<R[]> {
-  const out = new Array<R>(items.length);
+/**
+ * Run a task over a list, a few at a time, keeping the order of the answers. Items are started
+ * in order, and none is started once `stop` says so: the answer is then the front of the list,
+ * every item of it finished.
+ */
+export async function pool<T, R>(items: T[], size: number, task: (item: T) => Promise<R>, stop: () => boolean = () => false): Promise<R[]> {
+  const out: R[] = [];
   let next = 0;
   await Promise.all(
     Array.from({ length: Math.max(1, Math.min(size, items.length)) }, async () => {
-      while (next < items.length) {
+      while (next < items.length && !stop()) {
         const i = next++;
         out[i] = await task(items[i]);
       }
     }),
   );
-  return out;
+  return out.slice(0, next);
 }
 
 /** What to save for one post, from what it states now. */
@@ -187,7 +197,7 @@ export async function runSync(options: SyncOptions): Promise<SyncResult> {
   const failedFeeds: string[] = [];
   const seen = new Set<string>();
   const outOfTime = () => options.budgetMs !== undefined && now() - started > options.budgetMs;
-  const concurrency = options.concurrency ?? 8;
+  const concurrency = options.concurrency ?? CONCURRENCY;
   const read = (p: SourcePost, known: Map<string, string>) => readUnlessStored(p, known, extract, counts, options.force);
 
   try {
@@ -224,16 +234,15 @@ export async function runSync(options: SyncOptions): Promise<SyncResult> {
         const fresh = [...posts.values()].filter((p) => !seen.has(p.id)).sort((a, b) => a.listedAt - b.listedAt);
         for (const p of fresh) seen.add(p.id);
         const known = await store.known(fresh.map((p) => p.id));
-        let complete = true;
-        for (let i = 0; i < fresh.length; i += CHUNK) {
-          if (outOfTime()) {
-            complete = false;
-            break;
-          }
-          const group = fresh.slice(i, i + CHUNK);
-          const batch = await pool(group, concurrency, (p) => read(p, known));
-          const last = i + CHUNK >= fresh.length;
-          add(await store.apply(run, feed, last ? newest : Math.max(saved, group[group.length - 1].listedAt), batch));
+        // The whole feed is read together, not a chunk at a time: a chunk would wait for its
+        // slowest AI answer before the next one could start. What was read before time ran out
+        // is the oldest part of the feed, and all of it is saved.
+        const done = await pool(fresh, concurrency, (p) => read(p, known), outOfTime);
+        const complete = done.length === fresh.length;
+        for (let i = 0; i < done.length; i += CHUNK) {
+          const batch = done.slice(i, i + CHUNK);
+          const last = complete && i + CHUNK >= fresh.length;
+          add(await store.apply(run, feed, last ? newest : Math.max(saved, fresh[i + batch.length - 1].listedAt), batch));
         }
         if (!fresh.length) add(await store.apply(run, feed, newest, []));
         if (complete) counts.feeds++;

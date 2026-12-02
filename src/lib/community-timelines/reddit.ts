@@ -51,9 +51,16 @@ type Thing = {
 };
 
 /**
+ * A post written on someone's profile page has "u_" and their username where a subreddit's name
+ * would be. That is a username, and usernames are never kept.
+ */
+const community = (name: string | undefined) => (name && !/^u_/i.test(name) ? name : undefined);
+
+/**
  * One post as we read it. A native crosspost carries the post it points to, and is read as that
  * original (its id, date and text), so the same timeline shared to three subreddits is one post.
- * Link posts with no text of their own are skipped.
+ * Its subreddit is the original's, or the one it was listed in when the original sits on a
+ * profile page. Link posts with no text of their own are skipped.
  */
 export function normalize(d: Thing | undefined | null): SourcePost | null {
   if (!d) return null;
@@ -63,7 +70,7 @@ export function normalize(d: Thing | undefined | null): SourcePost | null {
   const text = p.selftext ?? "";
   return {
     id: p.id,
-    subreddit: p.subreddit ?? d.subreddit ?? "",
+    subreddit: community(p.subreddit) ?? community(d.subreddit) ?? "",
     created: p.created_utc ?? 0,
     listedAt: d.created_utc ?? p.created_utc ?? 0,
     editedAt: typeof p.edited === "number" && p.edited > 0 ? p.edited : null,

@@ -17,7 +17,22 @@ import { premiumOffered, reading, type Office, type RawPost, type ReviewReason, 
 
 export const AI_MODEL = "gemini-3.8-flash";
 
-export type AiConfig = { apiKey: string; model?: string; fetch?: typeof fetch; /** Reasoning effort, for models that take one. */ thinking?: "low" | null };
+export type AiConfig = {
+  apiKey: string;
+  model?: string;
+  fetch?: typeof fetch;
+  /** Reasoning effort, for models that take one. */
+  thinking?: "low" | null;
+  /** Give up on an answer after this long. */
+  timeoutMs?: number;
+};
+
+/**
+ * An answer takes about 7 seconds when 16 are asked for at once, and the slowest of 98 measured
+ * took 31 (2026-12-02). One that has not come by now counts as a failed request: the sync must
+ * end inside its function's time limit, and a request with no limit could hold it past that.
+ */
+export const AI_TIMEOUT_MS = 45_000;
 
 type AiCase = {
   form: string;
@@ -162,6 +177,7 @@ export async function aiCases(post: RawPost, config: AiConfig): Promise<AiCase[]
   const res = await run(`https://generativelanguage.googleapis.com/v1beta/models/${config.model ?? AI_MODEL}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": config.apiKey },
+    signal: AbortSignal.timeout(config.timeoutMs ?? AI_TIMEOUT_MS),
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
       contents: [{ role: "user", parts: [{ text: `The post was written on ${posted}.${edited} The first line is its title.\n\n${text}` }] }],

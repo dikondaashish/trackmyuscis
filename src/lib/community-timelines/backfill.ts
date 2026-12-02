@@ -18,7 +18,7 @@
  * search names, never titles, text, authors or receipt numbers.
  */
 import type { Reddit, SourcePost } from "./reddit.ts";
-import { pool, readUnlessStored, type Counts, type Extract, type Store } from "./sync.ts";
+import { CONCURRENCY, pool, readUnlessStored, type Counts, type Extract, type Store } from "./sync.ts";
 
 export type Search = { subreddit: string; query: string };
 
@@ -122,7 +122,7 @@ export type BackfillOptions = {
   maxPages?: number;
   /** No new search is started once a run has made this many search requests. */
   maxRequests?: number;
-  /** No new search or batch is started after this long, so a time-limited function ends cleanly. */
+  /** No new search and no new post is started after this long, so a time-limited function ends cleanly. */
   budgetMs?: number;
   /** Posts read at the same time (only matters when the reader waits on the AI). */
   concurrency?: number;
@@ -143,6 +143,7 @@ export type BackfillResult =
       error: string | null;
     };
 
+/** Posts saved in one database call. */
 const CHUNK = 40;
 
 export async function runBackfill(options: BackfillOptions): Promise<BackfillResult> {
@@ -154,7 +155,7 @@ export async function runBackfill(options: BackfillOptions): Promise<BackfillRes
   const since = startedAt - (options.windowSeconds ?? 366 * 86400);
   const maxPages = options.maxPages ?? 10;
   const maxRequests = options.maxRequests ?? 250;
-  const concurrency = options.concurrency ?? 8;
+  const concurrency = options.concurrency ?? CONCURRENCY;
   const log = options.log ?? (() => {});
   const run = await store.start("backfill");
   if (run === null) return { ran: false, reason: "already_running" };
@@ -218,19 +219,22 @@ export async function runBackfill(options: BackfillOptions): Promise<BackfillRes
         }
         // Newest first, as listed. Posts another search of this run already saved are left out.
         const fresh = [...posts.values()].filter((p) => !saved.has(p.id));
-        const known = complete ? await store.known(fresh.map((p) => p.id)) : new Map<string, string>();
-        for (let i = 0; complete && i < fresh.length; i += CHUNK) {
-          if (outOfTime()) {
-            complete = false;
-            break;
-          }
-          const group = fresh.slice(i, i + CHUNK);
-          const batch = await pool(group, concurrency, (p) => readUnlessStored(p, known, extract, counts));
+        // A search that could not be listed to its end is not read: it is listed again next run.
+        let done: Awaited<ReturnType<typeof readUnlessStored>>[] = [];
+        if (complete) {
+          const known = await store.known(fresh.map((p) => p.id));
+          // The whole search is read together (see the daily sync), and no post is started once
+          // time is up: what was read is then saved without a cursor.
+          done = await pool(fresh, concurrency, (p) => readUnlessStored(p, known, extract, counts), outOfTime);
+          complete = done.length === fresh.length;
+        }
+        for (let i = 0; i < done.length; i += CHUNK) {
+          const batch = done.slice(i, i + CHUNK);
           // The cursor goes in with the search's last posts, all or nothing.
-          const last = i + CHUNK >= fresh.length;
+          const last = complete && i + CHUNK >= fresh.length;
           add(await store.apply(run, last ? feed : null, last ? startedAt : null, batch));
-          for (const p of group) saved.add(p.id);
-          counts.fetched += group.length;
+          for (const b of batch) saved.add(b.id);
+          counts.fetched += batch.length;
         }
         if (complete && !fresh.length) add(await store.apply(run, feed, startedAt, []));
         if (complete) counts.searches++;
