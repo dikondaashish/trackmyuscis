@@ -152,5 +152,36 @@ test("the pool for the charts is every match we hold in full, without the engine
   assert.equal(pool.filter((r) => r.source === "reddit").length, 15);
 
   const failed = await decisionsFor(criteria, { platform: async () => [], shared: async () => Promise.reject(new Error("down")) });
-  assert.deepEqual(failed, { recent: { state: "error" }, pool: [] });
+  assert.deepEqual(failed, { recent: { state: "error" }, pool: [], wide: [] });
+});
+
+test("a wider group feeds the charts only: the list and the exact pool still match the exact kind", async () => {
+  const criteria: Criteria = { form: "I-129", category: "i129-h1b-cos", asksCategory: true, premiumOffered: true, premium: true, office: null };
+  const candidate = (category: string, i: number, more: Partial<Candidate> = {}): Candidate => ({
+    source: "reddit",
+    category,
+    premium: true,
+    office: null,
+    receivedOn: isoDay(TODAY - 40 - i),
+    decidedOn: isoDay(TODAY - 20 - i),
+    outcome: "approved",
+    ...more,
+  });
+  const shared = [
+    ...Array.from({ length: 4 }, (_, i) => candidate("i129-h1b-cos", i)),
+    ...Array.from({ length: 6 }, (_, i) => candidate("i129-h1b-extension", 10 + i)),
+    candidate("i129-o1", 20, { premium: false }),
+    candidate("i129-o1", 21, { premium: null }),
+    candidate("i129-tn", 22),
+  ];
+  const { recent, pool, wide } = await decisionsFor(criteria, { platform: async () => [], shared: async () => shared }, ["i129-h1b-cos", "i129-h1b-extension", "i129-o1"]);
+  assert.equal(recent.state, "ok");
+  if (recent.state !== "ok") return;
+  assert.equal(recent.matches, 4);
+  assert.equal(pool.length, 4);
+  // Same processing only, and only the kinds named: regular, unknown and TN cases stay out.
+  assert.equal(wide.length, 10);
+
+  const none = await decisionsFor(criteria, { platform: async () => [], shared: async () => shared });
+  assert.deepEqual(none.wide, []);
 });

@@ -42,6 +42,11 @@ export type Criteria = {
   premium: boolean;
   /** The case's field office, when the form is handled by field offices and the owner gave it. */
   office: string | null;
+  /**
+   * Charts only, never the list or the prediction: kinds USCIS handles on one clock with this
+   * one, counted together when the exact kind has too few decided cases. The page says so.
+   */
+  kinds?: string[];
 };
 
 export type DecisionRow = {
@@ -83,7 +88,7 @@ export function matchRows(criteria: Criteria, candidates: Candidate[]): { rows: 
   const setAside: SetAside = { premiumUnknown: 0, otherProcessing: 0, otherOffice: 0 };
   const rows: DecisionRow[] = [];
   for (const c of candidates) {
-    if (c.category !== criteria.category) continue;
+    if (criteria.kinds ? !criteria.kinds.includes(c.category ?? "") : c.category !== criteria.category) continue;
     const received = dayOf(c.receivedOn);
     const decided = dayOf(c.decidedOn);
     if (received === null || decided === null || decided <= received) continue;
@@ -200,17 +205,23 @@ export function withoutTwins(engine: Candidate[], platform: Candidate[]): Candid
  * timelines. The case engine's are left out of it, because it sends only its newest few and a
  * chart made from the newest few would lean toward whatever happened last week.
  */
-export async function decisionsFor(criteria: Criteria, sources: Sources): Promise<{ recent: Recent; pool: DecisionRow[] }> {
-  if (criteria.asksCategory && !criteria.category) return { recent: { state: "needs_category" }, pool: [] };
+export async function decisionsFor(
+  criteria: Criteria,
+  sources: Sources,
+  /** A wider group of kinds (see `Criteria.kinds`); the sources must then return every kind in it. */
+  group?: string[],
+): Promise<{ recent: Recent; pool: DecisionRow[]; wide: DecisionRow[] }> {
+  if (criteria.asksCategory && !criteria.category) return { recent: { state: "needs_category" }, pool: [], wide: [] };
   try {
     const [platform, shared, engine] = await Promise.all([sources.platform(), sources.shared(), sources.engine?.() ?? null]);
     const tracked = engine ? withoutTwins(engine.candidates, platform) : [];
     return {
       recent: pickRecent(criteria, [...platform, ...tracked, ...shared], engine?.more ?? 0),
       pool: matchRows(criteria, [...platform, ...shared]).rows,
+      wide: group ? matchRows({ ...criteria, kinds: group }, [...platform, ...shared]).rows : [],
     };
   } catch {
-    return { recent: { state: "error" }, pool: [] };
+    return { recent: { state: "error" }, pool: [], wide: [] };
   }
 }
 

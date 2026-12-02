@@ -67,7 +67,7 @@ import { CaseSummary, type SummaryTile } from "@/components/app/CaseSummary";
 import { CaseGroup, CaseSectionNav, Rise } from "@/components/app/CaseSectionNav";
 import { CaseProgress } from "@/components/app/CaseProgress";
 import { lateSteps } from "@/lib/late-plan";
-import { caseOutlook, currentStep, firstDecision, premiumStart, receivedOn } from "@/lib/case-outlook";
+import { caseOutlook, currentStep, firstDecision, premiumStart, receivedOn, decidedEstimate } from "@/lib/case-outlook";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
 import type { CaseAlertState } from "@/lib/billing/plans";
@@ -204,7 +204,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const chartStart = outlook?.premium ? outlook.premium.startedOn : (outlook?.receivedOn ?? null);
   // Every other kind of case: decided cases like this one from the last 12 months (tracked here or shared
   // publicly), once enough are approved to chart. Their days always count from the day USCIS received the case.
-  const decidedAll = !realKind && found && ownReceived !== null ? decidedCohort(found.pool) : null;
+  const decidedExact = !realKind && found && ownReceived !== null ? decidedCohort(found.pool) : null;
+  // Too few of the exact kind: the kinds USCIS handles on one clock with it, counted together. The page says so.
+  const decidedWide = !realKind && found?.wide && ownReceived !== null ? decidedCohort(found.wide.pool) : null;
+  const widened = (decidedExact?.approvals ?? 0) < MIN_APPROVED && decidedWide && decidedWide.approvals >= MIN_APPROVED ? found!.wide!.group : null;
+  const decidedAll = widened ? decidedWide : decidedExact;
   const decided = decidedAll && decidedAll.approvals >= MIN_APPROVED ? decidedAll : null;
   // This case's own day on those charts: the day it was decided, or today counted the way the rest of the page counts.
   const decidedNow =
@@ -254,7 +258,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const savedCategory = c.filing_category ? categoryFor(c.filing_category, c.form_type) : undefined;
   // Read mid-sentence ("real family green card cases"): a leading acronym or visa letter keeps its capitals.
   const plainName = (savedCategory?.short ?? c.form_type ?? "").replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
-  const kindName = realKind ? (c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit") : plainName;
+  const ownKind = realKind ? (c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit") : plainName;
+  // The name the real-case numbers go by: the wider group's when the exact kind had too few cases.
+  const kindName = widened ? widened.name : ownKind;
+  // Our own estimate for the kinds the engine doesn't chart: from decided cases that took longer than this one has.
+  if (outlook && !outlook.real && decided && ownReceived !== null && decidedNow !== undefined) outlook.real = decidedEstimate(decided, kindName, ownReceived, decidedNow);
   const hasPlan = Boolean(alerts && alerts.state.kind === "on");
   // Real-case data this case could show with a plan (used for the locked teaser and the plan list).
   const lockedCohort = canBuy && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
@@ -346,7 +354,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         : null;
   // Our own estimate, for the kinds of case with enough tracked cases to make one.
   const ours =
-    outlook?.real?.half != null && !outlook.premium ? { text: day(outlook.real.half), sub: "From real cases like yours: half were approved by then" } : null;
+    outlook?.real?.half != null && !outlook.premium ? { text: day(outlook.real.half), sub: `From ${outlook.real.decided ? "decided" : "real"} cases like yours: half were approved by then` } : null;
   const predictionWaits = prediction
     ? prediction.shortest === prediction.longest
       ? `${prediction.shortest} days`
@@ -640,7 +648,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   title="When to expect a decision"
                   lead={
                     outlook.real && paid
-                      ? "From the real cases we track and USCIS's posted processing times."
+                      ? outlook.real.decided
+                        ? "From decided cases like yours and USCIS's posted processing times."
+                        : "From the real cases we track and USCIS's posted processing times."
                       : "From USCIS's posted processing times, applied to your case's own dates."
                   }
                   badge={hasPlan && (outlook.real || odds || recentRows) ? <IncludedBadge /> : undefined}
@@ -737,7 +747,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               lead={
                 realKind
                   ? `${kindName} cases we track: how long they took and where they went next. What happened to others, not a promise about yours.`
-                  : `Decided ${kindName} cases from the last 12 months, from timelines people shared publicly and cases tracked here: how long they took. What happened to others, not a promise about yours.`
+                  : `Decided ${kindName} cases from the last 12 months, from timelines people shared publicly and cases tracked here: how long they took. ${
+                      widened ? `There aren't enough ${ownKind} cases yet, so ${widened.name} cases of every kind are counted together: ${widened.why}. ` : ""
+                    }What happened to others, not a promise about yours.`
               }
               badge={hasPlan && realShown ? <IncludedBadge /> : undefined}
             >
