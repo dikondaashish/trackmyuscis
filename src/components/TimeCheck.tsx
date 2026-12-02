@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { ReceiptForm } from "@/components/ReceiptForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { TimeCheckForm } from "@/lib/processing-times";
 import { card, field, fieldLabel, textLink } from "@/lib/ui";
@@ -62,17 +63,21 @@ function Select({
 /**
  * Find the official time for a form, category and office, and (with the date USCIS received
  * the case) see whether the case is past USCIS's own case inquiry date. Everything is worked
- * out in the browser from the snapshot on the page; the date is never sent anywhere.
+ * out in the browser from the snapshot on the page; the date is never sent anywhere. Once the
+ * visitor knows where their case stands, the receipt check is right there to start tracking it.
  */
 export function TimeCheck({
   forms,
   checked,
   link = "office",
+  trackBeside = false,
 }: {
   forms: TimeCheckForm[];
   checked: string;
   /** Where the result leads: the form's full table, the office's own page, or nowhere. */
   link?: "form" | "office" | "none";
+  /** The page already shows the receipt check beside this on desktop, so ours is for phones only. */
+  trackBeside?: boolean;
 }) {
   const dateId = useId();
   const helpId = useId();
@@ -234,6 +239,18 @@ export function TimeCheck({
               </Link>
             )}
           </div>
+        )}
+
+        {/* Not keyed with the answer above, so a typed receipt number survives a changed date. */}
+        {verdict?.kind === "ok" && (
+          <section aria-label="Track this case" className={`no-print mt-3 rounded-xl bg-white p-4 sm:p-5 ${trackBeside ? "lg:hidden" : ""}`}>
+            <p className="text-body font-semibold text-midnight">Track this case</p>
+            <p className="mt-1 mb-4 text-small text-slate">
+              Save its receipt number and we check the status with USCIS about once a day. You see each change and when a
+              decision is likely.
+            </p>
+            <ReceiptForm stacked />
+          </section>
         )}
 
         {(link === "form" || (link === "office" && office.href)) && (

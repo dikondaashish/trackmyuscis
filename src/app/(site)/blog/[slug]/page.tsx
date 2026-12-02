@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Info, Link2, ListChecks, ShieldCheck, Zap } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Info, Link2, ListChecks, ShieldCheck, Zap } from "lucide-react";
 import { BlogBlocks } from "@/components/blog/BlogBlocks";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { toBlogCard } from "@/lib/blog/card";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { JsonLd } from "@/components/JsonLd";
+import { TrackCard } from "@/components/TrackCard";
 import { OfficialSources } from "@/components/OfficialSources";
 import { RichText } from "@/components/ui/RichText";
 import { ShareLinks } from "@/components/ui/ShareLinks";
 import { AUTHORS, BLOG_POSTS, getPost, readingMinutes, relatedPosts } from "@/lib/blog";
+import { trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
 import { abs, blogPostingSchema, breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
-import { TRACK_CASE_HREF } from "@/lib/site";
 import { cardArrow, cardLift, container, docContainer, focusRing } from "@/lib/ui";
 
 /** Every post is prerendered; unknown slugs return a real 404. */
@@ -35,7 +36,9 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 
 /**
  * One blog post. Answer first (for readers and AI assistants), then key takeaways, the
- * sections, a call to track your case, FAQ, official sources and what to read next.
+ * sections, the receipt check, FAQ, official sources and what to read next. The receipt check
+ * is on the page itself, worded for the post's topic, and a short prompt jumps to it: beside
+ * the article on desktop, under the key takeaways on phones.
  * Desktop keeps "On this page" beside the article; a bar at the top shows reading progress.
  */
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
@@ -46,6 +49,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   const toc = p.sections.map((s) => ({ id: s.id, heading: s.heading }));
   const more = relatedPosts(p).map(toBlogCard);
   const author = AUTHORS[p.author];
+  const prompt = trackPrompt(p.topic);
 
   return (
     <>
@@ -172,6 +176,8 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 </ul>
               </div>
 
+              <TrackJump prompt={prompt} className="mt-6 lg:hidden" />
+
               <div className="mt-12 space-y-14">
                 {p.sections.map((s) => (
                   <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="jump-target scroll-mt-28">
@@ -185,7 +191,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 ))}
               </div>
 
-              <TrackCta />
+              <TrackCard id={TRACK_ID} title={prompt.question} text={prompt.text} stacked={false} className="reveal mt-14 scroll-mt-28" />
 
               <section aria-labelledby="faq-title" className="mt-14">
                 <h2 id="faq-title" className="flex items-center gap-3 text-h3 text-midnight">
@@ -259,17 +265,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
             <aside className="hidden lg:block">
               <div className="sticky top-28">
                 <TableOfContents items={toc} />
-                <Link
-                  href={TRACK_CASE_HREF}
-                  className={`group mt-8 block rounded-xl border border-border bg-white p-4 transition-colors duration-200 hover:border-blue/50 ${focusRing}`}
-                >
-                  <p className="text-small font-semibold text-midnight">Waiting on USCIS?</p>
-                  <p className="mt-1 text-small text-slate">Check your receipt number and see what your status means.</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-small font-semibold text-blue">
-                    Track your case
-                    <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
+                <TrackJump prompt={prompt} className="mt-8" />
               </div>
             </aside>
           </div>
@@ -300,24 +296,22 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   );
 }
 
-/** The one call to action in a post: track your own case. */
-function TrackCta() {
+/** Where the receipt check sits in a post. */
+const TRACK_ID = "track-case";
+
+/** A short prompt that jumps to the receipt check further down the same post. */
+function TrackJump({ prompt, className }: { prompt: TrackPrompt; className: string }) {
   return (
-    <div className="reveal relative mt-14 overflow-hidden rounded-2xl bg-midnight">
-      <div className="relative p-6 sm:p-8">
-        <p className="text-small font-semibold text-ice/80">Free case tracker</p>
-        <p className="mt-2 text-h3 text-white">Know what your USCIS status means</p>
-        <p className="mt-2 max-w-lg text-body text-ice/80">
-          Enter your receipt number to check it and see, in plain English, what each update means and what usually comes next.
-        </p>
-        <Link
-          href={TRACK_CASE_HREF}
-          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-lg bg-white px-5 text-small font-semibold text-midnight transition-colors duration-200 hover:bg-ice focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          Track your case
-          <ArrowRight aria-hidden className="size-4" />
-        </Link>
-      </div>
-    </div>
+    <a
+      href={`#${TRACK_ID}`}
+      className={`group block rounded-xl border border-border bg-white p-4 transition-colors duration-200 hover:border-blue/50 ${focusRing} ${className}`}
+    >
+      <span className="block text-small font-semibold text-midnight">{prompt.question}</span>
+      <span className="mt-1 block text-small text-slate">Save your receipt number and we check it with USCIS about once a day.</span>
+      <span className="mt-3 inline-flex items-center gap-1 text-small font-semibold text-blue">
+        Track your case
+        <ArrowDown aria-hidden className="size-4 transition-[translate] duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />
+      </span>
+    </a>
   );
 }

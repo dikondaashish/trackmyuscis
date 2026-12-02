@@ -275,6 +275,7 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                 forms={[timeCheckForm(o.p, { category: o.category.code, office: o.office.code })]}
                 checked={longDate(PT_CHECKED)}
                 link="none"
+                trackBeside
               />
             </div>
 
