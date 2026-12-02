@@ -13,19 +13,19 @@ const CARDS: { id: PlanId; unit: string; points: string[]; action: string }[] = 
   {
     id: "pass",
     unit: "once, for one case",
-    points: ["An email each time USCIS changes the status", "When to expect a decision, and whether the case is late", `Covered until USCIS decides, up to ${PASS_MONTHS} months`, `Full refund within ${REFUND_DAYS} days`],
+    points: ["An email each time USCIS changes the status", "Steps for a late case, and estimates from real cases where we have enough", `Covered until USCIS decides, up to ${PASS_MONTHS} months`, `Full refund within ${REFUND_DAYS} days`],
     action: `Get ${PLANS.pass.name}`,
   },
   {
     id: "monthly",
     unit: "a month, for one case",
-    points: ["An email each time USCIS changes the status", "When to expect a decision, and whether the case is late", "Cancel any time", "Stops by itself once USCIS decides"],
+    points: ["An email each time USCIS changes the status", "Steps for a late case, and estimates from real cases where we have enough", "Cancel any time", "Stops by itself once USCIS decides"],
     action: `Start ${PLANS.monthly.name}`,
   },
   {
     id: "family",
     unit: `once, for ${PLANS.family.cases} cases`,
-    points: [`$${perCase} a case`, "Alerts and the decision estimate for each case", `Each case covered until USCIS decides, up to ${PASS_MONTHS} months`, `Full refund within ${REFUND_DAYS} days`],
+    points: [`$${perCase} a case`, "Alerts and every paid part of the page for each case", `Each case covered until USCIS decides, up to ${PASS_MONTHS} months`, `Full refund within ${REFUND_DAYS} days`],
     action: `Get ${PLANS.family.name}`,
   },
 ];

@@ -16,7 +16,7 @@ const short = (label: string) => label.replace(/ \d{2}(\d{2})$/, " ’$1");
  * quarter, filed with a new petition (or application) or as an upgrade, and about how many new
  * filings came with it; with a plan, the same by quarter.
  */
-export function PremiumCard({ use, kind, yours, full }: { use: PremiumUse; kind: string | null; yours: boolean; full: boolean }) {
+export function PremiumCard({ use, kind, yours, full, canBuy }: { use: PremiumUse; kind: string | null; yours: boolean; full: boolean; canBuy: boolean }) {
   const { form, noun, quarters } = use;
   const latest = quarters.at(-1)!;
   const per100 = latest.share === null ? null : Math.round(latest.share * 100);
@@ -53,7 +53,7 @@ export function PremiumCard({ use, kind, yours, full }: { use: PremiumUse; kind:
             </div>
           ))}
         </dl>
-        {!full && quarters.length >= 2 && (
+        {!full && canBuy && quarters.length >= 2 && (
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
             <p className="flex-1 text-small text-slate">
               <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />

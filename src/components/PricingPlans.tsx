@@ -16,7 +16,8 @@ const TABS: { id: Billing; label: string }[] = [
 const INCLUDED = [
   "An email as soon as USCIS changes the case's status",
   "The new status with USCIS's own description, and a link to your case",
-  "When to expect a decision: the date most cases like yours are decided by, and whether yours is late",
+  "If your case runs late: the steps that usually help, in order, with letters to copy",
+  "Where we have enough real cases like yours: a predicted decision date, your chance of a decision soon, and charts",
   "Everything in Free",
 ];
 
@@ -80,7 +81,7 @@ export function PricingPlans() {
               {PLANS.family.cases} cases, each covered until USCIS decides it, for up to {PASS_MONTHS} months. For households filing several forms.
             </p>
             <ul className="mt-5 grow space-y-3">
-              {[`Alerts for ${PLANS.family.cases} cases in one account`, "Use the cases now or as you file later", "The decision estimate for each of those cases", "Everything in Free"].map((item) => (
+              {[`Alerts for ${PLANS.family.cases} cases in one account`, "Use the cases now or as you file later", "The late-case steps and real-case estimates for each of those cases", "Everything in Free"].map((item) => (
                 <li key={item} className="flex items-start gap-3 text-body text-midnight">
                   <Check aria-hidden className="mt-1 size-4 shrink-0 text-teal" strokeWidth={2.5} />
                   {item}

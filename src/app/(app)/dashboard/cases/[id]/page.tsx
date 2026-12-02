@@ -50,12 +50,12 @@ import { uscisMonth } from "@/lib/uscis-monthly";
 import { UscisNumbersCard } from "@/components/app/UscisNumbersCard";
 import { appCard, appLink, appPageWide, appPanel, appSectionTitle, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
-import { CaseOutlook, CaseOutlookLocked } from "@/components/app/CaseOutlook";
+import { CaseOutlook } from "@/components/app/CaseOutlook";
 import { engineTiming } from "@/lib/case-engine/timing";
 import { toolsForStatus } from "@/lib/case-tools";
 import { CaseTools } from "@/components/app/CaseTools";
 import { StatusNext } from "@/components/app/StatusNext";
-import { LatePlan } from "@/components/app/LatePlan";
+import { LatePlan, LatePlanLocked } from "@/components/app/LatePlan";
 import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
 import { caseNumbers } from "@/lib/case-numbers";
 import { MIN_APPROVED, caseCharts, decisionOdds, monthGrid, outcomes, shapeFor } from "@/lib/case-charts";
@@ -157,7 +157,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // Where real cases went after this status: only for the kinds of case we have enough of.
   const realKind = c.form_type === "I-765" && (c.filing_category === "c3b" || c.filing_category === "c3c");
   const nextStatus = realKind && c.current_status ? (timing?.next[c.current_status.trim()] ?? null) : null;
-  const paid = !alerts || alerts.state.kind === "on";
+  // A plan opens the paid parts of the page. So does a case USCIS has finished with: no plan is sold for it,
+  // so a lock there could never be opened.
+  const paid = !alerts || alerts.state.kind === "on" || (alerts.state.kind === "closed" && alerts.state.why === "finished");
+  // A plan can be bought for this case. Only then does a paid part show as a locked teaser; a case with
+  // nothing to buy (USCIS doesn't recognize the number yet) shows no teasers at all.
+  const canBuy = alerts?.state.kind === "off";
   const numbers = caseNumbers(c);
   const day = (t: number) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(t);
   // Past the time USCIS posts at every office that handles it (or past the date it takes questions about).
@@ -165,8 +170,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     outlook && !outlook.premium && (outlook.late === true || (outlook.offices.length > 0 && outlook.offices.every((o) => o.elapsed >= 1))),
   );
   const inquiries = [...new Set((outlook?.offices ?? []).map((o) => o.inquiry))];
-  const plan =
-    paid && outlook && pastPosted
+  const lateAll =
+    outlook && pastPosted
       ? lateSteps({
           form: c.form_type,
           category: c.filing_category,
@@ -177,6 +182,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           inquiry: inquiries.length === 1 && inquiries[0] != null ? day(inquiries[0]) : null,
         })
       : null;
+  // That the case is late is said to everyone; the steps and letters come with a plan.
+  const plan = paid ? lateAll : null;
+  const planLocked = canBuy ? lateAll : null;
+  const lateLead = outlook
+    ? [
+        outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
+        outlook.offices.length === 1 ? `The time it posts for this kind of case is ${outlook.offices[0].time}.` : "That is past the time it posts for this kind of case.",
+        "This alone does not mean something is wrong.",
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
   // Which months USCIS is approving now: regular processing only, for the kinds of case we have enough of.
   const monthKind = realKind && !outlook?.premium ? (c.filing_category === "c3b" ? "initial_opt" : "stem_extension") : null;
   const months = paid && monthKind ? validMonths(timing?.cohorts[`${monthKind}:regular_unconfirmed`]?.months) : [];
@@ -239,19 +256,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const plainName = (savedCategory?.short ?? c.form_type ?? "").replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
   const kindName = realKind ? (c.filing_category === "c3b" ? "OPT work permit" : "STEM OPT work permit") : plainName;
   const hasPlan = Boolean(alerts && alerts.state.kind === "on");
-  const outlookHasMore = Boolean(outlook && (outlook.offices.length || outlook.premium || outlook.real));
   // Real-case data this case could show with a plan (used for the locked teaser and the plan list).
-  const lockedCohort = !paid && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
+  const lockedCohort = canBuy && chartKind ? timing?.cohorts[`${chartKind}:${outlook?.premium ? "premium" : "regular_unconfirmed"}`] : undefined;
   // What USCIS has done lately with this kind of case: only for the kinds we track, and only with a plan.
   const activityAny = realKind ? validActivity(timing?.activity[c.filing_category === "c3b" ? "initial_opt" : "stem_extension"]) : null;
   const activity = paid ? activityAny : null;
   const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus || hasActivity(activity));
-  const decidedLocked = !paid && decided ? decided : null;
+  const decidedLocked = canBuy && decided ? decided : null;
   const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30) || Boolean(decidedLocked);
   const showNext = Boolean(nextStatus && c.current_status);
   const purposeOpen = asksCategory && !c.filing_category;
   const biometricsAsking = asksBiometrics(c.current_status, c.status_history) && !c.biometrics_attended_date;
-  const hasActions = Boolean(plan) || biometricsAsking || !c.uscis_not_found;
+  const hasActions = Boolean(plan || planLocked) || biometricsAsking || !c.uscis_not_found;
   // The field office, for the forms USCIS reports per office: asked until answered, then kept with the details.
   const asksOffice = asksFieldOffice(c.form_type);
   const officeOpen = asksOffice && !c.field_office;
@@ -299,8 +315,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // What a plan gives on this case, only the parts it can actually show here.
   const included = [
     "An email the moment USCIS changes the status",
-    outlookHasMore &&
-      (outlook?.premium ? "Your premium processing deadline and when to expect a decision" : "When to expect a decision, and whether your case is late"),
+    outlook?.real && "Our estimate from real cases that waited as long as yours",
     prediction && "Our predicted decision date for your case",
     recentRows && "The most recent decisions for cases like yours, with days and outcome",
     oddsAny && `Your chance of a decision in the next ${outlook?.premium && !oddsDecided ? "7 and 30" : "30 and 90"} days`,
@@ -314,7 +329,6 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const finished = caseFinished(c.current_status);
   const numberOf = (label: string) => numbers.find((n) => n.label === label)?.value;
   const daysIn = (value: string | undefined) => (value && /^\d+ days?$/.test(value) ? Number.parseInt(value, 10) : null);
-  const outlookLocked = Boolean(alerts && !hasPlan && outlookHasMore);
   const oneOffice = outlook && outlook.offices.length === 1 ? outlook.offices[0] : null;
   // USCIS's own date: its posted processing time applied to this case (or the premium deadline).
   const uscisDate = !outlook
@@ -354,7 +368,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         ? { key: "with", icon: "clock", label: "Received by USCIS", value: { text: numberOf("Received by USCIS")! } }
         : null,
     // Without one (premium, or already decided) the tile shows the recent decisions themselves.
-    prediction && !paid
+    !paid && !canBuy
+      ? null
+      : prediction && !paid
       ? {
           key: "ours",
           icon: "forecast",
@@ -405,11 +421,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               : ours
                 ? { key: "ours", icon: "forecast", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
                 : null,
-    uscisDate && outlookLocked
-      ? { key: "uscis", icon: "calendar", label: "USCIS's estimate", value: { text: "" }, locked: true, sub: "When USCIS decides most cases like yours" }
-      : uscisDate
-        ? { key: "uscis", icon: "calendar", label: uscisDate.label, value: { text: uscisDate.text }, sub: uscisDate.sub }
-        : null,
+    // USCIS's own date is free: it comes from the processing times USCIS posts for everyone.
+    uscisDate ? { key: "uscis", icon: "calendar", label: uscisDate.label, value: { text: uscisDate.text }, sub: uscisDate.sub } : null,
     odds
       ? {
           key: "odds",
@@ -418,7 +431,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           value: { number: odds.horizons[0].approved, percent: true },
           sub: oddsDecided ? "Of decided cases that took this long" : "Of real cases that waited as long",
         }
-      : oddsAny
+      : oddsAny && canBuy
         ? {
             key: "odds",
             icon: "chance",
@@ -440,15 +453,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   ];
   // At most four, the most useful first: our date, USCIS's date, the wait so far, the chance of a decision soon.
   // How long the case has been in its status is said under the status itself, so it gets no tile.
+  // A locked tile shows only where a plan can be bought.
   const tiles = ["ours", "uscis", "with", "odds", "updates"]
     .map((k) => tileList.find((t) => t?.key === k))
-    .filter((t): t is SummaryTile => Boolean(t))
+    .filter((t): t is SummaryTile => Boolean(t) && (canBuy || !t?.locked))
     .slice(0, 4);
 
   const recentCard =
     recent && c.form_type ? (
       !paid && recentRows ? (
-        <RecentDecisionsLocked matches={recentRows.matches} />
+        canBuy ? (
+          <RecentDecisionsLocked matches={recentRows.matches} />
+        ) : null
       ) : (
         <RecentDecisionsCard
           recent={recent}
@@ -623,16 +639,16 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   id="timing"
                   title="When to expect a decision"
                   lead={
-                    outlook.real
+                    outlook.real && paid
                       ? "From the real cases we track and USCIS's posted processing times."
                       : "From USCIS's posted processing times, applied to your case's own dates."
                   }
-                  badge={hasPlan && outlookHasMore ? <IncludedBadge /> : undefined}
+                  badge={hasPlan && (outlook.real || odds || recentRows) ? <IncludedBadge /> : undefined}
                 >
                   {purposeOpen && (
                     <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
                   )}
-                  {!alerts || hasPlan || !outlookHasMore ? <CaseOutlook outlook={outlook} /> : <CaseOutlookLocked outlook={outlook} />}
+                  <CaseOutlook outlook={outlook} uscisOnly={!paid} teaser={canBuy} />
                   {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
                   {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium) && !oddsDecided} name={kindName} decided={oddsDecided} />}
                   {recentCard}
@@ -660,20 +676,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   }
                   badge={hasPlan && plan ? <IncludedBadge /> : undefined}
                 >
-                  {plan && outlook && (
-                    <LatePlan
-                      lead={[
-                        outlook.daysWaiting !== null ? `USCIS has had it for ${outlook.daysWaiting} days.` : "",
-                        outlook.offices.length === 1
-                          ? `The time it posts for this kind of case is ${outlook.offices[0].time}.`
-                          : "That is past the time it posts for this kind of case.",
-                        "This alone does not mean something is wrong.",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                      steps={plan}
-                    />
-                  )}
+                  {plan && outlook && <LatePlan lead={lateLead} steps={plan} />}
+                  {planLocked && outlook && <LatePlanLocked lead={lateLead} steps={planLocked.length} />}
                   {biometricsAsking && (
                     <BiometricsAttendance caseId={c.id} saved={c.biometrics_attended_date} scheduledOn={biometricsScheduledOn(c.status_history)} asking />
                   )}
@@ -752,7 +756,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               )}
               {lockedCohort && lockedCohort.size >= 30 && <RealCasesLocked name={kindName} cases={lockedCohort.size} premium={Boolean(outlook?.premium)} />}
               {decidedLocked && <RealCasesLocked name={kindName} cases={decidedLocked.approvals} premium={onPremium} decided />}
-              {nextStatus && c.current_status && <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} />}
+              {nextStatus && c.current_status && <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} canBuy={canBuy} />}
             </CaseGroup>
           )}
 
@@ -777,7 +781,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   <GreenCardLineQuestion caseId={c.id} preference={c.eb_preference} country={c.chargeability} priorityDate={c.priority_date} />
                 </div>
               )}
-              {place && <EbInventoryCard place={place} full={paid} />}
+              {place && <EbInventoryCard place={place} full={paid} canBuy={canBuy} />}
               {birthOpen && (
                 <div className="xl:col-span-2">
                   <BirthCountryQuestion caseId={c.id} saved={c.chargeability} />
@@ -785,13 +789,14 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               )}
               {queue && <FamilyQueueCard queue={queue} />}
               {numbersOffice && <OfficeNumbersCard numbers={numbersOffice} />}
-              {numbersUscis && <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} />}
+              {numbersUscis && <UscisNumbersCard numbers={numbersUscis} month={uscisMonth(c.form_type, c.filing_category)} full={paid} canBuy={canBuy} />}
               {premiumUse && (
                 <PremiumCard
                   use={premiumUse}
                   kind={c.form_type === "I-129" ? (numbersUscis?.kind ?? null) : null}
                   yours={Boolean(outlook?.premium)}
                   full={paid}
+                  canBuy={canBuy}
                 />
               )}
             </CaseGroup>

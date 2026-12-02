@@ -4,7 +4,7 @@ import type { CaseOutlook as Outlook } from "@/lib/case-outlook";
 import { PT_CHECKED } from "@/lib/processing-times";
 import { longDate } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { appBtnPrimary, appPanel } from "@/lib/ui";
+import { appLink, appPanel } from "@/lib/ui";
 import { InView, SplitBar } from "@/components/app/charts/Pieces";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -27,9 +27,15 @@ const MISSING: Record<NonNullable<Outlook["missing"]>, string> = {
  * When to expect a decision: USCIS's posted time applied to this case's own received date,
  * whether the case is past the date USCIS takes questions about, and the premium-processing
  * deadline when there is one. USCIS shows none of this for a single case.
+ *
+ * Without a plan (`uscisOnly`) it keeps to what USCIS itself posts, which is free everywhere on
+ * the site. The estimate from real cases is the paid part: `teaser` names it, with nothing of it
+ * in the page, when a plan can be bought for this case.
  */
-export function CaseOutlook({ outlook }: { outlook: Outlook }) {
-  const { offices, premium, late, real } = outlook;
+export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { outlook: Outlook; uscisOnly?: boolean; teaser?: boolean }) {
+  const { offices, premium, late } = outlook;
+  const real = uscisOnly ? null : outlook.real;
+  const hidden = uscisOnly && teaser ? outlook.real : null;
   const one = offices.length === 1 ? offices[0] : null;
   const count = new Intl.NumberFormat("en-US");
   // The day USCIS takes questions from: the latest across offices once late, else the earliest.
@@ -42,7 +48,7 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
     <section aria-labelledby="outlook-title" className={appPanel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="outlook-title" className="text-small font-semibold text-midnight">
-          Estimate for your case
+          {uscisOnly ? "USCIS's estimate for your case" : "Estimate for your case"}
         </h3>
         {late !== null && !premium && (
           <StatusBadge tone={late ? "warning" : slow ? "info" : "success"}>
@@ -149,6 +155,19 @@ export function CaseOutlook({ outlook }: { outlook: Outlook }) {
         </dl>
       )}
 
+      {hidden && (
+        <div className="mt-4 flex flex-col gap-x-4 gap-y-1 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
+          <p className="flex-1 text-small text-slate">
+            <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
+            Our own estimate, from what happened to {count.format(hidden.soFar ? hidden.soFar.waiting : hidden.cases)} real {hidden.name} cases after they
+            had waited as long as yours.
+          </p>
+          <a href="#alerts-title" className={`${appLink} shrink-0`}>
+            Unlock
+          </a>
+        </div>
+      )}
+
       {(real || offices.length > 0) && (
         <p className="mt-3 text-caption text-slate">
           {real
@@ -218,56 +237,5 @@ function Bar({ elapsed, label = "of that time has passed" }: { elapsed: number; 
         {!over && <span className="tabular-nums">{100 - percent}% to go</span>}
       </div>
     </InView>
-  );
-}
-
-const SAMPLE_DAY = Date.UTC(2027, 0, 15);
-
-/**
- * The same panel, blurred, for a case with no plan. The dates under the blur are stand-ins, not
- * this case's (so nothing paid for is sitting readable in the page); only the layout is real:
- * a premium block when the clock is running, one bar per office.
- */
-export function CaseOutlookLocked({ outlook }: { outlook: Outlook }) {
-  const sample: Outlook = {
-    ...outlook,
-    receivedOn: SAMPLE_DAY - 150 * 86_400_000,
-    daysWaiting: 150,
-    category: null,
-    missing: null,
-    late: null,
-    real: outlook.real && { ...outlook.real, cases: 500, half: SAMPLE_DAY, soFar: null, most: SAMPLE_DAY + 20 * 86_400_000, elapsed: 0.6 },
-    offices: (outlook.offices.length ? outlook.offices : [{ office: "USCIS", time: "", by: 0, elapsed: 0, inquiry: null }]).map((o) => ({
-      ...o,
-      time: "8 months",
-      by: SAMPLE_DAY,
-      elapsed: 0.6,
-      inquiry: null,
-    })),
-    premium: outlook.premium && { ...outlook.premium, startedOn: SAMPLE_DAY - 10 * 86_400_000, due: SAMPLE_DAY, daysLeft: 7 },
-  };
-  return (
-    <div className="relative min-h-52 overflow-hidden rounded-xl border border-border bg-white">
-      <div aria-hidden inert className="pointer-events-none blur-[5px] select-none [&>section]:border-0">
-        <CaseOutlook outlook={sample} />
-      </div>
-      <section aria-labelledby="outlook-locked-title" className="absolute inset-0 flex items-center justify-center p-4">
-        <div className="max-w-xs rounded-xl border border-border bg-white p-4 text-center shadow-[0_12px_32px_-12px_rgb(16_34_61/0.25)]">
-          <span aria-hidden className="mx-auto flex size-9 items-center justify-center rounded-lg bg-ice text-blue">
-            <Lock className="size-4" />
-          </span>
-          <h3 id="outlook-locked-title" className="mt-2 text-small font-semibold text-midnight">
-            When to expect a decision
-          </h3>
-          <p className="mt-1 text-caption text-slate">
-            {outlook.real ? "When real cases like yours are approved" : "The date most cases like yours are decided by"}, whether yours is late
-            {outlook.premium ? ", and your premium processing deadline" : ""}.
-          </p>
-          <a href="#alerts-title" className={`${appBtnPrimary} mt-3 w-full`}>
-            Upgrade to unlock
-          </a>
-        </div>
-      </section>
-    </div>
   );
 }

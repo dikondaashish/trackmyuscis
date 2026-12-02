@@ -20,7 +20,7 @@ function amount(t: { n: number; hidden: boolean }) {
  * the same category and country have an earlier priority date, the same month and a later one,
  * whether a visa number was available for the month, and (with a plan) the line by year.
  */
-export function EbInventoryCard({ place, full }: { place: EbPlace; full: boolean }) {
+export function EbInventoryCard({ place, full, canBuy }: { place: EbPlace; full: boolean; canBuy: boolean }) {
   const tiles = [
     place.ahead ? { label: "Earlier priority date", value: place.ahead, tone: true } : null,
     place.same ? { label: `Also ${place.priority}`, value: place.same, tone: false } : null,
@@ -66,7 +66,7 @@ export function EbInventoryCard({ place, full }: { place: EbPlace; full: boolean
             <span className="font-semibold text-midnight tabular-nums">{amount(place.grouped.count)}</span> are ahead of yours.
           </p>
         )}
-        {!full && (
+        {!full && canBuy && (
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
             <p className="flex-1 text-small text-slate">
               <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />

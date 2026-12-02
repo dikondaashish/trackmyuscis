@@ -24,6 +24,7 @@ export const metadata = pageMetadata(
 
 const FREE = [
   "Save your cases in a free account and see each one's USCIS status, checked about once a day",
+  "USCIS's estimate for each saved case: when it usually decides cases like yours, and whether yours is past that",
   "Check and decode receipt numbers, no account needed",
   "Plain-language case status meanings",
   "Official processing times for every office",
