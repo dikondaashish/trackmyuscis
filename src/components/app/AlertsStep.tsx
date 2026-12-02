@@ -17,12 +17,20 @@ const OPTIONS: { id: PlanId; label: string; detail: string; tag?: string }[] = [
   { id: "family", label: PLANS.family.name, detail: `${planPrice("family")} once, covers ${PLANS.family.cases} cases`, tag: `$${perCase} a case` },
 ];
 
-/** What a plan gives, said before the prices. Only what is true today. */
+/**
+ * What a plan gives, said before the prices. Only what is true today: keep it in step with the
+ * list the case page builds for one case (`included` in dashboard/cases/[id]/page.tsx). Here the
+ * case was saved a moment ago and we don't know yet which parts it can show, so REAL_CASES_NOTE
+ * says which ones depend on having enough real cases.
+ */
 const BENEFITS = [
   "An email as soon as we see USCIS change this case's status",
-  "Steps for a late case, and estimates from real cases like yours where we have enough",
+  "Our predicted decision date, and your chance of a decision soon",
+  "The latest decisions on cases like yours: how long each took, and the outcome",
+  "If the case runs late: what to do, step by step, with letters to copy",
   `Full refund on a pass if you ask within ${REFUND_DAYS} days`,
 ];
+const REAL_CASES_NOTE = "Predictions and recent decisions show where we have enough real cases like yours.";
 
 /**
  * Last step of "Add a case": email alerts for the case just saved. With Family Pass cases left,
@@ -122,6 +130,7 @@ export function AlertsStep({
           </li>
         ))}
       </ul>
+      <p className="mt-2 text-caption text-slate">{REAL_CASES_NOTE}</p>
       {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
       <fieldset className="mt-4 flex flex-col gap-2">
         <legend className="sr-only">Choose a plan</legend>
