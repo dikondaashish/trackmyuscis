@@ -95,7 +95,7 @@ only the server's secret key can read or write it.
 | --- | --- |
 | `community_timelines` | One row per stated case. Identity: `(source, source_id, form_type, case_index)`. |
 | `community_posts` | One row per post that stated, or may yet state, a timeline: what is needed to read it again. Posts that stated nothing are forgotten after two weeks. |
-| `community_sync_state` | Each feed's checkpoint: the newest post time already saved. |
+| `community_sync_state` | Each feed's checkpoint: the newest post time already saved. For a search of the backfill (`reddit:r/<subreddit>:search:<words>`), a row means the search was read to its end, and holds when. |
 | `community_sync_runs` | One row per run, with its counts. The last successful run is the newest row with `status = 'ok'`. |
 
 `status` on a timeline: `published` (shown), `review` (held for a person, reasons in
@@ -193,6 +193,14 @@ rules alone.
    `review`, `rejected` (posts with nothing to keep), `same_version` (not read again), `fetched`,
    `rechecked`, `missing`, `feeds`, `unfinished`.
 
+The subreddits are `SUBREDDITS` in `reddit.ts`: USCIS, immigration, f1visa, h1b, greencard,
+USCitizenship, k1visa, GreenCardProcess, EB2_NIW and, added on 2026-12-02, DACA, Citizenship, eb_1a,
+tnvisa and O1VisasEB1Greencards. Each of the five was checked through the API first: it is public,
+and a search of it returned timelines for forms we hold few of (see the backfill below). Three of
+the older ones bring nothing: on 2026-12-02 the API showed USCitizenship with 15 members and no post
+in three years, k1visa restricted with 16 members, and no subreddit called GreenCardProcess. Their
+requests succeed and return no posts.
+
 It reads Reddit's rate-limit headers on every answer, waits when 10 or fewer requests are left, and
 retries a failed request with a growing pause. The page reads the tables on every load and caches
 nothing, so a corrected or withdrawn timeline is gone on the next load.
@@ -207,6 +215,120 @@ Checking on it:
 select id, started_at, finished_at, status, counts, error from public.community_sync_runs order by id desc limit 7;
 select status, count(*) from public.community_timelines group by 1;
 ```
+
+## The search backfill
+
+The daily job only sees what is posted from now on. For kinds of case we hold few timelines of,
+`backfill.ts` also searches the subreddits for the words people use when they share one, and puts
+what it finds through the same reader, review and duplicate rules as the daily job
+(`readUnlessStored` and `community_apply_batch`; nothing about storage is different).
+
+It is never run by the cron. Someone starts it by hand, one pass at a time:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" "https://<the site>/api/community-timelines/sync?backfill=1"
+```
+
+The answer is `{ ok, run, remaining, counts }`. Call it again until `remaining` is 0; after that a
+call makes no request to Reddit at all. Not at 08:00 UTC: one run at a time, so a pass that is
+still going makes the daily job skip that day (it catches up the next day). With the secret key on
+the machine, `scripts/community-timelines.ts backfill` does the same pass from the command line,
+and `backfill --plan` lists the searches without contacting anything.
+
+**How a pass works.** The searches are `BACKFILL` in `backfill.ts`: 70 of them, each one
+subreddit and one set of words. Each is read newest first, 100 posts a page, back to 12 months ago
+(Reddit's own `t=year`, and no further because the charts and the odds only look 12 months back).
+Reddit ends a search at about 250 posts, so a search is at most 3 requests.
+
+**The cursor.** When a search has been read to its end, a row for it is written to
+`community_sync_state` in the same transaction as its last posts. A search with a row is finished
+and is skipped without a request; a pass starts at the first search without one. A search that
+fails, or is cut off by the clock, gets no row and is done again by the next pass.
+
+**No post is read twice.** A post found by several searches, or already held from the daily feed,
+is recognised by its id and the fingerprint of its text and not read again (`same_version` in the
+counts). That covers a search that was cut off halfway too: it is listed again, which costs up to
+3 requests, and only the posts not yet saved go to the reader.
+
+**Limits of one pass.** It stops starting searches after 250 requests or 240 seconds, whichever
+comes first (the function's own limit is 300 seconds). Reddit's limit is 1,000 requests in a
+ten-minute window (its headers showed 1,000 on 2026-12-02), so passes run back to back stay inside
+it, and the client still waits when Reddit says few requests are left. In the dry run a search
+request took about 1.5 seconds, so the clock, not the request count, is what ends a pass.
+
+**To run it again from the start** (after the reader changes, say), delete the cursors:
+
+```sql
+delete from public.community_sync_state where feed like 'reddit:r/%:search:%';
+```
+
+Posts whose text has not changed are still not read again; add `?force=1` to the daily route for that.
+
+### What the searches are
+
+| Form | Subreddits | Words (each is one search in each subreddit it is listed for in `BACKFILL`) |
+| --- | --- | --- |
+| N-400 | USCIS, Citizenship, greencard | N400 timeline, "N-400" timeline, "N-400" approved, naturalization timeline, citizenship timeline, timeline, approved |
+| I-131 | USCIS, greencard, immigration, DACA | "I-131" approved, I131 approved, "I-131" timeline, reentry permit, "re-entry permit", travel document approved, advance parole approved |
+| I-129 | h1b, USCIS, immigration, f1visa, tnvisa, O1VisasEB1Greencards | H1B approved regular processing, H1B extension approved, H1B transfer approved, H1B amendment approved, H1B change of status approved, "I-129" approved, H1B timeline, USCIS approved, O1 approved |
+| I-140 | USCIS, h1b, EB2_NIW, eb_1a | "I-140" approved, I140 approved, "I-140" timeline, I140 regular processing, NIW approved regular processing, EB1A approved, EB2 approved |
+| I-821D | DACA, USCIS, immigration | DACA renewal approved, "I-821D" approved, renewal approved timeline |
+| I-485 (refugee, asylee) | USCIS | asylee green card approved, asylee "I-485" timeline, refugee "I-485" |
+| I-539 | USCIS, h1b | "I-539" approved, H4 extension approved, H4 approved |
+
+A form number is written in quotes or without its hyphen. Reddit's search splits a bare `I-131`
+into loose words: 9 of the first 94 results for `I-131 approved` named the form, against 92 of 92
+for `"I-131" approved`.
+
+### What a first backfill is expected to read
+
+Measured on 2026-12-02 by running the searches against the API with the rules reader, in memory,
+keeping only counts. First 212 candidate searches across 12 subreddits (404 requests, 11,156
+different posts); a search was kept when its results held a timeline of a thin kind that no search
+before it had already found. Then the 70 that were kept, on their own:
+
+| | |
+| --- | --- |
+| Requests | 172 |
+| Posts listed, with repeats | 12,544 |
+| Different posts | 8,007 |
+| Posts that state a timeline | 756 (962 timelines: 869 to publish, 93 held for review) |
+| Posts that give a received date but no decision yet (kept to be read again) | 1,051 |
+| Passes | 2 or 3 with the rules reader; about 8 if the AI reader is on (it adds about 6 seconds for each post worth asking) |
+
+Approved in the last 12 months, for the thin kinds (some of these are posts we already hold; the
+overlap was not measured):
+
+| Kind | Found by the dry run | Held on 2026-12-01 |
+| --- | --- | --- |
+| I-131 advance parole | 22 | 6 |
+| I-131 re-entry permit | 3 | 0 |
+| I-821D renewal | 12, and 2 for review; 13 more don't say renewal or first time | 2 |
+| I-129 H-1B change of status, regular | 8, and 1 for review | 5 |
+| I-129, regular, other kinds | 3, and 7 with no kind stated | 2, and 3 with no kind stated |
+| I-129, processing not stated (set aside by the match rule) | 22, and 7 for review | 16 |
+| I-140, regular | 0 to publish, 1 for review | 0 |
+| I-140, processing not stated (set aside) | 26, and 7 for review | 12 |
+| I-539 H-4 | 9, and 1 for review | 8 |
+| I-539 H-4 change of status, visitor extension, visitor change of status | 7 | 5 |
+| N-400 | 10, and 3 for review, **none with its kind stated** | 2 |
+| I-485 refugee or asylee | 0 | 0 |
+
+So the backfill roughly triples advance parole and DACA renewals and gives re-entry permits their
+first three, which is enough for "Our prediction" and the recent-decisions list, and none of these
+kinds reaches the 30 approved cases a chart needs. Three limits are in the reader and the match
+rule, not in how many posts are read:
+
+- **N-400**: people almost never write which rule they applied under (3 or 5 years), and a
+  timeline with no kind matches no case. More N-400 posts will not show up on a case page until
+  that changes.
+- **I-140 and I-129 on regular processing**: most posts don't say regular or premium, and a
+  timeline that doesn't say is set aside, never read as regular.
+- **Refugee and asylee green cards**: the searches bring posts, and the rules reader finds no
+  complete timeline in them.
+
+The same searches also bring kinds that already have charts (in the dry run: 110 I-485
+employment, 99 I-485 family, 59 I-130 spouse of a citizen, 52 I-765 c9).
 
 ## Review
 
@@ -243,5 +365,5 @@ with `?force=1`.
 
 ## Tests
 
-`npm test` (see `tests/community/README.md`). The sync tests run against a real Postgres with these
-migrations applied.
+`npm test` (see `tests/community/README.md`). The sync and backfill tests run against a real
+Postgres with these migrations applied.

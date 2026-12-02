@@ -92,7 +92,7 @@ export const feedName = (subreddit: string) => `reddit:r/${subreddit}:new`;
 const CHUNK = 40;
 
 /** Run a task over a list, a few at a time, keeping the order of the answers. */
-async function pool<T, R>(items: T[], size: number, task: (item: T) => Promise<R>): Promise<R[]> {
+export async function pool<T, R>(items: T[], size: number, task: (item: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
   let next = 0;
   await Promise.all(
@@ -132,6 +132,26 @@ export async function readPost(post: SourcePost, extract: Extract): Promise<Stor
   };
 }
 
+/**
+ * One post on its way to the store, unless this exact version of it is already stored: then it
+ * is not read again, and only the time it was checked moves. Counts what it did.
+ */
+export async function readUnlessStored(
+  post: SourcePost,
+  known: Map<string, string>,
+  extract: Extract,
+  counts: Record<string, number>,
+  force = false,
+): Promise<StoredPost> {
+  if (!force && known.get(post.id) === textHash(post)) {
+    counts.same_version++;
+    return { id: post.id, unchanged: true };
+  }
+  const stored = await readPost(post, extract);
+  if (stored.state === "none") counts.rejected++;
+  return stored;
+}
+
 export async function runSync(options: SyncOptions): Promise<SyncResult> {
   const { store, reddit, extract, subreddits } = options;
   const now = options.now ?? Date.now;
@@ -168,16 +188,7 @@ export async function runSync(options: SyncOptions): Promise<SyncResult> {
   const seen = new Set<string>();
   const outOfTime = () => options.budgetMs !== undefined && now() - started > options.budgetMs;
   const concurrency = options.concurrency ?? 8;
-  /** One post, unless this exact version of it is already stored. */
-  const read = async (p: SourcePost, known: Map<string, string>): Promise<StoredPost> => {
-    if (!options.force && known.get(p.id) === textHash(p)) {
-      counts.same_version++;
-      return { id: p.id, unchanged: true };
-    }
-    const stored = await readPost(p, extract);
-    if (stored.state === "none") counts.rejected++;
-    return stored;
-  };
+  const read = (p: SourcePost, known: Map<string, string>) => readUnlessStored(p, known, extract, counts, options.force);
 
   try {
     for (const subreddit of subreddits) {

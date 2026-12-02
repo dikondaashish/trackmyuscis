@@ -6,9 +6,14 @@ Run everything with `npm test` (Node 22.6 or newer; no extra packages).
 - `recent.test.ts`: which decisions the case page lists, their order, median and empty and error states.
 - `sync.test.ts`: the daily sync against a real Postgres: the same post twice, a crosspost, two
   cases with the same dates, an edit, a deletion, an interrupted run, two workers at once.
+- `backfill.test.ts`: the search backfill against the same Postgres: each search's cursor, a run
+  that runs out of requests or of time, a search that fails, and a post found by several searches
+  and by the daily feed.
 
-`sync.test.ts` needs a throwaway Postgres with this repo's two community migrations. It is skipped
-(not failed) when that database isn't running. To start one with Docker:
+`sync.test.ts` and `backfill.test.ts` need a throwaway Postgres with this repo's two community
+migrations. They are skipped (not failed) when that database isn't running. Both empty the same
+tables, so `npm test` runs the test files one at a time (`--test-concurrency=1`); keep that flag
+when running them by hand. To start the database with Docker:
 
 ```bash
 docker run -d --name tmu-test-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test postgres:17

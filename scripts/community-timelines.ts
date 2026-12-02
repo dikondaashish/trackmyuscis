@@ -8,17 +8,20 @@
  *   node --experimental-strip-types scripts/community-timelines.ts sql   <posts.json> <out-dir> [--known ids.txt] [--pending-days N]
  *   node --env-file=.env.local --experimental-strip-types scripts/community-timelines.ts apply <posts.json> [--pending-days N]
  *   node --env-file=.env.local --experimental-strip-types scripts/community-timelines.ts sync
+ *   node --env-file=.env.local --experimental-strip-types scripts/community-timelines.ts backfill [--plan]
  *
  * <posts.json> is a file of raw posts ({ id, subreddit, created, edited?, title, text }) kept
  * OUTSIDE the repo, such as scripts/reddit-collect.mjs writes. read prints what the reader finds.
  * audit compares it with rows already stored. sql writes the batches as SQL (for the Supabase SQL
  * editor when the secret key isn't on this machine). apply stores them with SUPABASE_SECRET_KEY.
  * sync runs the daily job here (REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, SUPABASE_SECRET_KEY).
+ * backfill runs one pass of the search backfill here (same three keys); --plan only lists its searches.
  * Nothing is printed but counts and, with --show, the dates read.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { runBackfill, searches } from "../src/lib/community-timelines/backfill.ts";
 import { extractor } from "../src/lib/community-timelines/extract.ts";
 import type { Office } from "../src/lib/community-timelines/parse.ts";
 import { redditClient, SUBREDDITS, type SourcePost } from "../src/lib/community-timelines/reddit.ts";
@@ -153,7 +156,26 @@ if (command === "read") {
     log: console.log,
   });
   console.log(JSON.stringify(result));
+} else if (command === "backfill" && rest.includes("--plan")) {
+  const list = searches();
+  for (const s of list) console.log(`r/${s.subreddit}: ${s.query}`);
+  console.log(`${list.length} searches`);
+} else if (command === "backfill") {
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const result = await runBackfill({
+    store: supabaseStore(admin),
+    reddit: redditClient({ clientId: process.env.REDDIT_CLIENT_ID!, clientSecret: process.env.REDDIT_CLIENT_SECRET!, log: console.log }),
+    extract: extractor({
+      offices: offices(),
+      ai: process.env.COMMUNITY_AI === "on" && process.env.GOOGLE_API_KEY ? { apiKey: process.env.GOOGLE_API_KEY } : null,
+    }),
+    maxRequests: 250,
+    log: console.log,
+  });
+  console.log(JSON.stringify(result));
 } else {
-  console.error("Usage: community-timelines.ts read|audit|sql|apply|sync … (see the top of the file)");
+  console.error("Usage: community-timelines.ts read|audit|sql|apply|sync|backfill … (see the top of the file)");
   process.exit(1);
 }
