@@ -126,6 +126,13 @@ export function buildSearchIndex(): SearchEntry[] {
       href: "/citizenship-test",
       more: "citizenship test civics test naturalization test n-400 interview 100 questions 128 questions 2025 2008 65/20 flash cards practice quiz reading writing vocabulary english test",
     },
+    {
+      kind: "Page" as const,
+      title: "When can I apply for citizenship?",
+      text: "Find the first day you can file Form N-400: 90 days before your green card anniversary, with your days in the U.S. and trips abroad counted the way USCIS counts them.",
+      href: "/citizenship-date-calculator",
+      more: "citizenship date calculator n-400 early filing calculator eligibility naturalization when can i apply 5 years 3 years spouse married continuous residence physical presence 913 days 548 days trips abroad 6 months one year",
+    },
     ...VB_LINES.map((l) => ({
       kind: "Page" as const,
       title: `${lineName(l.category, l.country)} priority date`,

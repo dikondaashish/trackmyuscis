@@ -286,6 +286,10 @@ export default function CitizenshipTestPage() {
               Read the full guide to the citizenship test
               <ArrowRight aria-hidden className="size-4" />
             </Link>
+            <Link href="/citizenship-date-calculator" className="link-draw mt-1 flex w-fit min-h-11 items-center gap-1.5 rounded font-semibold text-blue">
+              Find the first day you can file Form N-400
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
 
             <h2 id="faq" className={`mt-14 ${heading}`}>Common questions</h2>
             <Questions className="mt-6" items={questions} />
