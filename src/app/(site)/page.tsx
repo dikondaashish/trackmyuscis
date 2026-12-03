@@ -4,18 +4,22 @@ import { FaqList } from "@/components/FaqList";
 import { ReceiptForm } from "@/components/ReceiptForm";
 import { TrackBand } from "@/components/TrackBand";
 import { HowItWorks } from "@/components/home/HowItWorks";
-import { CaseListShot, EmailShot, EstimateShot, HeroShot, LatePlanShot, RealCasesShot } from "@/components/home/ProductShots";
+import { HeroDemo } from "@/components/home/HeroDemo";
+import { CaseListShot, EmailShot, EstimateShot, LatePlanShot, RealCasesShot } from "@/components/home/ProductShots";
 import { ToolGrid } from "@/components/home/ToolGrid";
 import { FlowLines } from "@/components/ui/FlowLines";
 import { LinkRows } from "@/components/ui/LinkRows";
-import { SectionIntro } from "@/components/ui/SectionIntro";
+import { HomeIntro } from "@/components/home/HomeIntro";
 import { JsonLd } from "@/components/JsonLd";
 import { ANSWERS } from "@/lib/answers";
 import { BLOG_POSTS } from "@/lib/blog";
 import { FAQ, FORMS } from "@/lib/content";
 import { PAID_PLANS_LIVE, PLANS, planPrice } from "@/lib/billing/plans";
+import { PlanCalculator } from "@/components/home/PlanCalculator";
+import { InView } from "@/components/home/motion";
+import { delay } from "@/components/home/delay";
 import { faqSchema, pageMetadata, webApplicationSchema, webPageSchema } from "@/lib/seo";
-import { btnPrimary, btnSecondary, card, cardLink, container, display, lead, rowArrow, section, textLink } from "@/lib/ui";
+import { card, cardLink, container, display, lead, rowArrow, section, textLink } from "@/lib/ui";
 
 export const metadata = pageMetadata({
   title: "TrackMyUSCIS: USCIS Case Tracker and Decision Estimates",
@@ -43,18 +47,8 @@ const FACTS = [
   { icon: ShieldCheck, title: "Independent", text: "Not affiliated with USCIS or the U.S. government" },
 ];
 
-const FREE = [
-  "Every saved case's status, checked about once a day",
-  "The full status history and the steps ahead",
-  "USCIS's estimate for your case, and whether it's past it",
-  "When you can ask USCIS about a delay",
-];
-const PLAN = [
-  "An email as soon as USCIS changes the status",
-  "Our estimate of when a decision is likely, from real decided cases like yours, where we have enough of them",
-  "The most recent decisions for cases like yours, with days and outcome",
-  "If the case runs late: the steps that usually help, with letters to copy",
-];
+/** What a Case Pass costs per day over a six-month wait, for the plans heading. */
+const passPerDay = `${((PLANS.pass.cents / (6 * 365.25 / 12))).toFixed(0)}¢`;
 
 /** One part of the product: words on one side, a picture of it on the other. */
 function Feature({
@@ -74,23 +68,25 @@ function Feature({
 }) {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-      <div className={flip ? "lg:order-2" : ""}>
-        <h3 id={id} className="text-h3 text-midnight">
+      <InView className={flip ? "lg:order-2" : ""}>
+        <h3 id={id} className="mo-rise text-h3 text-midnight">
           {title}
         </h3>
-        <p className={`mt-3 max-w-xl ${lead}`}>{text}</p>
+        <p className={`mo-rise mt-3 max-w-xl ${lead}`} style={delay(100)}>
+          {text}
+        </p>
         <ul className="mt-6 space-y-3">
-          {points.map((p) => (
-            <li key={p} className="flex items-start gap-3 text-body text-midnight">
-              <span aria-hidden className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal">
+          {points.map((p, i) => (
+            <li key={p} className="mo-rise flex items-start gap-3 text-body text-midnight" style={delay(220 + i * 110)}>
+              <span aria-hidden className="mo-pop mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal" style={delay(320 + i * 110)}>
                 <Check className="size-3.5" />
               </span>
               {p}
             </li>
           ))}
         </ul>
-      </div>
-      <div className={`reveal ${flip ? "lg:order-1" : ""}`}>{shot}</div>
+      </InView>
+      <div className={`transition-[translate] duration-500 hover:-translate-y-1 ${flip ? "lg:order-1" : ""}`}>{shot}</div>
     </div>
   );
 }
@@ -117,7 +113,7 @@ export default function Home() {
       />
 
       {/* 1. Hero: check a receipt number, next to a picture of a saved case */}
-      <section id="track" aria-labelledby="hero-title" className="relative isolate scroll-mt-20 overflow-hidden bg-cloud lg:scroll-mt-22">
+      <section id="track" aria-labelledby="hero-title" className="relative isolate scroll-mt-20 overflow-clip bg-cloud lg:scroll-mt-22">
         <FlowLines tone="light" className="absolute inset-0 -z-10 hidden h-full w-full sm:block" />
         <div className={`${container} pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24`}>
           <div className="enter mx-auto max-w-3xl text-center">
@@ -141,18 +137,18 @@ export default function Home() {
               ))}
             </ul>
           </div>
-          <div className="enter enter-delay mx-auto mt-14 max-w-5xl sm:mt-16">
-            <HeroShot />
+          <div className="enter enter-delay mx-auto mt-14 max-w-6xl sm:mt-16">
+            <HeroDemo />
           </div>
         </div>
       </section>
 
       {/* 2. Why people trust it */}
       <section aria-label="Why use TrackMyUSCIS" className="border-y border-border bg-white">
-        <ul className={`${container} grid gap-x-8 gap-y-6 py-10 sm:grid-cols-2 lg:grid-cols-4`}>
-          {FACTS.map((f) => (
-            <li key={f.title} className="flex items-start gap-3">
-              <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
+        <InView as="ul" className={`${container} grid gap-x-8 gap-y-6 py-10 sm:grid-cols-2 lg:grid-cols-4`}>
+          {FACTS.map((f, i) => (
+            <li key={f.title} className="mo-rise flex items-start gap-3" style={delay(i * 100)}>
+              <span aria-hidden className="mo-pop flex size-10 shrink-0 items-center justify-center rounded-xl bg-ice text-blue" style={delay(150 + i * 100)}>
                 <f.icon className="size-5" />
               </span>
               <span>
@@ -161,13 +157,13 @@ export default function Home() {
               </span>
             </li>
           ))}
-        </ul>
+        </InView>
       </section>
 
       {/* 3. How tracking works */}
       <section id="how-it-works" aria-labelledby="how-title" className={`bg-white ${section}`}>
         <div className={container}>
-          <SectionIntro
+          <HomeIntro
             id="how-title"
             title="How tracking a USCIS case works"
             description="Three steps from your receipt notice to a likely decision date. Nothing to install."
@@ -179,7 +175,7 @@ export default function Home() {
       {/* 4. Inside the app */}
       <section id="inside" aria-labelledby="inside-title" className={`bg-cloud ${section}`}>
         <div className={container}>
-          <SectionIntro
+          <HomeIntro
             id="inside-title"
             title="Inside your account"
             description="What you see after you save a case. These pictures use made-up cases; your account shows your own."
@@ -220,8 +216,8 @@ export default function Home() {
           </div>
 
           {PAID_PLANS_LIVE && (
-            <div className="mt-20 grid gap-6 sm:mt-24 lg:grid-cols-2">
-              <div className={`${card} reveal p-5 sm:p-8`}>
+            <InView className="mt-20 grid gap-6 sm:mt-24 lg:grid-cols-2">
+              <div className={`${card} mo-rise p-5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-32px_rgb(16_34_61/0.4)] sm:p-8`}>
                 <h3 id="feature-email" className="text-h3 text-midnight">
                   An email the moment it changes
                 </h3>
@@ -232,7 +228,7 @@ export default function Home() {
                   <EmailShot />
                 </div>
               </div>
-              <div className={`${card} reveal p-5 sm:p-8`}>
+              <div className={`${card} mo-rise p-5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-32px_rgb(16_34_61/0.4)] sm:p-8`} style={delay(150)}>
                 <h3 id="feature-late" className="text-h3 text-midnight">
                   A plan if your case runs late
                 </h3>
@@ -243,7 +239,7 @@ export default function Home() {
                   <LatePlanShot />
                 </div>
               </div>
-            </div>
+            </InView>
           )}
         </div>
       </section>
@@ -252,50 +248,13 @@ export default function Home() {
       {PAID_PLANS_LIVE && (
         <section id="plans" aria-labelledby="plans-title" className={`bg-white ${section}`}>
           <div className={container}>
-            <SectionIntro
+            <HomeIntro
               id="plans-title"
-              title="Free to track. A plan when you want more."
-              description={`Tracking stays free. A plan is ${planPrice("pass")} once per case with a ${PLANS.pass.name}, or ${planPrice("monthly")} a month.`}
+              title={`Free to track. A plan from about ${passPerDay} a day.`}
+              description={`Tracking stays free. Over a six-month wait, a ${PLANS.pass.name} at ${planPrice("pass")} works out to about ${passPerDay} a day. Move the slider to match your case.`}
             />
-            <div className="mt-10 grid gap-4 lg:grid-cols-2">
-              <div className={`${card} reveal flex flex-col p-5 sm:p-8`}>
-                <h3 className="text-title text-midnight">Free account</h3>
-                <p className="mt-2 text-h1 text-midnight tabular-nums">$0</p>
-                <ul className="mt-6 space-y-3">
-                  {FREE.map((f) => (
-                    <li key={f} className="flex items-start gap-3 text-body text-midnight">
-                      <Check aria-hidden className="mt-1 size-4 shrink-0 text-teal" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/sign-up" className={`mt-8 self-start ${btnSecondary}`}>
-                  Create a free account
-                </Link>
-              </div>
-              <div className="reveal flex flex-col rounded-xl border border-blue/30 bg-ice p-5 sm:p-8">
-                <h3 className="text-title text-midnight">With a plan</h3>
-                <p className="mt-2 text-h1 text-midnight tabular-nums">
-                  {planPrice("pass")} <span className="text-body text-slate">once per case</span>
-                </p>
-                <ul className="mt-6 space-y-3">
-                  {PLAN.map((f) => (
-                    <li key={f} className="flex items-start gap-3 text-body text-midnight">
-                      <Check aria-hidden className="mt-1 size-4 shrink-0 text-blue" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <Link href="/pricing" className={btnPrimary}>
-                    See plans
-                    <ArrowRight aria-hidden className="size-4" />
-                  </Link>
-                  <Link href="/estimates" className={textLink}>
-                    How estimates work
-                  </Link>
-                </div>
-              </div>
+            <div className="mt-10">
+              <PlanCalculator />
             </div>
           </div>
         </section>
@@ -304,7 +263,7 @@ export default function Home() {
       {/* 6. Free tools */}
       <section id="tools" aria-labelledby="tools-title" className={`bg-cloud ${section}`}>
         <div className={container}>
-          <SectionIntro
+          <HomeIntro
             id="tools-title"
             title="Free USCIS tools"
             description="Use them without an account. Each one is built from official sources and kept up to date."
@@ -316,7 +275,7 @@ export default function Home() {
       {/* 7. Forms */}
       <section id="case-types" aria-labelledby="case-types-title" className={`bg-white ${section}`}>
         <div className={container}>
-          <SectionIntro
+          <HomeIntro
             id="case-types-title"
             title="Find your form"
             description="Fees, who files, what to send and the steps most cases go through, from receipt notice to decision."
@@ -345,7 +304,7 @@ export default function Home() {
       <section id="answers" aria-labelledby="answers-title" className={`bg-cloud ${section}`}>
         <div className={`${container} grid gap-12 lg:grid-cols-2 lg:gap-10`}>
           <div>
-            <SectionIntro id="answers-title" title="Answers to common USCIS questions" description="Each one is checked against uscis.gov." />
+            <HomeIntro id="answers-title" title="Answers to common USCIS questions" description="Each one is checked against uscis.gov." />
             <div className="mt-8">
               <LinkRows items={TOP_ANSWERS.map((a) => ({ href: `/answers/${a.slug}`, title: a.question }))} />
             </div>
@@ -355,7 +314,7 @@ export default function Home() {
             </Link>
           </div>
           <div>
-            <SectionIntro id="latest-title" title="Latest updates" description="New rules, fees and timelines, checked against official sources." />
+            <HomeIntro id="latest-title" title="Latest updates" description="New rules, fees and timelines, checked against official sources." />
             <div className="mt-8">
               <LinkRows items={BLOG_POSTS.slice(0, 6).map((p) => ({ href: `/blog/${p.slug}`, title: p.seoTitle ?? p.title }))} />
             </div>
@@ -370,7 +329,7 @@ export default function Home() {
       {/* 9. About us, in the questions people ask */}
       <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 bg-white lg:scroll-mt-22 ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
-          <SectionIntro id="faq-title" title="About TrackMyUSCIS" />
+          <HomeIntro id="faq-title" title="About TrackMyUSCIS" />
           <FaqList />
         </div>
       </section>

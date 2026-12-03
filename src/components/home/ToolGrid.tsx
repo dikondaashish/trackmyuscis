@@ -10,6 +10,8 @@ import { EARLY_DAYS, PATHS } from "@/lib/naturalization";
 import { cutoffAt, cutoffText, getLine, lineName, monthName, VB_LATEST } from "@/lib/visa-bulletin";
 import { longDate } from "@/lib/seo";
 import { cardArrow, cardLift } from "@/lib/ui";
+import { CountUp, InView } from "@/components/home/motion";
+import { delay } from "@/components/home/delay";
 
 /*
  * The free tools, one card each, with a small picture built from the tool's own live data
@@ -35,8 +37,8 @@ function TimesPicture() {
           <span className="font-semibold text-midnight">{r.form}</span>
           <span className="relative h-1.5 rounded-full bg-border">
             <span
-              className="absolute inset-y-0 rounded-full bg-blue"
-              style={{ left: `${(r.min / top) * 100}%`, width: `${Math.max(4, ((r.max - r.min) / top) * 100)}%` }}
+              className="mo-grow-x absolute inset-y-0 rounded-full bg-blue"
+              style={{ left: `${(r.min / top) * 100}%`, width: `${Math.max(4, ((r.max - r.min) / top) * 100)}%`, ...delay(200 + rows.indexOf(r) * 150) }}
             />
           </span>
           <span className="text-slate tabular-nums">
@@ -51,9 +53,17 @@ function TimesPicture() {
 function StatusesPicture() {
   return (
     <div className="flex flex-wrap gap-1.5">
-      <StatusBadge tone="info">Case Was Received</StatusBadge>
-      <StatusBadge tone="warning">Request for Evidence</StatusBadge>
-      <StatusBadge tone="success">Case Was Approved</StatusBadge>
+      {(
+        [
+          ["info", "Case Was Received"],
+          ["warning", "Request for Evidence"],
+          ["success", "Case Was Approved"],
+        ] as const
+      ).map(([tone, label], i) => (
+        <span key={label} className="mo-pop" style={delay(200 + i * 160)}>
+          <StatusBadge tone={tone}>{label}</StatusBadge>
+        </span>
+      ))}
     </div>
   );
 }
@@ -62,8 +72,8 @@ function BulletinPicture() {
   const lines = ["eb2-india", "eb3-india", "eb2-china"].flatMap((s) => getLine(s) ?? []);
   return (
     <dl className="divide-y divide-border rounded-lg border border-border bg-cloud text-caption">
-      {lines.map((l) => (
-        <div key={l.slug} className="flex justify-between gap-3 px-3 py-1.5">
+      {lines.map((l, i) => (
+        <div key={l.slug} className="mo-rise flex justify-between gap-3 px-3 py-1.5" style={delay(200 + i * 120)}>
           <dt className="text-slate">{lineName(l.category, l.country)}</dt>
           <dd className="font-semibold text-midnight tabular-nums">{cutoffText(cutoffAt("final", l.category.id, l.country.id))}</dd>
         </div>
@@ -76,7 +86,9 @@ function Window({ from, to, label }: { from: string; to: string; label: string }
   return (
     <div>
       <div className="flex h-7 items-center overflow-hidden rounded-lg border border-border bg-cloud text-caption">
-        <span className="flex h-full flex-1 items-center bg-teal/10 px-2 font-semibold text-teal">{from}</span>
+        <span className="mo-grow-x flex h-full flex-1 items-center bg-teal/10 px-2 font-semibold text-teal" style={delay(250)}>
+          {from}
+        </span>
         <span className="flex h-full flex-1 items-center justify-end px-2 text-slate">{to}</span>
       </div>
       <p className="mt-1.5 text-caption text-slate">{label}</p>
@@ -143,8 +155,24 @@ const TOOLS: Tool[] = [
     icon: GraduationCap,
     picture: (
       <div className="flex items-center gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-4 border-teal/30 text-small font-semibold text-teal tabular-nums">
-          {civics.pass}/{civics.asked}
+        <span className="relative flex size-12 shrink-0 items-center justify-center text-small font-semibold text-teal tabular-nums">
+          <svg viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90" aria-hidden>
+            <circle cx="24" cy="24" r="20" fill="none" stroke="var(--border)" strokeWidth="4" />
+            <circle
+              cx="24"
+              cy="24"
+              r="20"
+              fill="none"
+              stroke="var(--brand-teal)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              pathLength={1}
+              strokeDasharray={`${civics.pass / civics.asked} 1`}
+              className="mo-fade"
+              style={delay(300)}
+            />
+          </svg>
+          <CountUp value={civics.pass} delay={300} />/{civics.asked}
         </span>
         <span className="text-caption text-slate">
           {civics.asked} questions asked, {civics.pass} right to pass, like the real interview
@@ -159,8 +187,8 @@ const TOOLS: Tool[] = [
     icon: FileText,
     picture: (
       <div className="flex flex-wrap gap-1.5">
-        {FORMS.slice(0, 6).map((f) => (
-          <span key={f.slug} className="rounded-md border border-border bg-cloud px-2 py-1 text-caption font-semibold text-midnight">
+        {FORMS.slice(0, 6).map((f, i) => (
+          <span key={f.slug} className="mo-pop rounded-md border border-border bg-cloud px-2 py-1 text-caption font-semibold text-midnight transition-colors group-hover:border-blue/30" style={delay(150 + i * 70)}>
             {f.form}
           </span>
         ))}
@@ -187,10 +215,10 @@ export function ToolGrid() {
   return (
     <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {TOOLS.map((t) => (
-        <li key={t.href}>
+        <InView as="li" key={t.href}>
           <Link href={t.href} className={`flex h-full flex-col p-5 sm:p-6 ${cardLift}`}>
             <div className="flex items-start justify-between gap-4">
-              <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-ice text-blue">
+              <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-ice text-blue transition-[background-color,color,rotate] duration-300 group-hover:-rotate-6 group-hover:bg-blue group-hover:text-white">
                 <t.icon className="size-5" />
               </span>
               <span aria-hidden className={cardArrow}>
@@ -201,7 +229,7 @@ export function ToolGrid() {
             <p className="mt-1.5 text-small text-slate">{t.line}</p>
             <div className="mt-auto pt-5">{t.picture}</div>
           </Link>
-        </li>
+        </InView>
       ))}
     </ul>
   );
