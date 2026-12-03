@@ -46,6 +46,7 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
       { href: "/visa-bulletin", label: "Visa Bulletin Checker" },
       { href: "/citizenship-test", label: "Citizenship Test" },
       { href: "/citizenship-date-calculator", label: "Citizenship Date" },
+      { href: "/opt-date-calculator", label: "OPT Dates" },
       { href: "/alerts", label: "Case Alerts" },
       { href: "/estimates", label: "How Estimates Work" },
       { href: "/pricing", label: "Pricing" },
