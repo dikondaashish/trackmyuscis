@@ -10,7 +10,9 @@ import type { RawPost } from "./parse.ts";
 /**
  * The subreddits whose newest posts are read every day. The last five were added on 2026-12-02,
  * after the API confirmed each is public and a search of it returned timelines for forms we hold
- * few of (DACA renewals and advance parole, N-400, I-140, TN and O-1 petitions).
+ * few of (DACA renewals and advance parole, N-400, I-140, TN and O-1 petitions). USCitizenship,
+ * k1visa and GreenCardProcess were removed on 2026-12-03: the first has had no post in three years,
+ * the second is restricted and the third doesn't exist, so every run read nothing from them.
  */
 export const SUBREDDITS = [
   "USCIS",
@@ -18,9 +20,6 @@ export const SUBREDDITS = [
   "f1visa",
   "h1b",
   "greencard",
-  "USCitizenship",
-  "k1visa",
-  "GreenCardProcess",
   "EB2_NIW",
   "DACA",
   "Citizenship",

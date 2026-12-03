@@ -227,12 +227,13 @@ to the last post saved and the next run goes on from there. The feed counts as `
 so does every feed after it. The recheck is skipped in such a run.
 
 The subreddits are `SUBREDDITS` in `reddit.ts`: USCIS, immigration, f1visa, h1b, greencard,
-USCitizenship, k1visa, GreenCardProcess, EB2_NIW and, added on 2026-12-02, DACA, Citizenship, eb_1a,
-tnvisa and O1VisasEB1Greencards. Each of the five was checked through the API first: it is public,
-and a search of it returned timelines for forms we hold few of (see the backfill below). Three of
-the older ones bring nothing: on 2026-12-02 the API showed USCitizenship with 15 members and no post
-in three years, k1visa restricted with 16 members, and no subreddit called GreenCardProcess. Their
-requests succeed and return no posts.
+EB2_NIW and, added on 2026-12-02, DACA, Citizenship, eb_1a, tnvisa and O1VisasEB1Greencards. Each of
+the five was checked through the API first: it is public, and a search of it returned timelines for
+forms we hold few of (see the backfill below). USCitizenship, k1visa and GreenCardProcess were on the
+list until 2026-12-03 and brought nothing: on 2026-12-02 the API showed USCitizenship with 15 members
+and no post in three years, k1visa restricted with 16 members, and no subreddit called
+GreenCardProcess. Their requests succeeded with no posts, so each run logged "0 posts listed" for
+them and still finished "ok". A subreddit that reads nothing for days is worth checking the same way.
 
 It reads Reddit's rate-limit headers on every answer, waits when 10 or fewer requests are left, and
 retries a failed request with a growing pause. The page reads the tables on every load and caches
