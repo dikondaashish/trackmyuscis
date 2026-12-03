@@ -109,7 +109,7 @@ only the server's secret key can read or write it.
 | `community_sync_runs` | One row per run, with its counts. The last successful run is the newest row with `status = 'ok'`. |
 
 `status` on a timeline: `published` (shown), `review` (held for a person, reasons in
-`review_reasons`), `duplicate` (the same text posted again as a new post; `duplicate_of` points to
+`review_reasons`), `rejected` (an admin read the post and it doesn't say this), `duplicate` (the same text posted again as a new post; `duplicate_of` points to
 the first), `withdrawn` (the post no longer states it, or can't be found).
 
 ## Duplicates, crossposts and edits
@@ -366,16 +366,30 @@ employment, 99 I-485 family, 59 I-130 spouse of a citizen, 52 I-765 c9).
 
 ## Review
 
+Admins review from **/admin/timelines** (Admin → Timelines):
+
+- **How it's running**: the daily run's health and next time, what each step does, totals by
+  status, the last 14 runs with every counter explained, each community's newest saved post (a
+  community quiet for 7 days is flagged), and timelines by form.
+- **Review queue**: every row with `status = 'review'`, newest decision first, filterable by
+  reason. Each shows the form, kind, both dates, outcome, premium and office, why it was held in
+  plain words, and a link to the post. **Publish** sets `status = 'published'`, `cleared = true`;
+  **Reject** sets `status = 'rejected'` with an optional private reason; **Move back to waiting**
+  undoes either. `reviewed_by`, `reviewed_at` and `review_note` record who decided, and each
+  decision goes in `admin_audit` (`target_type = 'timeline'`, the id in `details.timeline_id`).
+
+A published row stays published on later runs. A rejected row stays rejected: the trigger
+`community_timelines_keep_decision` stops the sync from queueing or showing it again while its
+facts are the same. If the post is edited and the facts change, the decision no longer applies:
+the sync sets the new status and the reviewer fields are cleared. Nobody is emailed when rows wait;
+the count is on the admin Overview's to-do list.
+
+The same by SQL, if ever needed:
+
 ```sql
--- What is waiting, newest decision first.
 select id, form_type, filing_category, received_on, decided_on, outcome, premium, review_reasons, source_id
 from public.community_timelines where status = 'review' order by decided_on desc;
-
--- Open the post (reddit.com/comments/<source_id>), check it, then confirm one:
-update public.community_timelines set cleared = true, status = 'published' where id = 123;
 ```
-
-A confirmed row stays published on later runs unless its post is edited to say something else.
 
 ## One-time loads
 

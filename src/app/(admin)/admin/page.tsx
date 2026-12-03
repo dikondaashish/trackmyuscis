@@ -28,6 +28,15 @@ function describe(r: LogRow, lawyerName: Map<string, string>, reviewLawyer: Map<
           : `${r.action} · ${who}`;
     return { text, href: r.target_id ? `/admin/accounts/${r.target_id}` : null };
   }
+  if (r.target_type === "timeline") {
+    const form = typeof d.form === "string" ? `${d.form} ` : "";
+    const text =
+      { "timeline.published": `Published a shared ${form}timeline`, "timeline.rejected": `Rejected a shared ${form}timeline`, "timeline.review": `Moved a shared ${form}timeline back to waiting` }[
+        r.action
+      ] ?? `${r.action} · shared timeline`;
+    const show = r.action === "timeline.rejected" ? "?show=rejected" : r.action === "timeline.published" ? "?show=published" : "";
+    return { text, href: `/admin/timelines/review${show}` };
+  }
   if (r.target_type === "review") {
     const lawyerId = (typeof d.lawyer_id === "string" && d.lawyer_id) || (r.target_id && reviewLawyer.get(r.target_id)) || null;
     const of = `a review of ${(lawyerId && lawyerName.get(lawyerId)) || "a lawyer"}`;
@@ -62,7 +71,7 @@ async function Overview() {
     if (filter) q = q.eq(filter[0], filter[1]);
     return q.then((r) => r.count ?? 0);
   };
-  const [newApps, checked, listed, pending, published, accounts, health, recheckDue, recentApps, recentLog] = await Promise.all([
+  const [newApps, checked, listed, pending, published, accounts, health, recheckDue, recentApps, recentLog, timelinesWaiting] = await Promise.all([
     count("lawyer_applications", ["status", "new"]),
     count("lawyer_applications", ["status", "verified"]),
     count("lawyer_applications", ["status", "listed"]),
@@ -78,6 +87,7 @@ async function Overview() {
       .then((r) => r.count ?? 0),
     db.from("lawyer_applications").select("id, full_name, office_city, office_state, status, created_at").order("created_at", { ascending: false }).limit(5),
     db.from("admin_audit").select("created_at, action, target_type, target_id, details").order("created_at", { ascending: false }).limit(15),
+    count("community_timelines", ["status", "review"]),
   ]);
 
   // Names for the latest changes: lawyers (directly or through a review) and account emails.
@@ -100,6 +110,7 @@ async function Overview() {
     { n: checked, text: `checked application${checked === 1 ? "" : "s"} waiting to be listed`, href: "/admin/lawyers?status=verified" },
     { n: pending, text: `review${pending === 1 ? "" : "s"} waiting to be published`, href: "/admin/reviews?status=pending" },
     { n: recheckDue, text: `listed lawyer${recheckDue === 1 ? "" : "s"} due for a license recheck`, href: "/admin/lawyers?status=listed&due=1" },
+    { n: timelinesWaiting, text: `shared case timeline${timelinesWaiting === 1 ? "" : "s"} waiting for review`, href: "/admin/timelines/review" },
     { n: health.waiting, text: `saved case${health.waiting === 1 ? "" : "s"} the checker hasn't accepted`, href: "/admin/cases?show=waiting" },
   ].filter((t) => t.n > 0);
 
