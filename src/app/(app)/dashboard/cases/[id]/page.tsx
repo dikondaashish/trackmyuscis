@@ -62,7 +62,7 @@ import { MIN_APPROVED, caseCharts, decisionOdds, monthGrid, outcomes, shapeFor }
 import { decidedCohort } from "@/lib/community-timelines/cohort";
 import { DecisionOddsCard, DecisionOddsLocked } from "@/components/app/DecisionOddsCard";
 import { RealCaseCharts, RealCasesLocked, type LockedRealCard } from "@/components/app/RealCaseCharts";
-import { UpgradeProvider } from "@/components/app/Upgrade";
+import { PREDICTION, UpgradeProvider } from "@/components/app/Upgrade";
 import { RecentActivity, activityCards, hasActivity, validActivity } from "@/components/app/RecentActivityCard";
 import { CaseSummary, type SummaryTile } from "@/components/app/CaseSummary";
 import { CaseGroup, CaseSectionNav, Rise } from "@/components/app/CaseSectionNav";
@@ -367,6 +367,20 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     numbersUscis && "USCIS's own numbers for your kind of case, as charts",
   ].filter((x): x is string => Boolean(x));
 
+  // What to say first where the plans are offered: the strongest thing this case really has behind the lock.
+  const decidedCases = (n: number) => (n === 1 ? "the one decided case" : `the ${n} most recent decided cases`);
+  const pitch = prediction
+    ? {
+        title: "See when your case is likely to be decided",
+        text: `Our prediction for your case is ready. We worked it out from ${decidedCases(prediction.cases)} like yours.`,
+      }
+    : recentRows
+      ? {
+          title: "See how long cases like yours took",
+          text: `We found ${recentRows.matches === 1 ? "one decided case" : `${recentRows.matches} decided cases`} of the same form and kind as yours, with the days each took and how it ended.`,
+        }
+      : null;
+
   // The case at a glance: only numbers we have. With no plan, a paid one keeps its label and its value is blurred out.
   const finished = caseFinished(c.current_status);
   const numberOf = (label: string) => numbers.find((n) => n.label === label)?.value;
@@ -416,10 +430,11 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       ? {
           key: "ours",
           icon: "forecast",
-          label: "Our prediction",
+          label: prediction.kind === "date" ? "Your predicted decision date" : "Our prediction for your case",
           value: { text: "" },
           locked: true,
-          sub: "From the most recent decided cases like yours",
+          what: PREDICTION,
+          sub: `Ready now, worked out from ${decidedCases(prediction.cases)} like yours`,
           accent: true,
         }
       : prediction
@@ -443,7 +458,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               label: "Recent decisions for cases like yours",
               value: { text: "" },
               locked: true,
-              sub: "The newest decided cases, with days and outcome",
+              sub: `${recentRows.matches === 1 ? "One decided case" : `${recentRows.matches} decided cases`} found, with the days each took and how it ended`,
               accent: true,
             }
           : recentRows
@@ -551,11 +566,12 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // What sits beside the plan: the decision date and what to do. A case with neither shows the side panels on their own.
   const hasMain = Boolean(outlook || recentCard || oddsLocked || purposeOpen || officeOpen || hasActions);
   // Every "Unlock" on the page opens one pop-up with the plans for this case.
-  const offer = canBuy && alerts?.state.kind === "off" ? { caseId: c.id, familyCasesLeft: alerts.state.familyCasesLeft, welcomeUntil: alerts.welcomeUntil, included } : null;
+  const offer = canBuy && alerts?.state.kind === "off" ? { caseId: c.id, familyCasesLeft: alerts.state.familyCasesLeft, welcomeUntil: alerts.welcomeUntil, included, pitch } : null;
+  const startOpen = Boolean(offer) && (await searchParams).unlock === "1";
   const hasSide = Boolean(alerts || hasDetails);
 
   return (
-    <UpgradeProvider offer={offer}>
+    <UpgradeProvider offer={offer} startOpen={startOpen}>
       <header className="enter mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -758,7 +774,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           {hasSide && (
             // With a plan the side panels are short, so they stay beside the estimates while those scroll.
             <aside className={`flex min-w-0 flex-col gap-4 ${hasMain ? (hasPlan || !alerts ? "lg:sticky lg:top-16" : "") : "max-w-xl"}`}>
-              {alerts && <CaseAlerts {...alerts} included={included} />}
+              {alerts && <CaseAlerts {...alerts} included={included} pitch={pitch} />}
               {hasDetails && (
                 <section
                   id="details"

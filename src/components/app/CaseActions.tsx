@@ -14,7 +14,7 @@ import { PurposeForm } from "./CasePurpose";
 import { AlertsStep } from "./AlertsStep";
 import { purposesFor } from "@/lib/filing-category";
 import { Spinner } from "@/components/ui/Spinner";
-import { recheckMyCase, syncMyCases, type RecheckResult } from "@/app/(app)/dashboard/actions";
+import { alertOfferFor, recheckMyCase, syncMyCases, type RecheckResult } from "@/app/(app)/dashboard/actions";
 
 async function copy(text: string) {
   try {
@@ -72,11 +72,27 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
     title = "USCIS doesn't recognize this number";
     description = `${next.receipt} is saved, but USCIS says it doesn't know it.`;
   } else if (next?.kind === "alerts") {
-    title = "Don't miss an update on this case";
-    description = "Case saved. Turn on email alerts and we'll tell you when USCIS changes its status.";
+    if (next.prediction && next.familyCasesLeft === 0) {
+      // Say first what the person came to find out, and only when we really have it for this case.
+      const from = next.prediction.cases === 1 ? "the one decided case" : `the ${next.prediction.cases} most recent decided cases`;
+      title = "When will USCIS decide this case?";
+      description = `Case saved. Our prediction is ready, worked out from ${from} like yours.`;
+    } else {
+      title = "Don't miss an update on this case";
+      description = "Case saved. Turn on email alerts and we'll tell you when USCIS changes its status.";
+    }
   }
-  // After the work-permit question comes the email-alerts offer, when there is one.
-  const afterPurpose = () => (next?.kind === "purpose" && next.alerts ? setNext({ kind: "alerts", ...next.alerts }) : close());
+  // After the work-permit question comes the plan offer, when there is one.
+  const skipPurpose = () => (next?.kind === "purpose" && next.alerts ? setNext({ kind: "alerts", ...next.alerts }) : close());
+  // The answer changes which decided cases are "like yours", so ask again whether a prediction is ready.
+  const afterPurpose = async () => {
+    if (next?.kind !== "purpose" || !next.alerts) return close();
+    const { caseId } = next;
+    const fresh = await alertOfferFor(caseId).catch(() => null);
+    setNext({ kind: "alerts", ...(fresh ? { caseId, ...fresh } : next.alerts) });
+  };
+  // "See my case first": the case page shows what is free and what a plan opens.
+  const openCase = (caseId: string) => router.push(`/dashboard/cases/${caseId}`);
 
   return (
     <AddCaseContext.Provider value={show}>
@@ -96,10 +112,18 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
             saved={null}
             suggested={next.suggested}
             onSaved={afterPurpose}
-            secondary={{ label: "Skip for now", onClick: afterPurpose }}
+            secondary={{ label: "Skip for now", onClick: skipPurpose }}
           />
         ) : next?.kind === "alerts" ? (
-          <AlertsStep key={next.caseId} caseId={next.caseId} familyCasesLeft={next.familyCasesLeft} welcomeUntil={next.welcomeUntil} onDone={close} />
+          <AlertsStep
+            key={next.caseId}
+            caseId={next.caseId}
+            familyCasesLeft={next.familyCasesLeft}
+            welcomeUntil={next.welcomeUntil}
+            prediction={next.prediction}
+            onDone={close}
+            onSeeCase={() => openCase(next.caseId)}
+          />
         ) : next?.kind === "not-found" ? (
           <NotFoundStep
             key={next.caseId}

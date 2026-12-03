@@ -32,7 +32,7 @@ export function PurposeForm({
   formType: string;
   saved: string | null;
   suggested: FilingCategory | null;
-  onSaved: () => void;
+  onSaved: () => void | Promise<void>;
   secondary?: { label: string; onClick: () => void };
 }) {
   const ids = { select: useId(), hint: useId(), msg: useId() };
@@ -51,9 +51,13 @@ export function PurposeForm({
     if (!categoryFor(choice, formType)) return setError("Choose one to continue.");
     setBusy(true);
     const { error } = await createClient().from("cases").update({ filing_category: choice }).eq("id", caseId);
+    if (error) {
+      setBusy(false);
+      return setError("We couldn't save that. Please try again.");
+    }
+    // The next step may need a moment (the add dialog asks whether a prediction is ready): stay busy until it shows.
+    await onSaved();
     setBusy(false);
-    if (error) return setError("We couldn't save that. Please try again.");
-    onSaved();
   }
 
   const suggestedNote = suggested && !current;

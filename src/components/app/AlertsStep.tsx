@@ -25,6 +25,18 @@ const BENEFITS = [
 const REAL_CASES_NOTE = "Predictions and recent decisions show where we have enough real cases like yours.";
 
 /**
+ * The same list for a case whose prediction is ready: that comes first, and nothing here
+ * depends on "enough real cases" any more, because the decided cases were found.
+ */
+const BENEFITS_WITH_PREDICTION = [
+  "Our prediction for when USCIS will decide this case, ready now",
+  "The latest decisions on cases like yours: how long each took, and the outcome",
+  "An email as soon as we see USCIS change this case's status",
+  "If the case runs late: what to do, step by step, with letters to copy",
+  `Full refund on a pass if you ask within ${REFUND_DAYS} days`,
+];
+
+/**
  * Last step of "Add a case": email alerts for the case just saved. With Family Pass cases left,
  * the person uses one or keeps the case free. With none, they choose a plan (paid on Stripe's
  * page) or keep it free. Nothing is pre-paid here and skipping is always possible.
@@ -33,16 +45,23 @@ export function AlertsStep({
   caseId,
   familyCasesLeft,
   welcomeUntil,
+  prediction = null,
   onDone,
+  onSeeCase,
 }: {
   caseId: string;
   familyCasesLeft: number;
   welcomeUntil: string | null;
+  /** Our prediction for this case is ready (never the prediction itself); the offer then leads with it. */
+  prediction?: { cases: number } | null;
   onDone: () => void;
+  /** Opens the new case's own page, where the person sees what is free and what a plan opens. */
+  onSeeCase?: () => void;
 }) {
   const [plan, setPlan] = useState<PlanId>("pass");
   const [busy, setBusy] = useState(false);
   const [on, setOn] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function send(body: Record<string, unknown>) {
@@ -115,29 +134,41 @@ export function AlertsStep({
   return (
     <div>
       <ul className="flex flex-col gap-1.5">
-        {BENEFITS.map((benefit) => (
+        {(prediction ? BENEFITS_WITH_PREDICTION : BENEFITS).map((benefit) => (
           <li key={benefit} className="flex items-start gap-2 text-small text-midnight">
             <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" strokeWidth={2.5} />
             {benefit}
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-caption text-slate">{REAL_CASES_NOTE}</p>
+      {!prediction && <p className="mt-2 text-caption text-slate">{REAL_CASES_NOTE}</p>}
       {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
       <PlanOptions name="new-case-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} />
       {message}
       <button type="button" disabled={busy} onClick={() => send({ caseId, plan })} className={`${appBtnPrimary} mt-4 w-full`}>
         {busy && <Spinner />}
-        {busy ? "Opening payment…" : `Turn on alerts · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
+        {busy ? "Opening payment…" : `${prediction ? "See my prediction" : "Turn on alerts"} · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
       </button>
       <p className="mt-2 text-center text-caption text-slate">
         You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months.
       </p>
       <div className="mt-3 border-t border-border pt-2 text-center">
-        <button type="button" onClick={onDone} disabled={busy} className={`cursor-pointer rounded-md px-2 py-1.5 text-caption text-slate underline underline-offset-2 hover:text-midnight ${focusRing}`}>
-          Skip
+        <button
+          type="button"
+          onClick={() => {
+            if (!onSeeCase) return onDone();
+            setLeaving(true);
+            onSeeCase();
+          }}
+          disabled={busy || leaving}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-caption text-slate underline underline-offset-2 hover:text-midnight ${focusRing}`}
+        >
+          {leaving && <Spinner />}
+          {onSeeCase ? "See my case first" : "Skip"}
         </button>
-        <p className="text-caption text-slate">The case stays in your list for free, but you&apos;ll have to check it yourself.</p>
+        <p className="text-caption text-slate">
+          The case stays in your list for free, but you&apos;ll have to check it yourself.{onSeeCase ? " You can unlock it from its page any time." : ""}
+        </p>
       </div>
     </div>
   );

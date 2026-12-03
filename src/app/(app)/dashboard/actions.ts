@@ -8,6 +8,7 @@ import { billingEnabled } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, alertState, stopFinishedMonthly, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseFinished } from "@/lib/case-finished";
 import { welcomePriceUntil } from "@/lib/billing/welcome";
+import { PREDICTION_COLUMNS, predictionFor, type PredictionCase, type PredictionReady } from "@/lib/case-prediction";
 
 /**
  * Called by the browser after the person adds or removes a case. Registers new receipt
@@ -61,17 +62,20 @@ export async function recheckMyCase(caseId: string): Promise<RecheckResult> {
 /**
  * After a case is added: can email alerts be offered for it? Null when paid plans are off, the
  * case already has a plan (one came back with its receipt number), or there is nothing to watch.
- * Otherwise says how many Family Pass cases the person still has to use.
+ * Otherwise says how many Family Pass cases the person still has to use, and whether our
+ * prediction for the case is ready (never the prediction itself).
  */
-export async function alertOfferFor(caseId: string): Promise<{ familyCasesLeft: number; welcomeUntil: string | null } | null> {
+export async function alertOfferFor(
+  caseId: string,
+): Promise<{ familyCasesLeft: number; welcomeUntil: string | null; prediction: PredictionReady | null } | null> {
   if (!billingEnabled() || !/^[0-9a-f-]{36}$/i.test(caseId)) return null;
   const supabase = await createClient();
   // Row-level security only returns the person's own case and plans.
   const { data: c } = await supabase
     .from("cases")
-    .select("current_status, uscis_not_found, checks_stopped")
+    .select(PREDICTION_COLUMNS)
     .eq("id", caseId)
-    .maybeSingle<{ current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean }>();
+    .maybeSingle<PredictionCase>();
   if (!c || c.uscis_not_found || c.checks_stopped || caseFinished(c.current_status)) return null;
   const { data: plans } = await supabase.from("alert_plans").select(PLAN_COLUMNS).returns<AlertPlanRow[]>();
   const state = alertState(plans ?? [], caseId);
@@ -79,5 +83,11 @@ export async function alertOfferFor(caseId: string): Promise<{ familyCasesLeft: 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  return { familyCasesLeft: state.familyCasesLeft, welcomeUntil: user ? welcomePriceUntil(user.created_at, plans ?? []) : null };
+  // Only that a prediction exists and how many decided cases it is made from; the prediction itself comes with a plan.
+  const prediction = await predictionFor(c);
+  return {
+    familyCasesLeft: state.familyCasesLeft,
+    welcomeUntil: user ? welcomePriceUntil(user.created_at, plans ?? []) : null,
+    prediction: prediction ? { cases: prediction.cases } : null,
+  };
 }
