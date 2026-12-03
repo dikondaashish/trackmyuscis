@@ -12,8 +12,9 @@ import { BLOG_POSTS } from "@/lib/blog";
 import { FAQ, FORMS } from "@/lib/content";
 import { JsonLd } from "@/components/JsonLd";
 import { PAID_PLANS_LIVE } from "@/lib/billing/plans";
-import { faqSchema, pageMetadata, webApplicationSchema, webPageSchema } from "@/lib/seo";
+import { faqSchema, longDate, pageMetadata, webApplicationSchema, webPageSchema } from "@/lib/seo";
 import { cardLink, container, display, lead, rowArrow, section, textLink } from "@/lib/ui";
+import { CIVICS_CHECKED, poolFor, rulesFor } from "@/lib/civics";
 import { cutoffAt, cutoffText, getLine, lineName, monthName, VB_FIRST, VB_LATEST } from "@/lib/visa-bulletin";
 
 export const metadata = pageMetadata({
@@ -39,10 +40,33 @@ const TOP_LINES = ["eb2-india", "eb3-india", "eb2-china", "eb2-rest-of-world", "
   (slug) => getLine(slug)!,
 );
 
+/** The citizenship test page's main parts, each with the fact that matters most. */
+const civicsRules = rulesFor("2025");
+const seniorRules = rulesFor("2025", true);
+const CIVICS_ROWS = [
+  {
+    href: "/citizenship-test#practice",
+    title: "Take a practice civics test",
+    note: `${civicsRules.asked} questions, ${civicsRules.pass} right to pass, like the real interview`,
+  },
+  {
+    href: "/citizenship-test#questions",
+    title: `All ${poolFor("2025").length} civics questions and answers`,
+    note: `Current officials checked ${longDate(CIVICS_CHECKED)}`,
+  },
+  { href: "/citizenship-test#english", title: "Reading and writing test words", note: "USCIS's own vocabulary lists" },
+  {
+    href: "/citizenship-test#how",
+    title: "65 or older with 20 years as a resident",
+    note: `Study only ${seniorRules.pool} questions`,
+  },
+];
+
 /**
- * Seven sections, one job each: check a receipt number, see what a saved case shows, pick your
- * form, check a green card priority date, read the answer to your question, the few things people
- * ask about us, then the newest posts. Everything else is one click away in the header.
+ * Eight sections, one job each: check a receipt number, see what a saved case shows, pick your
+ * form, check a green card priority date, practice the citizenship test, read the answer to your
+ * question, the few things people ask about us, then the newest posts. Everything else is one click
+ * away in the header.
  */
 export default function Home() {
   return (
@@ -163,8 +187,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. The questions people search for */}
-      <section id="answers" aria-labelledby="answers-title" className={`bg-cloud ${section}`}>
+      {/* 5. Citizenship: practice the civics test */}
+      <section id="citizenship" aria-labelledby="citizenship-title" className={`bg-cloud ${section}`}>
+        <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
+          <div>
+            <SectionIntro
+              id="citizenship-title"
+              title="Practice the citizenship test"
+              description="Study the civics questions USCIS asks at the naturalization interview, with answers that change after elections kept up to date."
+            />
+            <Link href="/citizenship-test" className={`mt-6 ${textLink}`}>
+              Open citizenship test practice
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <LinkRows items={CIVICS_ROWS} />
+        </div>
+      </section>
+
+      {/* 6. The questions people search for */}
+      <section id="answers" aria-labelledby="answers-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -181,16 +223,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. About us, in the questions people ask */}
-      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-white ${section}`}>
+      {/* 7. About us, in the questions people ask */}
+      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <SectionIntro id="faq-title" title="About TrackMyUSCIS" />
           <FaqList />
         </div>
       </section>
 
-      {/* 7. The newest posts */}
-      <section id="latest" aria-labelledby="latest-title" className={`bg-cloud ${section}`}>
+      {/* 8. The newest posts */}
+      <section id="latest" aria-labelledby="latest-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
