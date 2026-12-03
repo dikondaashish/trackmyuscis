@@ -26,8 +26,8 @@ export const metadata: Metadata = pageMetadata({
 
 const SOURCES = [
   {
-    label: "8 CFR 214.2(f): F-1 students, practical training and STEM OPT",
-    href: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/section-214.2",
+    label: "8 CFR 214.2(f): F-1 students, practical training and STEM OPT (August 11, 2026 version, the rules in force after the court order)",
+    href: "https://www.ecfr.gov/on/2026-08-11/title-8/section-214.2#p-214.2(f)",
   },
   {
     label: "USCIS: Optional Practical Training (OPT) for F-1 students",

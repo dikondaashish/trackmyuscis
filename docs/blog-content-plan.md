@@ -55,7 +55,7 @@ TrackMyUSCIS itself had 1 impression in Search Console (new property, data since
 | [OPT premium processing 2026](/blog/opt-premium-processing-2026) | opt premium processing, opt premium processing fee, 1780 |
 | [OPT 90-day unemployment rule](/blog/opt-unemployment-90-days) | 90 day unemployment rule opt, opt unemployment days, stem 150 days |
 | [Proposed $70,000 OPT fee](/blog/proposed-opt-fee-2026) | opt fee 70000, opt fee proposed rule |
-| [F-1 fixed admission rule on hold](/blog/f1-fixed-admission-rule-on-hold) | f1 duration of status rule, fixed admission period |
+| [F-1 fixed admission rule vacated](/blog/f1-fixed-admission-rule-on-hold) | f1 duration of status rule, fixed admission period |
 | [H-4 EAD 2026](/blog/h4-ead-2026) | h4 ead processing time, h4 ead automatic extension |
 | [EAD delays](/blog/ead-delays-2026) | ead pending, ead delay, ead card not received |
 | [Travel on OPT](/blog/travel-on-opt-2026) | can you travel on opt, travel while opt pending |
