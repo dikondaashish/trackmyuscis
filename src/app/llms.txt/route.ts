@@ -24,7 +24,7 @@ export function GET() {
   const lines = [
     "# TrackMyUSCIS",
     "",
-    `> ${SITE_SUMMARY} With a free account, people save their U.S. Citizenship and Immigration Services (USCIS) receipt numbers and see each case's current status and history, checked with the official USCIS Case Status API, and USCIS's own estimate for the case.${PAID_PLANS_LIVE ? " An optional paid plan adds email alerts, steps for a late case and estimates from real decided cases." : ""} The site also explains every case status, each form's fee, documents and steps, and the official processing time for every form and office, in plain English. It is not affiliated with USCIS or the U.S. government and does not give legal advice; USCIS notices and uscis.gov are the official source.`,
+    `> ${SITE_SUMMARY} With a free account, people save their U.S. Citizenship and Immigration Services (USCIS) receipt numbers and see each case's current status and history, checked with the official USCIS Case Status API, and USCIS's own estimate for the case.${PAID_PLANS_LIVE ? " An optional paid plan adds an estimate of when a decision is likely from real decided cases, email alerts and steps for a late case." : ""} The site also explains every case status, each form's fee, documents and steps, and the official processing time for every form and office, in plain English. It is not affiliated with USCIS or the U.S. government and does not give legal advice; USCIS notices and uscis.gov are the official source.`,
     "",
     "Key facts:",
     "- A USCIS receipt number is 13 characters: a 3-letter office code (such as IOE, MSC, EAC, WAC, LIN, SRC) followed by 10 digits. It is printed on the receipt notice, Form I-797C.",

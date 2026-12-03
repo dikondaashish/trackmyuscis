@@ -574,11 +574,11 @@ export const TEXT_PAGES: Record<string, TextPage> = {
         title: "Case alerts and estimates",
         seoTitle: "USCIS Case Status Email Alerts and Decision Estimates",
         description:
-          "Get an email when USCIS changes your case status, see when a decision is likely and what to do if your case runs late. Tracking a case is free.",
-        lead: "Get an email when USCIS changes your case, and see when a decision is likely.",
+          "See when your USCIS decision is likely, from real decided cases, get an email when your case status changes and know what to do if it runs late. Tracking is free.",
+        lead: "See when your decision is likely, from real cases like yours, and get an email when USCIS changes your case.",
         body: [
           "Save a receipt number in a [free account](/sign-up) and we check it with USCIS about once a day. The case's page shows the latest status in plain English, its history, and when USCIS usually decides cases like yours.",
-          `A plan adds an email when the status changes, steps to take if the case runs late, and our own estimate from real cases. It costs ${planPrice("pass")} once per case with a ${PLANS.pass.name}, or ${planPrice("monthly")} a month.`,
+          `A plan adds our own estimate of when a decision is likely, from real decided cases like yours, an email when the status changes and steps to take if the case runs late. It costs ${planPrice("pass")} once per case with a ${PLANS.pass.name}, or ${planPrice("monthly")} a month.`,
         ],
         sections: [
           {

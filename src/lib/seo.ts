@@ -47,7 +47,7 @@ export function pageMetadata({ title, description, path, type = "website", noind
 
 /** The one sentence that says what the product is. About, llms.txt and the schema all use it, so search engines and AI assistants read the same thing everywhere. */
 export const SITE_SUMMARY =
-  "TrackMyUSCIS is an independent USCIS case tracker: save a receipt number in a free account to see the case's status, checked with USCIS about once a day, and when a decision is likely.";
+  "TrackMyUSCIS is an independent USCIS case tracker: save a receipt number in a free account to see the case's status, checked with USCIS about once a day, and when a decision is likely, estimated from USCIS's processing times and real decided cases.";
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const SITE_ID = `${SITE_URL}/#website`;

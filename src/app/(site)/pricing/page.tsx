@@ -12,7 +12,7 @@ export const metadata = pageMetadata(
   PAID_PLANS_LIVE
     ? {
         title: "Pricing: Free USCIS Case Tracker, Alerts and Estimates",
-        description: `Tracking your USCIS case is free. A plan adds email alerts, late-case steps and estimates from real cases: ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month.`,
+        description: `Tracking your USCIS case is free. A plan adds decision estimates from real cases, email alerts and late-case steps: ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month.`,
         path: "/pricing",
       }
     : {
