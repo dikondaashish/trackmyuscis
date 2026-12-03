@@ -46,6 +46,7 @@ export const HEADER_NAV: NavEntry[] = [
       { href: "/answers", label: "Answers", note: "Quick answers to USCIS questions", icon: "answers" },
       { href: "/guides", label: "Guides", note: "Step-by-step explainers in plain English", icon: "guides" },
       { href: "/blog", label: "Blog", note: "Visa Bulletin, fees and USCIS updates", icon: "blog" },
+      { href: "/visa-bulletin", label: "Visa Bulletin", note: "Check if your priority date is current", icon: "bulletin" },
     ],
     featured: {
       label: "Latest from the blog",

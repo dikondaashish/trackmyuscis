@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Bell,
+  CalendarCheck,
   Clock,
   LifeBuoy,
   ListChecks,
@@ -22,6 +23,7 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   answers: MessageCircleQuestion,
   guides: BookOpen,
   blog: Newspaper,
+  bulletin: CalendarCheck,
   lawyers: Scale,
   scams: ShieldAlert,
   help: LifeBuoy,
