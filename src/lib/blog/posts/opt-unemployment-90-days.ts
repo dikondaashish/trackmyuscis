@@ -18,7 +18,7 @@ export const optUnemployment90Days: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-19",
   author: "charlie",
-  updated: "2026-11-24",
+  updated: "2026-12-03",
   cover: {
     src: cover,
     alt: "A graduate searches job listings on a laptop at a café table beside a desk calendar with some days filled in teal",
@@ -127,7 +127,7 @@ export const optUnemployment90Days: BlogPost = {
       heading: "Ways to protect your days",
       blocks: [
         [
-          "**Pick your start date carefully.** For post-completion OPT, you choose a start date within 60 days after your program ends. A start date close to when you expect to begin working saves days.",
+          "**Pick your start date carefully.** For post-completion OPT, you choose a start date within 60 days after your program ends. A start date close to when you expect to begin working saves days. The [OPT date calculator](/opt-date-calculator) shows the range you can pick from and your 90th day.",
           "**File early.** USCIS's processing time is 6 months for 80% of cases. The [OPT processing time guide](/blog/opt-processing-time-2026) explains how to plan around it.",
           "**Report the same week you start.** Don't wait for the 10-day deadline if you don't have to.",
           "**Keep records** of your offer letter, hours and duties in case you need to show the job matched your degree.",

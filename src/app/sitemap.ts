@@ -13,6 +13,7 @@ import { STATUS_DETAIL_PAGES, statusHref, STATUSES_UPDATED } from "@/lib/statuse
 import { VB_CHECKED, VB_LINES } from "@/lib/visa-bulletin";
 import { CIVICS_CHECKED } from "@/lib/civics";
 import { NATURALIZATION_CHECKED } from "@/lib/naturalization";
+import { OPT_CHECKED } from "@/lib/opt-dates";
 
 type Entry = { path: string; priority: number; freq: MetadataRoute.Sitemap[number]["changeFrequency"]; updated?: string };
 
@@ -29,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...VB_LINES.map((l) => ({ path: `/visa-bulletin/${l.slug}`, priority: 0.7, freq: "monthly" as const, updated: VB_CHECKED })),
     { path: "/citizenship-test", priority: 0.9, freq: "monthly", updated: CIVICS_CHECKED },
     { path: "/citizenship-date-calculator", priority: 0.9, freq: "monthly", updated: NATURALIZATION_CHECKED },
+    { path: "/opt-date-calculator", priority: 0.9, freq: "monthly", updated: OPT_CHECKED },
     { path: "/status-explained", priority: 0.9, freq: "monthly", updated: STATUSES_UPDATED },
     ...STATUS_DETAIL_PAGES.map((s) => ({ path: statusHref(s), priority: 0.8, freq: "monthly" as const, updated: STATUSES_UPDATED })),
     { path: "/forms", priority: 0.8, freq: "monthly" },
