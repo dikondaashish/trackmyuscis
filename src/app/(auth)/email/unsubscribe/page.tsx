@@ -8,7 +8,7 @@ import { btnPrimary, btnSecondary } from "@/lib/ui";
 
 export const metadata = pageMetadata({
   title: "Turn off case emails",
-  description: "Stop emails about changes to your saved USCIS cases.",
+  description: "Stop emails about your saved USCIS cases.",
   path: "/email/unsubscribe",
   noindex: true,
 });
@@ -21,7 +21,7 @@ type Search = { u?: string; t?: string; done?: string; invalid?: string; error?:
  */
 export default function UnsubscribePage({ searchParams }: { searchParams: Promise<Search> }) {
   return (
-    <AuthShell title="Case emails" description="Emails about changes to your saved cases.">
+    <AuthShell title="Case emails" description="Emails about your saved cases.">
       <Suspense fallback={<div className="h-24" />}>
         <Unsubscribe searchParams={searchParams} />
       </Suspense>
@@ -37,7 +37,7 @@ async function Unsubscribe({ searchParams }: { searchParams: Promise<Search> }) 
   if (q.done) {
     return (
       <div className="flex flex-col gap-4">
-        <FormMessage tone="success">Case emails are off. We won&apos;t email you about status changes.</FormMessage>
+        <FormMessage tone="success">Case emails are off. We won&apos;t email you about your saved cases.</FormMessage>
         <p className="text-small text-slate">You can turn them back on any time in Settings, under Preferences.</p>
         <Link href={settings} className={btnSecondary}>
           Open Preferences
@@ -64,7 +64,7 @@ async function Unsubscribe({ searchParams }: { searchParams: Promise<Search> }) 
   const action = `/api/email/unsubscribe?u=${encodeURIComponent(userId)}&t=${encodeURIComponent(q.t ?? "")}`;
   return (
     <form method="post" action={action} className="flex flex-col gap-4">
-      <p className="text-body text-midnight">Stop emails when the status of a saved case changes?</p>
+      <p className="text-body text-midnight">Stop emails about your saved cases?</p>
       <p className="text-small text-slate">Your cases stay saved, and you can still see every update in your dashboard.</p>
       <button type="submit" className={btnPrimary}>
         Turn off case emails

@@ -26,7 +26,7 @@ export const covers = (p: Pick<AlertPlanRow, "status" | "expires_at">, now = Dat
   p.status === "active" && (!p.expires_at || new Date(p.expires_at).getTime() > now);
 
 /** A Family Pass case nobody has used yet. */
-const unused = (p: AlertPlanRow) => covers(p) && p.kind === "pass" && !p.case_id && !p.receipt_number;
+export const unused = (p: AlertPlanRow) => covers(p) && p.kind === "pass" && !p.case_id && !p.receipt_number;
 
 /** The plan that covers this case right now, if any. Server only (service role client). */
 export async function planForCase(admin: SupabaseClient, caseId: string) {
