@@ -15,6 +15,7 @@ import { PAID_PLANS_LIVE } from "@/lib/billing/plans";
 import { faqSchema, longDate, pageMetadata, webApplicationSchema, webPageSchema } from "@/lib/seo";
 import { cardLink, container, display, lead, rowArrow, section, textLink } from "@/lib/ui";
 import { CIVICS_CHECKED, poolFor, rulesFor } from "@/lib/civics";
+import { BREAK_TRIP_DAYS, EARLY_DAYS, PATHS } from "@/lib/naturalization";
 import { cutoffAt, cutoffText, getLine, lineName, monthName, VB_FIRST, VB_LATEST } from "@/lib/visa-bulletin";
 
 export const metadata = pageMetadata({
@@ -40,6 +41,30 @@ const TOP_LINES = ["eb2-india", "eb3-india", "eb2-china", "eb2-rest-of-world", "
   (slug) => getLine(slug)!,
 );
 
+/** The citizenship date calculator's main parts: the calculator, each path's rule, and trips. */
+const APPLY_ROWS = [
+  {
+    href: "/citizenship-date-calculator#calculator",
+    title: "Find your first day to file",
+    note: "Enter your green card date and your trips abroad",
+  },
+  {
+    href: "/citizenship-date-calculator#requirements",
+    title: `${PATHS["5"].years} years as a permanent resident`,
+    note: `File ${EARLY_DAYS} days early, with ${PATHS["5"].days} days in the U.S.`,
+  },
+  {
+    href: "/citizenship-date-calculator#requirements",
+    title: `${PATHS["3"].years} years, married to a U.S. citizen`,
+    note: `File ${EARLY_DAYS} days early, with ${PATHS["3"].days} days in the U.S.`,
+  },
+  {
+    href: "/citizenship-date-calculator#trips",
+    title: "Long trips abroad",
+    note: `Over 6 months raises questions; ${BREAK_TRIP_DAYS} days or more breaks residence`,
+  },
+];
+
 /** The citizenship test page's main parts, each with the fact that matters most. */
 const civicsRules = rulesFor("2025");
 const seniorRules = rulesFor("2025", true);
@@ -63,8 +88,9 @@ const CIVICS_ROWS = [
 ];
 
 /**
- * Eight sections, one job each: check a receipt number, see what a saved case shows, pick your
- * form, check a green card priority date, practice the citizenship test, read the answer to your
+ * Nine sections, one job each: check a receipt number, see what a saved case shows, pick your
+ * form, check a green card priority date, find when you can apply for citizenship, practice the
+ * citizenship test, read the answer to your
  * question, the few things people ask about us, then the newest posts. Everything else is one click
  * away in the header.
  */
@@ -187,8 +213,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Citizenship: practice the civics test */}
-      <section id="citizenship" aria-labelledby="citizenship-title" className={`bg-cloud ${section}`}>
+      {/* 5. Citizenship: the first day you can file Form N-400 */}
+      <section id="apply" aria-labelledby="apply-title" className={`bg-cloud ${section}`}>
+        <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
+          <div>
+            <SectionIntro
+              id="apply-title"
+              title="When can you apply for citizenship?"
+              description="Find the first day you can send Form N‑400, with your trips abroad counted the way USCIS counts them."
+            />
+            <Link href="/citizenship-date-calculator" className={`mt-6 ${textLink}`}>
+              Open the citizenship date calculator
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <LinkRows items={APPLY_ROWS} />
+        </div>
+      </section>
+
+      {/* 6. Citizenship: practice the civics test */}
+      <section id="citizenship" aria-labelledby="citizenship-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -205,8 +249,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. The questions people search for */}
-      <section id="answers" aria-labelledby="answers-title" className={`bg-white ${section}`}>
+      {/* 7. The questions people search for */}
+      <section id="answers" aria-labelledby="answers-title" className={`bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -223,16 +267,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. About us, in the questions people ask */}
-      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-cloud ${section}`}>
+      {/* 8. About us, in the questions people ask */}
+      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <SectionIntro id="faq-title" title="About TrackMyUSCIS" />
           <FaqList />
         </div>
       </section>
 
-      {/* 8. The newest posts */}
-      <section id="latest" aria-labelledby="latest-title" className={`bg-white ${section}`}>
+      {/* 9. The newest posts */}
+      <section id="latest" aria-labelledby="latest-title" className={`bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
