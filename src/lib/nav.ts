@@ -47,6 +47,7 @@ export const HEADER_NAV: NavEntry[] = [
       { href: "/guides", label: "Guides", note: "Step-by-step explainers in plain English", icon: "guides" },
       { href: "/blog", label: "Blog", note: "Visa Bulletin, fees and USCIS updates", icon: "blog" },
       { href: "/visa-bulletin", label: "Visa Bulletin", note: "Check if your priority date is current", icon: "bulletin" },
+      { href: "/citizenship-test", label: "Citizenship Test", note: "Practice the civics questions", icon: "civics" },
     ],
     featured: {
       label: "Latest from the blog",
