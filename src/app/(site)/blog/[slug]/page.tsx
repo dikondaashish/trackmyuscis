@@ -16,7 +16,7 @@ import { ShareLinks } from "@/components/ui/ShareLinks";
 import { AUTHORS, BLOG_POSTS, getPost, readingMinutes, relatedPosts } from "@/lib/blog";
 import { trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
 import { abs, blogPostingSchema, breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
-import { cardArrow, cardLift, container, docContainer, focusRing } from "@/lib/ui";
+import { cardArrow, cardLift, container, docContainer, focusRing, textLink } from "@/lib/ui";
 
 /** Every post is prerendered; unknown slugs return a real 404. */
 export const instant = false;
@@ -181,7 +181,13 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               {/* A Visa Bulletin reader comes back each month for the dates, so that post offers the
                   email first. The receipt check is still further down and beside the article. */}
               {p.bulletin ? (
-                <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-6" />
+                <>
+                  <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-6" />
+                  <Link href="/visa-bulletin" className={`mt-3 ${textLink}`}>
+                    Check your priority date against every bulletin since 2023
+                    <ArrowRight aria-hidden className="size-4" />
+                  </Link>
+                </>
               ) : (
                 <TrackJump prompt={prompt} className="mt-6 lg:hidden" />
               )}

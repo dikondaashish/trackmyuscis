@@ -8,6 +8,7 @@ import { FAQ, FORMS, GUIDES } from "@/lib/content";
 import { FORM_FACTS } from "@/lib/form-facts";
 import { STATUS_PAGES, statusHref } from "@/lib/statuses";
 import { formatTime, PT_FORMS, PT_OFFICE_PAGES, rangeSummary } from "@/lib/processing-times";
+import { cutoffAt, cutoffText, lineName, monthName, VB_LATEST, VB_LINES } from "@/lib/visa-bulletin";
 
 export type SearchKind = "Status" | "Form" | "Answer" | "Guide" | "Article" | "Help" | "Page";
 
@@ -110,6 +111,20 @@ export function buildSearchIndex(): SearchEntry[] {
       text: `Official USCIS time at this field office: ${formatTime(o.office)}.`,
       href: `/processing-times/${o.p.form.slug}/${o.slug}`,
       more: `how long wait field office ${o.p.form.label} ${o.category.name}`,
+    })),
+    {
+      kind: "Page" as const,
+      title: "Visa Bulletin priority date checker",
+      text: `Check whether your priority date is current in the ${monthName(VB_LATEST)} Visa Bulletin, with every cut-off since January 2023.`,
+      href: "/visa-bulletin",
+      more: "visa bulletin priority date current final action dates for filing green card wait line eb1 eb2 eb3 eb5 f1 f2a f2b f3 f4 india china mexico philippines",
+    },
+    ...VB_LINES.map((l) => ({
+      kind: "Page" as const,
+      title: `${lineName(l.category, l.country)} priority date`,
+      text: `Final action date in the ${monthName(VB_LATEST)} bulletin: ${cutoffText(cutoffAt("final", l.category.id, l.country.id))}.`,
+      href: `/visa-bulletin/${l.slug}`,
+      more: `visa bulletin priority date ${l.category.code} ${l.category.code.replace("-", "")} ${l.category.name} ${l.country.label} ${l.country.id === "row" ? "row rest of world all countries" : ""}`,
     })),
     ...GUIDES.map((g) => ({
       kind: "Guide" as const,

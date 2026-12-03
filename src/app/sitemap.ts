@@ -10,6 +10,7 @@ import { FORMS_UPDATED } from "@/lib/content";
 import { FORM_FACTS_CHECKED } from "@/lib/form-facts";
 import { listedLawyers } from "@/lib/directory-listings";
 import { STATUS_DETAIL_PAGES, statusHref, STATUSES_UPDATED } from "@/lib/statuses";
+import { VB_CHECKED, VB_LINES } from "@/lib/visa-bulletin";
 
 type Entry = { path: string; priority: number; freq: MetadataRoute.Sitemap[number]["changeFrequency"]; updated?: string };
 
@@ -22,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/processing-times", priority: 0.9, freq: "weekly", updated: PT_CHECKED },
     ...PT_FORMS.map((p) => ({ path: `/processing-times/${p.form.slug}`, priority: 0.9, freq: "monthly" as const, updated: PT_CHECKED })),
     ...PT_OFFICE_PAGES.map((o) => ({ path: `/processing-times/${o.p.form.slug}/${o.slug}`, priority: 0.6, freq: "monthly" as const, updated: PT_CHECKED })),
+    { path: "/visa-bulletin", priority: 0.9, freq: "monthly", updated: VB_CHECKED },
+    ...VB_LINES.map((l) => ({ path: `/visa-bulletin/${l.slug}`, priority: 0.7, freq: "monthly" as const, updated: VB_CHECKED })),
     { path: "/status-explained", priority: 0.9, freq: "monthly", updated: STATUSES_UPDATED },
     ...STATUS_DETAIL_PAGES.map((s) => ({ path: statusHref(s), priority: 0.8, freq: "monthly" as const, updated: STATUSES_UPDATED })),
     { path: "/forms", priority: 0.8, freq: "monthly" },
