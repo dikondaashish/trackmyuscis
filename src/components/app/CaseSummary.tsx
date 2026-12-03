@@ -14,6 +14,8 @@ export type SummaryTile = {
   sub?: string;
   /** A paid number this case can show with a plan: its value is blurred out and the tile opens the plans. */
   locked?: boolean;
+  /** What the plans pop-up calls a locked tile, when its label alone would read oddly there. */
+  what?: string;
   /** The tile to read first (a soft blue tint). */
   accent?: boolean;
 };
@@ -78,7 +80,7 @@ export function CaseSummary({ tiles }: { tiles: SummaryTile[] }) {
           <li key={t.key} className={`min-w-0 ${span(i)}`}>
             {t.locked ? (
               <UnlockButton
-                what={t.label}
+                what={t.what ?? t.label}
                 className={`${shell} w-full cursor-pointer text-left transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-blue/40 hover:shadow-[0_10px_30px_-22px_rgb(16_34_61/0.5)] motion-reduce:hover:translate-y-0 ${focusRing}`}
               >
                 {body}

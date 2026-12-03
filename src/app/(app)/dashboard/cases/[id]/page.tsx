@@ -50,7 +50,7 @@ import { uscisMonth } from "@/lib/uscis-monthly";
 import { UscisNumbersCard } from "@/components/app/UscisNumbersCard";
 import { appCard, appLink, appPageWide, appPanel, appSectionTitle, appTitle, focusRing } from "@/lib/ui";
 import { CaseAlerts } from "@/components/app/CaseAlerts";
-import { CaseOutlook } from "@/components/app/CaseOutlook";
+import { CaseOutlook, USCIS_DATE } from "@/components/app/CaseOutlook";
 import { engineTiming } from "@/lib/case-engine/timing";
 import { toolsForStatus } from "@/lib/case-tools";
 import { CaseTools } from "@/components/app/CaseTools";
@@ -340,6 +340,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       ? predictDecision(recentRows.rows, isoDay(dayOfTime(ownReceived)), yours.days)
       : null;
 
+  // USCIS posts a time for this kind of case and we know the day it received this one, so there is a date to give.
+  const uscisDated = Boolean(outlook && !outlook.premium && outlook.receivedOn !== null && outlook.offices.length > 0);
   // What a plan gives on this case, only the parts it can actually show here.
   const included = [
     "An email the moment USCIS changes the status",
@@ -347,6 +349,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     prediction && "Our predicted decision date for your case",
     recentRows && "The most recent decisions for cases like yours, with days and outcome",
     oddsAny && `Your chance of a decision in the next ${outlook?.premium && !oddsDecided ? "7 and 30" : "30 and 90"} days`,
+    uscisDated && "The date most cases like yours are decided by, from USCIS's posted time",
     pastPosted && "A step-by-step plan for a late case, with letters to copy",
     (realShown || realLocked) && `Charts from real ${kindName} cases like yours`,
     nextStatus && nextStatus.destinations.length > 1 && "Every status cases moved to next, and when",
@@ -449,8 +452,21 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               : ours
                 ? { key: "ours", icon: "forecast", label: "Our estimate", value: { text: ours.text }, sub: ours.sub, accent: true }
                 : null,
-    // USCIS's own date is free: it comes from the processing times USCIS posts for everyone.
-    uscisDate ? { key: "uscis", icon: "calendar", label: uscisDate.label, value: { text: uscisDate.text }, sub: uscisDate.sub } : null,
+    // The time USCIS posts is free everywhere on the site. The date it gives for this one case comes with a
+    // plan (the premium deadline stays free); the tile keeps its label and the pop-up names it plainly.
+    uscisDate
+      ? !paid && canBuy && !outlook?.premium
+        ? {
+            key: "uscis",
+            icon: "calendar",
+            label: uscisDate.label,
+            value: { text: "" },
+            locked: true,
+            what: USCIS_DATE,
+            sub: "USCIS's posted processing time, applied to your case",
+          }
+        : { key: "uscis", icon: "calendar", label: uscisDate.label, value: { text: uscisDate.text }, sub: uscisDate.sub }
+      : null,
     odds
       ? {
           key: "odds",
