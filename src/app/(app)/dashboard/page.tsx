@@ -12,6 +12,9 @@ import { AddCaseButton, AddCaseProvider } from "@/components/app/CaseActions";
 import { CasesSkeleton } from "@/components/app/Skeletons";
 import { CaseTable } from "@/components/app/CaseTable";
 import { appCard, appLink, appPage, appTitle, focusRing } from "@/lib/ui";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/entitlement";
+import { caseHooks } from "@/lib/case-prediction";
 
 export const metadata = pageMetadata({
   title: "Your cases",
@@ -34,8 +37,20 @@ export default function CasesPage() {
 async function Cases() {
   const account = await getAccount();
   const supabase = await createClient();
-  const { data } = await supabase.from("cases").select(CASE_COLUMNS).order("created_at", { ascending: true }).returns<CaseRow[]>();
+  // The cases and the person's plans, read together. Both are their own rows only (row-level security).
+  const [{ data }, plans] = await Promise.all([
+    supabase.from("cases").select(CASE_COLUMNS).order("created_at", { ascending: true }).returns<CaseRow[]>(),
+    billingEnabled()
+      ? supabase
+          .from("alert_plans")
+          .select(PLAN_COLUMNS)
+          .returns<AlertPlanRow[]>()
+          .then((r) => r.data ?? [])
+      : null,
+  ]);
   const cases = data ?? [];
+  // One line under each case: our prediction (with a plan), that it is ready to unlock, or that alerts are off.
+  const hooks = plans ? await caseHooks(cases, plans) : {};
   const full = cases.length >= MAX_CASES;
   const unchecked = cases.some((c) => !c.current_status && !c.uscis_not_found);
   const autoChecks = caseEngineEnabled();
@@ -80,7 +95,7 @@ async function Cases() {
               )}
             </div>
           )}
-          <CaseTable cases={cases} />
+          <CaseTable cases={cases} hooks={hooks} />
         </>
       )}
     </AddCaseProvider>

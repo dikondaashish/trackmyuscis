@@ -20,7 +20,15 @@ export type UpgradeOffer = {
   welcomeUntil: string | null;
   /** What a plan gives on this case, in plain words; only the parts this case can actually show. */
   included: string[];
+  /** The strongest true thing a plan opens on this case, said first; null when it has nothing beyond the list. */
+  pitch: UpgradePitch | null;
 };
+
+/** What the locked prediction tile is called; the pop-up then leads with the pitch, which is about it. */
+export const PREDICTION = "Our prediction";
+
+/** A headline and one line for the plans: what is waiting behind the lock on this case. */
+export type UpgradePitch = { title: string; text: string };
 
 const UpgradeContext = createContext<((what?: string) => void) | null>(null);
 
@@ -29,24 +37,45 @@ const UpgradeContext = createContext<((what?: string) => void) | null>(null);
  * says what a plan gives on this case and lets the person choose one. Paying happens on Stripe's
  * page. With no offer (nothing can be bought for this case) the buttons fall back to a link.
  */
-export function UpgradeProvider({ offer, children }: { offer: UpgradeOffer | null; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function UpgradeProvider({
+  offer,
+  startOpen = false,
+  children,
+}: {
+  offer: UpgradeOffer | null;
+  /** The person arrived by an "Unlock" link from the list of cases: show the plans straight away. */
+  startOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(startOpen && Boolean(offer));
   const [what, setWhat] = useState<string | null>(null);
   const show = useCallback((part?: string) => {
     setWhat(part ?? null);
     setOpen(true);
   }, []);
+  const close = () => {
+    setOpen(false);
+    // Drop "?unlock=1" so a reload or the back button doesn't open the plans again.
+    if (startOpen && window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  };
+  const pitch = offer?.pitch;
   return (
     <UpgradeContext.Provider value={offer ? show : null}>
       {children}
       {offer && (
         <Dialog
           open={open}
-          onClose={() => setOpen(false)}
-          title="Unlock this case"
-          description={what ? `${what} comes with a plan for this case, along with everything below.` : "One plan opens every locked part of this page."}
+          onClose={close}
+          title={pitch?.title ?? "Unlock this case"}
+          description={
+            what && (!pitch || what !== PREDICTION)
+              ? `${what} comes with a plan for this case, along with everything below.`
+              : pitch
+                ? `${pitch.text} One plan opens it, with everything below.`
+                : "One plan opens every locked part of this page."
+          }
         >
-          <UpgradeChoice offer={offer} onDone={() => setOpen(false)} />
+          <UpgradeChoice offer={offer} onDone={close} />
         </Dialog>
       )}
     </UpgradeContext.Provider>

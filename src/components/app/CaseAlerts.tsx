@@ -7,6 +7,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { PASS_MONTHS, PLANS, planPrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { WelcomePriceNote } from "./WelcomePriceNote";
+import type { UpgradePitch } from "./Upgrade";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel, focusRing } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -33,6 +34,7 @@ export function CaseAlerts({
   finished,
   welcomeUntil,
   included = [],
+  pitch = null,
 }: {
   caseId: string;
   state: CaseAlertState;
@@ -46,6 +48,8 @@ export function CaseAlerts({
   welcomeUntil: string | null;
   /** What a plan gives on this case, in plain words; only the parts this case can actually show. */
   included?: string[];
+  /** What is waiting behind the lock on this case, said first when there is no plan. */
+  pitch?: UpgradePitch | null;
 }) {
   const router = useRouter();
   const [plan, setPlan] = useState<PlanId>("pass");
@@ -170,7 +174,8 @@ export function CaseAlerts({
       {title}
       {list ? (
         <>
-          <p className="mt-2 text-small font-semibold text-midnight">Unlock everything for this case</p>
+          <p className="mt-2 text-small font-semibold text-midnight">{pitch?.title ?? "Unlock everything for this case"}</p>
+          {pitch && <p className="mt-1 text-small text-slate">{pitch.text}</p>}
           {list}
         </>
       ) : (
