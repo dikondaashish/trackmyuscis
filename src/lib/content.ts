@@ -189,7 +189,7 @@ export const FORMS: UscisForm[] = [
     sections: [
       {
         heading: "When you can file",
-        body: "You may file up to 90 calendar days before you complete your continuous residence requirement.",
+        body: "You may file up to 90 calendar days before you complete your continuous residence requirement. [Work out your date](/citizenship-date-calculator), with your trips abroad counted.",
       },
       {
         heading: "How to file",

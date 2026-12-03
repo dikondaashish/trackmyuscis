@@ -19,7 +19,7 @@ export const n400CaseStatus: BlogPost = {
   topic: "Citizenship",
   published: "2026-11-28",
   author: "charlie",
-  updated: "2026-11-28",
+  updated: "2026-12-02",
   cover: {
     src: cover,
     alt: "A woman holds a small folded certificate and smiles at a five-step progress tracker on her laptop, with a study booklet and a pen on the desk",
@@ -125,7 +125,7 @@ export const n400CaseStatus: BlogPost = {
           ],
           note: "Source: USCIS, [Form N-400](https://www.uscis.gov/n-400), read November 28, 2026. Confirm on the [fee schedule](https://www.uscis.gov/g-1055) before you pay.",
         },
-        "You may file up to 90 calendar days before you complete your continuous residence requirement.",
+        "You may file up to 90 calendar days before you complete your continuous residence requirement. Our [citizenship date calculator](/citizenship-date-calculator) works out that day for you, with your trips abroad counted.",
       ],
     },
   ],
