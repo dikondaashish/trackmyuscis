@@ -41,6 +41,26 @@ export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && v 
 /** "$14.99". */
 export const planPrice = (id: PlanId) => `$${(PLANS[id].cents / 100).toFixed(2)}`;
 
+/** Average days in a month, for cost-per-day sums. */
+export const DAYS_PER_MONTH = 365.25 / 12;
+
+/**
+ * What a plan costs per day of waiting, in cents, for a case that takes `months`. Monthly is
+ * paid every month until the decision; a pass once; a Family Pass is per case.
+ */
+export function perDayCents(id: PlanId, months: number) {
+  const days = months * DAYS_PER_MONTH;
+  if (id === "monthly") return (PLANS.monthly.cents * months) / days;
+  return PLANS[id].cents / PLANS[id].cases / days;
+}
+
+/** 8.2 -> "8.2¢", 19.7 -> "20¢", 120 -> "$1.20". */
+export function centsText(cents: number) {
+  if (cents >= 100) return `$${(cents / 100).toFixed(2)}`;
+  if (cents >= 10) return `${Math.round(cents)}¢`;
+  return `${cents.toFixed(1)}¢`;
+}
+
 /** What a case's alerts look like to its owner. Built on the server, shown by CaseAlerts. */
 export type CaseAlertState =
   | { kind: "on"; plan: "monthly"; renewsOn: string | null; endsOn: string | null }
