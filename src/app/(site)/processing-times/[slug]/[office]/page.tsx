@@ -159,7 +159,9 @@ function quarterText(o: PtOfficePage, q: OfficeQuarter) {
   const rate = (c: typeof q.here) => (c.approved !== null && c.denied !== null && c.approved + c.denied > 0 ? pct(c.approved, c.approved + c.denied) : null);
   const here = rate(q.here);
   const us = rate(q.us);
-  const approvals = here !== null ? ` It approved ${here} of every 100 it decided${us !== null ? `, against ${us} across the U.S.` : "."}` : "";
+  const across = us !== null ? `, against ${us} of every 100 across the U.S.` : ".";
+  const approvals =
+    here === null ? "" : q.here.denied === 0 ? ` It approved every case it decided${across}` : ` It approved ${here} of every 100 it decided${us !== null ? `, against ${us} across the U.S.` : "."}`;
   const decided = approved !== null && denied !== null ? approved + denied : null;
   const pace =
     decided !== null && received
