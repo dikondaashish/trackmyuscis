@@ -14,7 +14,7 @@ import { OfficialSources } from "@/components/OfficialSources";
 import { RichText } from "@/components/ui/RichText";
 import { ShareLinks } from "@/components/ui/ShareLinks";
 import { AUTHORS, BLOG_POSTS, getPost, readingMinutes, relatedPosts } from "@/lib/blog";
-import { PLAN_LINE, trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
+import { FILED_TITLE, filedText, PLAN_LINE, trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
 import { abs, blogPostingSchema, breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { cardArrow, cardLift, container, docContainer, focusRing, textLink } from "@/lib/ui";
 
@@ -36,11 +36,13 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 }
 
 /**
- * One blog post. Answer first (for readers and AI assistants), then key takeaways, the
- * sections, the receipt check, FAQ, official sources and what to read next. The receipt check
- * is on the page itself, worded for the post's topic, and a short prompt jumps to it: beside
- * the article on desktop, under the key takeaways on phones. A month's Visa Bulletin post has
- * the email sign-up under the key takeaways instead (src/lib/bulletin).
+ * One blog post. Answer first (for readers and AI assistants), then the receipt check for a
+ * reader who has already filed, key takeaways, the sections, the receipt check again with what
+ * a plan adds, FAQ, official sources and what to read next. Most readers arrive from a search
+ * on a phone and never reach the end, so the first receipt check sits inside the first two
+ * screens; a short prompt beside the article on desktop jumps to the second one. A month's
+ * Visa Bulletin post also points to the priority date checker from that first card and has
+ * the email sign-up under the key takeaways (src/lib/bulletin).
  * Desktop keeps "On this page" beside the article; a bar at the top shows reading progress.
  */
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
@@ -134,23 +136,6 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
         <div className="bg-cloud">
           <div className={`${docContainer} grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_13.5rem] lg:gap-14`}>
             <div className="min-w-0">
-              {/* Phones and tablets: the contents list folds away above the article. */}
-              <details className="group mb-8 rounded-xl border border-border bg-white lg:hidden">
-                <summary className={`flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-body font-semibold text-midnight ${focusRing}`}>
-                  On this page
-                  <ChevronDown aria-hidden className="size-4 text-slate transition-transform duration-200 group-open:rotate-180" />
-                </summary>
-                <ol className="border-t border-border px-4 py-2">
-                  {toc.map((t) => (
-                    <li key={t.id}>
-                      <a href={`#${t.id}`} className={`flex min-h-11 items-center rounded text-small text-slate hover:text-blue ${focusRing}`}>
-                        {t.heading}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </details>
-
               <div id="short-answer" className="rounded-2xl border border-blue/15 bg-ice p-5 sm:p-7">
                 <p className="flex items-center gap-2 text-small font-semibold text-blue">
                   <Zap aria-hidden className="size-4" />
@@ -158,6 +143,24 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 </p>
                 <p className="mt-2 text-lead text-midnight">{p.answer}</p>
               </div>
+
+              <TrackCard
+                title={FILED_TITLE}
+                text={filedText(p.topic)}
+                stacked={false}
+                note={
+                  p.bulletin && (
+                    <p className="flex flex-wrap items-center gap-x-2 text-small text-slate">
+                      Not filed yet?
+                      <Link href="/visa-bulletin" className={textLink}>
+                        Check your priority date
+                        <ArrowRight aria-hidden className="size-4" />
+                      </Link>
+                    </p>
+                  )
+                }
+                className="mt-6"
+              />
 
               <div className="mt-6 rounded-2xl border border-border bg-white p-5 sm:p-7">
                 <h2 className="flex items-center gap-3 text-title text-midnight">
@@ -178,19 +181,25 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 </ul>
               </div>
 
-              {/* A Visa Bulletin reader comes back each month for the dates, so that post offers the
-                  email first. The receipt check is still further down and beside the article. */}
-              {p.bulletin ? (
-                <>
-                  <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-6" />
-                  <Link href="/visa-bulletin" className={`mt-3 ${textLink}`}>
-                    Check your priority date against every bulletin since 2023
-                    <ArrowRight aria-hidden className="size-4" />
-                  </Link>
-                </>
-              ) : (
-                <TrackJump prompt={prompt} className="mt-6 lg:hidden" />
-              )}
+              {/* A Visa Bulletin reader comes back each month for the dates, so that post offers the email. */}
+              {p.bulletin && <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-6" />}
+
+              {/* Phones and tablets: the contents list folds away above the sections it lists. */}
+              <details className="group mt-6 rounded-xl border border-border bg-white lg:hidden">
+                <summary className={`flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-body font-semibold text-midnight ${focusRing}`}>
+                  On this page
+                  <ChevronDown aria-hidden className="size-4 text-slate transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <ol className="border-t border-border px-4 py-2">
+                  {toc.map((t) => (
+                    <li key={t.id}>
+                      <a href={`#${t.id}`} className={`flex min-h-11 items-center rounded text-small text-slate hover:text-blue ${focusRing}`}>
+                        {t.heading}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
 
               <div className="mt-12 space-y-14">
                 {p.sections.map((s) => (
@@ -296,7 +305,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
             <aside className="hidden lg:block">
               <div className="sticky top-28">
                 <TableOfContents items={toc} />
-                <TrackJump prompt={prompt} className="mt-8" />
+                <TrackJump prompt={prompt} />
               </div>
             </aside>
           </div>
@@ -330,12 +339,12 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
 /** Where the receipt check sits in a post. */
 const TRACK_ID = "track-case";
 
-/** A short prompt that jumps to the receipt check further down the same post. */
-function TrackJump({ prompt, className }: { prompt: TrackPrompt; className: string }) {
+/** Beside the article on desktop: a short prompt that jumps to the receipt check after the sections. */
+function TrackJump({ prompt }: { prompt: TrackPrompt }) {
   return (
     <a
       href={`#${TRACK_ID}`}
-      className={`group block rounded-xl border border-border bg-white p-4 transition-colors duration-200 hover:border-blue/50 ${focusRing} ${className}`}
+      className={`group mt-8 block rounded-xl border border-border bg-white p-4 transition-colors duration-200 hover:border-blue/50 ${focusRing}`}
     >
       <span className="block text-small font-semibold text-midnight">{prompt.question}</span>
       <span className="mt-1 block text-small text-slate">Save your receipt number to see when your decision is likely. We check it with USCIS about once a day.</span>
