@@ -16,12 +16,13 @@ export function welcomeEmail(input: { firstName: string | null; offer: boolean }
   const subject = input.firstName ? `Welcome to ${COMPANY.product}, ${input.firstName}` : `Welcome to ${COMPANY.product}`;
 
   // Short on purpose: welcome emails of 50 to 125 words with one clear action do best.
-  const intro = `I'm Karthik from ${COMPANY.product}. Thanks for signing up.`;
-  // Leads with the tagline's promise ("Know when to expect a decision"), in Karthik's words.
-  // USCIS's estimate is on every case; ours from real cases only where we have enough of them.
+  const intro = `I'm Karthik from ${COMPANY.product}. Thanks for signing up. Here's how it works:`;
+  // The homepage's three "How tracking a USCIS case works" steps, in Karthik's words, ending on
+  // the tagline's promise. USCIS's estimate is on every case; ours only where we have enough cases.
   const points = [
-    "We help you know when to expect a decision. Your case page shows USCIS's own estimate and, for many kinds of case, our estimate from real cases like yours.",
-    "We check your case with USCIS about once a day, so you don't have to keep checking.",
+    "Add your receipt number from your USCIS receipt notice.",
+    "We check your case with USCIS about once a day, so you don't have to.",
+    "Your case page shows when a decision is likely: USCIS's own estimate and, for many kinds of case, our estimate from real cases like yours.",
   ];
   const offer = input.offer
     ? "I've also saved a welcome price on your account, just for you, for this week. You'll see it when you add your case."
@@ -35,7 +36,7 @@ export function welcomeEmail(input: { firstName: string | null; offer: boolean }
     "",
     intro,
     "",
-    ...points.map((pt) => `- ${pt}`),
+    ...points.map((pt, i) => `${i + 1}. ${pt}`),
     "",
     ...(offer ? [offer, ""] : []),
     `${action} ${addCase}`,
@@ -55,7 +56,7 @@ export function welcomeEmail(input: { firstName: string | null; offer: boolean }
 <div style="max-width:560px;">
 ${p(escape(hi))}
 ${p(escape(intro))}
-<ul style="margin:0 0 16px;padding-left:20px;">${points.map((pt) => `<li style="margin:0 0 4px;">${escape(pt)}</li>`).join("")}</ul>
+<ol style="margin:0 0 16px;padding-left:20px;">${points.map((pt) => `<li style="margin:0 0 4px;">${escape(pt)}</li>`).join("")}</ol>
 ${offer ? p(escape(offer)) : ""}
 ${p(`<a href="${escape(addCase)}" style="color:#285AC7;font-weight:600;">Add your receipt number</a> to start.`)}
 ${p("Questions? Just reply to this email.", 24)}
