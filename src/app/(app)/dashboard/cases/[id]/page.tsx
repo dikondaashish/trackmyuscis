@@ -60,9 +60,10 @@ import { MonthProgress, validMonths } from "@/components/app/MonthProgress";
 import { caseNumbers } from "@/lib/case-numbers";
 import { MIN_APPROVED, caseCharts, decisionOdds, monthGrid, outcomes, shapeFor } from "@/lib/case-charts";
 import { decidedCohort } from "@/lib/community-timelines/cohort";
-import { DecisionOddsCard } from "@/components/app/DecisionOddsCard";
-import { RealCaseCharts, RealCasesLocked } from "@/components/app/RealCaseCharts";
-import { RecentActivity, hasActivity, validActivity } from "@/components/app/RecentActivityCard";
+import { DecisionOddsCard, DecisionOddsLocked } from "@/components/app/DecisionOddsCard";
+import { RealCaseCharts, RealCasesLocked, type LockedRealCard } from "@/components/app/RealCaseCharts";
+import { UpgradeProvider } from "@/components/app/Upgrade";
+import { RecentActivity, activityCards, hasActivity, validActivity } from "@/components/app/RecentActivityCard";
 import { CaseSummary, type SummaryTile } from "@/components/app/CaseSummary";
 import { CaseGroup, CaseSectionNav, Rise } from "@/components/app/CaseSectionNav";
 import { CaseProgress } from "@/components/app/CaseProgress";
@@ -236,6 +237,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // The odds come from decided cases only (no engine cohort for this kind): the card and the tile say so.
   const oddsDecided = !oddsCohort && decided ? { premium: onPremium } : undefined;
   const odds = paid ? oddsAny : null;
+  // With no plan the same card shows, its numbers blurred out, where a plan can be bought.
+  const oddsLocked = !paid && canBuy ? oddsAny : null;
   const grid = chartCohort ? monthGrid(validMonths(chartCohort.months), Boolean(outlook?.premium)) : null;
   const chartStatus = chartCohort ? outcomes(chartCohort) : null;
   const step = form ? currentStep(form.milestones, c, c.biometrics_attended_date) : -1;
@@ -271,7 +274,24 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const activity = paid ? activityAny : null;
   const realShown = months.length >= 2 || Boolean(charts || grid || chartStatus || hasActivity(activity));
   const decidedLocked = canBuy && decided ? decided : null;
-  const realLocked = Boolean(lockedCohort && lockedCohort.size >= 30) || Boolean(decidedLocked);
+  // The real-case charts this case would get with a plan, by name: each shows as a locked card with a
+  // blurred outline. Only the ones we have data for, and none of that data goes to the page.
+  const lockedEngine = lockedCohort && lockedCohort.size >= 30 ? lockedCohort : null;
+  const lockedCharts = lockedEngine
+    ? caseCharts(lockedEngine, Boolean(outlook?.premium), chartStart)
+    : decidedLocked
+      ? caseCharts(decidedLocked, false, ownReceived, decidedNow, shapeFor(decidedLocked))
+      : null;
+  const lockedMonths = lockedEngine && monthKind ? validMonths(timing?.cohorts[`${monthKind}:regular_unconfirmed`]?.months) : [];
+  const lockedCards: LockedRealCard[] = !canBuy
+    ? []
+    : [
+        ...(lockedEngine ? activityCards(activityAny) : []),
+        ...(lockedMonths.length >= 2 ? (["months"] as const) : []),
+        ...(lockedCharts || (lockedEngine && outcomes(lockedEngine)) ? (["took"] as const) : []),
+        ...(lockedCharts ? (["spread"] as const) : []),
+      ];
+  const realLocked = lockedCards.length > 0;
   const showNext = Boolean(nextStatus && c.current_status);
   const purposeOpen = asksCategory && !c.filing_category;
   const biometricsAsking = asksBiometrics(c.current_status, c.status_history) && !c.biometrics_attended_date;
@@ -333,7 +353,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     numbersUscis && "USCIS's own numbers for your kind of case, as charts",
   ].filter((x): x is string => Boolean(x));
 
-  // The case at a glance: only numbers we have, with paid ones shown as "Unlock" when there is no plan.
+  // The case at a glance: only numbers we have. With no plan, a paid one keeps its label and its value is blurred out.
   const finished = caseFinished(c.current_status);
   const numberOf = (label: string) => numbers.find((n) => n.label === label)?.value;
   const daysIn = (value: string | undefined) => (value && /^\d+ days?$/.test(value) ? Number.parseInt(value, 10) : null);
@@ -502,11 +522,13 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     .filter(Boolean)
     .join(" · ");
   // What sits beside the plan: the decision date and what to do. A case with neither shows the side panels on their own.
-  const hasMain = Boolean(outlook || recentCard || purposeOpen || officeOpen || hasActions);
+  const hasMain = Boolean(outlook || recentCard || oddsLocked || purposeOpen || officeOpen || hasActions);
+  // Every "Unlock" on the page opens one pop-up with the plans for this case.
+  const offer = canBuy && alerts?.state.kind === "off" ? { caseId: c.id, familyCasesLeft: alerts.state.familyCasesLeft, welcomeUntil: alerts.welcomeUntil, included } : null;
   const hasSide = Boolean(alerts || hasDetails);
 
   return (
-    <>
+    <UpgradeProvider offer={offer}>
       <header className="enter mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -661,16 +683,25 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   <CaseOutlook outlook={outlook} uscisOnly={!paid} teaser={canBuy} />
                   {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
                   {odds && <DecisionOddsCard odds={odds} premium={Boolean(outlook.premium) && !oddsDecided} name={kindName} decided={oddsDecided} />}
+                  {oddsLocked && (
+                    <DecisionOddsLocked
+                      days={oddsLocked.horizons.map((h) => h.days)}
+                      name={kindName}
+                      premium={Boolean(outlook.premium) && !oddsDecided}
+                      decided={oddsDecided}
+                    />
+                  )}
                   {recentCard}
                 </CaseGroup>
               )}
-              {!outlook && (recentCard || purposeOpen || officeOpen) && (
+              {!outlook && (recentCard || purposeOpen || officeOpen || oddsLocked) && (
                 <div className="flex flex-col gap-4">
                   {purposeOpen && (
                     <CasePurpose caseId={c.id} formType={c.form_type!} saved={c.filing_category} premiumSince={premiumSince(c)} suggested={suggested} />
                   )}
                   {officeOpen && <FieldOfficeQuestion caseId={c.id} saved={c.field_office} groups={offices} />}
                   {odds && <DecisionOddsCard odds={odds} premium={false} name={kindName} decided={oddsDecided} />}
+                  {oddsLocked && <DecisionOddsLocked days={oddsLocked.horizons.map((h) => h.days)} name={kindName} premium={false} decided={oddsDecided} />}
                   {recentCard}
                 </div>
               )}
@@ -766,8 +797,9 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
                   decided={!chartCohort && decided ? { shared: decided.shared, tracked: decided.tracked } : undefined}
                 />
               )}
-              {lockedCohort && lockedCohort.size >= 30 && <RealCasesLocked name={kindName} cases={lockedCohort.size} premium={Boolean(outlook?.premium)} />}
-              {decidedLocked && <RealCasesLocked name={kindName} cases={decidedLocked.approvals} premium={onPremium} decided />}
+              {realLocked && (
+                <RealCasesLocked name={kindName} cards={lockedCards} premium={lockedEngine ? Boolean(outlook?.premium) : onPremium} decided={!lockedEngine} />
+              )}
               {nextStatus && c.current_status && <StatusNext status={c.current_status} kind="OPT and STEM OPT work permit" next={nextStatus} all={paid} canBuy={canBuy} />}
             </CaseGroup>
           )}
@@ -890,7 +922,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
           </ul>
         </section>
       </Rise>
-    </>
+    </UpgradeProvider>
   );
 }
 

@@ -4,7 +4,8 @@ import type { CaseOutlook as Outlook } from "@/lib/case-outlook";
 import { PT_CHECKED } from "@/lib/processing-times";
 import { longDate } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { appLink, appPanel } from "@/lib/ui";
+import { appBtnPrimary, appPanel } from "@/lib/ui";
+import { UnlockButton } from "@/components/app/Upgrade";
 import { InView, SplitBar } from "@/components/app/charts/Pieces";
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -159,15 +160,22 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
       )}
 
       {hidden && (
-        <div className="mt-4 flex flex-col gap-x-4 gap-y-1 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
-          <p className="flex-1 text-small text-slate">
-            <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
-            Our own estimate, from what happened to {count.format(hidden.soFar ? hidden.soFar.waiting : hidden.cases)} {hidden.decided ? "decided" : "real"}{" "}
-            {hidden.name} cases {hidden.decided ? "that took longer than yours has" : "after they had waited as long as yours"}.
-          </p>
-          <a href="#alerts-title" className={`${appLink} shrink-0`}>
+        <div className="mt-4 flex flex-col gap-x-4 gap-y-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small font-semibold text-midnight">
+              <Lock aria-hidden className="size-3.5 text-slate" />
+              Our estimate for your case
+              {/* A plain shape, not the date: nothing of the paid estimate is in the page. */}
+              {hidden.half !== null && <span aria-hidden className="inline-block h-4 w-28 rounded bg-midnight/30 blur-[4px]" />}
+            </p>
+            <p className="mt-0.5 text-small text-slate">
+              From what happened to {count.format(hidden.soFar ? hidden.soFar.waiting : hidden.cases)} {hidden.decided ? "decided" : "real"} {hidden.name}{" "}
+              cases {hidden.decided ? "that took longer than yours has" : "after they had waited as long as yours"}.
+            </p>
+          </div>
+          <UnlockButton what="Our estimate for your case" className={`${appBtnPrimary} shrink-0`}>
             Unlock
-          </a>
+          </UnlockButton>
         </div>
       )}
 

@@ -5,17 +5,9 @@ import { Check } from "lucide-react";
 import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
 import { appBtnPrimary, appBtnSecondary, focusRing } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
-import { CHOICES, passWelcomeDetail } from "./CaseAlerts";
+import { PlanOptions } from "./PlanOptions";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { WelcomePriceNote } from "./WelcomePriceNote";
-
-const perCase = (PLANS.family.cents / PLANS.family.cases / 100).toFixed(2);
-
-const OPTIONS: { id: PlanId; label: string; detail: string; tag?: string }[] = [
-  { ...CHOICES[0], tag: "Recommended" },
-  ...CHOICES.slice(1),
-  { id: "family", label: PLANS.family.name, detail: `${planPrice("family")} once, covers ${PLANS.family.cases} cases`, tag: `$${perCase} a case` },
-];
 
 /**
  * What a plan gives, said before the prices. Only what is true today: keep it in step with the
@@ -132,37 +124,7 @@ export function AlertsStep({
       </ul>
       <p className="mt-2 text-caption text-slate">{REAL_CASES_NOTE}</p>
       {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
-      <fieldset className="mt-4 flex flex-col gap-2">
-        <legend className="sr-only">Choose a plan</legend>
-        {OPTIONS.map((option) => (
-          <label
-            key={option.id}
-            className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${plan === option.id ? "border-blue bg-ice" : "border-border bg-white hover:bg-cloud"}`}
-          >
-            <input
-              type="radio"
-              name="new-case-plan"
-              value={option.id}
-              checked={plan === option.id}
-              onChange={() => setPlan(option.id)}
-              disabled={busy}
-              data-autofocus={option.id === "pass" ? true : undefined}
-              className="mt-1 accent-blue"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center justify-between gap-x-2">
-                <span className="text-small font-semibold text-midnight">{option.label}</span>
-                {option.tag && (
-                  <span className={`rounded-full px-2 text-caption leading-5 font-medium ${option.id === "pass" ? "bg-blue text-white" : "bg-teal/10 text-teal"}`}>
-                    {option.tag}
-                  </span>
-                )}
-              </span>
-              <span className="block text-caption text-slate">{welcomeUntil && option.id === "pass" ? passWelcomeDetail : option.detail}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <PlanOptions name="new-case-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} />
       {message}
       <button type="button" disabled={busy} onClick={() => send({ caseId, plan })} className={`${appBtnPrimary} mt-4 w-full`}>
         {busy && <Spinner />}

@@ -1,9 +1,8 @@
 import type { Band, CaseCharts, outcomes } from "@/lib/case-charts";
-import { BarChart3, Lock } from "lucide-react";
-import { appBtnPrimary, appPanel } from "@/lib/ui";
 import { ChartCard, Chip } from "@/components/app/charts/ChartCard";
 import { BarChart } from "@/components/app/charts/BarChart";
 import { CountUp, Donut, InView } from "@/components/app/charts/Pieces";
+import { LockedChart, type GhostShape } from "@/components/app/Locked";
 
 const count = new Intl.NumberFormat("en-US");
 const monthName = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -299,38 +298,54 @@ function Cell({ tip, className, style, children }: { tip: string; className: str
   );
 }
 
+/** The real-case charts a plan would show for this case, by the cards they are. */
+export type LockedRealCard = "pace" | "outcomes" | "months" | "took" | "spread";
+
 /**
- * For a case with no plan: what the charts above would show, with the real number of cases
- * behind them, and the way to unlock them. Nothing from the charts themselves is in the page.
+ * For a case with no plan: the charts it would get, each as its own card with the real title and
+ * a blurred outline in place of the chart. Only the cards this case has data for are listed, and
+ * nothing from the charts themselves is in the page.
  */
-export function RealCasesLocked({ name, cases, premium, decided }: { name: string; cases: number; premium: boolean; decided?: boolean }) {
+export function RealCasesLocked({ name, cards, premium, decided }: { name: string; cards: LockedRealCard[]; premium: boolean; decided?: boolean }) {
+  const kind = premium ? "premium" : "regular";
+  const spec: Record<LockedRealCard, { title: string; sub: string; text: string; shape: GhostShape; wide?: boolean }> = {
+    pace: {
+      title: "This month's pace",
+      sub: `Approvals of ${name} cases so far this month, against last month on the same day.`,
+      text: "See whether USCIS is approving these cases faster or slower than last month.",
+      shape: "line",
+    },
+    outcomes: {
+      title: "How recent decisions went",
+      sub: `What USCIS decided on ${name} cases lately.`,
+      text: "See how many recent decisions were approvals, denials and withdrawals.",
+      shape: "ring",
+    },
+    months: {
+      title: "How far USCIS has got",
+      sub: `The months of ${name} cases USCIS is approving now, with your month marked.`,
+      text: "See how much of each month USCIS has approved, and where your month stands.",
+      shape: "rows",
+    },
+    took: {
+      title: "How long real cases took",
+      sub: decided ? `Approved ${name} cases decided in the last 12 months.` : `Approved ${name} cases we track, on ${kind} processing.`,
+      text: "See the middle wait and the fastest and slowest cases, with your case marked.",
+      shape: "tiles",
+      wide: true,
+    },
+    spread: {
+      title: "Approvals by day",
+      sub: "How many cases were approved after each number of days.",
+      text: "See the days most approvals came on, and the bar that holds your day.",
+      shape: "bars",
+    },
+  };
   return (
-    <section aria-labelledby="real-locked-title" className={`${appPanel} flex flex-col gap-4 sm:flex-row sm:items-center xl:col-span-2`}>
-      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-ice text-blue">
-        <BarChart3 className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h3 id="real-locked-title" className="flex items-center gap-1.5 text-small font-semibold text-midnight">
-          <Lock aria-hidden className="size-3.5 text-slate" />
-          Charts from {count.format(cases)} {decided ? "decided" : "real"} {name} cases{decided ? " like yours" : " we track"}
-        </h3>
-        <p className="mt-0.5 text-small text-slate">
-          {decided ? (
-            <>
-              How long approval took on {premium ? "premium" : "regular"} processing, with your case marked: the middle wait, the spread by speed and the
-              approvals day by day, from cases decided in the last 12 months.
-            </>
-          ) : (
-            <>
-              This month&apos;s approvals against last month, how recent decisions went, approval times on {premium ? "premium" : "regular"} processing with
-              your case marked, and which months USCIS is approving now.
-            </>
-          )}
-        </p>
-      </div>
-      <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
-        Unlock
-      </a>
-    </section>
+    <>
+      {cards.map((card) => (
+        <LockedChart key={card} id={`locked-${card}`} n={card === "took" ? 4 : undefined} {...spec[card]} />
+      ))}
+    </>
   );
 }

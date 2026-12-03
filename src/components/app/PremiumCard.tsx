@@ -1,10 +1,9 @@
-import { Lock } from "lucide-react";
 import type { PremiumUse } from "@/lib/uscis-premium";
-import { appBtnPrimary } from "@/lib/ui";
 import { ChartCard, Chip, Headline } from "@/components/app/charts/ChartCard";
 import { BarChart } from "@/components/app/charts/BarChart";
 import { Legend } from "@/components/app/charts/chart-core";
 import { CountUp } from "@/components/app/charts/Pieces";
+import { LockedChart } from "@/components/app/Locked";
 
 const count = new Intl.NumberFormat("en-US");
 const C = { withFiling: "#285AC7", upgrades: "#93B2EA" };
@@ -53,19 +52,18 @@ export function PremiumCard({ use, kind, yours, full, canBuy }: { use: PremiumUs
             </div>
           ))}
         </dl>
-        {!full && canBuy && quarters.length >= 2 && (
-          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
-            <p className="flex-1 text-small text-slate">
-              <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
-              {quarters.length} quarters of premium processing requests as a chart
-              {per100 === null ? "." : `, with how many new ${noun}s came with it each quarter.`}
-            </p>
-            <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
-              Unlock
-            </a>
-          </div>
-        )}
       </ChartCard>
+
+      {!full && canBuy && quarters.length >= 2 && (
+        <LockedChart
+          id="uscis-premium-quarters"
+          wide
+          title="Premium processing, by quarter"
+          sub={`Premium processing requests for Form ${form}, filed with a new ${noun} or as an upgrade of one already pending.`}
+          text={`See ${quarters.length} quarters of premium processing requests as a chart${per100 === null ? "." : `, with how many new ${noun}s came with it.`}`}
+          shape="bars"
+        />
+      )}
 
       {full && quarters.length >= 2 && (
         <ChartCard

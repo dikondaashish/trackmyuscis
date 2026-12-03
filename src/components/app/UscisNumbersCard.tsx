@@ -1,12 +1,12 @@
-import { ArrowDownRight, ArrowUpRight, Lock } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { approvalRate, type QuarterRow, type UscisNumbers } from "@/lib/uscis-quarterly";
 import type { UscisMonth } from "@/lib/uscis-monthly";
-import { appBtnPrimary } from "@/lib/ui";
 import { ChartCard, Chip } from "@/components/app/charts/ChartCard";
 import { BarChart } from "@/components/app/charts/BarChart";
 import { LineChart } from "@/components/app/charts/LineChart";
 import { Legend } from "@/components/app/charts/chart-core";
 import { CountUp } from "@/components/app/charts/Pieces";
+import { LockedChart } from "@/components/app/Locked";
 
 const count = new Intl.NumberFormat("en-US");
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
@@ -71,18 +71,51 @@ export function UscisNumbersCard({ numbers, month, full, canBuy }: { numbers: Us
         </dl>
         {latest.rfe && <RfeFacts q={latest} kind={numbers.kind ?? "petitions"} />}
         {month && <NewestMonth month={month} />}
-        {!full && canBuy && (
-          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
-            <p className="flex-1 text-small text-slate">
-              <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
-              Six quarters of filings, decisions{showRfe ? ", requests for evidence" : ""} and the waiting line as charts you can explore, with the full table.
-            </p>
-            <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
-              Unlock
-            </a>
-          </div>
-        )}
       </ChartCard>
+
+      {/* The charts, for a case with no plan: each card with its real title over a blurred outline. */}
+      {!full && canBuy && (
+        <>
+          <LockedChart
+            id="uscis-bars"
+            wide
+            title="Filed and decided, by quarter"
+            sub="New cases filed and cases decided each quarter, split into approved and denied."
+            text={`See ${quarters.length} quarters of filings and decisions as a chart, with the full table.`}
+            shape="bars"
+          />
+          {showWaiting && (
+            <LockedChart
+              id="uscis-waiting"
+              wide={!showRate}
+              title="Waiting at USCIS"
+              sub="Cases not yet decided at the end of each quarter."
+              text="See whether the line at USCIS is growing or shrinking."
+              shape="line"
+            />
+          )}
+          {showRate && (
+            <LockedChart
+              id="uscis-rate"
+              wide={!showWaiting}
+              title="Approval rate"
+              sub="Approved out of everything decided in the quarter."
+              text="See how the approval rate has moved, quarter by quarter."
+              shape="line"
+            />
+          )}
+          {showRfe && (
+            <LockedChart
+              id="uscis-rfe"
+              wide
+              title="Requests for evidence, by quarter"
+              sub={`Share of decided ${numbers.kind ?? "petitions"} where USCIS first asked for more documents.`}
+              text="See how often USCIS asked for more documents before deciding."
+              shape="bars"
+            />
+          )}
+        </>
+      )}
 
       {full && (
         <>

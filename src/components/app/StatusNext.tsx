@@ -1,15 +1,15 @@
-import { ArrowRight } from "lucide-react";
 import type { EngineNext } from "@/lib/case-engine/client";
-import { appLink } from "@/lib/ui";
 import { ChartCard, Chip } from "@/components/app/charts/ChartCard";
 import { InView } from "@/components/app/charts/Pieces";
+import { Ghost, Locked } from "@/components/app/Locked";
 
 const NAMES: Record<string, string> = { "Premium processing": "Switched to premium processing" };
 const count = new Intl.NumberFormat("en-US");
 
 /**
  * What happened after this status: where real cases of the same kind went next, and how
- * long after USCIS received them. Everyone sees the most common outcome; a plan shows the rest.
+ * long after USCIS received them. Everyone sees the most common outcome; a plan shows the rest,
+ * which a case without one sees as blurred outlines (nothing of them is in the page).
  */
 export function StatusNext({ status, kind, next, all, canBuy }: { status: string; kind: string; next: EngineNext; all: boolean; canBuy: boolean }) {
   const shown = all ? next.destinations.slice(0, 3) : next.destinations.slice(0, 1);
@@ -58,10 +58,13 @@ export function StatusNext({ status, kind, next, all, canBuy }: { status: string
         })}
       </InView>
       {!all && canBuy && more > 0 && (
-        <a href="#alerts-title" className={`${appLink} mt-2`}>
-          Turn on alerts to see {more === 1 ? "the other outcome" : `${more} more outcomes`}
-          <ArrowRight aria-hidden className="size-3.5" />
-        </a>
+        <Locked
+          what="What happened after this status"
+          text={`See ${more === 1 ? "the other status" : `the ${Math.min(more, 2)} other statuses`} these cases moved to, how many went there and when.`}
+          className="mt-3"
+        >
+          <Ghost shape="cards" n={Math.min(more, 2)} />
+        </Locked>
       )}
     </ChartCard>
   );

@@ -1,7 +1,7 @@
-import { Lock } from "lucide-react";
 import { SHOWN, type Prediction, type Recent } from "@/lib/community-timelines/recent";
 import { dayOf, timeOfDay } from "@/lib/community-timelines/days";
-import { appBtnPrimary, appPanel } from "@/lib/ui";
+import { appPanel } from "@/lib/ui";
+import { Ghost, Locked } from "@/components/app/Locked";
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 /** "Nov 20, 2026" for "2026-11-20". */
@@ -27,23 +27,20 @@ function Outcome({ outcome }: { outcome: "approved" | "denied" }) {
 
 const TITLE = "Recent decisions for cases like yours";
 
-/** For a case without a plan: what the list holds, and the way to it. */
+/** For a case without a plan: the card with its title, and the list itself blurred out. Nothing from the list is in the page. */
 export function RecentDecisionsLocked({ matches }: { matches: number }) {
+  const shown = Math.min(matches, SHOWN);
   return (
-    <section aria-labelledby="recent-decisions-title" className={`${appPanel} flex flex-col gap-4 sm:flex-row sm:items-center`}>
-      <div className="min-w-0 flex-1">
-        <h3 id="recent-decisions-title" className="flex items-center gap-1.5 text-small font-semibold text-midnight">
-          <Lock aria-hidden className="size-3.5 text-slate" />
-          {TITLE}
-        </h3>
-        <p className="mt-0.5 text-small text-slate">
-          {matches === 1 ? "The one decided case" : `The ${Math.min(matches, SHOWN)} most recent decided cases`} of the same form and kind as yours: when USCIS
-          received each, when it decided, how many days that took and how it ended, next to your own days waiting.
-        </p>
-      </div>
-      <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
-        Unlock
-      </a>
+    <section aria-labelledby="recent-decisions-title" className={appPanel}>
+      <h3 id="recent-decisions-title" className="text-small font-semibold text-midnight">
+        {TITLE}
+      </h3>
+      <p className="mt-0.5 max-w-prose text-small text-slate">
+        {matches === 1 ? "The one decided case" : `The ${shown} most recent decided cases`} of the same form and kind as yours, next to your own days waiting.
+      </p>
+      <Locked what={TITLE} text="See when USCIS received and decided each one, how many days it took and how it ended." className="mt-3">
+        <Ghost shape="rows" n={Math.max(4, Math.min(shown, 5))} />
+      </Locked>
     </section>
   );
 }
