@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getAccount } from "@/lib/account";
 import { caseEngineEnabled } from "@/lib/case-engine/client";
+import { PAID_PLANS_LIVE } from "@/lib/billing/plans";
 import { pageMetadata } from "@/lib/seo";
 import { appPanel, appSectionTitle, focusRing } from "@/lib/ui";
 import { SettingsSkeleton } from "@/components/app/Skeletons";
@@ -43,7 +44,9 @@ async function Preferences() {
         </h2>
         <p className="mt-0.5 text-small text-slate">
           {caseEngineEnabled()
-            ? "We email you when USCIS changes the status of a saved case."
+            ? PAID_PLANS_LIVE
+              ? "We email you each time USCIS changes the status of a case with a plan. A case without a plan gets up to two short notes: when our prediction for it is ready, and the first time its status changes."
+              : "We email you when USCIS changes the status of a saved case."
             : "Alerts start when automatic status updates launch. Your choice is saved now."}
         </p>
         <div className="mt-2 divide-y divide-border">
@@ -51,7 +54,7 @@ async function Preferences() {
             userId={account.id}
             column="email_notifications"
             label="Email notifications"
-            description={`Case status updates sent to ${account.email}`}
+            description={`Emails about your saved cases, sent to ${account.email}`}
             initial={emailNotifications}
           />
           <ComingSoonSwitch label="SMS notifications" description="Text alerts to your phone." />

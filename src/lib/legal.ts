@@ -142,7 +142,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         body: [
           ...(PAID_PLANS_LIVE
             ? [
-                `Tracking your cases is free. Email alerts for a case are a paid feature: a ${PLANS.pass.name} (${planPrice("pass")}, paid once, for one case until USCIS decides it and for at most ${PASS_MONTHS} months), a ${PLANS.family.name} (${planPrice("family")}, paid once, for ${PLANS.family.cases} cases on the same terms) or ${PLANS.monthly.name} (${planPrice("monthly")} a month for one case, renewing each month until you cancel).`,
+                `Tracking your cases is free. Email alerts for a case are a paid feature: a ${PLANS.pass.name} (${planPrice("pass")}, paid once, for one case until USCIS decides it and for at most ${PASS_MONTHS} months), a ${PLANS.family.name} (${planPrice("family")}, paid once, for ${PLANS.family.cases} cases on the same terms) or ${PLANS.monthly.name} (${planPrice("monthly")} a month for one case, renewing each month until you cancel). Without a plan, we may send you up to two short emails about a saved case: one when our prediction for it is ready and one the first time USCIS changes its status. They don't include the prediction or the new status, and you can turn them off in Settings or from the link in either email.`,
                 "A plan belongs to the case it was first used on and cannot be moved to a different case. If you remove that case and later add the same receipt number again, the plan returns to it. You can cancel Monthly at any time from the case page; it then stops at the end of the month you paid for. We stop a Monthly plan from renewing once USCIS has decided the case or you remove the case.",
                 `You can change a plan from Plans and billing in your settings. A ${PLANS.pass.name} becomes a ${PLANS.family.name} when you pay the difference between the two prices. A pass bought for a case that is on ${PLANS.monthly.name} replaces the ${PLANS.monthly.name} plan, which stops the day you pay. A pass cannot be changed to ${PLANS.monthly.name}.`,
                 "Payments are taken by Stripe on its own page. We never see or store your card number. A plan pays for emails about status changes that USCIS publishes; it does not speed up a case, and an email can arrive late or not at all if USCIS's systems or your mail provider fail, so check your case yourself before any deadline. With or without a plan, a case's page shows when USCIS usually decides cases like it and whether it is past USCIS's normal time, from the processing times USCIS posts. A plan adds steps for a case that is past that time and, for some kinds of case, estimates from how long real cases took. All of these are estimates and general information. They are not a promise about your case. Our [Refund Policy](/refunds) applies to every payment.",
@@ -238,7 +238,9 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "Receipt numbers you check on the homepage are checked in your browser. They are not sent to us or stored.",
             "If you create an account, we store your name, email address and the receipt numbers you choose to save, so you can see them when you sign in.",
             "A case-status service run by our company checks your saved receipt numbers with the official USCIS Case Status API about once a day. It receives only the receipt number and a random account ID, never your name or email.",
-            "If case emails are on, we email you when a saved case's status changes. You can turn them off in Settings or from the link in any alert.",
+            PAID_PLANS_LIVE
+              ? "If case emails are on, we email you about your saved cases: each status change for a case with a plan and, for a case without one, up to two short emails (one when our prediction for it is ready, one the first time its status changes). You can turn them off in Settings or from the link in any of these emails."
+              : "If case emails are on, we email you when a saved case's status changes. You can turn them off in Settings or from the link in any alert.",
             "If you sign up for Visa Bulletin emails, we keep only your email address, use it only to tell you when a new bulletin is out, and delete it when you stop them. You don't need an account.",
             "If you sign in with Google, we receive only your name, email address and profile picture from Google, and use them only to run your account.",
             "We don't sell your personal information or share it for targeted advertising.",
@@ -275,7 +277,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "When you agree to our Terms and this policy at sign-up: which versions you agreed to and when.",
             "If you write a review of a lawyer: your rating, what you write, whether you hired them or had a consultation, and the date. It is shown publicly with your first name and last initial, taken from your account.",
             "If you are a lawyer or accredited representative applying to our directory: your name, firm or organization, work email, phone, website, the state bar and bar number you give, your office address, languages, the kinds of cases you take, how you hold consultations and what the first one costs, the year you were first licensed, the education and career lines you add, your photo if you upload one, and the description you write. Once a listing is approved, those details are shown publicly on our Find a lawyer page, apart from your email and bar number (we show which state bar licensed you, not the number).",
-            "For each saved case: the status, description and status history USCIS returns, when it last changed and when we last checked it, and your email and privacy choices in Settings.",
+            "For each saved case: the status, description and status history USCIS returns, when it last changed and when we last checked it, which emails about it we have sent you, and your email and privacy choices in Settings.",
           ],
           "Information collected automatically:",
           [
@@ -310,7 +312,9 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           [
             "to run the Service and show you the results you ask for",
             "to reply when you contact us",
-            "to check your saved cases with USCIS and, if case emails are on, email you when a status changes",
+            PAID_PLANS_LIVE
+              ? "to check your saved cases with USCIS and, if case emails are on, email you when a status changes or, for a case with no plan, when our prediction for it is ready"
+              : "to check your saved cases with USCIS and, if case emails are on, email you when a status changes",
             "if you apply to the lawyer directory: to check your license, publish your profile, and contact and bill you about it",
             "if you write a review: to check it against our review rules and publish it on the lawyer's profile",
             "to store the documents you upload, read their type, dates and key details with AI, and, if reminders are on, email you before they expire",
@@ -382,7 +386,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "tell you what personal information we hold about you and give you a copy",
             "correct information that is wrong",
             "delete your information",
-            "stop sending you emails (every alert email and every Visa Bulletin email has a link that stops them)",
+            "stop sending you emails (every email about a saved case and every Visa Bulletin email has a link that stops them)",
           ],
           `To make a request, including deleting your account and everything in it, email ${email.privacy} from the address linked to your account, or see [Your Privacy Choices](/privacy-choices). You can also remove any saved case yourself from your dashboard at any time. We will confirm it's you before acting, and reply within 45 days. You may use an authorized agent. If we turn down your request, you can appeal by replying to our answer. We will never treat you differently for using these rights.`,
         ],

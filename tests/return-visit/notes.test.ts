@@ -1,0 +1,367 @@
+/**
+ * Return-visit emails: who gets which note, that nobody gets one twice, and what the notes say.
+ * The store here is in memory; its `claim` refuses a second note of a kind for the same account
+ * and receipt number, as the unique index in the database does.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  runPredictionNotes,
+  sendStatusNote,
+  whyNot,
+  type Note,
+  type NoteCase,
+  type NoteStore,
+  type Person,
+  type PlanState,
+  type Ready,
+  type SentNote,
+} from "../../src/lib/return-visit/notes.ts";
+import { predictionNote, statusChangeNote, unlockUrl } from "../../src/lib/return-visit/emails.ts";
+
+const DAY = 86_400_000;
+const NOW = Date.parse("2026-12-10T15:00:00Z");
+const ago = (days: number) => new Date(NOW - days * DAY).toISOString();
+
+const aCase = (more: Partial<NoteCase> = {}): NoteCase => ({
+  id: "case-1",
+  userId: "asha",
+  receiptNumber: "IOE0912345678",
+  title: "Initial OPT",
+  createdAt: ago(2),
+  status: "Case Was Received",
+  notFound: false,
+  checksStopped: false,
+  ...more,
+});
+const asha: Person = { email: "asha@example.com", firstName: "Asha", emailsOn: true };
+const free = { plan: "none" as PlanState, person: asha, sent: [] as SentNote[] };
+const READY: Ready = { cases: 14, dated: true };
+
+type Sent = { to: string; caseId: string; note: Note };
+
+/** A store, a mail server and a clock in memory. */
+function world(o: { cases?: NoteCase[]; people?: Record<string, Person>; plans?: Record<string, PlanState>; sent?: SentNote[] } = {}) {
+  const w = {
+    now: NOW,
+    cases: o.cases ?? [aCase()],
+    people: new Map(Object.entries(o.people ?? { asha })),
+    plans: new Map(Object.entries(o.plans ?? {})),
+    log: [...(o.sent ?? [])],
+    mail: [] as Sent[],
+    /** Sends that should fail, counted down. */
+    failures: 0,
+    predictions: new Map<string, Ready | null>(),
+  };
+  const key = (s: { userId: string; receiptNumber: string; kind: string }) => `${s.userId}|${s.receiptNumber.toUpperCase()}|${s.kind}`;
+  const store: NoteStore = {
+    async casesSavedBetween(from, to, limit) {
+      return w.cases
+        .filter((c) => c.createdAt >= from && c.createdAt <= to)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .slice(0, limit);
+    },
+    async plans(cases) {
+      return new Map(cases.map((c) => [c.id, w.plans.get(c.id) ?? "none"]));
+    },
+    async people(ids) {
+      return new Map(ids.flatMap((id) => (w.people.has(id) ? [[id, w.people.get(id)!] as const] : [])));
+    },
+    async sent(ids) {
+      return w.log.filter((s) => ids.includes(s.userId));
+    },
+    async claim(c, kind, at) {
+      const note = { userId: c.userId, receiptNumber: c.receiptNumber, kind, sentAt: at };
+      if (w.log.some((s) => key(s) === key(note))) return false;
+      w.log.push(note);
+      return true;
+    },
+    async release(c, kind) {
+      w.log = w.log.filter((s) => key(s) !== key({ userId: c.userId, receiptNumber: c.receiptNumber, kind }));
+    },
+  };
+  const deliver = async (to: { email: string }, c: NoteCase, note: Note) => {
+    if (w.failures > 0) {
+      w.failures--;
+      throw new Error("mail server down");
+    }
+    w.mail.push({ to: to.email, caseId: c.id, note });
+  };
+  const predict = async (c: NoteCase) => (w.predictions.has(c.id) ? w.predictions.get(c.id)! : READY);
+  return {
+    w,
+    store,
+    daily: (more: { dryRun?: boolean } = {}) => runPredictionNotes({ store, predict, deliver, now: () => w.now, ...more }),
+    changed: (c: NoteCase) => sendStatusNote({ store, deliver, c, now: () => w.now }),
+  };
+}
+
+// Who gets a note ----------------------------------------------------------------------------
+
+test("a case with no plan, saved a day or more ago, is due the prediction note", () => {
+  assert.equal(whyNot("prediction", aCase(), free, NOW), null);
+  assert.equal(whyNot("prediction", aCase({ createdAt: ago(1) }), free, NOW), null);
+  assert.equal(whyNot("prediction", aCase({ createdAt: ago(30) }), free, NOW), null);
+});
+
+test("the prediction note waits a day and stops after 30", () => {
+  assert.equal(whyNot("prediction", aCase({ createdAt: ago(0.5) }), free, NOW), "too_new");
+  assert.equal(whyNot("prediction", aCase({ createdAt: ago(31) }), free, NOW), "too_old");
+  // The status-change note has no such window: an old case's first change still gets it.
+  assert.equal(whyNot("status_change", aCase({ createdAt: ago(200) }), free, NOW), null);
+  assert.equal(whyNot("status_change", aCase({ createdAt: ago(0.1) }), free, NOW), null);
+});
+
+test("a case with a plan, or an account with a paid case still to use, gets neither note", () => {
+  for (const kind of ["prediction", "status_change"] as const) {
+    assert.equal(whyNot(kind, aCase(), { ...free, plan: "covered" }, NOW), "has_plan");
+    assert.equal(whyNot(kind, aCase(), { ...free, plan: "spare" }, NOW), "paid_case_unused");
+  }
+});
+
+test("nothing once USCIS has decided the case, or for a receipt number it doesn't recognize", () => {
+  for (const status of ["Case Was Approved", "Case Was Denied", "Card Was Mailed To Me", "Card Was Delivered To Me By The Post Office"]) {
+    assert.equal(whyNot("prediction", aCase({ status }), free, NOW), "decided", status);
+    assert.equal(whyNot("status_change", aCase({ status }), free, NOW), "decided", status);
+  }
+  assert.equal(whyNot("prediction", aCase({ notFound: true }), free, NOW), "not_found");
+  assert.equal(whyNot("prediction", aCase({ checksStopped: true }), free, NOW), "not_found");
+  assert.equal(whyNot("prediction", aCase({ status: null }), free, NOW), "no_status");
+  // A request for evidence is not a decision: the case is still open.
+  assert.equal(whyNot("status_change", aCase({ status: "Request for Additional Evidence Was Sent" }), free, NOW), null);
+});
+
+test("case emails switched off, or no address, means no note", () => {
+  for (const kind of ["prediction", "status_change"] as const) {
+    assert.equal(whyNot(kind, aCase(), { ...free, person: { ...asha, emailsOn: false } }, NOW), "emails_off");
+    assert.equal(whyNot(kind, aCase(), { ...free, person: undefined }, NOW), "emails_off");
+    assert.equal(whyNot(kind, aCase(), { ...free, person: { ...asha, email: null } }, NOW), "no_address");
+  }
+});
+
+test("each note goes once per account and receipt number, even after the case is removed and saved again", () => {
+  const sent: SentNote[] = [{ userId: "asha", receiptNumber: "ioe0912345678", kind: "prediction", sentAt: ago(5) }];
+  assert.equal(whyNot("prediction", aCase(), { ...free, sent }, NOW), "already_sent");
+  assert.equal(whyNot("prediction", aCase({ id: "case-saved-again" }), { ...free, sent }, NOW), "already_sent");
+  // The other note is still due, and so is the same note for another of their cases.
+  assert.equal(whyNot("status_change", aCase(), { ...free, sent }, NOW), null);
+  assert.equal(whyNot("prediction", aCase({ id: "case-2", receiptNumber: "IOE0900000002" }), { ...free, sent }, NOW), null);
+  // Someone else's record is not theirs.
+  assert.equal(whyNot("prediction", aCase({ userId: "ben" }), { ...free, sent }, NOW), null);
+});
+
+test("an account gets one return-visit email a day at most", () => {
+  const sent: SentNote[] = [{ userId: "asha", receiptNumber: "IOE0900000002", kind: "prediction", sentAt: ago(0.5) }];
+  assert.equal(whyNot("prediction", aCase(), { ...free, sent }, NOW), "sent_today");
+  assert.equal(whyNot("status_change", aCase(), { ...free, sent }, NOW), "sent_today");
+  assert.equal(whyNot("status_change", aCase(), { ...free, sent }, NOW + DAY), null);
+});
+
+// The daily prediction note ------------------------------------------------------------------
+
+test("the daily job sends the prediction note to free cases with a prediction, and says what it is made from", async () => {
+  const { w, daily } = world({
+    cases: [
+      aCase(),
+      aCase({ id: "case-ben", userId: "ben", receiptNumber: "IOE0900000009" }),
+      aCase({ id: "case-paid", userId: "cara", receiptNumber: "IOE0900000010" }),
+      aCase({ id: "case-new", userId: "dev", receiptNumber: "IOE0900000011", createdAt: ago(0.2) }),
+      aCase({ id: "case-off", userId: "eli", receiptNumber: "IOE0900000012" }),
+    ],
+    people: {
+      asha,
+      ben: { email: "ben@example.com", firstName: null, emailsOn: true },
+      cara: { email: "cara@example.com", firstName: "Cara", emailsOn: true },
+      dev: { email: "dev@example.com", firstName: "Dev", emailsOn: true },
+      eli: { email: "eli@example.com", firstName: "Eli", emailsOn: false },
+    },
+    plans: { "case-paid": "covered" },
+  });
+  w.predictions.set("case-ben", { cases: 1, dated: false });
+  const counts = await daily();
+  assert.equal(counts.sent, 2);
+  assert.equal(counts.failed, 0);
+  assert.deepEqual(counts.skipped, { has_plan: 1, emails_off: 1 });
+  assert.deepEqual(
+    w.mail.map((m) => [m.to, m.caseId, m.note]),
+    [
+      ["asha@example.com", "case-1", { kind: "prediction", ready: READY }],
+      ["ben@example.com", "case-ben", { kind: "prediction", ready: { cases: 1, dated: false } }],
+    ],
+  );
+});
+
+test("no prediction, no note; it goes out later if one appears", async () => {
+  const { w, daily } = world();
+  w.predictions.set("case-1", null);
+  assert.deepEqual(await daily(), { sent: 0, failed: 0, skipped: { no_prediction: 1 } });
+  assert.equal(w.mail.length, 0);
+  assert.equal(w.log.length, 0);
+  // The person says what the case is for, and now there are decided cases like it.
+  w.predictions.set("case-1", READY);
+  w.now += DAY;
+  assert.equal((await daily()).sent, 1);
+  assert.equal(w.mail.length, 1);
+});
+
+test("nobody gets the prediction note twice, however often the job runs", async () => {
+  const { w, daily } = world();
+  assert.equal((await daily()).sent, 1);
+  for (let i = 1; i <= 5; i++) {
+    w.now = NOW + i * DAY;
+    const again = await daily();
+    assert.equal(again.sent, 0);
+    assert.deepEqual(again.skipped, { already_sent: 1 });
+  }
+  assert.equal(w.mail.length, 1);
+});
+
+test("two runs at the same moment send one email", async () => {
+  const { w, daily } = world();
+  const [a, b] = await Promise.all([daily(), daily()]);
+  assert.equal(a.sent + b.sent, 1);
+  assert.equal(w.mail.length, 1);
+});
+
+test("a case removed and saved again does not get the note again", async () => {
+  const { w, daily } = world();
+  await daily();
+  w.cases = [aCase({ id: "case-saved-again", createdAt: new Date(NOW + DAY).toISOString() })];
+  w.now = NOW + 3 * DAY;
+  assert.deepEqual((await daily()).skipped, { already_sent: 1 });
+  assert.equal(w.mail.length, 1);
+});
+
+test("an account with several cases gets one note a day, oldest case first", async () => {
+  const { w, daily } = world({
+    cases: [aCase({ id: "newer", receiptNumber: "IOE0900000002", createdAt: ago(2) }), aCase({ id: "older", createdAt: ago(5) })],
+  });
+  const first = await daily();
+  assert.equal(first.sent, 1);
+  assert.deepEqual(first.skipped, { sent_today: 1 });
+  assert.deepEqual(w.mail.map((m) => m.caseId), ["older"]);
+  w.now += DAY;
+  assert.equal((await daily()).sent, 1);
+  assert.deepEqual(w.mail.map((m) => m.caseId), ["older", "newer"]);
+  w.now += DAY;
+  assert.equal((await daily()).sent, 0);
+});
+
+test("a send that fails is not recorded, so the next run sends it", async () => {
+  const { w, daily } = world();
+  w.failures = 1;
+  assert.deepEqual(await daily(), { sent: 0, failed: 1, skipped: {} });
+  assert.equal(w.log.length, 0);
+  w.now += DAY;
+  assert.equal((await daily()).sent, 1);
+  assert.equal(w.mail.length, 1);
+});
+
+test("a dry run counts what would go out and sends and records nothing", async () => {
+  const { w, daily } = world();
+  assert.equal((await daily({ dryRun: true })).sent, 1);
+  assert.equal(w.mail.length, 0);
+  assert.equal(w.log.length, 0);
+  // The real run afterwards still sends it.
+  assert.equal((await daily()).sent, 1);
+});
+
+// The status-change note ---------------------------------------------------------------------
+
+test("the first status change of a free case gets one note; later changes get none", async () => {
+  const { w, changed } = world();
+  assert.deepEqual(await changed(aCase({ status: "Case Is Being Actively Reviewed By USCIS" })), { outcome: "sent" });
+  w.now += 20 * DAY;
+  assert.deepEqual(await changed(aCase({ status: "Request for Additional Evidence Was Sent" })), { outcome: "skipped", why: "already_sent" });
+  assert.deepEqual(w.mail, [{ to: "asha@example.com", caseId: "case-1", note: { kind: "status_change" } }]);
+});
+
+test("a change that is the decision, or on a case with a plan, sends no note", async () => {
+  const { w, changed } = world({ plans: { "case-paid": "covered" } });
+  assert.deepEqual(await changed(aCase({ status: "Case Was Approved" })), { outcome: "skipped", why: "decided" });
+  assert.deepEqual(await changed(aCase({ id: "case-paid", status: "Case Was Transferred" })), { outcome: "skipped", why: "has_plan" });
+  assert.equal(w.mail.length, 0);
+  assert.equal(w.log.length, 0);
+});
+
+test("a change on the day of the prediction note waits; the next change gets the note", async () => {
+  const { w, daily, changed } = world();
+  await daily();
+  w.now += DAY / 4;
+  assert.deepEqual(await changed(aCase({ status: "Case Was Transferred" })), { outcome: "skipped", why: "sent_today" });
+  w.now += 9 * DAY;
+  assert.deepEqual(await changed(aCase({ status: "Case Is Being Actively Reviewed By USCIS" })), { outcome: "sent" });
+  assert.deepEqual(w.mail.map((m) => m.note.kind), ["prediction", "status_change"]);
+  // Both notes are now used up for this case.
+  w.now += 9 * DAY;
+  assert.deepEqual(await changed(aCase({ status: "Interview Was Scheduled" })), { outcome: "skipped", why: "already_sent" });
+  assert.equal((await daily()).sent, 0);
+});
+
+test("a status note that fails to send is tried again and then sent once", async () => {
+  const { w, changed } = world();
+  w.failures = 1;
+  const c = aCase({ status: "Case Was Transferred" });
+  assert.deepEqual(await changed(c), { outcome: "failed" });
+  assert.equal(w.log.length, 0);
+  assert.deepEqual(await changed(c), { outcome: "sent" });
+  assert.deepEqual(await changed(c), { outcome: "skipped", why: "already_sent" });
+  assert.equal(w.mail.length, 1);
+});
+
+// What the notes say -------------------------------------------------------------------------
+
+const input = {
+  site: "https://trackmyuscis.com",
+  product: "TrackMyUSCIS",
+  firstName: "Asha",
+  caseId: "0b0e3c1e-0000-4000-8000-000000000001",
+  caseTitle: "Initial OPT",
+  receiptNumber: "IOE0912345678",
+  unsubscribeUrl: "https://trackmyuscis.com/email/unsubscribe?u=abc&t=def",
+};
+
+test("the prediction note says it is ready and from how many cases, links to the plans and can be turned off", () => {
+  const m = predictionNote({ ...input, cases: 14, dated: true });
+  assert.equal(m.subject, "Our prediction for your Initial OPT is ready");
+  for (const body of [m.text, m.html]) {
+    assert.match(body, /Hi Asha,/);
+    assert.match(body, /Our predicted decision date for your case/);
+    assert.match(body, /the 14 most recent decided cases like yours/);
+    assert.ok(body.includes("/dashboard/cases/0b0e3c1e-0000-4000-8000-000000000001?unlock=1"));
+    assert.ok(body.includes("https://trackmyuscis.com/email/unsubscribe?u=abc&amp;t=def") || body.includes(input.unsubscribeUrl));
+    assert.match(body, /IOE•••••5678/);
+    assert.ok(!body.includes("IOE0912345678"), "the whole receipt number is never in the email");
+    assert.match(body, /comes with a plan/);
+    assert.match(body, /an estimate, not a promise/);
+    // No price: a personal note, and prices send mail to the Promotions tab.
+    assert.ok(!/\$\d/.test(body));
+  }
+});
+
+test("the prediction note says 'date' only when the prediction is one, and counts one case as one", () => {
+  const m = predictionNote({ ...input, cases: 1, dated: false });
+  assert.match(m.text, /Our prediction for your case "Initial OPT"/);
+  assert.ok(!/decision date/i.test(m.text));
+  assert.match(m.text, /the one decided case like yours/);
+});
+
+test("the status-change note says the status changed, not what to, and that it comes once", () => {
+  const m = statusChangeNote({ ...input, firstName: null, unsubscribeUrl: null });
+  assert.equal(m.subject, "USCIS updated your Initial OPT");
+  for (const body of [m.text, m.html]) {
+    assert.match(body, /Hi there,/);
+    assert.match(body, /USCIS changed the status of your case/);
+    assert.match(body, /one-time heads-up/);
+    assert.ok(body.includes(unlockUrl(input.site, input.caseId)));
+    // No signed link available: Settings is where to turn the emails off.
+    assert.ok(body.includes("https://trackmyuscis.com/dashboard/settings/preferences"));
+    assert.ok(!/prediction/i.test(body));
+  }
+});
+
+test("a case name with HTML in it is shown as text", () => {
+  const m = predictionNote({ ...input, caseTitle: `<b>Mom's</b> "card"`, cases: 3, dated: true });
+  assert.ok(!m.html.includes("<b>Mom"));
+  assert.ok(m.html.includes("&lt;b&gt;Mom&#39;s&lt;/b&gt;"));
+});

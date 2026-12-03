@@ -8,11 +8,14 @@ import { oneClickUnsubscribeUrl, unsubscribeUrl } from "@/lib/email/unsubscribe"
 import { caseTitle } from "@/lib/cases";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { planForCase, stopFinishedMonthly } from "@/lib/billing/entitlement";
+import { sendStatusNote } from "@/lib/return-visit/notes";
+import { deliverNote, readNoteCase, supabaseNoteStore } from "@/lib/return-visit/server";
 
 /**
  * Status changes from the case engine, signed with CASE_ENGINE_WEBHOOK_SECRET.
  * Saves the new status, then emails the person once if case emails are on (and, once paid
- * plans are live, the case has a plan).
+ * plans are live, the case has a plan). A case with no plan gets one short note the first time
+ * its status changes, without the new status in it (src/lib/return-visit/notes.ts).
  * A non-2xx answer makes the engine retry (hourly, for two days), so we only return one
  * when a retry could help: the database or the email failed.
  */
@@ -73,6 +76,21 @@ export async function POST(request: Request) {
   // A monthly plan stops at the end of its paid month once USCIS has decided the case.
   const newStatus = remote.status;
   if (paid) after(() => stopFinishedMonthly(admin, { caseId: row.id, status: newStatus }));
+
+  // No plan: the one-time "USCIS updated your case" note, if this case is due it. The note's own
+  // rules decide (emails on, not sent before, case not decided). A failed send answers 503 like a
+  // failed alert, so the engine's retry sends it; anything else falls through and is recorded below.
+  if (paid && !covered && profile?.email_notifications && profile.email && emailEnabled()) {
+    const noted = await readNoteCase(admin, row.id)
+      .then((c) => (c ? sendStatusNote({ store: supabaseNoteStore(admin), deliver: deliverNote, c: { ...c, status: newStatus } }) : null))
+      .catch(() => null);
+    if (noted?.outcome === "failed") {
+      console.error("Status-change note failed");
+      return NextResponse.json({ ok: false }, { status: 503 });
+    }
+    await markAlerted();
+    return NextResponse.json({ ok: true, emailed: false, noted: noted?.outcome === "sent" });
+  }
 
   // Emails off, no plan, no address, or no mail server: record it so a later retry doesn't send it late.
   if (!covered || !profile?.email_notifications || !profile.email || !emailEnabled()) {
