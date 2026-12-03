@@ -119,6 +119,13 @@ export function buildSearchIndex(): SearchEntry[] {
       href: "/visa-bulletin",
       more: "visa bulletin priority date current final action dates for filing green card wait line eb1 eb2 eb3 eb5 f1 f2a f2b f3 f4 india china mexico philippines",
     },
+    {
+      kind: "Page" as const,
+      title: "Citizenship test practice",
+      text: "Practice the civics test with all 128 official questions: a practice test that runs like the interview, flash cards, and the reading and writing words.",
+      href: "/citizenship-test",
+      more: "citizenship test civics test naturalization test n-400 interview 100 questions 128 questions 2025 2008 65/20 flash cards practice quiz reading writing vocabulary english test",
+    },
     ...VB_LINES.map((l) => ({
       kind: "Page" as const,
       title: `${lineName(l.category, l.country)} priority date`,
