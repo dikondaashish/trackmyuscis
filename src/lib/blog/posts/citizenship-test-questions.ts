@@ -23,7 +23,7 @@ export const citizenshipTestQuestions: BlogPost = {
   topic: "Citizenship",
   published: "2026-12-01",
   author: "surya",
-  updated: "2026-12-01",
+  updated: "2026-12-02",
   cover: {
     src: cover,
     alt: "An older woman in a headscarf and her adult son smile over flash cards, a study booklet and a notebook at a kitchen table with a teapot",
@@ -166,7 +166,7 @@ export const citizenshipTestQuestions: BlogPost = {
             },
             {
               title: "Practice out loud",
-              text: "The civics test is oral. Have someone read you 20 questions at random and answer without looking, the way the officer will ask.",
+              text: "The civics test is oral. Have someone read you 20 questions at random and answer without looking, the way the officer will ask, or use our [citizenship test practice](/citizenship-test), which draws the questions and stops the way the interview does.",
             },
             {
               title: "Check the changing answers the week of your interview",

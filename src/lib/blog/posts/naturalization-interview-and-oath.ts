@@ -20,7 +20,7 @@ export const naturalizationInterviewAndOath: BlogPost = {
   topic: "Citizenship",
   published: "2026-12-01",
   author: "surya",
-  updated: "2026-12-01",
+  updated: "2026-12-02",
   cover: {
     src: cover,
     alt: "Five adults of different ages stand in a bright hall, several with right hands raised, the woman in front holding a rolled certificate",
@@ -43,7 +43,7 @@ export const naturalizationInterviewAndOath: BlogPost = {
         [
           "**Your application.** The officer asks questions about your Form N-400 and your background.",
           "**English.** Your speaking is judged during the interview itself. You also read aloud one of three sentences and write one of three sentences correctly.",
-          "**Civics.** An oral test. Which version you take depends on when you filed. See [citizenship test questions](/blog/citizenship-test-questions) for both versions, the pass marks and the exceptions.",
+          "**Civics.** An oral test. Which version you take depends on when you filed. See [citizenship test questions](/blog/citizenship-test-questions) for both versions, the pass marks and the exceptions, and [practice the civics test](/citizenship-test) with every official question.",
         ],
         "Waiting for the interview notice is the longest part. USCIS's posted N-400 times ranged from 11 to 20 months depending on the field office when we checked on November 24, 2026. Find yours on the [N-400 processing time page](/processing-times/n-400).",
       ],
