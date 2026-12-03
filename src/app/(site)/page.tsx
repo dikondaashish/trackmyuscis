@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PAID_PLANS_LIVE } from "@/lib/billing/plans";
 import { faqSchema, pageMetadata, webApplicationSchema, webPageSchema } from "@/lib/seo";
 import { cardLink, container, display, lead, rowArrow, section, textLink } from "@/lib/ui";
+import { cutoffAt, cutoffText, getLine, lineName, monthName, VB_FIRST, VB_LATEST } from "@/lib/visa-bulletin";
 
 export const metadata = pageMetadata({
   title: "TrackMyUSCIS: USCIS Case Tracker and Status Meanings",
@@ -33,11 +34,15 @@ const TOP_ANSWERS = [
   "uscis-case-approved-what-next",
 ].map((slug) => ANSWERS.find((a) => a.slug === slug)!);
 
+/** The Visa Bulletin lines people look up most; each links to its own history page. */
+const TOP_LINES = ["eb2-india", "eb3-india", "eb2-china", "eb2-rest-of-world", "eb3-rest-of-world", "f2a-rest-of-world"].map(
+  (slug) => getLine(slug)!,
+);
 
 /**
- * Six sections, one job each: check a receipt number, see what a saved case shows, pick your
- * form, read the answer to your question, the few things people ask about us, then the newest
- * posts. Everything else is one click away in the header.
+ * Seven sections, one job each: check a receipt number, see what a saved case shows, pick your
+ * form, check a green card priority date, read the answer to your question, the few things people
+ * ask about us, then the newest posts. Everything else is one click away in the header.
  */
 export default function Home() {
   return (
@@ -134,8 +139,32 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. The questions people search for */}
-      <section id="answers" aria-labelledby="answers-title" className={`bg-white ${section}`}>
+      {/* 4. Green card waits: this month's Visa Bulletin cut-offs */}
+      <section id="priority-date" aria-labelledby="priority-date-title" className={`bg-white ${section}`}>
+        <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
+          <div>
+            <SectionIntro
+              id="priority-date-title"
+              title="Check your priority date"
+              description={`See whether your date is current in the ${monthName(VB_LATEST)} Visa Bulletin, and in every bulletin since ${monthName(VB_FIRST)}.`}
+            />
+            <Link href="/visa-bulletin" className={`mt-6 ${textLink}`}>
+              Open the priority date checker
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <LinkRows
+            items={TOP_LINES.map((l) => ({
+              href: `/visa-bulletin/${l.slug}`,
+              title: lineName(l.category, l.country),
+              note: `Final action date: ${cutoffText(cutoffAt("final", l.category.id, l.country.id))}`,
+            }))}
+          />
+        </div>
+      </section>
+
+      {/* 5. The questions people search for */}
+      <section id="answers" aria-labelledby="answers-title" className={`bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -152,16 +181,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. About us, in the questions people ask */}
-      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-cloud ${section}`}>
+      {/* 6. About us, in the questions people ask */}
+      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <SectionIntro id="faq-title" title="About TrackMyUSCIS" />
           <FaqList />
         </div>
       </section>
 
-      {/* 6. The newest posts */}
-      <section id="latest" aria-labelledby="latest-title" className={`bg-white ${section}`}>
+      {/* 7. The newest posts */}
+      <section id="latest" aria-labelledby="latest-title" className={`bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
