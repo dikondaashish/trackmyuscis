@@ -9,6 +9,7 @@ import { FEE_SCHEDULE_EDITION, FORM_FACTS, feeSentence } from "@/lib/form-facts"
 import { STATUS_PAGES, statusHref } from "@/lib/statuses";
 import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, planPrice } from "@/lib/billing/plans";
 import { SITE_SUMMARY } from "@/lib/seo";
+import { cutoffAt, cutoffText, lineName, monthName, VB_CHECKED, VB_FIRST, VB_LATEST, VB_LINES } from "@/lib/visa-bulletin";
 
 /**
  * llms.txt (https://llmstxt.org): a plain summary of the site for AI assistants.
@@ -50,6 +51,7 @@ export function GET() {
       : []),
     `- [How our estimates work](${url("/estimates")}): Where the decision dates and percentages on a case's page come from (USCIS's posted processing times and real decided cases), the rules for matching cases, the 30-case minimum and what the estimates can't tell you.`,
     `- [Processing times](${url("/processing-times")}): The official USCIS processing time for each form, category and office, read every month, and how to read the number.`,
+    `- [Visa Bulletin priority date checker](${url("/visa-bulletin")}): Enter a category, country and priority date to see whether it is current under the final action and dates for filing charts of the newest Visa Bulletin (${monthName(VB_LATEST)}), and in which bulletins since ${monthName(VB_FIRST)} it was. Also lists every cut-off in the newest bulletin. Official dates only, no predictions.`,
     `- [Find an immigration lawyer](${url("/lawyers")}): A directory of license-checked immigration attorneys and DOJ-accredited representatives, searchable by state or city and kind of case, plus where to find free or low-cost legal help and how to check that a lawyer is real. Attorneys are checked with their state bar and representatives on the DOJ roster before a listing appears. Each lawyer has a profile page with their first-consultation fee, how they meet clients (video, phone, in person), office address, languages, education and reviews from TrackMyUSCIS members, which are checked before they are published.`,
     `- [Case statuses explained](${url("/status-explained")}): Plain-English meaning of each common USCIS case status, what to do and what usually comes next. Each status has its own page.`,
     "",
@@ -57,6 +59,11 @@ export function GET() {
     "",
     `Official USCIS times (80% of cases finished within), read for every office on ${PT_CHECKED}:`,
     ...PT_FORMS.map((p) => `- [Form ${p.form.form} processing time](${url(`/processing-times/${p.form.slug}`)}): ${rangeSummary(p)}.`),
+    "",
+    "## Visa Bulletin dates by category and country",
+    "",
+    `Every final action date and date for filing since ${monthName(VB_FIRST)}, read from the State Department on ${VB_CHECKED}. ${monthName(VB_LATEST)} final action dates:`,
+    ...VB_LINES.map((l) => `- [${lineName(l.category, l.country)} priority date](${url(`/visa-bulletin/${l.slug}`)}): ${cutoffText(cutoffAt("final", l.category.id, l.country.id))}.`),
     "",
     "## Processing times by field office",
     "",
