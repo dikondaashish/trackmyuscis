@@ -15,7 +15,7 @@ export const optProcessingTime2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-22",
   author: "karthik",
-  updated: "2026-11-24",
+  updated: "2026-12-03",
   cover: {
     src: cover,
     alt: "A graduate in a gown holds a blank work permit card beside an hourglass, a calendar of months and a laptop progress bar",
@@ -98,7 +98,7 @@ export const optProcessingTime2026: BlogPost = {
           ],
           note: "Source: USCIS, [Optional Practical Training for F-1 students](https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/optional-practical-training-opt-for-f-1-students).",
         },
-        "Here's the math to plan around: if you file the full 90 days before your program ends and your case takes the official 6 months, you'd get a decision about 3 months after graduation. Choosing a start date that leaves room for that wait means fewer unemployment days later.",
+        "Here's the math to plan around: if you file the full 90 days before your program ends and your case takes the official 6 months, you'd get a decision about 3 months after graduation. Choosing a start date that leaves room for that wait means fewer unemployment days later. Our [OPT date calculator](/opt-date-calculator) shows your own filing window, start-date range and end date.",
       ],
     },
     {

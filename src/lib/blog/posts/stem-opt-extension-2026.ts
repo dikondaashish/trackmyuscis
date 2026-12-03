@@ -15,7 +15,7 @@ export const stemOptExtension2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-21",
   author: "kiran",
-  updated: "2026-11-24",
+  updated: "2026-12-03",
   cover: {
     src: cover,
     alt: "An engineer in a lab coat works beside a robot arm and code on a monitor, under a timeline ribbon with an extended teal section",
@@ -86,6 +86,7 @@ export const stemOptExtension2026: BlogPost = {
           ],
           note: "Source: USCIS, [STEM OPT extension](https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/optional-practical-training-extension-for-stem-students-stem-opt).",
         },
+        "Our [OPT date calculator](/opt-date-calculator) works out these dates from your OPT end date, along with the 180-day work extension and your reporting dates.",
       ],
     },
     {

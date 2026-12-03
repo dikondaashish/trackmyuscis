@@ -133,6 +133,13 @@ export function buildSearchIndex(): SearchEntry[] {
       href: "/citizenship-date-calculator",
       more: "citizenship date calculator n-400 early filing calculator eligibility naturalization when can i apply 5 years 3 years spouse married continuous residence physical presence 913 days 548 days trips abroad 6 months one year",
     },
+    {
+      kind: "Page" as const,
+      title: "OPT and STEM OPT dates",
+      text: "When to apply for OPT, when it ends, your 90 days without a job and every STEM OPT extension deadline, from your program end date.",
+      href: "/opt-date-calculator",
+      more: "opt date calculator opt calculator stem opt calculator f-1 student i-765 c3b c3c filing window 90 days before 60 days after program end date i-20 start date end date unemployment days 150 days 180 day extension grace period cap-gap i-983 validation report",
+    },
     ...VB_LINES.map((l) => ({
       kind: "Page" as const,
       title: `${lineName(l.category, l.country)} priority date`,
