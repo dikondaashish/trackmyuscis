@@ -15,7 +15,7 @@ export const h1bCaseStatus: BlogPost = {
   title: "H-1B case status: how to check your petition and what each stage means",
   seoTitle: "H-1B Case Status: How to Check Your Petition (2026)",
   description:
-    "Check your H-1B case status with the receipt number from your employer, read registration and petition statuses, and see processing times and premium processing.",
+    "Check your H-1B case status with the receipt number from your employer, read registration and petition statuses, and see processing and premium times.",
   topic: "Employment-based",
   published: "2026-11-28",
   author: "karthik",

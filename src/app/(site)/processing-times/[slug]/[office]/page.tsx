@@ -40,6 +40,7 @@ import {
   USCIS_FIELD_OFFICES,
   type OfficeFacts,
 } from "@/lib/office-facts";
+import { officeQuarter, type OfficeQuarter } from "@/lib/field-office";
 import { breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { card, container, focusRing, rowPad, rows, section } from "@/lib/ui";
 
@@ -140,7 +141,36 @@ function inquiryText(o: PtOfficePage) {
     : "USCIS lists a case inquiry date for each office on its processing times page. If USCIS received your case before that date, you can send a case inquiry.";
 }
 
-function faq(o: PtOfficePage, facts?: OfficeFacts, trend?: { t: Trend; checks: number }) {
+const num = (n: number) => n.toLocaleString("en-US");
+const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
+
+/** USCIS's own counts for this office last quarter, in sentences; skips any count USCIS hid because it was small. */
+function quarterText(o: PtOfficePage, q: OfficeQuarter) {
+  const { received, approved, denied, pending } = q.here;
+  const parts: string[] = [];
+  if (received !== null) parts.push(`received ${num(received)}`);
+  if (approved !== null) parts.push(`approved ${num(approved)}`);
+  if (denied !== null) parts.push(`denied ${num(denied)}`);
+  const did = parts.length ? `In ${q.label}, the ${o.name} field office ${parts.length < 3 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`} ${q.what}.` : "";
+  const waiting =
+    pending !== null
+      ? ` ${num(pending)} were still waiting at the end of the quarter${q.us.pending ? `, ${pct(pending, q.us.pending) < 1 ? "under 1%" : `${pct(pending, q.us.pending)}%`} of those waiting across the U.S.` : "."}`
+      : "";
+  const rate = (c: typeof q.here) => (c.approved !== null && c.denied !== null && c.approved + c.denied > 0 ? pct(c.approved, c.approved + c.denied) : null);
+  const here = rate(q.here);
+  const us = rate(q.us);
+  const across = us !== null ? `, against ${us} of every 100 across the U.S.` : ".";
+  const approvals =
+    here === null ? "" : q.here.denied === 0 ? ` It approved every case it decided${across}` : ` It approved ${here} of every 100 it decided${us !== null ? `, against ${us} across the U.S.` : "."}`;
+  const decided = approved !== null && denied !== null ? approved + denied : null;
+  const pace =
+    decided !== null && received
+      ? ` It decided ${pct(decided, received)} cases for every 100 it received, so its line ${decided >= received ? "got shorter" : "grew"} that quarter.`
+      : "";
+  return `${did}${waiting}${approvals}${pace}`.trim();
+}
+
+function faq(o: PtOfficePage, facts?: OfficeFacts, trend?: { t: Trend; checks: number }, quarter?: OfficeQuarter | null) {
   const f = o.p.form.form;
   const cities = facts ? officeCitiesText(facts) : undefined;
   return [
@@ -153,6 +183,7 @@ function faq(o: PtOfficePage, facts?: OfficeFacts, trend?: { t: Trend; checks: n
           { q: `Which areas does the ${o.name} field office serve?`, a: `It serves ${officeAreaText(facts)}.${cities ? ` Places it covers include ${cities}.` : ""}` },
         ]
       : []),
+    ...(quarter ? [{ q: `How many Form ${f} cases does the ${o.name} field office decide?`, a: `${quarterText(o, quarter)} From USCIS's quarterly office report.` }] : []),
     { q: `When can I ask USCIS about a Form ${f} case at ${o.name}?`, a: inquiryText(o) },
     {
       q: "Can I move my case to a faster office?",
@@ -195,11 +226,18 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
   const history = officeHistory(o.p.form.form, o.category.code, o.office.code);
   const trend = officeTrend(history);
   const TrendIcon = !trend || trend.change === 0 ? Minus : trend.change > 0 ? ArrowUp : ArrowDown;
-  const questions = faq(o, facts, trend ? { t: trend, checks: history.length } : undefined);
+  const quarter = officeQuarter(f.form, o.office.code);
+  const questions = faq(o, facts, trend ? { t: trend, checks: history.length } : undefined, quarter);
   const standing = officeStanding(o);
   const shared = allFieldOfficeRows(o.p, o.category);
   const otherForms = PT_OFFICE_PAGES.filter((x) => x.slug === o.slug && x.p.form.slug !== f.slug);
   const sameState = o.state ? PT_OFFICE_PAGES.filter((x) => x.p.form.slug === f.slug && x.state === o.state && x.slug !== o.slug) : [];
+  // The rest of the office's USCIS district, so every office page is linked from its neighbours.
+  const sameDistrict = facts
+    ? PT_OFFICE_PAGES.filter(
+        (x) => x.p.form.slug === f.slug && x.slug !== o.slug && (!o.state || x.state !== o.state) && getOfficeFacts(x.slug)?.district === facts.district,
+      )
+    : [];
   const officePath = (name: string) => `/processing-times/${f.slug}/${officeSlug(name)}`;
   // 0 at the shortest field office, 1 at the longest.
   const span = inMonths(standing.slowest) - inMonths(standing.fastest);
@@ -368,6 +406,35 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
               </>
             )}
 
+            {quarter && (
+              <>
+                <h2 className="mt-14 text-h2 text-midnight">Cases filed and decided at {o.name}</h2>
+                <p className="mt-3 max-w-2xl text-body text-slate">{quarterText(o, quarter)}</p>
+                <div className="mt-6">
+                  <OfficeTimes
+                    caption={`Form ${f.form} ${quarter.what} at ${o.name}, ${quarter.label}`}
+                    head={[quarter.label, o.name, "Whole U.S."]}
+                    rows={(
+                      [
+                        ["received", "Received"],
+                        ["approved", "Approved"],
+                        ["denied", "Denied"],
+                        ["pending", "Waiting at the end of the quarter"],
+                      ] as const
+                    ).map(([k, label]) => ({
+                      key: k,
+                      label,
+                      cells: [quarter.here[k], quarter.us[k]].map((n) => (n === null ? "Not shown" : num(n))),
+                    }))}
+                  />
+                </div>
+                <p className="mt-4 max-w-2xl text-small text-slate">
+                  From USCIS&apos;s quarterly report of {quarter.what} by office. USCIS hides very small counts, shown here as &ldquo;Not
+                  shown&rdquo;.
+                </p>
+              </>
+            )}
+
             <h2 className="mt-14 text-h2 text-midnight">How {o.name} compares</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">
               {standingText(o)} {contextText(o)}
@@ -400,6 +467,19 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                   compact
                   className="mt-6"
                   items={sameState.map((x) => ({ href: `/processing-times/${f.slug}/${x.slug}`, title: x.name, note: formatTime(x.office) }))}
+                />
+              </>
+            )}
+
+            {facts && sameDistrict.length > 0 && (
+              <>
+                <h2 className="mt-14 text-h2 text-midnight">
+                  Form {f.form} at other {facts.district} district offices
+                </h2>
+                <LinkRows
+                  compact
+                  className="mt-6"
+                  items={sameDistrict.map((x) => ({ href: `/processing-times/${f.slug}/${x.slug}`, title: x.name, note: formatTime(x.office) }))}
                 />
               </>
             )}

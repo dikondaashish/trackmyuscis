@@ -84,6 +84,22 @@ const counts = (c: Counts | undefined): OfficeCounts => ({
   pending: c?.[3] ?? null,
 });
 
+/** The office pages' category in USCIS's office file: naturalization for Form N-400, family-based for Form I-485. */
+const PAGE_PART: Record<string, { key: string; what: string }> = {
+  "N-400": { key: "naturalization", what: "naturalization applications" },
+  "I-485": { key: "family", what: "family-based green card applications" },
+};
+
+export type OfficeQuarter = { label: string; what: string; here: OfficeCounts; us: OfficeCounts };
+
+/** USCIS's newest quarter for a form's office page, next to the whole country; null when USCIS has no row for the office. */
+export function officeQuarter(form: string, code: string): OfficeQuarter | null {
+  const p = PAGE_PART[form];
+  const row = p ? FORMS[form]?.offices[code]?.[p.key] : undefined;
+  if (!p || !row || row.every((n) => n === null || n === 0)) return null;
+  return { label: data.label, what: p.what, here: counts(row), us: counts(FORMS[form].total[p.key]) };
+}
+
 /** USCIS's newest quarter for this case's office and category, next to the whole country. */
 export function officeNumbers(form: string | null, category: string | null, code: string | null): OfficeNumbers | null {
   const office = fieldOffice(code);

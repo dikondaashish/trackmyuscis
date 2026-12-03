@@ -30,7 +30,7 @@ const old = rulesFor("2008");
 const senior = rulesFor("2025", true);
 
 const description =
-  "Practice the U.S. citizenship test with USCIS's official civics questions: a practice test that runs like the interview, flash cards, and all 128 questions and answers.";
+  "Practice the U.S. citizenship test with USCIS's official civics questions: a practice test like the interview, flash cards and all 128 questions and answers.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Citizenship Test Practice: All 128 Civics Questions (2025)",

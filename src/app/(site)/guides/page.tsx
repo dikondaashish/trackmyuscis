@@ -5,7 +5,7 @@ import { PageIntro } from "@/components/ui/PageIntro";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { GUIDES, guideMeta, STATUSES } from "@/lib/content";
 import { GUIDE_PHOTOS, PHOTOS } from "@/lib/photos";
-import { breadcrumbSchema, CONTENT_UPDATED, itemListSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
+import { breadcrumbSchema, itemListSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { container, section } from "@/lib/ui";
 
 export const metadata = pageMetadata({
@@ -41,7 +41,7 @@ export default function GuidesPage() {
         description="What a status means, what happens after an appointment and how long the wait can be."
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <StatusBadge tone="success">Updated {longDate(CONTENT_UPDATED)}</StatusBadge>
+          <StatusBadge tone="success">Updated {longDate(GUIDES.map((g) => g.updated).sort().at(-1)!)}</StatusBadge>
           <p className="text-small text-slate">{ALL.length} guides · Checked against uscis.gov</p>
         </div>
       </PageIntro>

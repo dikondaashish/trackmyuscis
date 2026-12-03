@@ -13,6 +13,14 @@ export const COMPANY = {
   product: "TrackMyUSCIS",
   domain: "trackmyuscis.com",
   siteUrl: "https://trackmyuscis.com",
+  /** Month the site went live, for the Organization schema. */
+  founded: "2026-11",
+  /**
+   * TrackMyUSCIS's own public profiles (LinkedIn page, X account, Crunchbase…). They become the
+   * Organization schema's `sameAs`, which helps Google and AI assistants recognise the brand.
+   * Only add a profile that exists and is run by us; never a share link.
+   */
+  profiles: [] as readonly string[],
   email: {
     support: "support@trackmyuscis.com",
     privacy: "privacy@trackmyuscis.com",

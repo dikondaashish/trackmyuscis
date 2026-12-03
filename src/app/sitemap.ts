@@ -37,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/lawyers/join", priority: 0.6, freq: "monthly", updated: legalDate },
     ...(await listedLawyers()).map((l) => ({ path: `/lawyers/${l.slug}`, priority: 0.6, freq: "monthly" as const, updated: l.updated })),
     ...FORMS.map((f) => ({ path: `/forms/${f.slug}`, priority: 0.8, freq: "monthly" as const, updated: formsDate })),
-    ...GUIDES.map((g) => ({ path: `/guides/${g.slug}`, priority: 0.7, freq: "monthly" as const })),
+    ...GUIDES.map((g) => ({ path: `/guides/${g.slug}`, priority: 0.7, freq: "monthly" as const, updated: g.updated })),
     { path: "/answers", priority: 0.8, freq: "weekly", updated: ANSWERS_UPDATED },
     ...ANSWERS.map((a) => ({ path: `/answers/${a.slug}`, priority: 0.7, freq: "monthly" as const, updated: ANSWERS_UPDATED })),
     { path: "/blog", priority: 0.8, freq: "weekly", updated: BLOG_UPDATED },

@@ -358,6 +358,10 @@ export type Guide = {
   summary: string;
   /** Search description, 120–160 characters. */
   description: string;
+  /** Day the guide was first published (YYYY-MM-DD). */
+  published: string;
+  /** Day its text last changed (YYYY-MM-DD). Bump it whenever you edit the guide, never otherwise. */
+  updated: string;
   sections: { heading: string; body: string }[];
   sources: { label: string; href: string }[];
 };
@@ -365,6 +369,8 @@ export type Guide = {
 export const GUIDES: Guide[] = [
   {
     slug: "case-is-being-actively-reviewed",
+    published: "2026-11-21",
+    updated: "2026-11-21",
     title: "What “Case Is Being Actively Reviewed” means",
     seoTitle: "Case Is Being Actively Reviewed: What It Means",
     summary: "Why the status appears, how long it can last and what usually comes next.",
@@ -400,6 +406,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "what-happens-after-biometrics",
+    published: "2026-11-21",
+    updated: "2026-11-21",
     title: "What happens after biometrics",
     seoTitle: "What Happens After Biometrics? USCIS Next Steps",
     summary: "Background checks, interview scheduling and the usual path to a decision.",
@@ -439,6 +447,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "how-long-does-i-485-take",
+    published: "2026-11-21",
+    updated: "2026-11-21",
     title: "How long I‑485 processing takes",
     seoTitle: "How Long Does I-485 Take? Processing Time Explained",
     summary: "How to read processing-time ranges and what affects your green card timeline.",

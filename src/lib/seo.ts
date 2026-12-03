@@ -35,7 +35,8 @@ export function pageMetadata({ title, description, path, type = "website", noind
   return {
     title: { absolute: fullTitle },
     description,
-    alternates: { canonical: path },
+    // The blog feed on every page, so feed readers and AI crawlers find new posts from anywhere.
+    alternates: { canonical: path, types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: `${SITE_NAME} blog` }] } },
     openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, type, locale: "en_US" },
     twitter: { card: "summary_large_image", title: fullTitle, description },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
@@ -51,14 +52,34 @@ export const SITE_SUMMARY =
 const ORG_ID = `${SITE_URL}/#organization`;
 const SITE_ID = `${SITE_URL}/#website`;
 
+/** Other ways people write the name, so search engines and AI assistants tie them to one brand. */
+const ALTERNATE_NAMES = ["Track My USCIS", "TrackMyUSCIS.com"];
+
 export const organizationSchema = {
   "@type": "Organization",
   "@id": ORG_ID,
   name: SITE_NAME,
+  alternateName: ALTERNATE_NAMES,
   url: SITE_URL,
-  logo: abs("/brand/logo-app.png"),
+  logo: { "@type": "ImageObject", url: abs("/brand/logo-app.png"), width: 1024, height: 1024 },
+  image: abs("/brand/logo-app.png"),
   email: COMPANY.email.support,
+  slogan: "Track your case. Know your next step.",
   description: `${SITE_SUMMARY} Not affiliated with USCIS or the U.S. government.`,
+  foundingDate: COMPANY.founded,
+  areaServed: { "@type": "Country", name: "United States" },
+  knowsAbout: [
+    "USCIS case status",
+    "USCIS receipt numbers",
+    "USCIS processing times",
+    "Visa Bulletin priority dates",
+    "Green card applications",
+    "U.S. citizenship and naturalization",
+    "F-1 OPT and STEM OPT",
+    "H-1B visas",
+    "USCIS forms and fees",
+  ],
+  ...(COMPANY.profiles.length ? { sameAs: [...COMPANY.profiles] } : {}),
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: COMPANY.email.support, availableLanguage: "English" },
 };
 
@@ -66,6 +87,7 @@ export const websiteSchema = {
   "@type": "WebSite",
   "@id": SITE_ID,
   name: SITE_NAME,
+  alternateName: ALTERNATE_NAMES,
   url: SITE_URL,
   inLanguage: "en-US",
   publisher: { "@id": ORG_ID },
@@ -135,7 +157,22 @@ export function itemListSchema(name: string, items: { name: string; path: string
 export const longDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-export function articleSchema({ headline, description, path, image }: { headline: string; description: string; path: string; image?: string }) {
+export function articleSchema({
+  headline,
+  description,
+  path,
+  image,
+  published,
+  modified,
+}: {
+  headline: string;
+  description: string;
+  path: string;
+  image?: string;
+  /** Real first-published and last-changed days (YYYY-MM-DD), never the site-wide review date. */
+  published: string;
+  modified: string;
+}) {
   return {
     "@type": "Article",
     headline,
@@ -143,8 +180,8 @@ export function articleSchema({ headline, description, path, image }: { headline
     url: abs(path),
     mainEntityOfPage: abs(path),
     ...(image ? { image: abs(image) } : {}),
-    datePublished: CONTENT_UPDATED,
-    dateModified: CONTENT_UPDATED,
+    datePublished: published,
+    dateModified: modified,
     inLanguage: "en-US",
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
