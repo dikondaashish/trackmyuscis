@@ -8,12 +8,9 @@ import { delay } from "@/components/home/delay";
  * cases. They grow in when seen (mo-* classes) and answer the mouse like the real ones.
  */
 
-/** When 119 made-up decided cases like the example were decided, in 10-day groups from day 90. */
-export const DECIDED = [3, 6, 10, 15, 22, 19, 15, 11, 8, 5, 3, 2];
-const FIRST_DAY = 90;
-const STEP = 10;
-const LIKELY = 4; // days 130-139: the example's predicted day 138 (Jan 14)
-const YOUR_DAY = 96;
+import { DECIDED, FIRST_DAY, LIKELY, STEP, YOUR_DAY } from "@/components/home/demo-data";
+
+export { DECIDED };
 
 const tip =
   "pointer-events-none absolute z-20 -translate-x-1/2 rounded-lg bg-midnight px-2.5 py-1.5 text-caption whitespace-nowrap text-white shadow-lg";

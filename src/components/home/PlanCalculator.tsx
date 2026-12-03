@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { PASS_MONTHS, PLANS, planPrice } from "@/lib/billing/plans";
+import { centsText, DAYS_PER_MONTH, PASS_MONTHS, perDayCents, PLANS, planPrice } from "@/lib/billing/plans";
 import { InView, useReducedMotion } from "@/components/home/motion";
 import { delay } from "@/components/home/delay";
 import { btnPrimary, btnSecondary, focusRing, textLink } from "@/lib/ui";
@@ -14,14 +14,6 @@ import { btnPrimary, btnSecondary, focusRing, textLink } from "@/lib/ui";
  * PLANS, so they never drift from Stripe's.
  */
 
-const DAYS_PER_MONTH = 365.25 / 12;
-
-/** 8.2 → "8.2¢", 19.7 → "20¢", 49 → "49¢", 120 → "$1.20". */
-function perDay(cents: number) {
-  if (cents >= 100) return `$${(cents / 100).toFixed(2)}`;
-  if (cents >= 10) return `${Math.round(cents)}¢`;
-  return `${cents.toFixed(1)}¢`;
-}
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 /** A number that glides from its last value to the new one. */
@@ -72,7 +64,7 @@ export function PlanCalculator() {
       name: PLANS.pass.name,
       price: planPrice("pass"),
       unit: "once per case",
-      day: passTotal / days,
+      day: perDayCents("pass", months),
       dayNote: "a day",
       total: <>Covers one case until USCIS decides it, up to {PASS_MONTHS} months.</>,
     },
@@ -81,7 +73,7 @@ export function PlanCalculator() {
       name: PLANS.monthly.name,
       price: planPrice("monthly"),
       unit: "a month",
-      day: monthlyTotal / days,
+      day: perDayCents("monthly", months),
       dayNote: "a day",
       total: (
         <>
@@ -94,7 +86,7 @@ export function PlanCalculator() {
       name: PLANS.family.name,
       price: planPrice("family"),
       unit: `for ${PLANS.family.cases} cases`,
-      day: familyEach / days,
+      day: perDayCents("family", months),
       dayNote: "a day per case",
       total: <>{dollars(familyEach)} a case, for a family with several cases.</>,
     },
@@ -170,7 +162,7 @@ export function PlanCalculator() {
               </p>
               <div className="mt-4 rounded-xl border border-border bg-white px-4 py-3">
                 <p className="text-h2 text-blue">
-                  <Glide value={p.day} format={perDay} />
+                  <Glide value={p.day} format={centsText} />
                 </p>
                 <p className="text-small text-slate">{p.dayNote} over {Math.round(days)} days</p>
               </div>

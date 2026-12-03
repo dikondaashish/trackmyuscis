@@ -14,7 +14,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ANSWERS } from "@/lib/answers";
 import { BLOG_POSTS } from "@/lib/blog";
 import { FAQ, FORMS } from "@/lib/content";
-import { PAID_PLANS_LIVE, PLANS, planPrice } from "@/lib/billing/plans";
+import { PAID_PLANS_LIVE, PLANS, perDayCents, planPrice } from "@/lib/billing/plans";
 import { PlanCalculator } from "@/components/home/PlanCalculator";
 import { InView } from "@/components/home/motion";
 import { delay } from "@/components/home/delay";
@@ -48,7 +48,7 @@ const FACTS = [
 ];
 
 /** What a Case Pass costs per day over a six-month wait, for the plans heading. */
-const passPerDay = `${((PLANS.pass.cents / (6 * 365.25 / 12))).toFixed(0)}¢`;
+const passPerDay = `${Math.round(perDayCents("pass", 6))}¢`;
 
 /** One part of the product: words on one side, a picture of it on the other. */
 function Feature({
