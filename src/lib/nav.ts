@@ -48,6 +48,7 @@ export const HEADER_NAV: NavEntry[] = [
       { href: "/blog", label: "Blog", note: "Visa Bulletin, fees and USCIS updates", icon: "blog" },
       { href: "/visa-bulletin", label: "Visa Bulletin", note: "Check if your priority date is current", icon: "bulletin" },
       { href: "/citizenship-test", label: "Citizenship Test", note: "Practice the civics questions", icon: "civics" },
+      { href: "/citizenship-date-calculator", label: "Citizenship Date", note: "The first day you can file Form N-400", icon: "filing" },
     ],
     featured: {
       label: "Latest from the blog",
