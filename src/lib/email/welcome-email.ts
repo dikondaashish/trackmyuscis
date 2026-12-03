@@ -17,9 +17,11 @@ export function welcomeEmail(input: { firstName: string | null; offer: boolean }
 
   // Short on purpose: welcome emails of 50 to 125 words with one clear action do best.
   const intro = `I'm Karthik from ${COMPANY.product}. Thanks for signing up.`;
+  // Leads with the tagline's promise ("Know when to expect a decision"), in Karthik's words.
+  // USCIS's estimate is on every case; ours from real cases only where we have enough of them.
   const points = [
-    "We track your case with USCIS, so you don't have to keep checking.",
-    "We use real cases like yours to predict when your decision will come.",
+    "We help you know when to expect a decision. Your case page shows USCIS's own estimate and, for many kinds of case, our estimate from real cases like yours.",
+    "We check your case with USCIS about once a day, so you don't have to keep checking.",
   ];
   const offer = input.offer
     ? "I've also saved a welcome price on your account, just for you, for this week. You'll see it when you add your case."
@@ -49,7 +51,7 @@ export function welcomeEmail(input: { firstName: string | null; offer: boolean }
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(subject)}</title></head>
 <body style="margin:0;padding:24px 16px;background:#FFFFFF;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#10223D;">
-<div style="display:none;max-height:0;overflow:hidden;">Thanks for signing up. A quick hello from Karthik.</div>
+<div style="display:none;max-height:0;overflow:hidden;">Know when to expect a decision on your case. A quick hello from Karthik.</div>
 <div style="max-width:560px;">
 ${p(escape(hi))}
 ${p(escape(intro))}
