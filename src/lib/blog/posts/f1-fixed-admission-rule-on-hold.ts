@@ -21,7 +21,7 @@ export const f1FixedAdmissionRuleOnHold: BlogPost = {
   updated: "2026-12-03",
   cover: {
     src: cover,
-    alt: "A courthouse and a university joined by a bridge with a large pause symbol above it, students walking below",
+    alt: "A judge's gavel coming down above a footbridge between a courthouse and a university, with international students with backpacks and books walking across it",
   },
   answer:
     "A final rule published on July 17, 2026 would have ended “duration of status” for F-1 students and given them a fixed admission period of up to four years, with a new extension process. A federal court in Massachusetts postponed it on September 14, 2026, the day before it was due to take effect, and on November 16, 2026 the court vacated it. USCIS says DHS disagrees with the order and is considering next steps, but for now the previous rules apply: duration of status, the 60-day grace period and the current OPT process.",
