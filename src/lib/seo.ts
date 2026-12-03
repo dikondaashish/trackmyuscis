@@ -64,7 +64,7 @@ export const organizationSchema = {
   logo: { "@type": "ImageObject", url: abs("/brand/logo-app.png"), width: 1024, height: 1024 },
   image: abs("/brand/logo-app.png"),
   email: COMPANY.email.support,
-  slogan: "Track your case. Know your next step.",
+  slogan: "Track your case. Know when to expect a decision.",
   description: `${SITE_SUMMARY} Not affiliated with USCIS or the U.S. government.`,
   foundingDate: COMPANY.founded,
   areaServed: { "@type": "Country", name: "United States" },

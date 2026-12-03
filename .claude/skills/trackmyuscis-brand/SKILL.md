@@ -43,7 +43,7 @@ Note: these names intentionally override Tailwind's default `blue`, `teal`, `sla
 
 ## Logo — "The American Journey" (concept 03)
 
-Symbol = one white star on a flag-shaped block + three Heritage Red stripes, the last one an arrow (Star = America, Stripes = the journey, Arrow = progress). Wordmark "TrackMy" midnight + "USCIS" trust blue, Inter Display Semibold (outlined paths in SVG). Tagline: "TRACK YOUR CASE. KNOW YOUR NEXT STEP." Dark-lockup subline: "Independent immigration tracking platform".
+Symbol = one white star on a flag-shaped block + three Heritage Red stripes, the last one an arrow (Star = America, Stripes = the journey, Arrow = progress). Wordmark "TrackMy" midnight + "USCIS" trust blue, Inter Display Semibold (outlined paths in SVG). Tagline: "TRACK YOUR CASE. KNOW WHEN TO EXPECT A DECISION." (changed from "Know your next step." on 2026-12-03 to match the homepage headline) Dark-lockup subline: "Independent immigration tracking platform".
 
 Web files (served from `/brand/…`, originals + `brand-presentation` + guidelines in this skill's `logos/`):
 
