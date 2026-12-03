@@ -17,7 +17,7 @@ export const proposedOptFee2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-23",
   author: "surya",
-  updated: "2026-11-24",
+  updated: "2026-12-03",
   cover: {
     src: cover,
     alt: "A graduation cap and a large blank price tag sit on a balance scale in front of a university building, beside a pending document",
@@ -106,7 +106,7 @@ export const proposedOptFee2026: BlogPost = {
       heading: "Other 2026 rules students are asking about",
       blocks: [
         [
-          "**Fixed admission periods for students (on hold):** a final rule of July 17, 2026 would replace “duration of status” with fixed admission periods. A federal court in Massachusetts postponed it on September 14, 2026, and USCIS says it's following the previous rules.",
+          "**Fixed admission periods for students (vacated):** a final rule of July 17, 2026 would have replaced “duration of status” with fixed admission periods. A federal court in Massachusetts vacated it on November 16, 2026, and USCIS is following the previous rules.",
           "**Premium processing for OPT** rose to $1,780 on March 1, 2026. See [OPT premium processing in 2026](/blog/opt-premium-processing-2026).",
           "**Processing time:** USCIS shows 6 months for 80% of OPT applications. See [OPT processing time in 2026](/blog/opt-processing-time-2026).",
         ],

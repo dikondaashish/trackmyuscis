@@ -139,7 +139,7 @@ export const stemOptExtension2026: BlogPost = {
       blocks: [
         [
           "**Proposed OPT fees:** DHS proposed on October 8, 2026 that schools pay $30,000 for any OPT after a student's first, which would include STEM OPT. It's a proposal only. See [the proposed OPT fee explained](/blog/proposed-opt-fee-2026).",
-          "**Fixed admission periods for students:** postponed by a federal court on September 14, 2026. USCIS says it's following the previous rules for now.",
+          "**Fixed admission periods for students:** vacated by a federal court on November 16, 2026. USCIS is following the previous rules.",
           "**Premium processing** rose to $1,780 on March 1, 2026.",
         ],
       ],

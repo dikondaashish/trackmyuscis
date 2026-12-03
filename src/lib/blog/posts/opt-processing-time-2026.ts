@@ -138,7 +138,7 @@ export const optProcessingTime2026: BlogPost = {
       blocks: [
         [
           "**Premium processing went up** from $1,685 to $1,780 on March 1, 2026.",
-          "**The fixed-admission-period rule is on hold.** A final rule from July 17, 2026 would have replaced “duration of status” for F-1 students with a fixed admission period and a new extension step for post-completion OPT. On September 14, 2026 a federal court in Massachusetts postponed it, and USCIS says it's following the previous rules until further notice.",
+          "**The fixed-admission-period rule was struck down.** A final rule from July 17, 2026 would have replaced “duration of status” for F-1 students with a fixed admission period and a new extension step for post-completion OPT. A federal court in Massachusetts postponed it on September 14, 2026 and vacated it on November 16, 2026. USCIS is following the previous rules; DHS says it disagrees and is considering next steps.",
           "**A $70,000 OPT fee has been proposed, not adopted.** DHS proposed on October 8, 2026 that schools pay $70,000 for a student's first OPT and $30,000 for any later OPT. It isn't in effect. See [what the proposed OPT fee would mean](/blog/proposed-opt-fee-2026).",
           "**Automatic extensions for renewal work permits ended** with a final rule on October 14, 2026. That rule covers renewal applications in certain categories and doesn't mention OPT or STEM OPT.",
         ],
@@ -172,7 +172,7 @@ export const optProcessingTime2026: BlogPost = {
     },
     {
       q: "Did OPT rules change in 2026?",
-      a: "The premium fee rose to $1,780. A rule ending duration of status for students was postponed by a court on September 14, 2026, and a $70,000 OPT fee was proposed but not adopted.",
+      a: "The premium fee rose to $1,780. A rule ending duration of status for students was vacated by a court on November 16, 2026, and a $70,000 OPT fee was proposed but not adopted.",
     },
   ],
   sources: [OPT_SRC.times, OPT_SRC.opt, OPT_SRC.i765, OPT_SRC.fees, OPT_SRC.premium, OPT_SRC.premiumFeeAlert, OPT_SRC.sevpOpt, OPT_SRC.fixedAdmissionRule, OPT_SRC.feeProposal],

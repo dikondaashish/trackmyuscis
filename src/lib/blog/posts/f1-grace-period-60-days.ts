@@ -1,7 +1,7 @@
 /**
  * Facts checked 2026-11-24: ICE travel FAQ (the 60-day grace period is only to prepare to leave; no
- * re-entry), the USCIS OPT page, the July 17, 2026 fixed-admission rule (30 days) and the USCIS I-765
- * alert on the September 14, 2026 court order postponing it (see opt-sources.ts).
+ * re-entry), the USCIS OPT page, the July 17, 2026 fixed-admission rule (30 days). Checked 2026-12-03:
+ * the USCIS I-765 alert on the November 16, 2026 court order vacating that rule (see opt-sources.ts).
  */
 import cover from "@/assets/blog/f1-grace-period-60-days.jpg";
 import type { BlogPost } from "../types";
@@ -16,19 +16,19 @@ export const f1GracePeriod60Days: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-09",
   author: "karthik",
-  updated: "2026-11-24",
+  updated: "2026-12-03",
   cover: {
     src: cover,
     alt: "A graduate carrying a box walks out through a campus gate toward a calendar with a short span marked and a suitcase",
   },
   answer:
-    "When an F-1 student finishes their program or their OPT, they have a 60-day grace period to prepare to leave the U.S. or move to their next step, such as starting a new program, transferring, or changing status. You can't work during it, and ICE says you can't use it to leave and re-enter. A 2026 rule would shorten it to 30 days, but a federal court postponed that rule on September 14, 2026, so 60 days still applies.",
+    "When an F-1 student finishes their program or their OPT, they have a 60-day grace period to prepare to leave the U.S. or move to their next step, such as starting a new program, transferring, or changing status. You can't work during it, and ICE says you can't use it to leave and re-enter. A 2026 rule would have shortened it to 30 days, but a federal court vacated that rule on November 16, 2026, so 60 days still applies.",
   takeaways: [
     "The grace period is 60 days after you complete your program, or after your OPT ends.",
     "ICE says it's only for preparing to leave. You can't leave the U.S. and come back in on it.",
     "You can't work during the grace period unless you have another work authorization.",
     "Common next steps are a transfer, a new program, a change of status, or departure. Plan them with your DSO before day 60.",
-    "A final rule would cut it to 30 days, but it's postponed by a court order, and USCIS says the previous rules apply.",
+    "A 2026 rule would have cut it to 30 days, but a court vacated it, and USCIS says the previous rules apply.",
   ],
   sections: [
     {
@@ -80,17 +80,17 @@ export const f1GracePeriod60Days: BlogPost = {
     },
     {
       id: "rule-change",
-      heading: "Will the grace period become 30 days?",
+      heading: "Is the grace period becoming 30 days?",
       blocks: [
-        "A final rule published on July 17, 2026 would replace “duration of status” for students with fixed admission periods. Under it, students would have 30 extra days after their program end date instead of 60.",
-        "On September 14, 2026, a federal court in Massachusetts postponed that rule. USCIS says it's following the previous rules until further notice, so the 60-day grace period still applies. See [the F-1 rule on hold explained](/blog/f1-fixed-admission-rule-on-hold).",
+        "A final rule published on July 17, 2026 would have replaced “duration of status” for students with fixed admission periods. Under it, students would have had 30 extra days after their program end date instead of 60.",
+        "A federal court in Massachusetts postponed that rule on September 14, 2026 and vacated it on November 16, 2026. USCIS is following the previous rules, so the 60-day grace period still applies. DHS says it disagrees with the order and is considering next steps. See [the F-1 rule ruling explained](/blog/f1-fixed-admission-rule-on-hold).",
       ],
     },
   ],
   faq: [
     {
       q: "How long is the F-1 grace period?",
-      a: "60 days after you complete your program or your OPT. A rule that would cut it to 30 days was postponed by a court on September 14, 2026.",
+      a: "60 days after you complete your program or your OPT. A rule that would have cut it to 30 days was vacated by a court on November 16, 2026.",
     },
     {
       q: "Can I work during the 60-day grace period?",
@@ -111,7 +111,7 @@ export const f1GracePeriod60Days: BlogPost = {
   ],
   sources: [OPT_SRC.iceTravel, OPT_SRC.opt, OPT_SRC.fixedAdmissionRule, OPT_SRC.i765],
   links: [
-    { href: "/blog/f1-fixed-admission-rule-on-hold", label: "The F-1 fixed admission rule is on hold" },
+    { href: "/blog/f1-fixed-admission-rule-on-hold", label: "The F-1 fixed admission rule was struck down" },
     { href: "/blog/travel-on-opt-2026", label: "Can you travel on OPT?" },
     { href: "/blog/opt-unemployment-90-days", label: "The OPT 90-day unemployment rule" },
     { href: "/blog/opt-processing-time-2026", label: "OPT processing time in 2026" },
