@@ -22,7 +22,7 @@ export const uscisExpediteRequest: BlogPost = {
   title: "USCIS expedite request: who qualifies, how to ask and what to send",
   seoTitle: "USCIS Expedite Request: Criteria and How to Ask",
   description:
-    "USCIS can move a case ahead for severe financial loss, emergencies, nonprofits, government interests or its own error. How to ask, what evidence to send and the limits.",
+    "USCIS can move a case ahead for severe financial loss, an emergency, a nonprofit, government interest or its own error. How to ask, what to send and the limits.",
   topic: "Case status",
   published: "2026-11-28",
   author: "karthik",

@@ -25,7 +25,7 @@ export const newCardIsBeingProduced: BlogPost = {
   title: "\"New Card Is Being Produced\": what it means and how your card gets to you",
   seoTitle: "New Card Is Being Produced: What Happens Next",
   description:
-    "Your USCIS status says New Card Is Being Produced or Card Was Mailed To Me. How the card is mailed, where to find the tracking number and what to do if it's missing.",
+    "Your status says New Card Is Being Produced or Card Was Mailed To Me. How USCIS mails the card, where to find the tracking number and what to do if it's lost.",
   topic: "Case status",
   published: "2026-11-28",
   author: "kiran",

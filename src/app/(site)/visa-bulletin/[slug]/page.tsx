@@ -45,8 +45,16 @@ export function generateStaticParams() {
   return VB_LINES.map((l) => ({ slug: l.slug }));
 }
 
-const describe = (l: VbLine) =>
-  `${lineName(l.category, l.country)} Visa Bulletin dates: the ${latest} final action date and date for filing, every cut-off since ${first}, and a priority date check.`;
+/** The longest wording that fits Google's ~160 characters. */
+const describe = (l: VbLine) => {
+  const name = lineName(l.category, l.country);
+  const versions = [
+    `${name} Visa Bulletin dates: the ${latest} final action date and date for filing, every cut-off since ${first}, and a priority date check.`,
+    `${name} Visa Bulletin dates: the ${latest} final action date and date for filing, and every cut-off since ${first}.`,
+    `${name} Visa Bulletin dates: the ${latest} final action date and date for filing.`,
+  ];
+  return versions.find((v) => v.length <= 160) ?? versions[2];
+};
 
 /** "Nov 1, 2013" or "current" or "unavailable", for a sentence. */
 const inSentence = (v: string | null) => (v === "C" ? "current" : v === "U" ? "unavailable (“U”)" : cutoffText(v));
@@ -86,7 +94,10 @@ export async function generateMetadata({ params }: PageProps<"/visa-bulletin/[sl
   const l = getLine((await params).slug);
   if (!l) return {};
   return pageMetadata({
-    title: `${lineName(l.category, l.country)} Priority Date: Visa Bulletin ${shortMonth(VB_LATEST)}`,
+    title: ((name) =>
+      [`${name} Priority Date: Visa Bulletin ${shortMonth(VB_LATEST)}`, `${name} Priority Date (${shortMonth(VB_LATEST)})`, `${name} Priority Date`].find(
+        (t) => t.length <= 60,
+      ) ?? `${name} Priority Date`)(lineName(l.category, l.country)),
     description: describe(l),
     path: `/visa-bulletin/${l.slug}`,
     type: "article",

@@ -11,7 +11,7 @@ import { SourceNote } from "@/components/ui/SourceNote";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { GUIDES, getGuide, guideMeta, guideMinutes, sectionId } from "@/lib/content";
 import { GUIDE_PHOTOS } from "@/lib/photos";
-import { articleSchema, breadcrumbSchema, CONTENT_UPDATED, longDate, pageMetadata } from "@/lib/seo";
+import { articleSchema, breadcrumbSchema, longDate, pageMetadata } from "@/lib/seo";
 import { docContainer } from "@/lib/ui";
 
 /** Every known page is prerendered; unknown ones return a real 404, so navigation may wait on the server. */
@@ -35,7 +35,14 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
     <>
       <JsonLd
         data={[
-          articleSchema({ headline: g.title, description: g.description, path: `/guides/${g.slug}`, image: GUIDE_PHOTOS[g.slug]?.src.src }),
+          articleSchema({
+            headline: g.title,
+            description: g.description,
+            path: `/guides/${g.slug}`,
+            image: GUIDE_PHOTOS[g.slug]?.src.src,
+            published: g.published,
+            modified: g.updated,
+          }),
           breadcrumbSchema([
             { name: "Guides", path: "/guides" },
             { name: g.title, path: `/guides/${g.slug}` },
@@ -45,7 +52,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
       <div aria-hidden className="reading-progress fixed inset-x-0 top-0 z-[60] h-[3px] bg-blue" />
       <PageIntro title={g.title} description={g.summary} back={{ href: "/guides", label: "All guides" }} photo={GUIDE_PHOTOS[g.slug]} width={docContainer}>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-small text-slate">
-          <StatusBadge tone="success">Updated {longDate(CONTENT_UPDATED)}</StatusBadge>
+          <StatusBadge tone="success">Updated {longDate(g.updated)}</StatusBadge>
           <span className="inline-flex items-center gap-1.5">
             <BookOpen aria-hidden className="size-4" />
             {guideMinutes(g)} min read

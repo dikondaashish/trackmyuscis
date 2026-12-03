@@ -685,7 +685,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
   refunds: {
     title: "Refund Policy",
     description: PAID_PLANS_LIVE
-      ? "How refunds work on TrackMyUSCIS: a Case Pass or Family Pass is refunded in full within 14 days, Monthly can be cancelled at any time, and billing errors are always refunded."
+      ? "TrackMyUSCIS refunds: a Case Pass or Family Pass is refunded in full within 14 days, Monthly can be cancelled any time, and billing errors are always refunded."
       : "Everything on TrackMyUSCIS is free today, so there is nothing to refund. What the rules will be if paid plans are added, and how to report a billing error.",
     summary: PAID_PLANS_LIVE
       ? `A pass is refunded in full if you ask within ${REFUND_DAYS} days. ${PLANS.monthly.name} can be cancelled at any time.`
