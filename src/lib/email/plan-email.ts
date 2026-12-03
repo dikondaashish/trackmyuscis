@@ -39,7 +39,9 @@ export function planEmail(input: PlanEmailInput) {
   const intro = input.onCase
     ? `Thank you. Email alerts are on for your case "${input.onCase.title}" (${receipt}).`
     : `Thank you. Your ${name} is ready. Open a case and choose "Turn on alerts" to use it.`;
-  const next = "We check USCIS for you and email you each time the status changes. There is nothing else to set up.";
+  // The tagline's promise first ("Know when to expect a decision"), scoped like everywhere else.
+  const next =
+    "Your case page now shows when a decision is likely, from real cases like yours where we have enough of them. We also check USCIS for you and email you each time the status changes. There is nothing else to set up.";
 
   const covers = monthly
     ? `Renews every month${on(input.renewsOn) ? `, next on ${on(input.renewsOn)}` : ""}. Stops by itself once USCIS decides the case.`
@@ -58,7 +60,7 @@ export function planEmail(input: PlanEmailInput) {
     ? "Cancel any time from your case page or from Plans and billing. It then ends when the month you paid for ends."
     : `Full refund if you ask within ${REFUND_DAYS} days of paying. Write to ${COMPANY.email.support}.`;
   const offNote = input.emailsOff ? "Case emails are turned off in your settings, so nothing will be sent until you turn them on." : null;
-  const disclaimer = `${COMPANY.product} is an independent immigration tracking platform. Not affiliated with USCIS or the U.S. government. A plan pays for emails about status changes; it does not speed up a case.`;
+  const disclaimer = `${COMPANY.product} is an independent immigration tracking platform. Not affiliated with USCIS or the U.S. government. A plan pays for decision estimates and emails about status changes; it does not speed up a case.`;
 
   const text = [
     greeting,

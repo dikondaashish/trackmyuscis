@@ -1,3 +1,4 @@
+import { caseFinished } from "@/lib/case-finished";
 import { COMPANY } from "@/lib/company";
 import { siteUrl } from "@/lib/email/unsubscribe";
 
@@ -36,6 +37,8 @@ export function caseStatusEmail(input: CaseStatusEmailInput) {
   const receipt = maskReceipt(input.receiptNumber);
   const subject = `New status for your ${input.caseTitle}`;
   const description = input.description?.trim() || null;
+  // While USCIS is still working on the case, the link leads with the tagline's promise.
+  const cta = caseFinished(input.status) ? "See your case" : "See when a decision is likely";
 
   const text = [
     greeting,
@@ -46,7 +49,7 @@ export function caseStatusEmail(input: CaseStatusEmailInput) {
     `Now: ${input.status}`,
     description ? `\n${description}` : null,
     "",
-    `See your case: ${caseUrl}`,
+    `${cta}: ${caseUrl}`,
     "",
     "—",
     "You're getting this because case emails are on for your TrackMyUSCIS account.",
@@ -76,7 +79,7 @@ ${input.previousStatus ? `<p style="margin:0 0 8px;font-size:13px;line-height:18
 </td></tr></table>
 ${description ? `<p style="margin:16px 0 0;font-size:14px;line-height:21px;color:${C.slate};">${escape(description)}</p>` : ""}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px;"><tr><td style="border-radius:8px;background:${C.blue};">
-<a href="${escape(caseUrl)}" style="display:inline-block;padding:11px 18px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">See your case</a>
+<a href="${escape(caseUrl)}" style="display:inline-block;padding:11px 18px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">${cta}</a>
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:20px 4px 0;font-size:12px;line-height:18px;color:${C.slate};">
