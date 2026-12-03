@@ -50,7 +50,7 @@ export async function requireAdmin(): Promise<{ userId: string; email: string } 
 export async function audit(
   adminId: string,
   action: string,
-  target: { type: "lawyer" | "review" | "account"; id: string },
+  target: { type: "lawyer" | "review" | "account" | "timeline"; id: string | null },
   details: Record<string, unknown> = {},
 ) {
   const admin = createAdminClient();

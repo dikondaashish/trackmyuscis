@@ -237,6 +237,42 @@ export async function deleteReview(id: string): Promise<AdminResult> {
   return { ok: true };
 }
 
+export type TimelineDecision = "published" | "rejected" | "review";
+
+/**
+ * An admin's call on a shared case timeline: publish it (shown on case pages, and it stays
+ * published on later syncs), reject it (hidden for good unless the post is edited) or move it
+ * back to waiting. Who decided and when is kept on the row and in the admin log.
+ */
+export async function setTimelineDecision(id: number, decision: TimelineDecision, reason?: string): Promise<AdminResult> {
+  const me = await requireAdmin();
+  if (!me) return NOT_ALLOWED;
+  if (!Number.isSafeInteger(id) || id <= 0 || !["published", "rejected", "review"].includes(decision)) return FAILED;
+  const db = createAdminClient()!;
+  const { data: row } = await db.from("community_timelines").select("status, form_type").eq("id", id).maybeSingle();
+  if (!row) return { ok: false, message: "That timeline no longer exists." };
+  if (row.status === "duplicate" || row.status === "withdrawn") {
+    return { ok: false, message: "The daily sync has since hidden this timeline (duplicate or no longer in the post). Reload the page." };
+  }
+  const note = decision === "rejected" && typeof reason === "string" ? reason.trim().slice(0, 1000) : "";
+  const now = new Date().toISOString();
+  const changes =
+    decision === "published"
+      ? { status: "published", cleared: true, reviewed_by: me.userId, reviewed_at: now, review_note: null }
+      : decision === "rejected"
+        ? { status: "rejected", cleared: false, reviewed_by: me.userId, reviewed_at: now, review_note: note || null }
+        : { status: "review", cleared: false, reviewed_by: null, reviewed_at: null, review_note: null };
+  const { error } = await db.from("community_timelines").update(changes).eq("id", id);
+  if (error) return FAILED;
+  await audit(me.userId, `timeline.${decision}`, { type: "timeline", id: null }, {
+    timeline_id: id,
+    form: row.form_type,
+    from: row.status,
+    ...(note ? { reason: note } : {}),
+  });
+  return { ok: true };
+}
+
 export type LawyerRow = {
   id: string;
   full_name: string;
