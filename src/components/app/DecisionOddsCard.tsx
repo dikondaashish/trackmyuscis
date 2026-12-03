@@ -2,6 +2,7 @@ import type { DecisionOdds } from "@/lib/case-charts";
 import { ChartCard } from "@/components/app/charts/ChartCard";
 import { LineChart } from "@/components/app/charts/LineChart";
 import { CountUp } from "@/components/app/charts/Pieces";
+import { Ghost, Locked } from "@/components/app/Locked";
 
 const count = new Intl.NumberFormat("en-US");
 const pct = (part: number) => `${Math.round(part * 100)}%`;
@@ -85,6 +86,32 @@ export function DecisionOddsCard({
           notes={daily.map((v) => `${Math.round(v * 100)} in 100 ${decided ? "decided" : "similar"} cases`)}
         />
       </div>
+    </ChartCard>
+  );
+}
+
+/**
+ * The same card for a case with no plan: its title and what it counts, with the numbers and the
+ * chart blurred out. None of the odds are in the page.
+ */
+export function DecisionOddsLocked({ days, name, premium, decided }: { days: number[]; name: string; premium: boolean; decided?: { premium: boolean } }) {
+  const spans = days.join(" and ");
+  return (
+    <ChartCard
+      id="odds"
+      title="Chance of a decision soon"
+      sub={
+        decided
+          ? `Of decided ${name} cases${decided.premium ? " on premium processing" : ""} that took longer than yours has, how many were approved in the days after.`
+          : `Of real ${name} cases that had waited as long as yours${premium ? " on premium processing" : ""}, how many were approved in the days after.`
+      }
+    >
+      <Locked what="Chance of a decision soon" text={`See how likely a decision on your case is in the next ${spans} days.`}>
+        <Ghost shape="tiles" n={2} />
+        <div className="mt-5">
+          <Ghost shape="line" />
+        </div>
+      </Locked>
     </ChartCard>
   );
 }

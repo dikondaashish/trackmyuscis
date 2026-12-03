@@ -1,10 +1,9 @@
-import { Lock } from "lucide-react";
 import type { EbPlace } from "@/lib/eb-inventory";
-import { appBtnPrimary } from "@/lib/ui";
 import { ChartCard, Chip } from "@/components/app/charts/ChartCard";
 import { BarChart } from "@/components/app/charts/BarChart";
 import { Legend } from "@/components/app/charts/chart-core";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { LockedChart } from "@/components/app/Locked";
 
 const count = new Intl.NumberFormat("en-US");
 const C = { available: "#087F79", waiting: "#93B2EA" };
@@ -66,18 +65,18 @@ export function EbInventoryCard({ place, full, canBuy }: { place: EbPlace; full:
             <span className="font-semibold text-midnight tabular-nums">{amount(place.grouped.count)}</span> are ahead of yours.
           </p>
         )}
-        {!full && canBuy && (
-          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-cloud p-3 sm:flex-row sm:items-center">
-            <p className="flex-1 text-small text-slate">
-              <Lock aria-hidden className="mr-1 inline size-3.5 align-[-2px] text-slate" />
-              The whole line by priority-date year, with your year marked and how many already have a visa number.
-            </p>
-            <a href="#alerts-title" className={`${appBtnPrimary} shrink-0`}>
-              Unlock
-            </a>
-          </div>
-        )}
       </ChartCard>
+
+      {!full && canBuy && (
+        <LockedChart
+          id="eb-line-years"
+          wide
+          title="The line by priority-date year"
+          sub={`Pending applications in ${place.line}, by the year of their priority date.`}
+          text="See the whole line year by year, with your year marked and how many already have a visa number."
+          shape="bars"
+        />
+      )}
 
       {full && (
         <ChartCard

@@ -1,6 +1,7 @@
 import { CalendarCheck, CalendarClock, Clock, Hourglass, Lock, RefreshCw, TrendingUp } from "lucide-react";
 import { focusRing } from "@/lib/ui";
 import { CountUp } from "@/components/app/charts/Pieces";
+import { UnlockButton } from "@/components/app/Upgrade";
 
 const ICONS = { clock: Clock, hourglass: Hourglass, calendar: CalendarCheck, chance: TrendingUp, updates: RefreshCw, forecast: CalendarClock };
 
@@ -11,7 +12,7 @@ export type SummaryTile = {
   /** A number to count up to, with its unit after it; or plain text such as a date. */
   value: { number: number; unit?: string; percent?: boolean } | { text: string };
   sub?: string;
-  /** A paid number this case can show with a plan: the tile becomes an "Unlock" link. */
+  /** A paid number this case can show with a plan: its value is blurred out and the tile opens the plans. */
   locked?: boolean;
   /** The tile to read first (a soft blue tint). */
   accent?: boolean;
@@ -50,12 +51,16 @@ export function CaseSummary({ tiles }: { tiles: SummaryTile[] }) {
               </span>
               {t.label}
             </p>
-            <p className="mt-2.5 text-h3 text-midnight">
+            <p className={`mt-2.5 text-h3 text-midnight ${t.locked ? "flex flex-wrap items-center gap-x-3 gap-y-1" : ""}`}>
               {t.locked ? (
-                <span className="inline-flex items-center gap-1.5 text-body font-semibold text-blue">
-                  <Lock aria-hidden className="size-4" />
-                  Unlock
-                </span>
+                <>
+                  {/* A plain shape, not the number: nothing of the paid value is in the page. */}
+                  <span aria-hidden className="inline-block h-6 w-24 rounded-md bg-midnight/30 blur-[4px]" />
+                  <span className="inline-flex items-center gap-1 text-small font-semibold text-blue">
+                    <Lock aria-hidden className="size-3.5" />
+                    Unlock
+                  </span>
+                </>
               ) : "number" in t.value ? (
                 <>
                   <CountUp value={t.value.number} format={t.value.percent ? "pct" : "count"} />
@@ -72,12 +77,12 @@ export function CaseSummary({ tiles }: { tiles: SummaryTile[] }) {
         return (
           <li key={t.key} className={`min-w-0 ${span(i)}`}>
             {t.locked ? (
-              <a
-                href="#alerts-title"
-                className={`${shell} transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-blue/40 hover:shadow-[0_10px_30px_-22px_rgb(16_34_61/0.5)] motion-reduce:hover:translate-y-0 ${focusRing}`}
+              <UnlockButton
+                what={t.label}
+                className={`${shell} w-full cursor-pointer text-left transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-blue/40 hover:shadow-[0_10px_30px_-22px_rgb(16_34_61/0.5)] motion-reduce:hover:translate-y-0 ${focusRing}`}
               >
                 {body}
-              </a>
+              </UnlockButton>
             ) : (
               <div className={shell}>{body}</div>
             )}

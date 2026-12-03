@@ -89,6 +89,17 @@ export function RecentActivity({ activity, name }: { activity: EngineActivity; n
   );
 }
 
+/** Which of the first two activity cards this data can fill, for the locked previews of a case with no plan. */
+export function activityCards(activity: EngineActivity | null): ("pace" | "outcomes")[] {
+  if (!activity) return [];
+  const [before, now] = activity.pace;
+  const decided = activity.outcomes.approved + activity.outcomes.denied + activity.outcomes.withdrawn;
+  return [
+    ...(activity.pace.length === 2 && sum(before.days) + sum(now.days) >= 10 ? (["pace"] as const) : []),
+    ...(decided >= 20 ? (["outcomes"] as const) : []),
+  ];
+}
+
 /** True when there is anything for RecentActivity to show. */
 export function hasActivity(activity: EngineActivity | null) {
   if (!activity) return false;
