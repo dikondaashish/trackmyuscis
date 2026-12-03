@@ -6,8 +6,8 @@ import { card, reveal, rowPad } from "@/lib/ui";
 const ROWS: { label: string; value: string; plan: boolean }[] = [
   { label: "USCIS's estimate", value: "Usually decided within 3 months of the day USCIS received it", plan: false },
   { label: "Is it late?", value: "No. It is inside USCIS's normal time", plan: false },
-  { label: "Email when the status changes", value: "Sent as soon as we see a change", plan: true },
   { label: "Our estimate, from real cases", value: "Half of cases like this were approved within 7 weeks", plan: true },
+  { label: "Email when the status changes", value: "Sent as soon as we see a change", plan: true },
   { label: "If it runs late", value: "The steps that usually help, in order, with letters to copy", plan: true },
 ];
 

@@ -10,6 +10,7 @@ export function TrackCard({
   text = "Enter your receipt number to see which office has it, then save it to follow its status and see when a decision is likely.",
   stacked = true,
   id,
+  note,
   className = "",
 }: {
   title?: string;
@@ -17,6 +18,8 @@ export function TrackCard({
   stacked?: boolean;
   /** An anchor, when a link higher up the page jumps here. */
   id?: string;
+  /** A quiet line under the form, such as what a paid plan adds. */
+  note?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -24,6 +27,7 @@ export function TrackCard({
       <h2 className="text-title text-midnight">{title}</h2>
       <p className="mt-1 mb-4 text-small text-slate">{text}</p>
       <ReceiptForm stacked={stacked} />
+      {note && <div className="mt-5 border-t border-border pt-4">{note}</div>}
     </section>
   );
 }

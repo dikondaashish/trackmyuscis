@@ -14,7 +14,7 @@ import { OfficialSources } from "@/components/OfficialSources";
 import { RichText } from "@/components/ui/RichText";
 import { ShareLinks } from "@/components/ui/ShareLinks";
 import { AUTHORS, BLOG_POSTS, getPost, readingMinutes, relatedPosts } from "@/lib/blog";
-import { trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
+import { PLAN_LINE, trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
 import { abs, blogPostingSchema, breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { cardArrow, cardLift, container, docContainer, focusRing, textLink } from "@/lib/ui";
 
@@ -205,7 +205,24 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 ))}
               </div>
 
-              <TrackCard id={TRACK_ID} title={prompt.question} text={prompt.text} stacked={false} className="reveal mt-14 scroll-mt-28" />
+              <TrackCard
+                id={TRACK_ID}
+                title={prompt.question}
+                text={prompt.text}
+                stacked={false}
+                note={
+                  PLAN_LINE && (
+                    <>
+                      <p className="text-small text-slate">{PLAN_LINE}</p>
+                      <Link href="/alerts" className={`mt-1 ${textLink}`}>
+                        See what a plan adds
+                        <ArrowRight aria-hidden className="size-4" />
+                      </Link>
+                    </>
+                  )
+                }
+                className="reveal mt-14 scroll-mt-28"
+              />
 
               <section aria-labelledby="faq-title" className="mt-14">
                 <h2 id="faq-title" className="flex items-center gap-3 text-h3 text-midnight">
@@ -321,7 +338,7 @@ function TrackJump({ prompt, className }: { prompt: TrackPrompt; className: stri
       className={`group block rounded-xl border border-border bg-white p-4 transition-colors duration-200 hover:border-blue/50 ${focusRing} ${className}`}
     >
       <span className="block text-small font-semibold text-midnight">{prompt.question}</span>
-      <span className="mt-1 block text-small text-slate">Save your receipt number and we check it with USCIS about once a day.</span>
+      <span className="mt-1 block text-small text-slate">Save your receipt number to see when your decision is likely. We check it with USCIS about once a day.</span>
       <span className="mt-3 inline-flex items-center gap-1 text-small font-semibold text-blue">
         Track your case
         <ArrowDown aria-hidden className="size-4 transition-[translate] duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />

@@ -20,9 +20,9 @@ import { OPT_RULES } from "@/lib/opt-dates";
 import { cutoffAt, cutoffText, getLine, lineName, monthName, VB_FIRST, VB_LATEST } from "@/lib/visa-bulletin";
 
 export const metadata = pageMetadata({
-  title: "TrackMyUSCIS: USCIS Case Tracker and Status Meanings",
+  title: "TrackMyUSCIS: USCIS Case Tracker and Decision Estimates",
   description:
-    "Track your USCIS case status in a free account, see when a decision is likely and whether your case is late, and read what each status means.",
+    "Track your USCIS case in a free account and see when your decision is likely, from USCIS's processing times and real decided cases like yours.",
   path: "/",
   absoluteTitle: true,
 });
@@ -125,7 +125,7 @@ export default function Home() {
       <JsonLd
         data={[
           webApplicationSchema,
-          webPageSchema({ name: "TrackMyUSCIS: USCIS case tracker", description: "Track a USCIS case in a free account, see when a decision is likely, understand case statuses and find official processing times.", path: "/" }),
+          webPageSchema({ name: "TrackMyUSCIS: USCIS case tracker", description: "Track a USCIS case in a free account, see when your decision is likely, understand case statuses and find official processing times.", path: "/" }),
           faqSchema(FAQ),
         ]}
       />
@@ -140,11 +140,11 @@ export default function Home() {
               <>
                 <h1 id="hero-title" className={display}>
                   <span className="block">Track your USCIS case.</span>
-                  <span className="block text-blue">Know your next step.</span>
+                  <span className="block text-blue">Know when to expect a decision.</span>
                 </h1>
                 <p className={`mt-6 max-w-xl ${lead}`}>
-                  Enter your receipt number to confirm it and see which USCIS office has your case. Then save it to see
-                  its status and when a decision is likely.
+                  Enter your receipt number to confirm it and see which USCIS office has your case. Save it to follow its
+                  status and see when your decision is likely, from USCIS&apos;s own times and real cases like yours.
                 </p>
               </>
             }
@@ -168,10 +168,10 @@ export default function Home() {
           <div>
             <SectionIntro
               id="case-page-title"
-              title="What you see after you save a case"
+              title="Know when your decision is likely"
               description={
                 PAID_PLANS_LIVE
-                  ? "A free account shows each case's status and when USCIS usually decides cases like it. A plan adds email alerts, our own estimate from real cases and steps for a late case."
+                  ? "A free account shows each case's status and USCIS's own estimate. A plan adds our estimate from real decided cases like yours, an email when the status changes and steps for a late case."
                   : "A free account shows each case's status, its history and when USCIS usually decides cases like it."
               }
             />

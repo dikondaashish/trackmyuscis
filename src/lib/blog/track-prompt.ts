@@ -3,6 +3,7 @@
  * read: someone reading the Visa Bulletin is thinking about a priority date, not a case status.
  * Say only what a saved case shows today (see /alerts); change these together with that page.
  */
+import { PAID_PLANS_LIVE, PLANS, planPrice } from "@/lib/billing/plans";
 import type { BlogTopic } from "./types";
 
 export type TrackPrompt = {
@@ -42,3 +43,13 @@ const PROMPTS: Record<BlogTopic, TrackPrompt> = {
 };
 
 export const trackPrompt = (topic: BlogTopic): TrackPrompt => PROMPTS[topic];
+
+/**
+ * One quiet line under the receipt check saying what a paid plan adds (the estimate from real
+ * cases first, scoped to kinds of case with enough of them) and what it costs, with a
+ * link to /alerts. Same prices and words as /alerts and the FAQ (all read src/lib/billing/plans).
+ * Null while paid plans are switched off, so the post then only offers free tracking.
+ */
+export const PLAN_LINE: string | null = PAID_PLANS_LIVE
+  ? `Want to know when your decision will come? A plan adds our estimate from real decided cases like yours, where we have enough of them, and an email when the status changes: ${planPrice("pass")} once per case with a ${PLANS.pass.name}, or ${planPrice("monthly")} a month.`
+  : null;
