@@ -16,6 +16,7 @@ import { faqSchema, longDate, pageMetadata, webApplicationSchema, webPageSchema 
 import { cardLink, container, display, lead, rowArrow, section, textLink } from "@/lib/ui";
 import { CIVICS_CHECKED, poolFor, rulesFor } from "@/lib/civics";
 import { BREAK_TRIP_DAYS, EARLY_DAYS, PATHS } from "@/lib/naturalization";
+import { OPT_RULES } from "@/lib/opt-dates";
 import { cutoffAt, cutoffText, getLine, lineName, monthName, VB_FIRST, VB_LATEST } from "@/lib/visa-bulletin";
 
 export const metadata = pageMetadata({
@@ -40,6 +41,30 @@ const TOP_ANSWERS = [
 const TOP_LINES = ["eb2-india", "eb3-india", "eb2-china", "eb2-rest-of-world", "eb3-rest-of-world", "f2a-rest-of-world"].map(
   (slug) => getLine(slug)!,
 );
+
+/** The OPT date calculator's main parts: the calculator, the filing window, unemployment and STEM OPT. */
+const OPT_ROWS = [
+  {
+    href: "/opt-date-calculator#calculator",
+    title: "Find your OPT dates",
+    note: "Enter the program end date on your I‑20",
+  },
+  {
+    href: "/opt-date-calculator#deadlines",
+    title: "When to apply for OPT",
+    note: `${OPT_RULES.fileBefore} days before to ${OPT_RULES.fileAfter} days after your program end date`,
+  },
+  {
+    href: "/opt-date-calculator#deadlines",
+    title: "Days without a job",
+    note: `${OPT_RULES.unemployment} on OPT, ${OPT_RULES.stemUnemployment} in all with STEM OPT`,
+  },
+  {
+    href: "/opt-date-calculator#stem",
+    title: "STEM OPT extension",
+    note: `${OPT_RULES.stemMonths} more months; apply up to ${OPT_RULES.stemFileBefore} days before OPT ends`,
+  },
+];
 
 /** The citizenship date calculator's main parts: the calculator, each path's rule, and trips. */
 const APPLY_ROWS = [
@@ -88,8 +113,8 @@ const CIVICS_ROWS = [
 ];
 
 /**
- * Nine sections, one job each: check a receipt number, see what a saved case shows, pick your
- * form, check a green card priority date, find when you can apply for citizenship, practice the
+ * Ten sections, one job each: check a receipt number, see what a saved case shows, pick your
+ * form, plan OPT dates, check a green card priority date, find when you can apply for citizenship, practice the
  * citizenship test, read the answer to your
  * question, the few things people ask about us, then the newest posts. Everything else is one click
  * away in the header.
@@ -189,8 +214,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. Green card waits: this month's Visa Bulletin cut-offs */}
-      <section id="priority-date" aria-labelledby="priority-date-title" className={`bg-white ${section}`}>
+      {/* 4. Students: OPT and STEM OPT dates */}
+      <section id="opt" aria-labelledby="opt-title" className={`bg-white ${section}`}>
+        <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
+          <div>
+            <SectionIntro
+              id="opt-title"
+              title="When can you apply for OPT?"
+              description="Find your filing window, your OPT start and end dates and every STEM OPT deadline from your program end date."
+            />
+            <Link href="/opt-date-calculator" className={`mt-6 ${textLink}`}>
+              Open the OPT date calculator
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <LinkRows items={OPT_ROWS} />
+        </div>
+      </section>
+
+      {/* 5. Green card waits: this month's Visa Bulletin cut-offs */}
+      <section id="priority-date" aria-labelledby="priority-date-title" className={`bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -213,8 +256,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Citizenship: the first day you can file Form N-400 */}
-      <section id="apply" aria-labelledby="apply-title" className={`bg-cloud ${section}`}>
+      {/* 6. Citizenship: the first day you can file Form N-400 */}
+      <section id="apply" aria-labelledby="apply-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -231,8 +274,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Citizenship: practice the civics test */}
-      <section id="citizenship" aria-labelledby="citizenship-title" className={`bg-white ${section}`}>
+      {/* 7. Citizenship: practice the civics test */}
+      <section id="citizenship" aria-labelledby="citizenship-title" className={`bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -249,8 +292,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. The questions people search for */}
-      <section id="answers" aria-labelledby="answers-title" className={`bg-cloud ${section}`}>
+      {/* 8. The questions people search for */}
+      <section id="answers" aria-labelledby="answers-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
@@ -267,16 +310,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 8. About us, in the questions people ask */}
-      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-white ${section}`}>
+      {/* 9. About us, in the questions people ask */}
+      <section id="faq" aria-labelledby="faq-title" className={`scroll-mt-20 lg:scroll-mt-22 bg-cloud ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <SectionIntro id="faq-title" title="About TrackMyUSCIS" />
           <FaqList />
         </div>
       </section>
 
-      {/* 9. The newest posts */}
-      <section id="latest" aria-labelledby="latest-title" className={`bg-cloud ${section}`}>
+      {/* 10. The newest posts */}
+      <section id="latest" aria-labelledby="latest-title" className={`bg-white ${section}`}>
         <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
           <div>
             <SectionIntro
