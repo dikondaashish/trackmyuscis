@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { centsText, DAYS_PER_MONTH, PASS_MONTHS, perDayCents, PLANS, planPrice } from "@/lib/billing/plans";
+import { centsText, DAYS_PER_MONTH, PASS_MONTHS, PLAN_ADDS, perDayCents, PLANS, planPrice } from "@/lib/billing/plans";
 import { InView, useReducedMotion } from "@/components/home/motion";
 import { delay } from "@/components/home/delay";
 import { btnPrimary, btnSecondary, focusRing, textLink } from "@/lib/ui";
@@ -41,13 +41,6 @@ function Glide({ value, format }: { value: number; format: (n: number) => string
   }, [value, reduce]);
   return <span className="tabular-nums">{format(reduce !== false ? value : n)}</span>;
 }
-
-const PLAN_ADDS = [
-  "An email as soon as USCIS changes the status",
-  "Our estimate of when a decision is likely, from real decided cases like yours, where we have enough of them",
-  "The most recent decisions for cases like yours, with days and outcome",
-  "If the case runs late: the steps that usually help, with letters to copy",
-];
 
 export function PlanCalculator() {
   const id = useId();

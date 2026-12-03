@@ -1,5 +1,5 @@
 import { COMPANY } from "@/lib/company";
-import { PASS_MONTHS, PLANS, REFUND_DAYS, type PlanId } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLAN_ADDS, PLANS, REFUND_DAYS, type PlanId } from "@/lib/billing/plans";
 import { C, escape, maskReceipt } from "@/lib/email/case-status-email";
 import { siteUrl } from "@/lib/email/unsubscribe";
 
@@ -39,9 +39,10 @@ export function planEmail(input: PlanEmailInput) {
   const intro = input.onCase
     ? `Thank you. Email alerts are on for your case "${input.onCase.title}" (${receipt}).`
     : `Thank you. Your ${name} is ready. Open a case and choose "Turn on alerts" to use it.`;
-  // The tagline's promise first ("Know when to expect a decision"), scoped like everywhere else.
-  const next =
-    "Your case page now shows when a decision is likely, from real cases like yours where we have enough of them. We also check USCIS for you and email you each time the status changes. There is nothing else to set up.";
+  // What the plan turns on, in the homepage's "Every plan adds" words (PLAN_ADDS), so what
+  // people read before and after paying matches. The estimate is scoped like everywhere else.
+  const addsTitle = input.onCase ? "Now on for this case" : "What each case gets";
+  const next = "We check USCIS for you about once a day. There is nothing else to set up.";
 
   const covers = monthly
     ? `Renews every month${on(input.renewsOn) ? `, next on ${on(input.renewsOn)}` : ""}. Stops by itself once USCIS decides the case.`
@@ -68,6 +69,9 @@ export function planEmail(input: PlanEmailInput) {
     intro,
     "",
     ...rows.map(([label, value]) => `${label}: ${value}`),
+    "",
+    `${addsTitle}:`,
+    ...PLAN_ADDS.map((a) => `- ${a}`),
     "",
     next,
     offNote ? `\n${offNote} Turn them on: ${settingsUrl}` : null,
@@ -108,6 +112,13 @@ ${rows
   .join("\n")}
 </table>
 </td></tr></table>
+<p style="margin:20px 0 8px;font-size:14px;line-height:20px;font-weight:600;color:${C.midnight};">${escape(addsTitle)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+${PLAN_ADDS.map(
+  (a) =>
+    `<tr><td valign="top" width="22" style="padding:3px 0;font-size:14px;line-height:21px;color:${C.teal};font-weight:600;">&#10003;</td><td valign="top" style="padding:3px 0;font-size:14px;line-height:21px;color:${C.midnight};">${escape(a)}</td></tr>`,
+).join("\n")}
+</table>
 <p style="margin:16px 0 0;font-size:14px;line-height:21px;color:${C.slate};">${escape(next)}</p>
 ${offNote ? `<p style="margin:12px 0 0;font-size:14px;line-height:21px;color:#A85D11;">${escape(offNote)} <a href="${escape(settingsUrl)}" style="color:#A85D11;text-decoration:underline;">Turn them on</a>.</p>` : ""}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px;"><tr><td style="border-radius:8px;background:${C.blue};">
