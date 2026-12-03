@@ -49,6 +49,7 @@ export const HEADER_NAV: NavEntry[] = [
       { href: "/visa-bulletin", label: "Visa Bulletin", note: "Check if your priority date is current", icon: "bulletin" },
       { href: "/citizenship-test", label: "Citizenship Test", note: "Practice the civics questions", icon: "civics" },
       { href: "/citizenship-date-calculator", label: "Citizenship Date", note: "The first day you can file Form N-400", icon: "filing" },
+      { href: "/opt-date-calculator", label: "OPT Dates", note: "When to apply for OPT and STEM OPT", icon: "opt" },
     ],
     featured: {
       label: "Latest from the blog",
