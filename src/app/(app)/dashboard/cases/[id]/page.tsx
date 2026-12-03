@@ -108,10 +108,22 @@ export default function CasePage({ params, searchParams }: PageProps<"/dashboard
 
 async function CaseDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
+  // The engine's numbers are the same for everyone and the slowest thing to read: ask for them now, use them below.
+  const timingSoon = engineTiming();
   const account = await getAccount(`/dashboard/cases/${id}`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const { data: c } = await supabase.from("cases").select(CASE_COLUMNS).eq("id", id).maybeSingle<CaseRow>();
+  // The case and the person's plans, read together. Both are their own rows only (row-level security).
+  const [{ data: c }, plans] = await Promise.all([
+    supabase.from("cases").select(CASE_COLUMNS).eq("id", id).maybeSingle<CaseRow>(),
+    billingEnabled()
+      ? supabase
+          .from("alert_plans")
+          .select(PLAN_COLUMNS)
+          .returns<AlertPlanRow[]>()
+          .then((r) => r.data ?? [])
+      : null,
+  ]);
   if (!c) notFound();
 
   const facts = receiptFacts(c.receipt_number);
@@ -125,19 +137,18 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const changed = lastStatusChange(c);
   // Paid email alerts: the person's own plans (row-level security), once paid plans are on.
   let alerts: React.ComponentProps<typeof CaseAlerts> | null = null;
-  if (billingEnabled()) {
-    const { data: plans } = await supabase.from("alert_plans").select(PLAN_COLUMNS).returns<AlertPlanRow[]>();
+  if (plans) {
     alerts = {
       caseId: c.id,
-      state: sellable(alertState(plans ?? [], c.id), c),
+      state: sellable(alertState(plans, c.id), c),
       finished: caseFinished(c.current_status),
       emailsOff: !account.preferences.emailNotifications,
       justPaid: (await searchParams).alerts === "on",
-      welcomeUntil: welcomePriceUntil(account.createdAt, plans ?? []),
+      welcomeUntil: welcomePriceUntil(account.createdAt, plans),
     };
   }
   const asksCategory = asksFilingCategory(c.form_type);
-  const timing = await engineTiming();
+  const timing = await timingSoon;
   const outlook = caseOutlook(c, asksCategory, timing?.cohorts ?? null);
   // Recent decisions for cases like this one: decided cases tracked here or by the case engine, and timelines people
   // shared publicly, by the same rule for every form. What happened to others, never a date

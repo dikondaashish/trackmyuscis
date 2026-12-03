@@ -60,11 +60,22 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
   } = await supabase.auth.getUser();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("first_name, last_name, email, username, username_changed_at, date_of_birth, community_name, community_bio, community_avatar_path, email_notifications, public_profile, show_activity_status, document_reminders")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  // The profile and the plans they hold, read together: neither needs the other.
+  const [{ data: profile }, plans] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("first_name, last_name, email, username, username_changed_at, date_of_birth, community_name, community_bio, community_avatar_path, email_notifications, public_profile, show_activity_status, document_reminders")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    billingEnabled()
+      ? supabase
+          .from("alert_plans")
+          .select("kind, source, status, expires_at")
+          .neq("kind", "launch")
+          .returns<{ kind: "monthly" | "pass"; source: "single" | "family"; status: "active" | "ended"; expires_at: string | null }[]>()
+          .then((r) => r.data ?? [])
+      : null,
+  ]);
 
   const meta = user.user_metadata ?? {};
   const firstName: string | null = profile?.first_name || meta.first_name || meta.given_name || null;
@@ -79,21 +90,11 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
   });
 
   // Paid email alerts: name the plan they hold, so a buyer isn't told they are on the Free plan.
-  let paidNames: string[] = [];
-  if (billingEnabled()) {
-    const { data: plans } = await supabase
-      .from("alert_plans")
-      .select("kind, source, status, expires_at")
-      .neq("kind", "launch")
-      .returns<{ kind: "monthly" | "pass"; source: "single" | "family"; status: "active" | "ended"; expires_at: string | null }[]>();
-    paidNames = [
-      ...new Set(
-        (plans ?? [])
-          .filter((p) => covers(p))
-          .map((p) => (p.kind === "monthly" ? PLANS.monthly.name : p.source === "family" ? PLANS.family.name : PLANS.pass.name)),
-      ),
-    ];
-  }
+  const paidNames = [
+    ...new Set(
+      (plans ?? []).filter((p) => covers(p)).map((p) => (p.kind === "monthly" ? PLANS.monthly.name : p.source === "family" ? PLANS.family.name : PLANS.pass.name)),
+    ),
+  ];
   const premiumMember = user.app_metadata?.plan === "premium";
 
   return {
