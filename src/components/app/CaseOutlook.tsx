@@ -17,6 +17,9 @@ function waited(days: number) {
   return `${months} months`;
 }
 
+/** What the plans pop-up calls the locked date. */
+export const USCIS_DATE = "USCIS's date for your case";
+
 const MISSING: Record<NonNullable<Outlook["missing"]>, string> = {
   received: "This shows once USCIS gives the date it received your case, usually with the first status.",
   purpose: "Tell us what this case is for, in the box below, and we'll work out when most cases like it are decided.",
@@ -29,14 +32,17 @@ const MISSING: Record<NonNullable<Outlook["missing"]>, string> = {
  * whether the case is past the date USCIS takes questions about, and the premium-processing
  * deadline when there is one. USCIS shows none of this for a single case.
  *
- * Without a plan (`uscisOnly`) it keeps to what USCIS itself posts, which is free everywhere on
- * the site. The estimate from real cases is the paid part: `teaser` names it, with nothing of it
- * in the page, when a plan can be bought for this case.
+ * Without a plan (`uscisOnly`) it keeps to what USCIS itself posts. The time USCIS posts is free
+ * everywhere on the site; the date that time gives for this one case, and the estimate from real
+ * cases, are the paid parts. When a plan can be bought (`teaser`) each keeps its place and its
+ * words, with a blurred shape where the date would be and nothing of it in the page. The premium
+ * deadline stays free.
  */
 export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { outlook: Outlook; uscisOnly?: boolean; teaser?: boolean }) {
   const { offices, premium, late } = outlook;
   const real = uscisOnly ? null : outlook.real;
   const hidden = uscisOnly && teaser ? outlook.real : null;
+  const dateLocked = uscisOnly && teaser && !premium;
   const one = offices.length === 1 ? offices[0] : null;
   const count = new Intl.NumberFormat("en-US");
   // The day USCIS takes questions from: the latest across offices once late, else the earliest.
@@ -105,7 +111,7 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
         </>
       )}
 
-      {!real && one && outlook.receivedOn !== null && (
+      {!real && one && outlook.receivedOn !== null && !dateLocked && (
         <>
           <p className="mt-3 text-body font-semibold text-midnight">
             {premium ? "Without premium processing, most" : "Most"} cases like this {one.elapsed > 1 ? "were" : "are"} decided by {on(one.by)}
@@ -115,20 +121,39 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
         </>
       )}
 
+      {!real && one && outlook.receivedOn !== null && dateLocked && (
+        <>
+          <div className="mt-3 flex flex-col gap-x-4 gap-y-3 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body font-semibold text-midnight">
+                Most cases like this {one.elapsed > 1 ? "were" : "are"} decided by
+                <NoDate className="h-5 w-28" />
+              </p>
+              <p className="mt-0.5 max-w-prose text-small text-slate">USCIS finishes 8 in 10 of these cases within {one.time}.</p>
+            </div>
+            <UnlockButton what={USCIS_DATE} className={`${appBtnPrimary} shrink-0`} />
+          </div>
+          <NoBar />
+        </>
+      )}
+
       {!real && offices.length > 1 && outlook.receivedOn !== null && (
         <ul className="mt-3 flex flex-col gap-3">
           {offices.map((o) => (
             <li key={o.office}>
               <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small">
                 <span className="font-semibold text-midnight">{o.office}</span>
-                <span className="text-slate">
-                  {o.time}, so by {on(o.by)}
+                <span className="inline-flex flex-wrap items-center gap-x-1.5 text-slate">
+                  {o.time}, so by {dateLocked ? <NoDate className="h-3.5 w-20" /> : on(o.by)}
                 </span>
               </p>
-              <Bar elapsed={o.elapsed} />
+              {dateLocked ? <NoBar /> : <Bar elapsed={o.elapsed} />}
             </li>
           ))}
         </ul>
+      )}
+      {!real && offices.length > 1 && outlook.receivedOn !== null && dateLocked && (
+        <UnlockButton what={USCIS_DATE} className={`${appBtnPrimary} mt-3 w-full sm:w-auto`} />
       )}
 
       {outlook.missing && !premium && <p className="mt-2 max-w-prose text-small text-slate">{MISSING[outlook.missing]}</p>}
@@ -190,6 +215,27 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
         </p>
       )}
     </section>
+  );
+}
+
+/** Where a locked date would be: a plain shape, not the date, so nothing of it is in the page. */
+function NoDate({ className }: { className: string }) {
+  return (
+    <>
+      <span aria-hidden className={`inline-block rounded bg-midnight/30 blur-[4px] ${className}`} />
+      <span className="sr-only">a date that comes with a plan</span>
+    </>
+  );
+}
+
+/** Where the bar of time gone would be. Always the same shape: it says nothing about this case. */
+function NoBar() {
+  return (
+    <div aria-hidden className="mt-3 blur-[3px]">
+      <div className="h-2 overflow-hidden rounded-full bg-border">
+        <div className="h-full w-3/5 rounded-full bg-midnight/30" />
+      </div>
+    </div>
   );
 }
 
