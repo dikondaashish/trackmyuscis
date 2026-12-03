@@ -273,7 +273,10 @@ export const ANSWERS: Answer[] = [
             "I-797B: an approval of a petition for a foreign worker.",
             "I-797C: receipt or rejection notices, transfer notices, and biometrics, interview or rescheduled appointment notices.",
             "I-797D: comes with benefit cards.",
+            "I-797E: a request for evidence.",
+            "I-797F: a transportation letter that lets someone abroad travel to the U.S.",
           ],
+          "How to read each box on the notice, and what happens after an approval for each form, is in our [full guide to Form I-797](/blog/form-i-797-notice).",
         ],
       },
       {

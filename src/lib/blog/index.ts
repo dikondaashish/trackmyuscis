@@ -3,6 +3,9 @@
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
 import type { Block, BlogPost, BlogTopic } from "./types";
+import { formI797Notice } from "./posts/form-i-797-notice";
+import { i864AffidavitOfSupport } from "./posts/i-864-affidavit-of-support";
+import { i693MedicalExam } from "./posts/i-693-medical-exam";
 import { h1bLottery } from "./posts/h1b-lottery";
 import { permProcessingTime } from "./posts/perm-processing-time";
 import { howToGetYourI94 } from "./posts/how-to-get-your-i-94";
@@ -49,6 +52,9 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  formI797Notice,
+  i864AffidavitOfSupport,
+  i693MedicalExam,
   marriageGreenCard,
   h1bLottery,
   howToGetYourI94,

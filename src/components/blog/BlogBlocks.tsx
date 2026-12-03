@@ -9,6 +9,9 @@ const CALLOUT = {
 } as const;
 
 /** One section's body: paragraphs, bullets, numbered steps, tables and callouts. Long-form reading size. */
+/** Short cells (dates, amounts, labels) stay on one line; longer ones wrap instead of making the reader scroll sideways. */
+const fits = (cell: string, chars: number) => cell.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").length <= chars;
+
 export function BlogBlocks({ blocks }: { blocks: Block[] }) {
   return (
     <div className="space-y-5 text-lead text-slate">
@@ -72,12 +75,12 @@ export function BlogBlocks({ blocks }: { blocks: Block[] }) {
                       <tr key={r.join("|")} className="border-b border-border last:border-0 even:bg-cloud/50">
                         {r.map((c, j) =>
                           j === 0 ? (
-                            <th key={j} scope="row" className="px-4 py-2.5 font-semibold whitespace-nowrap text-midnight">
-                              {c}
+                            <th key={j} scope="row" className={`px-4 py-2.5 font-semibold text-midnight ${fits(c, 28) ? "whitespace-nowrap" : "min-w-40"}`}>
+                              <RichText text={c} />
                             </th>
                           ) : (
-                            <td key={j} className={`px-4 py-2.5 whitespace-nowrap ${c === "C" ? "font-semibold text-teal" : "text-slate"}`}>
-                              {c === "C" ? "Current" : c}
+                            <td key={j} className={`px-4 py-2.5 ${fits(c, 32) ? "whitespace-nowrap" : "min-w-56"} ${c === "C" ? "font-semibold text-teal" : "text-slate"}`}>
+                              {c === "C" ? "Current" : <RichText text={c} />}
                             </td>
                           ),
                         )}

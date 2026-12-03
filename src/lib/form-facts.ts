@@ -8,8 +8,11 @@
  */
 
 export const FORM_FACTS_CHECKED = "2026-11-24";
-/** The edition date printed on the Fee Schedule the fees were read from. */
-export const FEE_SCHEDULE_EDITION = "11/19/26";
+/**
+ * The edition date printed on the Fee Schedule the fees were read from. 11/30/26 changed only EB-5
+ * fees and added Form I-527; every row below was compared with it on 2026-12-03 and matched.
+ */
+export const FEE_SCHEDULE_EDITION = "11/30/26";
 
 export type FormFacts = {
   /** Who can file, one or two sentences. */

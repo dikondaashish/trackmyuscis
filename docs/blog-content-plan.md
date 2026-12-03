@@ -25,6 +25,9 @@ TrackMyUSCIS itself had 1 impression in Search Console (new property, data since
 
 | Post | Target searches |
 |---|---|
+| [Form I-797 notice](/blog/form-i-797-notice) (2026-12-03) | i797 approval notice, i-797 notice, form i-797, i 797a, i 797c |
+| [I-864 affidavit of support](/blog/i-864-affidavit-of-support) (2026-12-03; I-864P amounts change each March 1) | i864, i864p, affidavit of support, i 864a, i 864ez |
+| [I-693 medical exam](/blog/i-693-medical-exam) (2026-12-03) | i-693 medical exam, uscis medical exam |
 | [Marriage green card](/blog/marriage-green-card) (2026-12-01) | marriage green card, green card through marriage, i-130 and i-485 together |
 | [H-1B lottery](/blog/h1b-lottery) (2026-12-01; add the FY 2028 registration dates when USCIS posts them) | h1b lottery, h1b registration, h1b lottery results |
 | [How to get your I-94](/blog/how-to-get-your-i-94) (2026-12-01) | i94, get i-94 online, i94 travel history |
@@ -117,6 +120,31 @@ The wider plan for every visa holder (H-1B, L-1, O-1, TN, family, citizenship, h
 - Fourteen posts carry the date 2026-12-01. The keyword plan says one post a day; decide whether to stagger publication.
 - The NVC post quotes NVC's weekly queue dates (`NVC_AS_OF`). Reread the timeframes page in Chrome and update it at least monthly.
 - The I-131 post leans on the August 13, 2026 BIA alert about advance parole; USCIS's travel documents page body still describes the older rule. Recheck when USCIS rewrites that page.
+
+## Research 2026-12-03: what's missing, with real data
+
+**Search Console (TrackMyUSCIS, 28 days to 2026-12-01):** 167 clicks, 7.86K impressions, average position 28. Visa Bulletin month pages bring almost every click (January 2027 predictions at position ~10, 9.7% CTR). Near page one already: "uscis phone number hours" (44 impressions, position 9), "opt premium processing fee" (35, position 9), I-140 status and tracking queries (positions 7 to 18), "n400 processing time" + city (Los Angeles, Columbus, Santa Ana, San Jose at positions 10 to 13), "msc number meaning" (position 9). Far down: I-485 processing time (positions 60 to 80), I-797 (60 to 88), I-129 (77 to 83), I-90 and N-400 form searches (70 to 85). Queries by topic in the table export: Visa Bulletin 587 impressions, I-485 174, status 173, N-400 157, receipt prefixes 120, I-140 120, OPT 108.
+
+**Keyword Planner (US, Nov 2025 to Oct 2026, monthly), topics with no post yet:**
+- 10K–100K: i864 / i864p / i 864p, n 400 form fee / n400 fee, uscis fee calculator, eb2 niw, daca renewal, l1 visa, o1 visa, tn visa, tps venezuela, uscis online account.
+- 1K–10K: eb1a (rising), national interest waiver (rising), eb1a criteria, eb2 niw processing time, i-140 premium processing, green card interview questions, marriage green card interview questions, i797 approval notice, i-693 medical exam, uscis medical exam, ead automatic extension (rising), e-verify number (rising), i-129f processing time (rising), h1b stamping, h1b 100k fee, lost green card, reentry permit, refugee travel document, n-600, uscis ombudsman, uscis fees, and dozens of "fee for i 130 / i 485 filing fee / i 90 filing fee" variants.
+- 100–1K: opt denied and opt biometrics (both rising year on year), cap gap extension, h1b cap gap, opt to h1b, fbi name check (rising), 221g administrative processing, rfe response time, i-485 interview, priority date current.
+
+**What the top results already cover (checked in Google the same day):**
+- EB-2 NIW processing time and approval rate are saturated: a dedicated stats site and several law firms already quote USCIS's 32 months and the quarterly approval shares (55.3% in FY2026 Q3). Our USCIS quarterly file has the same numbers, so a post would add nothing new. Skip unless we have case data of our own.
+- "USCIS fees 2026": uscis.gov ranks first and law firms follow. The G-1055 edition of 11/30/26 changed only EB-5 fees and added Form I-527; our form fees all still match (FEE_SCHEDULE_EDITION updated). A fee page is still worth building as a tool (every form, paper and online) because of the many "fee for i 130" variants, but it's a product page, not a post.
+- "i-797 approval notice": answered by uscis.gov's one-line table and law-firm explainers. "People also ask" wants "how long after approval do I get my card" and "how to get a copy", which nobody answers by form. Now in the I-797 post.
+- I-864: few results explain household size with worked numbers, and almost none mention the 08/24/26 edition's credit-report release or the December 1, 2026 address change. Now in the I-864 post.
+- I-693: many guides still say "valid 2 years" or "file within 60 days". Both are out of date (June 11, 2025 policy; 60-day rule removed March 31, 2023). Now in the I-693 post.
+
+**Next, ranked by searches × how likely the reader has an open case × how weak the results are:**
+1. Green card interview questions (I-485 interview), with the marriage interview. 1K–10K each.
+2. USCIS online account: add a paper case, account access code, read notices. 10K–100K.
+3. EAD automatic extension in 2026 (rising): check the current rule on uscis.gov first.
+4. OPT denied and OPT biometrics (rising), then cap gap / OPT to H-1B before the March 2027 registration.
+5. EB-1A: criteria and current numbers (rising). Check how saturated it is first, as NIW turned out to be.
+6. A fee tool page (`/fees`) built from form-facts, not a post.
+7. I-129F processing time (rising): add I-129F to the processing-time snapshot first.
 
 ## Visa Bulletin release day (each month)
 
