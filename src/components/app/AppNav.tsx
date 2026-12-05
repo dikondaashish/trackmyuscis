@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowRightLeft,
   BookOpen,
+  BookOpenCheck,
   BriefcaseBusiness,
   CalendarCheck,
   CalendarClock,
@@ -21,11 +22,14 @@ import {
   GraduationCap,
   Hourglass,
   LayoutList,
+  Luggage,
   Plane,
   Receipt,
   RefreshCw,
   Scale,
+  Shuffle,
   Users,
+  UsersRound,
 } from "lucide-react";
 import { focusRing } from "@/lib/ui";
 import { VISA_STATUSES, type VisaStatus } from "@/lib/visa-status";
@@ -52,6 +56,7 @@ const tool = (slug: string, label: string, icon: NavLink["icon"], forStatuses: V
 const TOOLS = [
   tool("opt-dates", "OPT dates", CalendarClock, ["f1", "f1-opt", "f1-stem-opt"]),
   tool("stem-check", "STEM degree check", GraduationCap, ["f1", "f1-opt"]),
+  tool("cpt", "CPT counter", BookOpenCheck, ["f1"]),
   tool("opt-unemployment", "Unemployment days", CalendarX, ["f1-opt", "f1-stem-opt"]),
   tool("cap-gap", "Cap-gap dates", ArrowRightLeft, ["f1-opt", "f1-stem-opt"]),
   tool("h1b-six-years", "H-1B 6-year limit", CalendarRange, ["h1b"]),
@@ -61,8 +66,11 @@ const TOOLS = [
   tool("visa-bulletin", "Priority date", CalendarSearch, ["h1b", "h4", "l1", "o1", "gc-pending"]),
   tool("green-card-wait", "Green card wait", Gauge, ["h1b", "h4", "l1", "o1", "gc-pending"]),
   tool("ead-renewal", "Work & travel permits", Plane, ["gc-pending"]),
+  tool("job-change", "Job change check", Shuffle, ["h1b", "gc-pending"]),
   tool("cspa", "Child age-out", Users, ["h1b", "h4", "gc-pending"]),
   tool("green-card-renewal", "Green card renewal", RefreshCw, ["gc-holder"]),
+  tool("travel-check", "Travel abroad check", Luggage, ["gc-holder"]),
+  tool("family-category", "Family category", UsersRound, ["gc-holder", "other"]),
   tool("citizenship-date", "Citizenship date", CalendarCheck, ["gc-holder"]),
   tool("citizenship-test", "Citizenship test", ClipboardCheck, ["gc-holder"]),
   tool("fees", "Fee calculator", Receipt, ALL),

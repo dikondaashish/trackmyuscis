@@ -167,6 +167,7 @@ export const optUnemployment90Days: BlogPost = {
   ],
   sources: [OPT_SRC.regulation, OPT_SRC.unemploymentCounter, OPT_SRC.sevpOpt, ICE, OPT_SRC.opt, OPT_SRC.stem],
   links: [
+    { href: "/opt-unemployment-calculator", label: "OPT unemployment day counter" },
     { href: "/blog/opt-processing-time-2026", label: "OPT processing time in 2026" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026" },
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
