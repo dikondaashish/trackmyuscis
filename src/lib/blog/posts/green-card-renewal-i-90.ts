@@ -186,6 +186,7 @@ export const greenCardRenewal: BlogPost = {
     { label: "USCIS: Filing fees", href: "https://www.uscis.gov/forms/filing-fees" },
   ],
   links: [
+    { href: "/uscis-fee-calculator", label: "USCIS fee calculator" },
     { href: "/forms/i-90", label: "Form I-90: replace or renew a green card" },
     { href: "/forms/i-751", label: "Form I-751: remove conditions on residence" },
     { href: "/answers/uscis-biometrics-appointment", label: "What happens at a biometrics appointment" },

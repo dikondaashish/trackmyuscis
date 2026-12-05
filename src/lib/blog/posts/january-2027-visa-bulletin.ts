@@ -244,6 +244,7 @@ export const januaryVisaBulletin2027: BlogPost = {
   ],
   sources: [SRC.index, SRC.december, SRC.jan2026, SRC.dec2025, SRC.charts, SRC.archive],
   links: [
+    { href: "/green-card-wait-time-calculator", label: "Green card wait time estimate" },
     { href: "/blog/december-2026-visa-bulletin", label: "December 2026 Visa Bulletin: every date and what moved" },
     { href: "/blog/november-2026-visa-bulletin", label: "November 2026 Visa Bulletin: what moved and which chart to use" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },

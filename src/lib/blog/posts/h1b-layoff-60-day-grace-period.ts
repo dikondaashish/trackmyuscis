@@ -182,6 +182,7 @@ export const h1bLayoffGracePeriod: BlogPost = {
   ],
   sources: [STATUS_SRC.gracePeriodRule, STATUS_SRC.h1b, STATUS_SRC.afterTermination, STATUS_SRC.i129],
   links: [
+    { href: "/h1b-grace-period-calculator", label: "H-1B 60-day grace period calculator" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/forms/i-129", label: "Form I-129: petition for a nonimmigrant worker" },
     { href: "/blog/i-140-status-check", label: "I-140 status: what an approved petition does" },

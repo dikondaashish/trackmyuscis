@@ -71,6 +71,7 @@ export function TimeCheck({
   checked,
   link = "office",
   trackBeside = false,
+  inApp = false,
 }: {
   forms: TimeCheckForm[];
   checked: string;
@@ -78,6 +79,8 @@ export function TimeCheck({
   link?: "form" | "office" | "none";
   /** The page already shows the receipt check beside this on desktop, so ours is for phones only. */
   trackBeside?: boolean;
+  /** Inside the dashboard: no receipt check (cases are saved there already) and links stay in the dashboard. */
+  inApp?: boolean;
 }) {
   const dateId = useId();
   const helpId = useId();
@@ -233,7 +236,7 @@ export function TimeCheck({
               Counting the posted time from your date gives about {verdict.by}. That is the 80% mark, not a promise.
             </p>
             {verdict.past && (
-              <Link href="/answers/contact-uscis-about-delayed-case" className={`mt-1 text-small ${textLink}`}>
+              <Link href={`${inApp ? "/dashboard" : ""}/answers/contact-uscis-about-delayed-case`} className={`mt-1 text-small ${textLink}`}>
                 How to ask USCIS about a delayed case
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
@@ -242,7 +245,7 @@ export function TimeCheck({
         )}
 
         {/* Not keyed with the answer above, so a typed receipt number survives a changed date. */}
-        {verdict?.kind === "ok" && (
+        {verdict?.kind === "ok" && !inApp && (
           <section aria-label="Track this case" className={`no-print mt-3 rounded-xl bg-white p-4 sm:p-5 ${trackBeside ? "lg:hidden" : ""}`}>
             <p className="text-body font-semibold text-midnight">Track this case</p>
             <p className="mt-1 mb-4 text-small text-slate">

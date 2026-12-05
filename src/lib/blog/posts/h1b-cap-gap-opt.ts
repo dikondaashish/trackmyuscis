@@ -182,6 +182,7 @@ export const h1bCapGapOpt: BlogPost = {
   ],
   sources: [SRC.capGap, SRC.sevp, STATUS_SRC.h1bRegistration, STATUS_SRC.h1b, OPT_SRC.stem, OPT_SRC.opt],
   links: [
+    { href: "/h1b-cap-gap-calculator", label: "H-1B cap-gap calculator" },
     { href: "/blog/h1b-lottery", label: "H-1B lottery: registration and selection" },
     { href: "/blog/h1b-case-status", label: "H-1B case status" },
     { href: "/opt-date-calculator", label: "OPT date calculator" },

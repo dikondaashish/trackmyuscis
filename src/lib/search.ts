@@ -9,6 +9,7 @@ import { FORM_FACTS } from "@/lib/form-facts";
 import { STATUS_PAGES, statusHref } from "@/lib/statuses";
 import { formatTime, PT_FORMS, PT_OFFICE_PAGES, rangeSummary } from "@/lib/processing-times";
 import { cutoffAt, cutoffText, lineName, monthName, VB_LATEST, VB_LINES } from "@/lib/visa-bulletin";
+import { PUBLIC_TOOL_LIST } from "@/lib/public-tools";
 
 export type SearchKind = "Status" | "Form" | "Answer" | "Guide" | "Article" | "Help" | "Page";
 
@@ -140,6 +141,7 @@ export function buildSearchIndex(): SearchEntry[] {
       href: "/opt-date-calculator",
       more: "opt date calculator opt calculator stem opt calculator f-1 student i-765 c3b c3c filing window 90 days before 60 days after program end date i-20 start date end date unemployment days 150 days 180 day extension grace period cap-gap i-983 validation report",
     },
+    ...PUBLIC_TOOL_LIST.map((t) => ({ kind: "Page" as const, title: t.name, text: t.description, href: t.path, more: t.keywords })),
     ...VB_LINES.map((l) => ({
       kind: "Page" as const,
       title: `${lineName(l.category, l.country)} priority date`,

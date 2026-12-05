@@ -187,6 +187,7 @@ export const h1bExtension: BlogPost = {
   ],
   sources: [STATUS_SRC.h1b, STATUS_SRC.extensionWorkRule, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
+    { href: "/h1b-6-year-limit-calculator", label: "H-1B 6-year limit calculator" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/blog/h1b-transfer", label: "H-1B transfer: when you can start the new job" },
     { href: "/blog/i-140-status-check", label: "I-140 status: what an approved petition does" },

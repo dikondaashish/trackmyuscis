@@ -16,11 +16,11 @@ export default function DashboardProcessingTimesPage() {
   return (
     <GuidePage
       title="USCIS processing times"
-      description="The official time for each form. Open one to find your office and check your own dates."
+      description="The official time for each form. Open one to check whether your case is late, and to see every office."
     >
       <GuideLinks
         items={PT_FORMS.map((p) => ({
-          href: `/processing-times/${p.form.slug}`,
+          href: `/dashboard/processing-times/${p.form.slug}`,
           title: `${p.form.form} · ${p.form.label}`,
           note: rangeSummary(p),
         }))}
