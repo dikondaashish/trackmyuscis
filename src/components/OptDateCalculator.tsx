@@ -82,7 +82,7 @@ function Facts({ items }: { items: { term: string; value: string }[] }) {
   );
 }
 
-function Result({ p, today, chosen, stem }: { p: OptPlan; today: string; chosen: boolean; stem: boolean }) {
+function Result({ p, today, chosen, stem, inApp }: { p: OptPlan; today: string; chosen: boolean; stem: boolean; inApp: boolean }) {
   const r = OPT_RULES;
   return (
     <div className="grid gap-8">
@@ -155,10 +155,12 @@ function Result({ p, today, chosen, stem }: { p: OptPlan; today: string; chosen:
         </div>
       )}
 
-      <Link href="/blog/opt-processing-time-2026" className={`w-fit ${textLink}`}>
-        How long OPT approval takes
-        <ArrowRight aria-hidden className="size-4" />
-      </Link>
+      {!inApp && (
+        <Link href="/blog/opt-processing-time-2026" className={`w-fit ${textLink}`}>
+          How long OPT approval takes
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      )}
     </div>
   );
 }
@@ -167,7 +169,8 @@ function Result({ p, today, chosen, stem }: { p: OptPlan; today: string; chosen:
  * Enter the program end date from the I-20 (and, if you have one in mind, the OPT start date) and
  * see every OPT and STEM OPT deadline. Worked out in the browser; the dates stay on this device.
  */
-export function OptDateCalculator() {
+/** inApp: inside the dashboard, so no link out to the blog. */
+export function OptDateCalculator({ inApp = false }: { inApp?: boolean } = {}) {
   const endId = useId();
   const startId = useId();
   const stemId = useId();
@@ -235,7 +238,7 @@ export function OptDateCalculator() {
 
       <div className="border-t border-border bg-cloud p-5 sm:p-6" aria-live="polite">
         {plan ? (
-          <Result p={plan} today={today} chosen={isDate(s.start)} stem={s.stem} />
+          <Result p={plan} today={today} chosen={isDate(s.start)} stem={s.stem} inApp={inApp} />
         ) : (
           <p className="text-body text-slate">Enter your program end date to see your OPT dates.</p>
         )}

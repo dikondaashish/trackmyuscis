@@ -110,11 +110,14 @@ export function PriorityDateCheck({
   category: fixedCategory,
   country: fixedCountry,
   trackBeside = false,
+  inApp = false,
 }: {
   category?: CategoryId;
   country?: CountryId;
   /** The page already shows the receipt check beside this on desktop, so ours is for phones only. */
   trackBeside?: boolean;
+  /** Inside the dashboard: no receipt check (they already track cases there) and no link out to the public line page. */
+  inApp?: boolean;
 }) {
   const categoryId = useId();
   const countryId = useId();
@@ -237,7 +240,7 @@ export function PriorityDateCheck({
         )}
 
         {/* Not keyed with the answer above, so a typed receipt number survives a changed date. */}
-        {checks && (
+        {checks && !inApp && (
           <section aria-label="Track your case" className={`no-print mt-3 rounded-xl bg-white p-4 sm:p-5 ${trackBeside ? "lg:hidden" : ""}`}>
             <p className="text-body font-semibold text-midnight">Track your case while you wait</p>
             <p className="mt-1 mb-4 text-small text-slate">
@@ -247,7 +250,7 @@ export function PriorityDateCheck({
           </section>
         )}
 
-        {!fixed && href && (
+        {!fixed && !inApp && href && (
           <Link href={href} className={`mt-2 ${onDark}`}>
             {lineName(category, country)}: every bulletin since {first}
             <ArrowRight aria-hidden className="size-4" />

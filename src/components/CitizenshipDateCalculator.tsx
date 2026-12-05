@@ -198,7 +198,7 @@ function why(a: Answer): string {
   }
 }
 
-function Result({ a, today }: { a: Answer; today: string }) {
+function Result({ a, today, inApp }: { a: Answer; today: string; inApp: boolean }) {
   const e = a.earliest;
   if (!e) {
     return (
@@ -250,7 +250,7 @@ function Result({ a, today }: { a: Answer; today: string }) {
         You also need to have lived in your state for 3 months before you file. Between filing and your oath, keep living here: a trip of
         more than 6 months then counts against you too.
       </p>
-      <Link href="/citizenship-test" className={`w-fit ${textLink}`}>
+      <Link href={inApp ? "/dashboard/citizenship-test" : "/citizenship-test"} className={`w-fit ${textLink}`}>
         Practice the citizenship test
         <ArrowRight aria-hidden className="size-4" />
       </Link>
@@ -263,7 +263,8 @@ function Result({ a, today }: { a: Answer; today: string }) {
  * N-400 can go in. Worked out in the browser; the dates are kept on this device so trips don't have
  * to be typed again, and never sent anywhere.
  */
-export function CitizenshipDateCalculator() {
+/** inApp: inside the dashboard, so the test link stays in the dashboard. */
+export function CitizenshipDateCalculator({ inApp = false }: { inApp?: boolean } = {}) {
   const pathName = useId();
   const greenCardId = useId();
   const marriedId = useId();
@@ -388,7 +389,7 @@ export function CitizenshipDateCalculator() {
 
       <div className="border-t border-border bg-cloud p-5 sm:p-6" aria-live="polite">
         {answer ? (
-          <Result a={answer} today={today} />
+          <Result a={answer} today={today} inApp={inApp} />
         ) : (
           <p className="text-body text-slate">
             {s.path === "3"
