@@ -8,6 +8,7 @@ import { focusRing } from "@/lib/ui";
 import { AppNav, AppNavView } from "@/components/app/AppNav";
 import { AccountCard, AccountCardSkeleton } from "@/components/app/AccountCard";
 import { MobileAppMenu } from "@/components/app/MobileAppMenu";
+import { StatusPicker } from "@/components/app/StatusPicker";
 
 function Logo({ className = "h-6" }: { className?: string }) {
   return (
@@ -19,6 +20,10 @@ function Logo({ className = "h-6" }: { className?: string }) {
 
 async function SidebarAccount() {
   return <AccountCard account={await getAccount()} />;
+}
+
+async function SidebarStatus() {
+  return <StatusPicker initial={(await getAccount()).visaStatus} />;
 }
 
 async function MobileMenu() {
@@ -50,7 +55,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="px-1">
           <Logo className="h-8 max-w-full" />
         </div>
-        <div className="mt-6 flex-1 overflow-y-auto">
+        <div className="mt-5 px-1">
+          <Suspense fallback={<span className="skeleton block h-[54px] rounded-lg" />}>
+            <SidebarStatus />
+          </Suspense>
+        </div>
+        <div className="mt-5 flex-1 overflow-y-auto">
           <Suspense fallback={<AppNavView pathname="" />}>
             <AppNav />
           </Suspense>
