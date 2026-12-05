@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { ChevronDown } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { daysBetween } from "@/lib/opt-dates";
 import { longDate } from "@/lib/seo";
@@ -116,8 +117,8 @@ export function YesNo({
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className={fieldLabel}>{question}</legend>
-      <div className="mt-2 flex gap-2">
+      <legend className={`${fieldLabel} float-left w-full`}>{question}</legend>
+      <div className="clear-both flex gap-2 pt-2">
         {[
           { v: true, label: "Yes" },
           { v: false, label: "No" },
@@ -150,9 +151,22 @@ export function Facts({ items }: { items: { term: string; value: string }[] }) {
   );
 }
 
-/** The headline answer: a label, a big date and how far away it is. */
-export function BigDate({ label, date, today }: { label: string; date: string; today: string }) {
+/**
+ * The headline answer: a label, a big date and how far away it is. `opens` marks a date from which
+ * something can be done, so a past date reads "You can file now" rather than "… ago".
+ */
+export function BigDate({ label, date, today, opens = false }: { label: string; date: string; today: string; opens?: boolean }) {
   const left = today ? daysBetween(today, date) : null;
+  if (opens && left !== null && left <= 0)
+    return (
+      <div>
+        <p className="text-small text-slate">{label}</p>
+        <p className="mt-1 text-h3 text-midnight tabular-nums">{longDate(date)}</p>
+        <p className="mt-2">
+          <StatusBadge tone="success">You can file now</StatusBadge>
+        </p>
+      </div>
+    );
   return (
     <div>
       <p className="text-small text-slate">{label}</p>
@@ -190,3 +204,93 @@ export function Points({ title, items }: { title: string; items: React.ReactNode
 }
 
 export { longDate };
+
+/** A controlled dropdown with a visible label. */
+export function Select<T extends string>({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  help,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string }[];
+  help?: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className={fieldLabel}>
+        {label}
+      </label>
+      <div className="relative mt-2">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value as T)}
+          aria-describedby={help ? `${id}-help` : undefined}
+          className={`${field} cursor-pointer appearance-none pr-11`}
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-slate" />
+      </div>
+      {help && (
+        <p id={`${id}-help`} className="mt-2 text-small text-slate">
+          {help}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** A choice between two or three options shown side by side (radio buttons). */
+export function Segmented<T extends string>({
+  name,
+  legend,
+  value,
+  onChange,
+  options,
+}: {
+  name: string;
+  legend: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string }[];
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className={`${fieldLabel} float-left w-full`}>{legend}</legend>
+      <div className="clear-both flex flex-wrap gap-2 pt-2">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-body transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${
+              value === o.value ? "border-blue bg-ice text-midnight" : "border-border bg-white text-slate hover:bg-cloud"
+            }`}
+          >
+            <input type="radio" name={name} checked={value === o.value} onChange={() => onChange(o.value)} className="size-4 accent-blue" />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** A badge and one line: the verdict at the top of a result. */
+export function Verdict({ tone, badge, text }: { tone: "success" | "warning" | "info"; badge: string; text: React.ReactNode }) {
+  return (
+    <div>
+      <StatusBadge tone={tone}>{badge}</StatusBadge>
+      <p className="mt-2 text-body text-midnight">{text}</p>
+    </div>
+  );
+}
