@@ -7,6 +7,7 @@ import type { Account } from "@/lib/account";
 import { focusRing } from "@/lib/ui";
 import { AppNav } from "./AppNav";
 import { AccountCard, Avatar } from "./AccountCard";
+import { StatusPicker } from "./StatusPicker";
 
 /** Phones and tablets: a menu button in the top bar that opens the same navigation as the sidebar. */
 export function MobileAppMenu({ account }: { account: Account }) {
@@ -55,7 +56,10 @@ export function MobileAppMenu({ account }: { account: Account }) {
         className="menu-in fixed inset-x-0 top-14 bottom-0 z-40 overflow-y-auto border-t border-border bg-white px-4 pt-4 pb-6"
       >
         <div className="flex min-h-full flex-col justify-between gap-8">
-          <AppNav onNavigate={() => setOpen(false)} />
+          <div className="flex flex-col gap-5">
+            <StatusPicker initial={account.visaStatus} id="visa-status-menu" />
+            <AppNav onNavigate={() => setOpen(false)} />
+          </div>
           <div className="border-t border-border pt-3">
             <AccountCard account={account} onNavigate={() => setOpen(false)} />
           </div>

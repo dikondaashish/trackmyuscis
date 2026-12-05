@@ -7,6 +7,7 @@ import { accountDisplay } from "@/lib/account-display";
 import { PLANS } from "@/lib/billing/plans";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { covers } from "@/lib/billing/entitlement";
+import { asVisaStatus, type VisaStatus } from "@/lib/visa-status";
 
 export type Account = {
   id: string;
@@ -31,6 +32,8 @@ export type Account = {
    * Google photo above. The username belongs to it too. Not shown to anyone yet.
    */
   community: { name: string | null; bio: string | null; photoUrl: string | null; photoPath: string | null };
+  /** What they picked under the logo (F-1, OPT, H-1B…), or null until they pick one. */
+  visaStatus: VisaStatus | null;
   /** Choices from Settings > Preferences. */
   preferences: { emailNotifications: boolean; publicProfile: boolean; showActivityStatus: boolean; documentReminders: boolean };
   /** True when the account signs in with Google (no password to manage here). */
@@ -115,6 +118,7 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
       photoUrl: communityPhotoUrl(profile?.community_avatar_path),
       photoPath: profile?.community_avatar_path ?? null,
     },
+    visaStatus: asVisaStatus(meta.visa_status),
     preferences: {
       emailNotifications: profile?.email_notifications ?? true,
       publicProfile: profile?.public_profile ?? false,
