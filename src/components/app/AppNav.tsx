@@ -2,9 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRightLeft, BookOpen, BriefcaseBusiness, CalendarCheck, CalendarClock, CalendarRange, CalendarSearch, ClipboardCheck, Clock, FileSearch, FileText, FolderLock, Hourglass, LayoutList, Scale } from "lucide-react";
+import {
+  ArrowRightLeft,
+  BookOpen,
+  BriefcaseBusiness,
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  CalendarSearch,
+  CalendarX,
+  ClipboardCheck,
+  Clock,
+  FileSearch,
+  FileText,
+  FolderLock,
+  Gauge,
+  GraduationCap,
+  Hourglass,
+  LayoutList,
+  Plane,
+  Receipt,
+  RefreshCw,
+  Scale,
+  Users,
+} from "lucide-react";
 import { focusRing } from "@/lib/ui";
-import type { VisaStatus } from "@/lib/visa-status";
+import { VISA_STATUSES, type VisaStatus } from "@/lib/visa-status";
 
 const MAIN = [
   { href: "/dashboard", label: "Cases", icon: LayoutList, match: (p: string) => p === "/dashboard" || p.startsWith("/dashboard/cases") },
@@ -16,20 +40,37 @@ const under = (base: string) => (p: string) => p === base || p.startsWith(`${bas
 
 // Calculators and checkers, each a dashboard page. `for` lists the statuses it suits: the
 // sidebar shows only those (H-4 spouses share the H-1B worker's green card priority date).
+const ALL: VisaStatus[] = VISA_STATUSES.map((s) => s.value);
+const tool = (slug: string, label: string, icon: NavLink["icon"], forStatuses: VisaStatus[]) => ({
+  href: `/dashboard/${slug}`,
+  label,
+  icon,
+  match: under(`/dashboard/${slug}`),
+  for: forStatuses,
+});
+
 const TOOLS = [
-  { href: "/dashboard/opt-dates", label: "OPT dates", icon: CalendarClock, match: under("/dashboard/opt-dates"), for: ["f1", "f1-opt", "f1-stem-opt"] },
-  { href: "/dashboard/cap-gap", label: "Cap-gap dates", icon: ArrowRightLeft, match: under("/dashboard/cap-gap"), for: ["f1-opt", "f1-stem-opt"] },
-  { href: "/dashboard/h1b-six-years", label: "H-1B 6-year limit", icon: CalendarRange, match: under("/dashboard/h1b-six-years"), for: ["h1b"] },
-  { href: "/dashboard/h4-ead", label: "H-4 EAD", icon: BriefcaseBusiness, match: under("/dashboard/h4-ead"), for: ["h4"] },
-  { href: "/dashboard/grace-period", label: "60-day grace period", icon: Hourglass, match: under("/dashboard/grace-period"), for: ["h1b", "h4", "l1", "o1"] },
-  { href: "/dashboard/visa-bulletin", label: "Priority date", icon: CalendarSearch, match: under("/dashboard/visa-bulletin"), for: ["h1b", "h4", "l1", "o1", "gc-pending"] },
-  { href: "/dashboard/citizenship-date", label: "Citizenship date", icon: CalendarCheck, match: under("/dashboard/citizenship-date"), for: ["gc-holder"] },
-  { href: "/dashboard/citizenship-test", label: "Citizenship test", icon: ClipboardCheck, match: under("/dashboard/citizenship-test"), for: ["gc-holder"] },
-] satisfies (NavLink & { for: VisaStatus[] })[];
+  tool("opt-dates", "OPT dates", CalendarClock, ["f1", "f1-opt", "f1-stem-opt"]),
+  tool("stem-check", "STEM degree check", GraduationCap, ["f1", "f1-opt"]),
+  tool("opt-unemployment", "Unemployment days", CalendarX, ["f1-opt", "f1-stem-opt"]),
+  tool("cap-gap", "Cap-gap dates", ArrowRightLeft, ["f1-opt", "f1-stem-opt"]),
+  tool("h1b-six-years", "H-1B 6-year limit", CalendarRange, ["h1b"]),
+  tool("l1-limit", "L-1 time limit", CalendarDays, ["l1"]),
+  tool("h4-ead", "H-4 EAD", BriefcaseBusiness, ["h4"]),
+  tool("grace-period", "60-day grace period", Hourglass, ["h1b", "h4", "l1", "o1"]),
+  tool("visa-bulletin", "Priority date", CalendarSearch, ["h1b", "h4", "l1", "o1", "gc-pending"]),
+  tool("green-card-wait", "Green card wait", Gauge, ["h1b", "h4", "l1", "o1", "gc-pending"]),
+  tool("ead-renewal", "Work & travel permits", Plane, ["gc-pending"]),
+  tool("cspa", "Child age-out", Users, ["h1b", "h4", "gc-pending"]),
+  tool("green-card-renewal", "Green card renewal", RefreshCw, ["gc-holder"]),
+  tool("citizenship-date", "Citizenship date", CalendarCheck, ["gc-holder"]),
+  tool("citizenship-test", "Citizenship test", ClipboardCheck, ["gc-holder"]),
+  tool("fees", "Fee calculator", Receipt, ALL),
+];
 
 /** Only the tools that suit this status; none for a status no tool fits yet. */
 function toolsFor(status: VisaStatus | null | undefined): NavLink[] {
-  return status ? TOOLS.filter((t) => (t.for as VisaStatus[]).includes(status)) : [];
+  return status ? TOOLS.filter((t) => t.for.includes(status)) : [];
 }
 
 // Reference pages open inside the dashboard (copies of the public pages).

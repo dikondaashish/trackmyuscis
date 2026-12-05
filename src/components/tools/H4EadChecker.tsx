@@ -61,7 +61,7 @@ export function H4EadChecker() {
         </div>
         {isDate(expires) && (
           <div className="grid gap-6 border-t border-border bg-cloud p-5 sm:p-6" aria-live="polite">
-            <BigDate label="File your renewal from" date={eadRenewFrom(expires)} today={today} />
+            <BigDate label="File your renewal from" date={eadRenewFrom(expires)} today={today} opens />
             <Points
               title="Good to know"
               items={[
