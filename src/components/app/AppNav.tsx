@@ -24,8 +24,7 @@ const TOOLS = [
 ] satisfies (NavLink & { for: VisaStatus[] })[];
 
 /** Every tool, with the ones for this status first (order kept otherwise). */
-function toolsFor(status: VisaStatus | null | undefined): NavLink[] {
-  if (!status) return TOOLS;
+function toolsFor(status: VisaStatus): NavLink[] {
   const fits = (t: (typeof TOOLS)[number]) => (t.for as VisaStatus[]).includes(status);
   return [...TOOLS.filter(fits), ...TOOLS.filter((t) => !fits(t))];
 }
@@ -75,12 +74,15 @@ export function AppNavView({ pathname, status, onNavigate }: { pathname: string;
   return (
     <nav aria-label="Dashboard" className="flex flex-col gap-5">
       <NavList links={MAIN} pathname={pathname} onNavigate={onNavigate} />
-      <div>
-        <p className="px-2.5 text-caption font-medium text-slate">Tools</p>
-        <div className="mt-1">
-          <NavList links={toolsFor(status)} pathname={pathname} onNavigate={onNavigate} />
+      {/* Tools show once there is a status: from a case, or picked under the logo. */}
+      {status && (
+        <div>
+          <p className="px-2.5 text-caption font-medium text-slate">Tools</p>
+          <div className="mt-1">
+            <NavList links={toolsFor(status)} pathname={pathname} onNavigate={onNavigate} />
+          </div>
         </div>
-      </div>
+      )}
       <div>
         <p className="px-2.5 text-caption font-medium text-slate">Guides</p>
         <div className="mt-1">
