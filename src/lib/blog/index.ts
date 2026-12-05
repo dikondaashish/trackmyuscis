@@ -3,6 +3,10 @@
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
 import type { Block, BlogPost, BlogTopic } from "./types";
+import { publicChargeRule2026 } from "./posts/public-charge-rule-2026";
+import { greenCardInterviewQuestions } from "./posts/green-card-interview-questions";
+import { uscisOnlineAccountAccessCode } from "./posts/uscis-online-account-access-code";
+import { h1bCapGapOpt } from "./posts/h1b-cap-gap-opt";
 import { formI797Notice } from "./posts/form-i-797-notice";
 import { i864AffidavitOfSupport } from "./posts/i-864-affidavit-of-support";
 import { i693MedicalExam } from "./posts/i-693-medical-exam";
@@ -52,6 +56,10 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  publicChargeRule2026,
+  greenCardInterviewQuestions,
+  h1bCapGapOpt,
+  uscisOnlineAccountAccessCode,
   formI797Notice,
   i864AffidavitOfSupport,
   i693MedicalExam,
