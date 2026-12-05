@@ -22,6 +22,10 @@ async function SidebarAccount() {
   return <AccountCard account={await getAccount()} />;
 }
 
+async function SidebarNav() {
+  return <AppNav status={(await getAccount()).visaStatus} />;
+}
+
 async function SidebarStatus() {
   return <StatusPicker initial={(await getAccount()).visaStatus} />;
 }
@@ -62,7 +66,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="mt-5 flex-1 overflow-y-auto">
           <Suspense fallback={<AppNavView pathname="" />}>
-            <AppNav />
+            <SidebarNav />
           </Suspense>
         </div>
         <div className="border-t border-border pt-2">

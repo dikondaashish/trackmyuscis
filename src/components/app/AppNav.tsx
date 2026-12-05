@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Clock, FileSearch, FileText, FolderLock, LayoutList, Scale } from "lucide-react";
+import { BookOpen, CalendarCheck, CalendarClock, CalendarSearch, ClipboardCheck, Clock, FileSearch, FileText, FolderLock, LayoutList, Scale } from "lucide-react";
 import { focusRing } from "@/lib/ui";
+import type { VisaStatus } from "@/lib/visa-status";
 
 const MAIN = [
   { href: "/dashboard", label: "Cases", icon: LayoutList, match: (p: string) => p === "/dashboard" || p.startsWith("/dashboard/cases") },
@@ -13,6 +14,22 @@ const MAIN = [
 
 const under = (base: string) => (p: string) => p === base || p.startsWith(`${base}/`);
 
+// Calculators and checkers, each a dashboard page. `for` lists the statuses it suits, so the
+// sidebar can put the ones that fit the person's chosen status first.
+const TOOLS = [
+  { href: "/dashboard/opt-dates", label: "OPT dates", icon: CalendarClock, match: under("/dashboard/opt-dates"), for: ["f1", "f1-opt", "f1-stem-opt"] },
+  { href: "/dashboard/visa-bulletin", label: "Priority date", icon: CalendarSearch, match: under("/dashboard/visa-bulletin"), for: ["h1b", "h4", "l1", "o1", "gc-pending"] },
+  { href: "/dashboard/citizenship-date", label: "Citizenship date", icon: CalendarCheck, match: under("/dashboard/citizenship-date"), for: ["gc-holder"] },
+  { href: "/dashboard/citizenship-test", label: "Citizenship test", icon: ClipboardCheck, match: under("/dashboard/citizenship-test"), for: ["gc-holder"] },
+] satisfies (NavLink & { for: VisaStatus[] })[];
+
+/** Every tool, with the ones for this status first (order kept otherwise). */
+function toolsFor(status: VisaStatus | null | undefined): NavLink[] {
+  if (!status) return TOOLS;
+  const fits = (t: (typeof TOOLS)[number]) => (t.for as VisaStatus[]).includes(status);
+  return [...TOOLS.filter(fits), ...TOOLS.filter((t) => !fits(t))];
+}
+
 // Reference pages open inside the dashboard (copies of the public pages).
 const GUIDES = [
   { href: "/dashboard/statuses", label: "Case statuses", icon: BookOpen, match: under("/dashboard/statuses") },
@@ -21,7 +38,7 @@ const GUIDES = [
   { href: "/dashboard/forms", label: "USCIS forms", icon: FileText, match: under("/dashboard/forms") },
 ];
 
-type NavLink = (typeof MAIN)[number];
+type NavLink = { href: string; label: string; icon: typeof LayoutList; match: (p: string) => boolean };
 
 function NavList({ links, pathname, onNavigate }: { links: NavLink[]; pathname: string; onNavigate?: () => void }) {
   return (
@@ -49,15 +66,21 @@ function NavList({ links, pathname, onNavigate }: { links: NavLink[]; pathname: 
 const item = `flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-small font-medium transition-colors duration-200 ${focusRing}`;
 
 /** The app's navigation, with the current page highlighted. */
-export function AppNav({ onNavigate }: { onNavigate?: () => void }) {
-  return <AppNavView pathname={usePathname()} onNavigate={onNavigate} />;
+export function AppNav({ status, onNavigate }: { status?: VisaStatus | null; onNavigate?: () => void }) {
+  return <AppNavView pathname={usePathname()} status={status} onNavigate={onNavigate} />;
 }
 
 /** The app's navigation: the account pages, then the site's reference pages. */
-export function AppNavView({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+export function AppNavView({ pathname, status, onNavigate }: { pathname: string; status?: VisaStatus | null; onNavigate?: () => void }) {
   return (
     <nav aria-label="Dashboard" className="flex flex-col gap-5">
       <NavList links={MAIN} pathname={pathname} onNavigate={onNavigate} />
+      <div>
+        <p className="px-2.5 text-caption font-medium text-slate">Tools</p>
+        <div className="mt-1">
+          <NavList links={toolsFor(status)} pathname={pathname} onNavigate={onNavigate} />
+        </div>
+      </div>
       <div>
         <p className="px-2.5 text-caption font-medium text-slate">Guides</p>
         <div className="mt-1">
