@@ -25,6 +25,10 @@ TrackMyUSCIS itself had 1 impression in Search Console (new property, data since
 
 | Post | Target searches |
 |---|---|
+| [2026 public charge rule](/blog/public-charge-rule-2026) (2026-12-04; rule 91 FR 45324, effective Sept 18, 2026) | public charge rule 2026, public charge medicaid snap, i-485 09/18/26 edition |
+| [Green card interview questions](/blog/green-card-interview-questions) (2026-12-04) | green card interview questions, marriage green card interview questions, i-485 interview |
+| [H-1B cap-gap](/blog/h1b-cap-gap-opt) (2026-12-04; add FY 2028 registration dates when USCIS posts them) | cap gap extension, h1b cap gap, opt to h1b |
+| [USCIS online account and Online Access Code](/blog/uscis-online-account-access-code) (2026-12-04) | uscis online account, uscis account access code, add paper case uscis account |
 | [Form I-797 notice](/blog/form-i-797-notice) (2026-12-03) | i797 approval notice, i-797 notice, form i-797, i 797a, i 797c |
 | [I-864 affidavit of support](/blog/i-864-affidavit-of-support) (2026-12-03; I-864P amounts change each March 1) | i864, i864p, affidavit of support, i 864a, i 864ez |
 | [I-693 medical exam](/blog/i-693-medical-exam) (2026-12-03) | i-693 medical exam, uscis medical exam |
@@ -145,6 +149,20 @@ The wider plan for every visa holder (H-1B, L-1, O-1, TN, family, citizenship, h
 5. EB-1A: criteria and current numbers (rising). Check how saturated it is first, as NIW turned out to be.
 6. A fee tool page (`/fees`) built from form-facts, not a post.
 7. I-129F processing time (rising): add I-129F to the processing-time snapshot first.
+
+## Research 2026-12-04: gaps found on the web
+
+Searched current news and the top results for topics with no post. What we found and wrote:
+- **Public charge rule (in force since Sept 18, 2026).** Nothing on the site mentioned it, yet it changes every new I-485 and the I-485 edition. uscis.gov's own "Public Charge" page is still the archived 2022 page, so the Federal Register rule and Policy Manual Vol. 8, Part G are the sources. Now a post.
+- **Green card interview questions.** 1K–10K searches; top results are law firms with conflicting waiver numbers. Our post uses only the Policy Manual (Vol. 7 Part A Ch. 5; Vol. 6 Part B Ch. 5–6) and links our interview statuses.
+- **USCIS online account / Online Access Code.** 10K–100K; product-adjacent. Now a post that also says what our tracker adds.
+- **Cap-gap / OPT to H-1B.** Seasonal before the March 2027 registration. Now a post.
+
+Still open, in order:
+1. **USCIS adjudication holds (PM-602-0192 and PM-602-0194).** Pending cases for nationals of the 39 proclamation countries were held; on Aug. 24, 2026 a court (Red Eagle Law v. Edlow, N.D. Cal.) enjoined both memos and certified a class, and USCIS says it will "issue updated instructions pending further litigation". High intent ("why is my case stuck"), but it changes with the litigation: read the USCIS alerts page the day you write and add a review date.
+2. **EAD automatic extension ended (final rule Oct 14, 2026).** Covered inside the EAD, H-4 EAD and EAD delays posts; a dedicated post could target the rising "ead automatic extension" searches.
+3. **Non-minister religious workers (EB-4) sunset after Dec. 10, 2026** unless Congress extends it. Small audience; check the January 2027 bulletin.
+4. The earlier list below (OPT denied and biometrics, EB-1A, fee tool, I-129F).
 
 ## Visa Bulletin release day (each month)
 
