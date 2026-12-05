@@ -7,7 +7,7 @@ import { accountDisplay } from "@/lib/account-display";
 import { PLANS } from "@/lib/billing/plans";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { covers } from "@/lib/billing/entitlement";
-import { asVisaStatus, type VisaStatus } from "@/lib/visa-status";
+import { asVisaStatus, effectiveStatus, type StatusCase, type VisaStatus } from "@/lib/visa-status";
 
 export type Account = {
   id: string;
@@ -32,8 +32,13 @@ export type Account = {
    * Google photo above. The username belongs to it too. Not shown to anyone yet.
    */
   community: { name: string | null; bio: string | null; photoUrl: string | null; photoPath: string | null };
-  /** What they picked under the logo (F-1, OPT, H-1B…), or null until they pick one. */
+  /**
+   * The status under the logo (F-1, OPT, H-1B…): from their newest case USCIS hasn't decided,
+   * unless they picked one since their cases last changed. Null when neither says.
+   */
   visaStatus: VisaStatus | null;
+  /** The form of the case the status came from ("I-765"), or null when they picked it. */
+  visaStatusFrom: string | null;
   /** Choices from Settings > Preferences. */
   preferences: { emailNotifications: boolean; publicProfile: boolean; showActivityStatus: boolean; documentReminders: boolean };
   /** True when the account signs in with Google (no password to manage here). */
@@ -64,7 +69,7 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
 
   // The profile and the plans they hold, read together: neither needs the other.
-  const [{ data: profile }, plans] = await Promise.all([
+  const [{ data: profile }, plans, { data: statusCases }] = await Promise.all([
     supabase
       .from("profiles")
       .select("first_name, last_name, email, username, username_changed_at, date_of_birth, community_name, community_bio, community_avatar_path, email_notifications, public_profile, show_activity_status, document_reminders")
@@ -78,6 +83,11 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
           .returns<{ kind: "monthly" | "pass"; source: "single" | "family"; status: "active" | "ended"; expires_at: string | null }[]>()
           .then((r) => r.data ?? [])
       : null,
+    // Just enough of each case to work out the status under the logo.
+    supabase
+      .from("cases")
+      .select("form_type, filing_category, current_status, status_changed_at, created_at, uscis_not_found")
+      .returns<StatusCase[]>(),
   ]);
 
   const meta = user.user_metadata ?? {};
@@ -99,6 +109,7 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
     ),
   ];
   const premiumMember = user.app_metadata?.plan === "premium";
+  const visa = effectiveStatus(asVisaStatus(meta.visa_status), meta.visa_status_set_at ?? null, statusCases ?? []);
 
   return {
     id: user.id,
@@ -118,7 +129,8 @@ export const getAccount = cache(async (next = "/dashboard"): Promise<Account> =>
       photoUrl: communityPhotoUrl(profile?.community_avatar_path),
       photoPath: profile?.community_avatar_path ?? null,
     },
-    visaStatus: asVisaStatus(meta.visa_status),
+    visaStatus: visa.status,
+    visaStatusFrom: visa.fromForm,
     preferences: {
       emailNotifications: profile?.email_notifications ?? true,
       publicProfile: profile?.public_profile ?? false,

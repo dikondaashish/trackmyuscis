@@ -27,7 +27,8 @@ async function SidebarNav() {
 }
 
 async function SidebarStatus() {
-  return <StatusPicker initial={(await getAccount()).visaStatus} />;
+  const account = await getAccount();
+  return <StatusPicker initial={account.visaStatus} from={account.visaStatusFrom} />;
 }
 
 async function MobileMenu() {

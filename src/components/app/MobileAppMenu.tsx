@@ -57,7 +57,7 @@ export function MobileAppMenu({ account }: { account: Account }) {
       >
         <div className="flex min-h-full flex-col justify-between gap-8">
           <div className="flex flex-col gap-5">
-            <StatusPicker initial={account.visaStatus} id="visa-status-menu" />
+            <StatusPicker initial={account.visaStatus} from={account.visaStatusFrom} id="visa-status-menu" />
             <AppNav status={account.visaStatus} onNavigate={() => setOpen(false)} />
           </div>
           <div className="border-t border-border pt-3">
