@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 import { recordGoogleSignupConsent } from "@/lib/supabase/consent";
 import { fillNameFromGoogle } from "@/lib/supabase/google-name";
+import { recordSignupSource } from "@/lib/supabase/signup-source";
 
 /**
  * Where Google sign-in, the sign-up confirmation link and the password-reset link land.
@@ -26,6 +27,8 @@ export async function GET(request: NextRequest) {
 
   await recordGoogleSignupConsent(supabase, data.user);
   await fillNameFromGoogle(supabase, data.user);
+  // Email sign-ups saved their source when the account was made; this covers Google's redirect.
+  await recordSignupSource(supabase, data.user, searchParams.get("source"));
 
   const response = NextResponse.redirect(new URL(next, origin));
   response.headers.set("Cache-Control", "no-store");

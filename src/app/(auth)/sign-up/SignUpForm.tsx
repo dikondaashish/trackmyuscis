@@ -1,5 +1,6 @@
 "use client";
 
+import { visitSource } from "@/lib/visit-source";
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { Check, Circle } from "lucide-react";
@@ -58,7 +59,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
       email: email.trim(),
       password,
       options: {
-        data: { first_name: firstName.trim(), last_name: lastName.trim() },
+        data: { first_name: firstName.trim(), last_name: lastName.trim(), signup_source: visitSource() },
         emailRedirectTo: callback.toString(),
       },
     });

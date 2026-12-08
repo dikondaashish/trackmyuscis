@@ -1,6 +1,11 @@
 "use client";
 
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
+import { captureVisitSource } from "@/lib/visit-source";
+
+// Note where this visit came from while the first page is still the one in the address bar.
+// Memory only; saved if the person creates an account in this visit (see visit-source.ts).
+captureVisitSource();
 
 /** Account, case and lawyer-application IDs in a path. */
 const ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;

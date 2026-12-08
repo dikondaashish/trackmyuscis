@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { rememberSignInMethod, useLastSignInMethod } from "@/lib/last-sign-in";
 import { LastUsedBadge } from "./LastUsedBadge";
 import { GoogleLogo } from "@/components/ui/GoogleLogo";
+import { visitSource } from "@/lib/visit-source";
 
 type Props = { clientId: string; next: string; context?: "signin" | "signup"; onError: (message: string) => void };
 
@@ -37,6 +38,7 @@ export function GoogleButton(props: Props) {
 function GoogleIdentityButton({ clientId, next, context = "signin", onError, onLoadFailed }: Props & { onLoadFailed: () => void }) {
   const slotRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const sourceRef = useRef<HTMLInputElement>(null);
   const initialized = useRef(false);
   const [ready, setReady] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -68,6 +70,7 @@ function GoogleIdentityButton({ clientId, next, context = "signin", onError, onL
           if (names) await createClient().auth.updateUser({ data: names });
           rememberSignInMethod("google");
           // The server records consent for a new account, then redirects with the new session cookie.
+          if (sourceRef.current) sourceRef.current.value = JSON.stringify(visitSource());
           formRef.current?.requestSubmit();
         },
       });
@@ -105,7 +108,10 @@ function GoogleIdentityButton({ clientId, next, context = "signin", onError, onL
     <div className="relative flex min-h-11 w-full items-center justify-center" aria-busy={!ready || finishing}>
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={() => void initialize()} onError={onLoadFailed} />
       <div ref={slotRef} className="flex w-full justify-center" inert={finishing} />
-      <form ref={formRef} action={`/auth/google/complete?${new URLSearchParams({ next })}`} method="post" hidden />
+      <form ref={formRef} action={`/auth/google/complete?${new URLSearchParams({ next })}`} method="post" hidden>
+        {/* Saved only if this sign-in creates the account. */}
+        <input ref={sourceRef} type="hidden" name="source" />
+      </form>
       {(!ready || finishing) && (
         <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 rounded-[10px] border border-border bg-white text-small text-slate">
           <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
@@ -140,6 +146,9 @@ function GoogleRedirectButton({ next, onError }: Props) {
     rememberSignInMethod("google");
     const callback = new URL("/auth/callback", window.location.origin);
     callback.searchParams.set("next", next);
+    // The visit's source has to travel with the redirect: this page's memory is gone on return.
+    const source = visitSource();
+    if (source) callback.searchParams.set("source", JSON.stringify(source));
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callback.toString() },
