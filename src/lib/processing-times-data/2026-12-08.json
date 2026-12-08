@@ -1,0 +1,2099 @@
+{
+ "checked": "2026-12-08",
+ "published": "November 20, 2026",
+ "period": "May 2026 to October 2026",
+ "notes": [
+  "Employment-based Form I-485 petitions are generally adjudicated by USCIS’ Field Office Directorate. To find processing times for employment-based Forms I-485 in the first (EB-1), second (EB-2), and third (EB-3) preference categories, use the filters for field office locations. The processing times listed for Service Center Operations are only for fourth preference (EB-4) and fifth preference (EB-5) Form I-485 employment-based cases. The processing times shown on the website do not include visa-regressed adjustment applications. If an applicant's priority date is not earlier than the applicable visa available cut-off date published in the Visa Bulletin (available at travel.state.gov), we cannot approve their adjustment of status application until a visa is available to them based on their priority date, preference category, and country of chargeability.",
+  "The Service Center Operations Directorate no longer receives Form I-485 applications based on a grant of asylum status. As of Sept. 28, 2020, the Field Operations Directorate receives all Form I-485 applications based on a grant of asylum status. If you have a case filed before that time that a service center is working on, you may ask for more information through the USCIS eRequest Service Tool online (egov.uscis.gov/e-request/Intro.do) or by calling the USCIS Contact Center.",
+  "The Service Center Operations Directorate no longer receives Form I-485 applications based on a grant of refugee status. As of Sept. 28, 2020, the Field Operations Directorate receives all Form I-485 applications based on a grant of refugee status. If you have a case filed before that time that a service center is working on, you may ask for more information through the USCIS eRequest Service Tool online (egov.uscis.gov/e-request/Intro.do) or by calling the USCIS Contact Center.",
+  "***Note: This calculation for the National Benefits Center’s processing time is specifically for adoption-based Form I-130s. The National Benefits Center adjudicates all adoption-based Form I-130s.***This processing time reflects statutory constraints on available immigrant visas, for which the wait times are typically much longer than the time it takes for USCIS to adjudicate the form.***USCIS service centers prioritize the processing of Form I-130 preference petitions for which an immigrant visa is available according to the Department of State Visa Bulletin. The visa bulletin, published monthly, lists available immigrant visas by priority date. We use the visa bulletin to determine the current visa categories and priority dates before processing Form I-130 preference petitions. We are prioritizing our adjudication efforts to focus on cases that have visas available.",
+  "***This processing time reflects statutory constraints on available immigrant visas, for which the wait times are typically much longer than the time it takes for USCIS to adjudicate the form.***USCIS service centers prioritize the processing of Form I-130 preference petitions for which an immigrant visa is available according to the Department of State Visa Bulletin. The visa bulletin, published monthly, lists available immigrant visas by priority date. We use the visa bulletin to determine the current visa categories and priority dates before processing Form I-130 preference petitions. We are prioritizing our adjudication efforts to focus on cases that have visas available.",
+  "***Note: This calculation for the National Benefits Center’s processing time is specifically for adoption-based Form I-130s. The National Benefits Center adjudicates all adoption-based Form I-130s.*** The Department of State visa bulletin, published monthly, lists available immigrant visas by priority date. USCIS uses the visa bulletin to determine the current visa categories and priority dates before processing a Form I-130 preference petition.",
+  "USCIS service centers are now prioritizing the processing of Form I-130 preference petitions for which the Department of State Visa Bulletin shows that an immigrant visa is available. The visa bulletin, published monthly, lists available immigrant visas by priority date. USCIS uses the visa bulletin to determine the current visa categories and priority dates before processing a Form I-130 preference petition. Service centers have prioritized our adjudication efforts so that we can focus on those cases that have visas available.",
+  "USCIS posts 1 processing time for any service center location that processes requests for an Employment Authorization Document based on a pending asylum application. We keep these requests in an electronic system that allows us generally to process adjudication-ready cases in the order USCIS receives them, regardless of where the case is pending or where the adjudicator is.",
+  "USCIS posts 1 processing time for any service center location that processes requests for an initial Employment Authorization Document based on a pending asylum application. We keep these requests in an electronic system that allows us generally to process adjudication-ready cases in the order USCIS receives them, regardless of where the case is pending or where the adjudicator is.",
+  "USCIS Service Center Operations (SCOPS) prioritizes processing of Form I-140, Immigrant Petition for Alien Workers, when the Department of State Visa Bulletin shows an immigrant visa is available. The Visa Bulletin, published monthly, lists available immigrant visas by priority date. We use the visa bulletin to determine the current visa categories and priority dates. SCOPS has prioritized our adjudications so we can focus on cases with visas available and can move related Applications to Register Permanent Residence or Adjust Status (Form I-485) to the National Benefits Center. This prioritization supports the USCIS-wide effort to use all employment-based visas available during the fiscal year. It does not affect premium processed petitions, which we will manage in the associated time frame for premium processing service.",
+  "Processing time represents the number of elapsed days between the received date and the first adjudicative decision, which may include RFE response days. We do not include reopened cases.",
+  "Processing time represents the number of elapsed days between the received date and the first adjudicative decision, which may include RFE response days. We do not include reopened cases. *** If you are a petitioner for an H-2A Temporary Agricultural Worker and your Form I-129 has been pending longer than 15 days and you have not received a decision or a Request for Evidence, you may contact USCIS at (1-800) 375-5283 to inquire about your petition.",
+  "Since October 2025, H-2A petitioners seeking unnamed beneficiaries can electronically file an H-2A petition with USCIS after the U.S. Department of Labor (DOL) issues a notice of acceptance of the application for temporary labor certification (TLC) and before DOL approves a TLC. However, USCIS will not approve these petitions until after DOL has approved the corresponding TLC. This concurrent processing has contributed to longer H-2A petition processing times because USCIS must now wait until DOL approves the corresponding TLC before we can process the H-2A petition."
+ ],
+ "forms": {
+  "I-485": [
+   {
+    "code": "131A",
+    "name": "Employment-based adjustment applications",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 47,
+      "unit": "Months",
+      "inquiry": "2022-09-18",
+      "note": 0
+     },
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 10.5,
+      "unit": "Months",
+      "inquiry": "2025-03-03"
+     }
+    ]
+   },
+   {
+    "code": "131A-FAM",
+    "name": "Family-based adjustment applications",
+    "offices": [
+     {
+      "code": "AGA",
+      "name": "Agana GU",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2024-02-04"
+     },
+     {
+      "code": "ALB",
+      "name": "Albany NY",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2024-08-20"
+     },
+     {
+      "code": "ABQ",
+      "name": "Albuquerque NM",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2024-05-22"
+     },
+     {
+      "code": "ANC",
+      "name": "Anchorage AK",
+      "value": 19.5,
+      "unit": "Months",
+      "inquiry": "2024-03-03"
+     },
+     {
+      "code": "ATL",
+      "name": "Atlanta GA",
+      "value": 17.5,
+      "unit": "Months",
+      "inquiry": "2024-05-18"
+     },
+     {
+      "code": "BAL",
+      "name": "Baltimore MD",
+      "value": 19.5,
+      "unit": "Months",
+      "inquiry": "2024-05-24"
+     },
+     {
+      "code": "BOI",
+      "name": "Boise ID",
+      "value": 19,
+      "unit": "Months",
+      "inquiry": "2023-10-26"
+     },
+     {
+      "code": "BOS",
+      "name": "Boston MA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2024-08-12"
+     },
+     {
+      "code": "BNY",
+      "name": "Brooklyn NY",
+      "value": 19.5,
+      "unit": "Months",
+      "inquiry": "2023-08-09"
+     },
+     {
+      "code": "BUF",
+      "name": "Buffalo NY",
+      "value": 11.5,
+      "unit": "Months",
+      "inquiry": "2025-05-01"
+     },
+     {
+      "code": "STA",
+      "name": "Burlington VT",
+      "value": 10.5,
+      "unit": "Months",
+      "inquiry": "2025-08-03"
+     },
+     {
+      "code": "CHL",
+      "name": "Charleston SC",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-01-29"
+     },
+     {
+      "code": "CHA",
+      "name": "Charlotte Amalie VI",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-03-25"
+     },
+     {
+      "code": "CLT",
+      "name": "Charlotte NC",
+      "value": 17,
+      "unit": "Months",
+      "inquiry": "2024-09-11"
+     },
+     {
+      "code": "CHI",
+      "name": "Chicago IL",
+      "value": 22,
+      "unit": "Months",
+      "inquiry": "2023-02-03"
+     },
+     {
+      "code": "CHR",
+      "name": "Christiansted VI",
+      "value": 18,
+      "unit": "Months",
+      "inquiry": "2023-12-10"
+     },
+     {
+      "code": "CIN",
+      "name": "Cincinnati OH",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-01-31"
+     },
+     {
+      "code": "CLE",
+      "name": "Cleveland OH",
+      "value": 17.5,
+      "unit": "Months",
+      "inquiry": "2024-07-23"
+     },
+     {
+      "code": "CLM",
+      "name": "Columbus OH",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-05-10"
+     },
+     {
+      "code": "NJC",
+      "name": "Cranbury NJ",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-06-23"
+     },
+     {
+      "code": "DAL",
+      "name": "Dallas TX",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2024-06-24"
+     },
+     {
+      "code": "DEN",
+      "name": "Denver CO",
+      "value": 23.5,
+      "unit": "Months",
+      "inquiry": "2023-08-29"
+     },
+     {
+      "code": "DSM",
+      "name": "Des Moines IA",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-02-07"
+     },
+     {
+      "code": "DET",
+      "name": "Detroit MI",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2024-02-27"
+     },
+     {
+      "code": "ELP",
+      "name": "El Paso TX",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-01-24"
+     },
+     {
+      "code": "OFM",
+      "name": "Fort Myers FL",
+      "value": 22.5,
+      "unit": "Months",
+      "inquiry": "2024-04-22"
+     },
+     {
+      "code": "FSA",
+      "name": "Fort Smith AR",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-04-11"
+     },
+     {
+      "code": "FRE",
+      "name": "Fresno CA",
+      "value": 19,
+      "unit": "Months",
+      "inquiry": "2023-09-14"
+     },
+     {
+      "code": "GRR",
+      "name": "Greer SC",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-02-18"
+     },
+     {
+      "code": "HLG",
+      "name": "Harlingen TX",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-03-14"
+     },
+     {
+      "code": "HAR",
+      "name": "Hartford CT",
+      "value": 18,
+      "unit": "Months",
+      "inquiry": "2023-12-17"
+     },
+     {
+      "code": "HEL",
+      "name": "Helena MT",
+      "value": 9.5,
+      "unit": "Months",
+      "inquiry": "2025-09-23"
+     },
+     {
+      "code": "HIA",
+      "name": "Hialeah FL",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-01-25"
+     },
+     {
+      "code": "HHW",
+      "name": "Honolulu HI",
+      "value": 24,
+      "unit": "Months",
+      "inquiry": "2023-07-05"
+     },
+     {
+      "code": "HOU",
+      "name": "Houston TX",
+      "value": 20.5,
+      "unit": "Months",
+      "inquiry": "2023-11-14"
+     },
+     {
+      "code": "IMP",
+      "name": "Imperial CA",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2024-10-02"
+     },
+     {
+      "code": "INP",
+      "name": "Indianapolis IN",
+      "value": 24.5,
+      "unit": "Months",
+      "inquiry": "2023-09-01"
+     },
+     {
+      "code": "JAC",
+      "name": "Jacksonville FL",
+      "value": 20.5,
+      "unit": "Months",
+      "inquiry": "2024-01-27"
+     },
+     {
+      "code": "KAN",
+      "name": "Kansas City MO",
+      "value": 16.5,
+      "unit": "Months",
+      "inquiry": "2024-06-30"
+     },
+     {
+      "code": "KND",
+      "name": "Kendall FL",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-10-06"
+     },
+     {
+      "code": "LVG",
+      "name": "Las Vegas NV",
+      "value": 22.5,
+      "unit": "Months",
+      "inquiry": "2023-11-06"
+     },
+     {
+      "code": "LAW",
+      "name": "Lawrence MA",
+      "value": 22.5,
+      "unit": "Months",
+      "inquiry": "2023-05-12"
+     },
+     {
+      "code": "LNY",
+      "name": "Long Island NY",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2024-07-05"
+     },
+     {
+      "code": "LOS",
+      "name": "Los Angeles CA",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2024-04-15"
+     },
+     {
+      "code": "LAC",
+      "name": "Los Angeles County CA",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2024-03-04"
+     },
+     {
+      "code": "LOU",
+      "name": "Louisville KY",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-02-14"
+     },
+     {
+      "code": "MAN",
+      "name": "Manchester NH",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-02-21"
+     },
+     {
+      "code": "MEM",
+      "name": "Memphis TN",
+      "value": 23,
+      "unit": "Months",
+      "inquiry": "2024-02-18"
+     },
+     {
+      "code": "MIA",
+      "name": "Miami FL",
+      "value": 17.5,
+      "unit": "Months",
+      "inquiry": "2023-08-11"
+     },
+     {
+      "code": "MIL",
+      "name": "Milwaukee WI",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2023-10-02"
+     },
+     {
+      "code": "SPM",
+      "name": "Minneapolis-St. Paul MN",
+      "value": 17.5,
+      "unit": "Months",
+      "inquiry": "2024-02-12"
+     },
+     {
+      "code": "MGA",
+      "name": "Montgomery AL",
+      "value": 16.5,
+      "unit": "Months",
+      "inquiry": "2025-01-13"
+     },
+     {
+      "code": "MTL",
+      "name": "Mount Laurel NJ",
+      "value": 21,
+      "unit": "Months",
+      "inquiry": "2024-05-20"
+     },
+     {
+      "code": "NTN",
+      "name": "Nashville TN",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2024-06-24"
+     },
+     {
+      "code": "NEW",
+      "name": "Newark NJ",
+      "value": 22,
+      "unit": "Months",
+      "inquiry": "2023-10-28"
+     },
+     {
+      "code": "NOL",
+      "name": "New Orleans LA",
+      "value": 24,
+      "unit": "Months",
+      "inquiry": "2023-10-09"
+     },
+     {
+      "code": "NYC",
+      "name": "New York City NY",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2024-08-01"
+     },
+     {
+      "code": "NOR",
+      "name": "Norfolk VA",
+      "value": 20,
+      "unit": "Months",
+      "inquiry": "2023-09-19"
+     },
+     {
+      "code": "OKL",
+      "name": "Oakland Park FL",
+      "value": 23,
+      "unit": "Months",
+      "inquiry": "2023-06-17"
+     },
+     {
+      "code": "OKC",
+      "name": "Oklahoma City OK",
+      "value": 17.5,
+      "unit": "Months",
+      "inquiry": "2024-03-26"
+     },
+     {
+      "code": "OMA",
+      "name": "Omaha NE",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-02-01"
+     },
+     {
+      "code": "ORL",
+      "name": "Orlando FL",
+      "value": 19,
+      "unit": "Months",
+      "inquiry": "2024-06-07"
+     },
+     {
+      "code": "PHI",
+      "name": "Philadelphia PA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2024-07-09"
+     },
+     {
+      "code": "PHO",
+      "name": "Phoenix AZ",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-03-09"
+     },
+     {
+      "code": "PIT",
+      "name": "Pittsburgh PA",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2024-10-11"
+     },
+     {
+      "code": "POM",
+      "name": "Portland ME",
+      "value": 19,
+      "unit": "Months",
+      "inquiry": "2024-01-06"
+     },
+     {
+      "code": "POO",
+      "name": "Portland OR",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-01-28"
+     },
+     {
+      "code": "PRO",
+      "name": "Providence RI",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-03-21"
+     },
+     {
+      "code": "QNS",
+      "name": "Queens NY",
+      "value": 21,
+      "unit": "Months",
+      "inquiry": "2023-08-22"
+     },
+     {
+      "code": "RAL",
+      "name": "Raleigh NC",
+      "value": 25,
+      "unit": "Months",
+      "inquiry": "2023-08-18"
+     },
+     {
+      "code": "REN",
+      "name": "Reno NV",
+      "value": 20,
+      "unit": "Months",
+      "inquiry": "2023-11-27"
+     },
+     {
+      "code": "SAC",
+      "name": "Sacramento CA",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-01-30"
+     },
+     {
+      "code": "STL",
+      "name": "Saint Louis MO",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2024-10-20"
+     },
+     {
+      "code": "SLC",
+      "name": "Salt Lake City UT",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-02-15"
+     },
+     {
+      "code": "SNA",
+      "name": "San Antonio TX",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2024-12-04"
+     },
+     {
+      "code": "SBD",
+      "name": "San Bernardino CA",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2024-08-05"
+     },
+     {
+      "code": "SND",
+      "name": "San Diego CA",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2024-03-02"
+     },
+     {
+      "code": "SFV",
+      "name": "San Fernando Valley CA",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2023-11-12"
+     },
+     {
+      "code": "SFR",
+      "name": "San Francisco CA",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2023-09-11"
+     },
+     {
+      "code": "SNJ",
+      "name": "San Jose CA",
+      "value": 27,
+      "unit": "Months",
+      "inquiry": "2023-05-11"
+     },
+     {
+      "code": "SAJ",
+      "name": "San Juan PR",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2024-09-02"
+     },
+     {
+      "code": "SAA",
+      "name": "Santa Ana CA",
+      "value": 30,
+      "unit": "Months",
+      "inquiry": "2023-04-27"
+     },
+     {
+      "code": "SEA",
+      "name": "Seattle WA",
+      "value": 38.5,
+      "unit": "Months",
+      "inquiry": "2022-03-31"
+     },
+     {
+      "code": "SPO",
+      "name": "Spokane WA",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-07-30"
+     },
+     {
+      "code": "TAM",
+      "name": "Tampa FL",
+      "value": 19.5,
+      "unit": "Months",
+      "inquiry": "2024-04-03"
+     },
+     {
+      "code": "TUC",
+      "name": "Tucson AZ",
+      "value": 11,
+      "unit": "Months",
+      "inquiry": "2025-09-29"
+     },
+     {
+      "code": "WAS",
+      "name": "Washington DC",
+      "value": 18.5,
+      "unit": "Months",
+      "inquiry": "2024-12-10"
+     },
+     {
+      "code": "WPB",
+      "name": "West Palm Beach FL",
+      "value": 18,
+      "unit": "Months",
+      "inquiry": "2024-05-12"
+     },
+     {
+      "code": "WIC",
+      "name": "Wichita KS",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2024-05-19"
+     },
+     {
+      "code": "YAK",
+      "name": "Yakima WA",
+      "value": 27,
+      "unit": "Months",
+      "inquiry": "2022-01-16"
+     }
+    ]
+   },
+   {
+    "code": "131B",
+    "name": "Based on grant of asylum more than 1 year ago",
+    "offices": [
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 36,
+      "unit": "Months",
+      "inquiry": "2023-02-17",
+      "note": 1
+     }
+    ]
+   },
+   {
+    "code": "131C",
+    "name": "Based on refugee admission more than 1 year ago",
+    "offices": [
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 31.5,
+      "unit": "Months",
+      "inquiry": "2021-06-17",
+      "note": 2
+     }
+    ]
+   },
+   {
+    "code": "131T",
+    "name": "Based on an approved T Visa",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 43.5,
+      "unit": "Months",
+      "inquiry": "2022-12-26"
+     }
+    ]
+   },
+   {
+    "code": "131U",
+    "name": "Based on an approved U Visa",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 26.5,
+      "unit": "Months",
+      "inquiry": "2024-07-06"
+     }
+    ]
+   }
+  ],
+  "I-130": [
+   {
+    "code": "134A-F21",
+    "name": "Permanent resident filing for a spouse or child under 21",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 51.5,
+      "unit": "Months",
+      "inquiry": "2022-05-21",
+      "note": 3
+     },
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 36,
+      "unit": "Months",
+      "inquiry": "2022-10-31",
+      "note": 4
+     }
+    ]
+   },
+   {
+    "code": "134A-IR",
+    "name": "U.S. citizen filing for a spouse, parent, or child under 21",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 51.5,
+      "unit": "Months",
+      "inquiry": "2022-03-21",
+      "note": 5
+     },
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 29.5,
+      "unit": "Months",
+      "inquiry": "2023-02-28",
+      "note": 6
+     }
+    ]
+   },
+   {
+    "code": "134B-F11",
+    "name": "U.S. citizen filing for unmarried son/daughter 21 or older",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 50.5,
+      "unit": "Months",
+      "inquiry": "2022-05-21",
+      "note": 3
+     },
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 75,
+      "unit": "Months",
+      "inquiry": "2018-11-22",
+      "note": 4
+     }
+    ]
+   },
+   {
+    "code": "134B-F24",
+    "name": "Permanent resident for unmarried son or daughter 21 or older",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 49.5,
+      "unit": "Months",
+      "inquiry": "2022-05-30",
+      "note": 3
+     },
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 61,
+      "unit": "Months",
+      "inquiry": "2020-06-02",
+      "note": 4
+     }
+    ]
+   },
+   {
+    "code": "134B-F31",
+    "name": "U.S. citizen filing for a married son or daughter",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 62,
+      "unit": "Months",
+      "inquiry": "2021-02-01",
+      "note": 3
+     },
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 119,
+      "unit": "Months",
+      "inquiry": "2014-05-02",
+      "note": 4
+     }
+    ]
+   },
+   {
+    "code": "134B-F41",
+    "name": "U.S. citizen filing for a brother or sister",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 66.5,
+      "unit": "Months",
+      "inquiry": "2015-03-16",
+      "note": 3
+     },
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 164,
+      "unit": "Months",
+      "inquiry": "2012-03-20",
+      "note": 4
+     }
+    ]
+   }
+  ],
+  "I-765": [
+   {
+    "code": "147-539C26",
+    "name": "Based on being an H-4 spouse of an H-1B nonimmigrant (filed with I-539 H4) [(c)(26)]",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 7,
+      "unit": "Months",
+      "inquiry": "2026-02-01"
+     }
+    ]
+   },
+   {
+    "code": "147-A18",
+    "name": "Based on being an L-2 spouse of an L-1 nonimmigrant [(a)(18)]",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 18,
+      "unit": "Months",
+      "inquiry": "2025-04-15"
+     }
+    ]
+   },
+   {
+    "code": "147-A3",
+    "name": "Based on being admitted as a Refugee [(a)(3)]",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 1,
+      "unit": "Weeks",
+      "inquiry": "2025-02-26"
+     }
+    ]
+   },
+   {
+    "code": "147-A5",
+    "name": "Based on an approved asylum application [(a)(5)]",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 2,
+      "unit": "Months",
+      "inquiry": "2025-07-10"
+     }
+    ]
+   },
+   {
+    "code": "147-C10",
+    "name": "Application for Suspension of Deportation/Sec.244/NACARA/Cancel of Removal [(c)(10)]",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-04-15"
+     }
+    ]
+   },
+   {
+    "code": "147-C11",
+    "name": "Based on parole",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 16.5,
+      "unit": "Months",
+      "inquiry": "2025-04-18"
+     }
+    ]
+   },
+   {
+    "code": "147-C18",
+    "name": "Alien with Final Order of Deportation Under an OSUP [(c)(18)]",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 17.5,
+      "unit": "Months",
+      "inquiry": "2025-05-15"
+     }
+    ]
+   },
+   {
+    "code": "147-C26",
+    "name": "Based on being an H-4 spouse of an H-1B nonimmigrant (Standalone; not filed with I-539 H4) [(c)(26)]",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 18.5,
+      "unit": "Months",
+      "inquiry": "2025-05-06"
+     }
+    ]
+   },
+   {
+    "code": "147-C3",
+    "name": "Based on a request by a qualified F-1 academic student [(c)(3)]",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 6,
+      "unit": "Months",
+      "inquiry": "2026-05-23"
+     }
+    ]
+   },
+   {
+    "code": "147-C8",
+    "name": "Based on a pending asylum application [(c)(8)] -renewal/replacement",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 19,
+      "unit": "Months",
+      "inquiry": "2025-02-25",
+      "note": 7
+     }
+    ]
+   },
+   {
+    "code": "147-C8I",
+    "name": "Based on a pending asylum application [(c)(8)] – Initial Application",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 1,
+      "unit": "Months",
+      "inquiry": "2026-11-13",
+      "note": 8
+     }
+    ]
+   },
+   {
+    "code": "147-C9",
+    "name": "Based on a pending I-485 adjustment application [(c)(9)]",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-07-02"
+     },
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-08-03"
+     }
+    ]
+   },
+   {
+    "code": "147-ELSAL",
+    "name": "Based on TPS for El Salvador [(c)(19), (a)(12)]",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 19,
+      "unit": "Months",
+      "inquiry": "2025-04-29"
+     }
+    ]
+   },
+   {
+    "code": "147-OTH",
+    "name": "All other applications for employment authorization",
+    "offices": [
+     {
+      "code": "NBC",
+      "name": "National Benefits Center",
+      "value": 10.5,
+      "unit": "Months",
+      "inquiry": "2025-08-26"
+     },
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 18.5,
+      "unit": "Months",
+      "inquiry": "2025-03-29"
+     }
+    ]
+   }
+  ],
+  "I-140": [
+   {
+    "code": "136A-E11",
+    "name": "Extraordinary ability (E11)",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 36,
+      "unit": "Months",
+      "inquiry": "2023-11-08",
+      "note": 9
+     }
+    ]
+   },
+   {
+    "code": "136A-E12",
+    "name": "Outstanding professor or researcher (E12)",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-04-10",
+      "note": 9
+     }
+    ]
+   },
+   {
+    "code": "136A-E13",
+    "name": "Multinational executive or manager (E13)",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 29.5,
+      "unit": "Months",
+      "inquiry": "2024-05-11",
+      "note": 9
+     }
+    ]
+   },
+   {
+    "code": "136A-E21",
+    "name": "Advanced degree or exceptional ability (E21)",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 3.5,
+      "unit": "Months",
+      "inquiry": "2026-05-21",
+      "note": 9
+     }
+    ]
+   },
+   {
+    "code": "136A-E31",
+    "name": "Skilled worker or professional (E31; E32)",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 4.5,
+      "unit": "Months",
+      "inquiry": "2026-04-05",
+      "note": 9
+     }
+    ]
+   },
+   {
+    "code": "136A-EW3",
+    "name": "Unskilled worker (EW3)",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 8.5,
+      "unit": "Months",
+      "inquiry": "2025-07-31",
+      "note": 9
+     }
+    ]
+   },
+   {
+    "code": "136A-NIW",
+    "name": "Advanced degree or exceptional ability requesting a National Interest Waiver (NIW)",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 32,
+      "unit": "Months",
+      "inquiry": "2023-12-16",
+      "note": 9
+     }
+    ]
+   },
+   {
+    "code": "136A-NUR",
+    "name": "Schedule A Nurses",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 26.5,
+      "unit": "Months",
+      "inquiry": "2024-08-10",
+      "note": 9
+     }
+    ]
+   }
+  ],
+  "I-131": [
+   {
+    "code": "141A-RT",
+    "name": "Re-entry permit or refugee travel document",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 16.5,
+      "unit": "Months",
+      "inquiry": "2025-03-10"
+     }
+    ]
+   },
+   {
+    "code": "141B-OTH",
+    "name": "Advance parole",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-04-01"
+     }
+    ]
+   }
+  ],
+  "I-751": [
+   {
+    "code": "148A",
+    "name": "Removal of lawful permanent resident conditions (spouses of U.S. citizens and lawful permanent residents)",
+    "offices": [
+     {
+      "code": "FOD",
+      "name": "All Field Offices",
+      "value": 35,
+      "unit": "Months",
+      "inquiry": "2022-08-16"
+     }
+    ]
+   }
+  ],
+  "I-90": [
+   {
+    "code": "140A",
+    "name": "Initial issuance or replacement",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 6.5,
+      "unit": "Months",
+      "inquiry": "2026-02-15"
+     }
+    ]
+   },
+   {
+    "code": "140B",
+    "name": "10-year renewal",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 10,
+      "unit": "Months",
+      "inquiry": "2025-11-20"
+     }
+    ]
+   }
+  ],
+  "I-129": [
+   {
+    "code": "137-E",
+    "name": "E - Treaty traders and investors",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 21.5,
+      "unit": "Months",
+      "inquiry": "2024-11-20"
+     }
+    ]
+   },
+   {
+    "code": "137-E3",
+    "name": "E3 - Specialty occupation workers from Australia",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 5,
+      "unit": "Months",
+      "inquiry": "2026-05-01",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-H1B1",
+    "name": "H-1B - Specialty occupation - Visa to be issued abroad",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-08-13",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-H1B2",
+    "name": "H-1B - Specialty occupation - Change of status in the U.S.",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 5,
+      "unit": "Months",
+      "inquiry": "2026-01-16",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-H1B3",
+    "name": "H-1B - Specialty occupation - Extension of stay in the U.S.",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 11.5,
+      "unit": "Months",
+      "inquiry": "2025-10-30",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-H2AN",
+    "name": "H-2A - Temporary agricultural workers - Named Beneficiary",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 15,
+      "unit": "Days",
+      "inquiry": "2026-08-10",
+      "note": 11
+     }
+    ]
+   },
+   {
+    "code": "137-H2AU",
+    "name": "H-2A - Temporary agricultural workers - Unnamed Beneficiary",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 15,
+      "unit": "Days",
+      "inquiry": "2026-08-10",
+      "note": 12
+     }
+    ]
+   },
+   {
+    "code": "137-H2B",
+    "name": "H-2B - Temporary nonagricultural workers",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 4.5,
+      "unit": "Months",
+      "inquiry": "2026-05-31",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-H3",
+    "name": "H-3 - Temporary trainees",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 22,
+      "unit": "Months",
+      "inquiry": "2024-12-14",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-L",
+    "name": "Intracompany transferees and blanket L",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 5.5,
+      "unit": "Months",
+      "inquiry": "2026-01-21",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-O",
+    "name": "O - Extraordinary ability",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-05-05"
+     }
+    ]
+   },
+   {
+    "code": "137-P",
+    "name": "P - Athletes, artists, and entertainers",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-09-04"
+     }
+    ]
+   },
+   {
+    "code": "137-Q",
+    "name": "Q - Cultural exchange visitors",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-04-28",
+      "note": 10
+     }
+    ]
+   },
+   {
+    "code": "137-R",
+    "name": "R - Religious occupation",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 10,
+      "unit": "Months",
+      "inquiry": "2025-11-07"
+     }
+    ]
+   },
+   {
+    "code": "137-TN",
+    "name": "TN - United States-Mexico-Canada Agreement (USMCA, formerly NAFTA) professional",
+    "offices": [
+     {
+      "code": "SCD",
+      "name": "Service Center Operations (SCOPS)",
+      "value": 5,
+      "unit": "Months",
+      "inquiry": "2026-05-10"
+     }
+    ]
+   }
+  ],
+  "N-400": [
+   {
+    "code": "160A",
+    "name": "Application for Naturalization",
+    "offices": [
+     {
+      "code": "AGA",
+      "name": "Agana GU",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-05-26"
+     },
+     {
+      "code": "ALB",
+      "name": "Albany NY",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-08-27"
+     },
+     {
+      "code": "ABQ",
+      "name": "Albuquerque NM",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-09-01"
+     },
+     {
+      "code": "ANC",
+      "name": "Anchorage AK",
+      "value": 18.5,
+      "unit": "Months",
+      "inquiry": "2024-12-06"
+     },
+     {
+      "code": "ATL",
+      "name": "Atlanta GA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-04-27"
+     },
+     {
+      "code": "BAL",
+      "name": "Baltimore MD",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-04-11"
+     },
+     {
+      "code": "BOI",
+      "name": "Boise ID",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-06-08"
+     },
+     {
+      "code": "BOS",
+      "name": "Boston MA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-06-15"
+     },
+     {
+      "code": "BNY",
+      "name": "Brooklyn NY",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-05-31"
+     },
+     {
+      "code": "BUF",
+      "name": "Buffalo NY",
+      "value": 17.5,
+      "unit": "Months",
+      "inquiry": "2025-04-23"
+     },
+     {
+      "code": "STA",
+      "name": "Burlington VT",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-09-11"
+     },
+     {
+      "code": "CHL",
+      "name": "Charleston SC",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-08-01"
+     },
+     {
+      "code": "CHA",
+      "name": "Charlotte Amalie VI",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-08-09"
+     },
+     {
+      "code": "CLT",
+      "name": "Charlotte NC",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-08-07"
+     },
+     {
+      "code": "CHI",
+      "name": "Chicago IL",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-03-06"
+     },
+     {
+      "code": "CHR",
+      "name": "Christiansted VI",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-08-18"
+     },
+     {
+      "code": "CIN",
+      "name": "Cincinnati OH",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-07-30"
+     },
+     {
+      "code": "CLE",
+      "name": "Cleveland OH",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-06-12"
+     },
+     {
+      "code": "CLM",
+      "name": "Columbus OH",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-05-03"
+     },
+     {
+      "code": "NJC",
+      "name": "Cranbury NJ",
+      "value": 11.5,
+      "unit": "Months",
+      "inquiry": "2025-10-13"
+     },
+     {
+      "code": "DAL",
+      "name": "Dallas TX",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-07-30"
+     },
+     {
+      "code": "DEN",
+      "name": "Denver CO",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-04-04"
+     },
+     {
+      "code": "DSM",
+      "name": "Des Moines IA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-06-26"
+     },
+     {
+      "code": "DET",
+      "name": "Detroit MI",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-04-17"
+     },
+     {
+      "code": "ELP",
+      "name": "El Paso TX",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-09-06"
+     },
+     {
+      "code": "OFM",
+      "name": "Fort Myers FL",
+      "value": 19,
+      "unit": "Months",
+      "inquiry": "2025-02-20"
+     },
+     {
+      "code": "FSA",
+      "name": "Fort Smith AR",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-09-10"
+     },
+     {
+      "code": "FRE",
+      "name": "Fresno CA",
+      "value": 17,
+      "unit": "Months",
+      "inquiry": "2025-03-22"
+     },
+     {
+      "code": "GRR",
+      "name": "Greer SC",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-10-29"
+     },
+     {
+      "code": "HLG",
+      "name": "Harlingen TX",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-09-14"
+     },
+     {
+      "code": "HAR",
+      "name": "Hartford CT",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-07-23"
+     },
+     {
+      "code": "HEL",
+      "name": "Helena MT",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-10-10"
+     },
+     {
+      "code": "HIA",
+      "name": "Hialeah FL",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-10-10"
+     },
+     {
+      "code": "HHW",
+      "name": "Honolulu HI",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-01-09"
+     },
+     {
+      "code": "HOU",
+      "name": "Houston TX",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-08-18"
+     },
+     {
+      "code": "IMP",
+      "name": "Imperial CA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-05-26"
+     },
+     {
+      "code": "INP",
+      "name": "Indianapolis IN",
+      "value": 17,
+      "unit": "Months",
+      "inquiry": "2025-05-14"
+     },
+     {
+      "code": "JAC",
+      "name": "Jacksonville FL",
+      "value": 17,
+      "unit": "Months",
+      "inquiry": "2025-04-19"
+     },
+     {
+      "code": "KAN",
+      "name": "Kansas City MO",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-08-08"
+     },
+     {
+      "code": "KND",
+      "name": "Kendall FL",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-08-05"
+     },
+     {
+      "code": "LVG",
+      "name": "Las Vegas NV",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-04-16"
+     },
+     {
+      "code": "LAW",
+      "name": "Lawrence MA",
+      "value": 20,
+      "unit": "Months",
+      "inquiry": "2025-01-24"
+     },
+     {
+      "code": "LNY",
+      "name": "Long Island NY",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-03-24"
+     },
+     {
+      "code": "LOS",
+      "name": "Los Angeles CA",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2024-08-27"
+     },
+     {
+      "code": "LAC",
+      "name": "Los Angeles County CA",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-07-08"
+     },
+     {
+      "code": "LOU",
+      "name": "Louisville KY",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-06-20"
+     },
+     {
+      "code": "MAN",
+      "name": "Manchester NH",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-08-08"
+     },
+     {
+      "code": "MEM",
+      "name": "Memphis TN",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-06-26"
+     },
+     {
+      "code": "MIA",
+      "name": "Miami FL",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-06-23"
+     },
+     {
+      "code": "MIL",
+      "name": "Milwaukee WI",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-04-22"
+     },
+     {
+      "code": "SPM",
+      "name": "Minneapolis-St. Paul MN",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-02-25"
+     },
+     {
+      "code": "MGA",
+      "name": "Montgomery AL",
+      "value": 11,
+      "unit": "Months",
+      "inquiry": "2025-09-30"
+     },
+     {
+      "code": "MTL",
+      "name": "Mount Laurel NJ",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-08-30"
+     },
+     {
+      "code": "NTN",
+      "name": "Nashville TN",
+      "value": 16.5,
+      "unit": "Months",
+      "inquiry": "2025-05-27"
+     },
+     {
+      "code": "NEW",
+      "name": "Newark NJ",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-05-27"
+     },
+     {
+      "code": "NOL",
+      "name": "New Orleans LA",
+      "value": 16.5,
+      "unit": "Months",
+      "inquiry": "2024-12-22"
+     },
+     {
+      "code": "NYC",
+      "name": "New York City NY",
+      "value": 11.5,
+      "unit": "Months",
+      "inquiry": "2025-10-10"
+     },
+     {
+      "code": "NOR",
+      "name": "Norfolk VA",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-07-30"
+     },
+     {
+      "code": "OKL",
+      "name": "Oakland Park FL",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-03-04"
+     },
+     {
+      "code": "OKC",
+      "name": "Oklahoma City OK",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-08-08"
+     },
+     {
+      "code": "OMA",
+      "name": "Omaha NE",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-05-26"
+     },
+     {
+      "code": "ORL",
+      "name": "Orlando FL",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2025-01-31"
+     },
+     {
+      "code": "PHI",
+      "name": "Philadelphia PA",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-07-10"
+     },
+     {
+      "code": "PHO",
+      "name": "Phoenix AZ",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-08-14"
+     },
+     {
+      "code": "PIT",
+      "name": "Pittsburgh PA",
+      "value": 12,
+      "unit": "Months",
+      "inquiry": "2025-07-16"
+     },
+     {
+      "code": "POM",
+      "name": "Portland ME",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-11-30"
+     },
+     {
+      "code": "POO",
+      "name": "Portland OR",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-05-21"
+     },
+     {
+      "code": "PRO",
+      "name": "Providence RI",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-05-20"
+     },
+     {
+      "code": "QNS",
+      "name": "Queens NY",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-04-06"
+     },
+     {
+      "code": "RAL",
+      "name": "Raleigh NC",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2025-05-17"
+     },
+     {
+      "code": "REN",
+      "name": "Reno NV",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-06-23"
+     },
+     {
+      "code": "SAC",
+      "name": "Sacramento CA",
+      "value": 18,
+      "unit": "Months",
+      "inquiry": "2024-11-04"
+     },
+     {
+      "code": "STL",
+      "name": "Saint Louis MO",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-08-03"
+     },
+     {
+      "code": "SLC",
+      "name": "Salt Lake City UT",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-06-03"
+     },
+     {
+      "code": "SNA",
+      "name": "San Antonio TX",
+      "value": 12.5,
+      "unit": "Months",
+      "inquiry": "2025-09-11"
+     },
+     {
+      "code": "SBD",
+      "name": "San Bernardino CA",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-07-16"
+     },
+     {
+      "code": "SND",
+      "name": "San Diego CA",
+      "value": 17,
+      "unit": "Months",
+      "inquiry": "2024-11-29"
+     },
+     {
+      "code": "SFV",
+      "name": "San Fernando Valley CA",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-07-08"
+     },
+     {
+      "code": "SFR",
+      "name": "San Francisco CA",
+      "value": 16,
+      "unit": "Months",
+      "inquiry": "2024-06-17"
+     },
+     {
+      "code": "SNJ",
+      "name": "San Jose CA",
+      "value": 17,
+      "unit": "Months",
+      "inquiry": "2024-07-12"
+     },
+     {
+      "code": "SAJ",
+      "name": "San Juan PR",
+      "value": 11.5,
+      "unit": "Months",
+      "inquiry": "2025-11-17"
+     },
+     {
+      "code": "SAA",
+      "name": "Santa Ana CA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-05-28"
+     },
+     {
+      "code": "SEA",
+      "name": "Seattle WA",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-07-28"
+     },
+     {
+      "code": "SPO",
+      "name": "Spokane WA",
+      "value": 13,
+      "unit": "Months",
+      "inquiry": "2025-07-09"
+     },
+     {
+      "code": "TAM",
+      "name": "Tampa FL",
+      "value": 16.5,
+      "unit": "Months",
+      "inquiry": "2025-05-15"
+     },
+     {
+      "code": "TUC",
+      "name": "Tucson AZ",
+      "value": 13.5,
+      "unit": "Months",
+      "inquiry": "2025-08-01"
+     },
+     {
+      "code": "WAS",
+      "name": "Washington DC",
+      "value": 14,
+      "unit": "Months",
+      "inquiry": "2025-08-06"
+     },
+     {
+      "code": "WPB",
+      "name": "West Palm Beach FL",
+      "value": 15,
+      "unit": "Months",
+      "inquiry": "2024-12-25"
+     },
+     {
+      "code": "WIC",
+      "name": "Wichita KS",
+      "value": 14.5,
+      "unit": "Months",
+      "inquiry": "2025-07-22"
+     },
+     {
+      "code": "YAK",
+      "name": "Yakima WA",
+      "value": 15.5,
+      "unit": "Months",
+      "inquiry": "2025-06-12"
+     }
+    ]
+   }
+  ]
+ }
+}

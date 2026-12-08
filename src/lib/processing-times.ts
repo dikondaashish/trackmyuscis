@@ -8,6 +8,7 @@
 import { FORMS, type UscisForm } from "@/lib/content";
 import { longDate } from "@/lib/seo";
 import snapshot20261124 from "@/lib/processing-times-data/2026-11-24.json";
+import snapshot20261208 from "@/lib/processing-times-data/2026-12-08.json";
 
 export type PtOffice = {
   code: string;
@@ -32,7 +33,7 @@ export type PtSnapshot = {
 };
 
 /** Newest first. */
-const SNAPSHOTS: PtSnapshot[] = [snapshot20261124 as PtSnapshot];
+const SNAPSHOTS: PtSnapshot[] = [snapshot20261208 as PtSnapshot, snapshot20261124 as PtSnapshot];
 
 export const PT_LATEST = SNAPSHOTS[0];
 export const PT_CHECKED = PT_LATEST.checked;
@@ -103,9 +104,13 @@ export type PtRow = PtOffice & { category: PtCategory };
 /** One office's time in one snapshot. */
 export type PtHistoryPoint = { checked: string; value: number; unit: string; inquiry?: string };
 
-/** An office's time for one form and category in every snapshot that has it, newest first. */
+/**
+ * An office's time for one form and category, newest first: one point for each USCIS publication.
+ * When we read the tool twice between two USCIS updates the figure can't have moved, so only the
+ * newest of those reads counts. Without this a second read would show as "no change" in the trend.
+ */
 export function officeHistory(form: string, categoryCode: string, officeCode: string): PtHistoryPoint[] {
-  return SNAPSHOTS.flatMap((snap) => {
+  return SNAPSHOTS.filter((snap, i) => i === 0 || !snap.published || snap.published !== SNAPSHOTS[i - 1].published).flatMap((snap) => {
     const office = snap.forms[form]?.find((c) => c.code === categoryCode)?.offices.find((x) => x.code === officeCode);
     return office ? [{ checked: snap.checked, value: office.value, unit: office.unit, inquiry: office.inquiry }] : [];
   });

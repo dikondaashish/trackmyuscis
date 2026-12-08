@@ -200,7 +200,19 @@ export async function generateMetadata({ params }: PageProps<"/processing-times/
   const titles = [`${f} Processing Time in ${o.name} (${monthYear(PT_CHECKED)})`, `${f} Processing Time in ${o.name}`];
   const scope = o.p.categories.length > 1 ? ` ${leadLabel(f, o.category.code) ?? `for ${o.category.name.toLowerCase()}`}` : "";
   const base = `USCIS's official ${f} processing time at the ${o.name} field office is ${formatTime(o.office)}${scope}.`;
-  const tails = [" See the case inquiry date, how this office compares and what to do if you're past it.", " See the case inquiry date and how this office compares.", " See the inquiry date and how it compares.", ""];
+  // A number only this office has, when USCIS's quarterly office report shows both of its decisions.
+  const q = officeQuarter(f, o.office.code);
+  const decided = q && q.here.approved !== null && q.here.denied !== null ? q.here.approved + q.here.denied : 0;
+  const decisions =
+    q && q.here.approved !== null && decided > 0
+      ? [
+          ` In ${q.label} it decided ${num(decided)} cases and approved ${q.here.denied === 0 ? "them all" : `${pct(q.here.approved, decided)} of every 100`}.`,
+          ` It decided ${num(decided)} cases in ${q.label} and approved ${q.here.denied === 0 ? "them all" : `${pct(q.here.approved, decided)}%`}.`,
+          ` It approved ${q.here.denied === 0 ? "all" : `${pct(q.here.approved, decided)}% of`} ${num(decided)} decisions in ${q.label}.`,
+          ` It approved ${q.here.denied === 0 ? "every decision" : `${pct(q.here.approved, decided)}% of decisions`} in ${q.label}.`,
+        ]
+      : [];
+  const tails = [...decisions, " See the case inquiry date, how this office compares and what to do if you're past it.", " See the case inquiry date and how this office compares.", " See the inquiry date and how it compares.", ""];
   return pageMetadata({
     title: titles.find((t) => t.length <= 60) ?? titles[1],
     description: base + (tails.find((t) => (base + t).length <= 160) ?? ""),
