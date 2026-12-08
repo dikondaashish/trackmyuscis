@@ -272,7 +272,7 @@ export const decemberVisaBulletin2026: BlogPost = {
       heading: "Are there official predictions for January?",
       blocks: [
         "No. The State Department doesn't publish forecasts for upcoming bulletins. When it expects big changes, it sometimes adds a note to the bulletin itself. The December 2026 bulletin has no notes about how dates will move in the months ahead.",
-        "Predictions you see online are guesses. We don't publish them, because a wrong guess can push someone to rush a filing that gets rejected, or to wait when they didn't need to.",
+        "Predictions you see online are guesses, and a wrong guess can push someone to rush a filing that gets rejected, or to wait when they didn't need to. We don't guess. Our [January 2027 page](/blog/january-2027-visa-bulletin#outlook) shows what each line did in the last three Januaries and the range a repeat would give, as history rather than a forecast.",
         "What does decide the dates is set out in law and in the bulletin:",
         [
           "**Yearly limits:** at least 226,000 family preference green cards and at least 140,000 employment preference green cards each fiscal year.",
