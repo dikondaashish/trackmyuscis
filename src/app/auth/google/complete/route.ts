@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 import { recordGoogleSignupConsent } from "@/lib/supabase/consent";
 import { fillNameFromGoogle } from "@/lib/supabase/google-name";
+import { recordSignupSource } from "@/lib/supabase/signup-source";
 
 /**
  * The Google button signs in in the browser, then posts here: record consent for a new
@@ -22,6 +23,9 @@ export async function POST(request: NextRequest) {
 
   await recordGoogleSignupConsent(supabase, user);
   await fillNameFromGoogle(supabase, user);
+  const form = await request.formData().catch(() => null);
+  const source = form?.get("source");
+  await recordSignupSource(supabase, user, typeof source === "string" ? source : null);
 
   const response = NextResponse.redirect(new URL(safeNext(searchParams.get("next")), origin), 303);
   response.headers.set("Cache-Control", "no-store");
