@@ -79,6 +79,14 @@ OPT processing time 188K, case status guide 76K, I-140 tracking 67K, OPT premium
 
 Official numbers read on 2026-11-24: I-765 (c)(3) 6 months, I-765 (c)(26) standalone H-4 18.5 months (80% of cases, Service Center Operations).
 
+## What Search Console showed on 2026-12-07 (first 16 days)
+
+198 clicks, 10.9K impressions, average position 30. Clicks peaked at 31 on November 29 and fell to about 5 a day by December 4; average position went from 27 to 53 across the blog and the office pages together. No manual action, crawling healthy, 321 pages indexed: the usual settling after a new site's first days, with no links known to Google yet.
+
+- The two Visa Bulletin posts brought 100 of the 198 clicks. The January 2027 post's top searches all said "predictions" (position 8 to 10), while the page said we don't publish any. It had 194 impressions on November 29 and none by December 4; every result on page one was a predictions page. That is why the early page now has an outlook worked out from past bulletins.
+- Other languages already rank at 9 to 10 with English-only pages: "boletin de visas diciembre 2026", "lịch visa bulletin tháng 12 2026", "visa bulletin dezembro 2026".
+- Office pages: N-400 and I-485 offices earned 61 clicks at position 11 to 12. Pages at 8 to 20 with no clicks yet: "uscis phone number" (140 impressions), "i140 status check", "opt premium processing fee".
+
 ## What Search Console showed on 2026-11-28 (TrackMyUSCIS, first 9 days)
 
 36 clicks, 2.34K impressions, average position 27. The site already sits near page one for case-help searches, which are also the searches people with an active case make:
@@ -170,17 +178,17 @@ travel.state.gov blocks automated reads (HTTP 403), so the bulletin has to be op
 
 1. Check the [Visa Bulletin index](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html). When "Coming soon" becomes a link, open the new bulletin and save the page as HTML. Save last month's bulletin the same way (or from the Internet Archive).
 2. Run `python3 scripts/visa-bulletin-charts.py <new.html> <previous.html>`. It prints the four charts in the shape the posts use and every date that moved, with the number of days. Compare two or three rows with the bulletin by eye.
-3. In the month's post: add the charts and a "what moved" section, rewrite `answer`, `takeaways`, the status section and the first three FAQs, add the bulletin to `sources`, bump `updated`. Keep the slug. Read the bulletin's lettered notes at the end for anything about coming months and quote it if there is one.
+3. In the month's post: turn the early page's outlook section into "how the month compared with past years" and take "predictions" out of `title`, `seoTitle` and `description`. Then add the charts and a "what moved" section, rewrite `answer`, `takeaways`, the status section and the first three FAQs, add the bulletin to `sources`, bump `updated`. Keep the slug. Read the bulletin's lettered notes at the end for anything about coming months and quote it if there is one.
 4. Update the "dates to compare against" in next month's early page so it uses the new bulletin.
 5. When USCIS names the chart (its filing-charts page, usually within a week), add it and bump `updated` again.
 6. Deploy, then `npm run indexnow -- /blog/<slug>` and request indexing for the post in Search Console.
-7. Around the 1st of each month, publish the following month's early page (copy the January 2027 post: release timing from the Internet Archive's first saved copies, last year's moves from the two archived bulletins, USCIS's chart choice that month).
+7. Around the 1st of each month, publish the following month's early page (copy the January 2027 post: release timing from the Internet Archive's first saved copies, last year's moves from the two archived bulletins, USCIS's chart choice that month, and the outlook section with `TARGET` set to the new month; rewrite the sentences under its tables from the new rows).
 
 ## Rules for every post
 
 - Facts come only from official sources (uscis.gov, travel.state.gov, dol.gov, federalregister.gov), checked the day the post is written. List them in `sources`.
 - Never estimate numbers. If an official page can't be read, link to it instead of quoting a figure.
-- No predictions of Visa Bulletin dates.
+- No guessed Visa Bulletin dates. A month's early page may show what past bulletins would give (`src/lib/visa-bulletin-outlook.ts`): the line's move in the same month of earlier years and the range a repeat gives, with the working shown, labelled as arithmetic and never as a forecast or a reason to file. Decided 2026-12-07 (see "What Search Console showed on 2026-12-07").
 - Answer first in two or three sentences, then key takeaways, short sections, FAQ (5 questions) and links to our form and answer pages.
 - Covers: `scripts/blog-cover.sh <slug> "<prompt>" [focus]`. It generates with Gemini, trims 0.5% off every edge and makes the 600 × 630 share crop. The picture must show what the post is about (the people, documents and situation), in the brand palette, with no readable text, flags, seals or real government document designs. Write alt text that describes what's visible.
 - Add the post to `src/lib/blog/index.ts`. The sitemap, RSS feed, llms.txt and site search pick it up automatically.
