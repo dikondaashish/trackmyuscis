@@ -11,8 +11,9 @@ import { covers, unused, PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/e
 import { sendEmail } from "@/lib/email/send";
 import { oneClickUnsubscribeUrl, siteUrl, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { PASS_MONTHS, PLANS } from "@/lib/billing/plans";
-import { predictionNote, statusChangeNote, welcomeEndingNote } from "@/lib/return-visit/emails";
-import type { Account, Deliver, NoteCase, NoteKind, NoteStore, Person, PlanState, Ready, SentNote } from "@/lib/return-visit/notes";
+import { stripe } from "@/lib/billing/stripe";
+import { checkoutLeftNote, predictionNote, statusChangeNote, welcomeEndingNote } from "@/lib/return-visit/emails";
+import type { Account, Deliver, LeftCheckout, NoteCase, NoteKind, NoteStore, Person, PlanState, Ready, SentNote } from "@/lib/return-visit/notes";
 
 /**
  * The return-visit emails' link to the database, the prediction and the mail server (see notes.ts
@@ -67,6 +68,13 @@ export function supabaseNoteStore(admin: SupabaseClient): NoteStore {
         .returns<{ user_id: string; created_at: string }[]>();
       if (error) throw new Error("Could not read accounts");
       return (data ?? []).map((p): Account => ({ userId: p.user_id, createdAt: p.created_at }));
+    },
+
+    async casesById(caseIds) {
+      if (caseIds.length === 0) return [];
+      const { data, error } = await admin.from("cases").select(NOTE_COLUMNS).in("id", caseIds).returns<NoteRow[]>();
+      if (error) throw new Error("Could not read saved cases");
+      return (data ?? []).map(noteCase);
     },
 
     async casesOf(userIds) {
@@ -142,6 +150,26 @@ export function supabaseNoteStore(admin: SupabaseClient): NoteStore {
   };
 }
 
+/**
+ * Stripe payment pages opened between the two times and not paid on: still open, or expired.
+ * Only those opened for one case by a signed-in account (checkout/route.ts writes both into the
+ * session's metadata). Nothing else about the session leaves here.
+ */
+export async function leftCheckouts(from: string, to: string): Promise<LeftCheckout[]> {
+  const left: LeftCheckout[] = [];
+  const created = { gte: Math.floor(Date.parse(from) / 1000), lte: Math.ceil(Date.parse(to) / 1000) };
+  // A few hundred at most in three days; the cap is a guard, not a limit we expect to meet.
+  for await (const session of stripe().checkout.sessions.list({ created, limit: 100 })) {
+    if (left.length >= 500) break;
+    if (session.payment_status !== "unpaid" || (session.status !== "open" && session.status !== "expired")) continue;
+    const userId = session.metadata?.user_id;
+    const caseId = session.metadata?.case_id;
+    if (!userId || !caseId) continue;
+    left.push({ userId, caseId, startedAt: new Date(session.created * 1000).toISOString() });
+  }
+  return left;
+}
+
 const PREDICTION_COLUMNS = "receipt_number, form_type, filing_category, field_office, current_status, uscis_not_found, checks_stopped, status_history, status_description";
 type PredictionRow = Pick<
   CaseRow,
@@ -196,7 +224,9 @@ export const deliverNote: Deliver = async (to, c, note) => {
       ? predictionNote({ ...input, ...note.ready })
       : note.kind === "welcome_ending"
         ? welcomeEndingNote({ ...input, until: note.until, predictionReady: note.predictionReady, passName: PLANS.pass.name, passMonths: PASS_MONTHS })
-        : statusChangeNote(input);
+        : note.kind === "checkout_left"
+          ? checkoutLeftNote(input)
+          : statusChangeNote(input);
   await sendEmail({
     to: to.email,
     replyTo: COMPANY.email.support,

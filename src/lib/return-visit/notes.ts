@@ -1,5 +1,5 @@
 /**
- * Return-visit emails: the three short notes a saved case with NO plan can get, so a free account
+ * Return-visit emails: the four short notes a saved case with NO plan can get, so a free account
  * has a reason to come back.
  *
  *   prediction      "Our prediction for your case is ready", about a day after the case is saved,
@@ -8,6 +8,9 @@
  *                   change arrives from the case engine.
  *   welcome_ending  "Your welcome price ends soon", about a day before a new account's welcome
  *                   price (src/lib/billing/welcome.ts) runs out. Sent by the daily job.
+ *
+ *   checkout_left   "Your plan isn't on yet", when someone opened the payment page for a case and
+ *                   left without paying. Sent by the daily job, an hour to three days later.
  *
  * None says the prediction, the new status or a price: the first two come with a plan (the status
  * is also free to see on the case page, which is where the note sends people), and prices stay
@@ -27,7 +30,7 @@
 import { caseFinished } from "../case-finished.ts";
 import { WELCOME_PRICE } from "../billing/welcome.ts";
 
-export type NoteKind = "prediction" | "status_change" | "welcome_ending";
+export type NoteKind = "prediction" | "status_change" | "welcome_ending" | "checkout_left";
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -51,6 +54,10 @@ export const WELCOME_NOTE_LATEST_MS = 6 * HOUR_MS;
  * last half day. (Yesterday's run is a few seconds under a day ago, which the full gap would refuse.)
  */
 export const WELCOME_GAP_MS = 12 * HOUR_MS;
+/** The checkout note waits this long after the payment page was opened: the person may still be on it. */
+export const CHECKOUT_NOTE_AFTER_MS = HOUR_MS;
+/** A payment page opened longer ago than this no longer gets the checkout note. */
+export const CHECKOUT_NOTE_WINDOW_MS = 3 * DAY_MS;
 
 /** A saved case, as much of it as the notes need. */
 export type NoteCase = {
@@ -72,6 +79,8 @@ export type Person = { email: string | null; firstName: string | null; emailsOn:
 export type SentNote = { userId: string; receiptNumber: string; kind: NoteKind; sentAt: string };
 /** An account and when it was made (ISO). */
 export type Account = { userId: string; createdAt: string };
+/** A payment page someone opened for a case and did not pay on. `startedAt` is ISO. */
+export type LeftCheckout = { userId: string; caseId: string; startedAt: string };
 
 /** That a prediction exists, and what may be said about it. Never the prediction itself. */
 export type Ready = {
@@ -119,7 +128,8 @@ export function whyNot(
   const mine = facts.sent.filter((s) => s.userId === c.userId);
   // The welcome note is about the account's price, so one is enough whichever case it named.
   if (mine.some((s) => s.kind === kind && (kind === "welcome_ending" || sameReceipt(s.receiptNumber, c.receiptNumber)))) return "already_sent";
-  const gap = kind === "welcome_ending" ? WELCOME_GAP_MS : ACCOUNT_GAP_MS;
+  // The two notes with a short life keep half a day clear of another note; the others a full day.
+  const gap = kind === "welcome_ending" || kind === "checkout_left" ? WELCOME_GAP_MS : ACCOUNT_GAP_MS;
   if (mine.some((s) => now - Date.parse(s.sentAt) < gap)) return "sent_today";
   if (kind === "prediction") {
     const age = now - Date.parse(c.createdAt);
@@ -140,6 +150,8 @@ export interface NoteStore {
   sent(userIds: string[]): Promise<SentNote[]>;
   /** Accounts made between the two times (ISO), oldest first. */
   accountsCreatedBetween(from: string, to: string, limit: number): Promise<Account[]>;
+  /** These saved cases, those that still exist. */
+  casesById(caseIds: string[]): Promise<NoteCase[]>;
   /** Every saved case of these accounts, oldest first. */
   casesOf(userIds: string[]): Promise<NoteCase[]>;
   /** Which of these accounts have ever bought a plan (a free launch plan doesn't count). */
@@ -154,7 +166,8 @@ export type Note =
   | { kind: "prediction"; ready: Ready }
   | { kind: "status_change" }
   /** `until` is when the welcome price ends (ISO); `predictionReady` that our prediction exists for the case. */
-  | { kind: "welcome_ending"; until: string; predictionReady: boolean };
+  | { kind: "welcome_ending"; until: string; predictionReady: boolean }
+  | { kind: "checkout_left" };
 export type Deliver = (to: { email: string; firstName: string | null }, c: NoteCase, note: Note) => Promise<void>;
 
 export type RunCounts = { sent: number; failed: number; skipped: Partial<Record<Skip | "out_of_time", number>> };
@@ -311,6 +324,80 @@ export async function runWelcomeNotes(o: {
       counts.sent++;
     } catch {
       await o.store.release(c, "welcome_ending").catch(() => {});
+      counts.failed++;
+    }
+  }
+  return counts;
+}
+
+/**
+ * The daily job's third note: "your plan isn't on yet", for a case whose payment page was opened
+ * and left unpaid between an hour and three days ago. Once per account and case; a case that has
+ * a plan by now (they came back and paid) gets nothing. With `dryRun` nothing is recorded or sent.
+ */
+export async function runCheckoutNotes(o: {
+  store: NoteStore;
+  /** Payment pages opened between the two times (ISO) and not paid on. Read from the payment provider. */
+  left: (from: string, to: string) => Promise<LeftCheckout[]>;
+  deliver: Deliver;
+  now?: () => number;
+  /** No new case is started after this long. */
+  budgetMs?: number;
+  dryRun?: boolean;
+}): Promise<RunCounts> {
+  const clock = o.now ?? Date.now;
+  const started = clock();
+  const counts: RunCounts = { sent: 0, failed: 0, skipped: {} };
+  const skip = (why: Skip | "out_of_time") => void (counts.skipped[why] = (counts.skipped[why] ?? 0) + 1);
+
+  const from = started - CHECKOUT_NOTE_WINDOW_MS;
+  const to = started - CHECKOUT_NOTE_AFTER_MS;
+  const inWindow = (await o.left(iso(from), iso(to))).filter((l) => {
+    const at = Date.parse(l.startedAt);
+    return at >= from && at <= to;
+  });
+  // Several tries at paying for one case are one case; the newest tries come first.
+  const caseIds = [...new Set(inWindow.sort((a, b) => b.startedAt.localeCompare(a.startedAt)).map((l) => l.caseId))];
+  if (caseIds.length === 0) return counts;
+  const owner = new Map(inWindow.map((l) => [l.caseId, l.userId]));
+  // Only a case that still exists and still belongs to the account that opened the payment page.
+  const cases = (await o.store.casesById(caseIds)).filter((c) => owner.get(c.id) === c.userId);
+  const byId = new Map(cases.map((c) => [c.id, c]));
+  const userIds = [...new Set(cases.map((c) => c.userId))];
+  const [plans, people, sent] = await Promise.all([o.store.plans(cases), o.store.people(userIds), o.store.sent(userIds)]);
+  const emailed = new Set<string>();
+
+  for (const id of caseIds) {
+    const c = byId.get(id);
+    if (!c) {
+      skip("no_case");
+      continue;
+    }
+    if (o.budgetMs !== undefined && clock() - started > o.budgetMs) {
+      skip("out_of_time");
+      continue;
+    }
+    const person = people.get(c.userId);
+    const why = emailed.has(c.userId) ? "sent_today" : whyNot("checkout_left", c, { plan: plans.get(c.id) ?? "none", person, sent }, started);
+    if (why) {
+      skip(why);
+      continue;
+    }
+    if (o.dryRun) {
+      emailed.add(c.userId);
+      counts.sent++;
+      continue;
+    }
+    if (!(await o.store.claim(c, "checkout_left", iso(clock())))) {
+      skip("already_sent");
+      continue;
+    }
+    try {
+      await o.deliver({ email: person!.email!, firstName: person!.firstName }, c, { kind: "checkout_left" });
+      emailed.add(c.userId);
+      counts.sent++;
+    } catch {
+      await o.store.release(c, "checkout_left").catch(() => {});
       counts.failed++;
     }
   }
