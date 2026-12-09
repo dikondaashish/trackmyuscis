@@ -27,6 +27,8 @@ export type AlertOffer = {
   caseId: string;
   familyCasesLeft: number;
   welcomeUntil: string | null;
+  /** A work permit case on premium processing: its Case Pass has the lower price. */
+  premiumPrice?: boolean;
   /** Our prediction for the new case is ready, made from this many decided cases; null when there is none. */
   prediction: { cases: number } | null;
 };

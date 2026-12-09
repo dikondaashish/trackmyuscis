@@ -71,6 +71,8 @@ export type NoteCase = {
   status: string | null;
   notFound: boolean;
   checksStopped: boolean;
+  /** The case has its own lower Case Pass price (premium-price.ts), so the welcome price isn't for it. */
+  lowerPrice?: boolean;
 };
 
 /** covered: a plan is on this case. spare: its owner has a paid case not yet used on any case. */
@@ -104,7 +106,8 @@ export type Skip =
   | "too_old"
   | "no_prediction"
   | "no_case"
-  | "bought_before";
+  | "bought_before"
+  | "lower_price";
 
 const sameReceipt = (a: string, b: string) => a.trim().toUpperCase() === b.trim().toUpperCase();
 
@@ -131,6 +134,7 @@ export function whyNot(
   // The two notes with a short life keep half a day clear of another note; the others a full day.
   const gap = kind === "welcome_ending" || kind === "checkout_left" ? WELCOME_GAP_MS : ACCOUNT_GAP_MS;
   if (mine.some((s) => now - Date.parse(s.sentAt) < gap)) return "sent_today";
+  if (kind === "welcome_ending" && c.lowerPrice) return "lower_price";
   if (kind === "prediction") {
     const age = now - Date.parse(c.createdAt);
     if (!(age >= PREDICTION_AFTER_MS)) return "too_new";

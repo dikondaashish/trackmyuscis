@@ -8,6 +8,7 @@ import { billingEnabled } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, alertState, stopFinishedMonthly, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseFinished } from "@/lib/case-finished";
 import { welcomePriceUntil } from "@/lib/billing/welcome";
+import { premiumPriced } from "@/lib/billing/premium-price";
 import { PREDICTION_COLUMNS, predictionFor, type PredictionCase, type PredictionReady } from "@/lib/case-prediction";
 
 /**
@@ -67,7 +68,7 @@ export async function recheckMyCase(caseId: string): Promise<RecheckResult> {
  */
 export async function alertOfferFor(
   caseId: string,
-): Promise<{ familyCasesLeft: number; welcomeUntil: string | null; prediction: PredictionReady | null } | null> {
+): Promise<{ familyCasesLeft: number; welcomeUntil: string | null; premiumPrice: boolean; prediction: PredictionReady | null } | null> {
   if (!billingEnabled() || !/^[0-9a-f-]{36}$/i.test(caseId)) return null;
   const supabase = await createClient();
   // Row-level security only returns the person's own case and plans.
@@ -85,9 +86,12 @@ export async function alertOfferFor(
   } = await supabase.auth.getUser();
   // Only that a prediction exists and how many decided cases it is made from; the prediction itself comes with a plan.
   const prediction = await predictionFor(c);
+  const premiumPrice = premiumPriced(c);
   return {
     familyCasesLeft: state.familyCasesLeft,
-    welcomeUntil: user ? welcomePriceUntil(user.created_at, plans ?? []) : null,
+    // A premium-processing work permit case has its own lower price, so no welcome price on it.
+    welcomeUntil: user && !premiumPrice ? welcomePriceUntil(user.created_at, plans ?? []) : null,
+    premiumPrice,
     prediction: prediction ? { cases: prediction.cases } : null,
   };
 }

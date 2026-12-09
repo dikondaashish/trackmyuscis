@@ -74,6 +74,7 @@ import { caseFinished } from "@/lib/case-finished";
 import type { CaseAlertState } from "@/lib/billing/plans";
 import { PLAN_COLUMNS, alertState, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { welcomePriceUntil } from "@/lib/billing/welcome";
+import { premiumPriced } from "@/lib/billing/premium-price";
 import { lawyersForCase } from "@/lib/case-lawyers";
 import { LAWYER_HELP_TEXT, lawyerHelpFor } from "@/lib/lawyer-match";
 
@@ -137,6 +138,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const changed = lastStatusChange(c);
   // Paid email alerts: the person's own plans (row-level security), once paid plans are on.
   let alerts: React.ComponentProps<typeof CaseAlerts> | null = null;
+  // A premium-processing work permit case has its own lower Case Pass price, so no welcome price is shown on it.
+  const premiumPrice = premiumPriced(c);
   if (plans) {
     alerts = {
       caseId: c.id,
@@ -144,7 +147,8 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
       finished: caseFinished(c.current_status),
       emailsOff: !account.preferences.emailNotifications,
       justPaid: (await searchParams).alerts === "on",
-      welcomeUntil: welcomePriceUntil(account.createdAt, plans),
+      welcomeUntil: premiumPrice ? null : welcomePriceUntil(account.createdAt, plans),
+      premiumPrice,
     };
   }
   const asksCategory = asksFilingCategory(c.form_type);
@@ -566,7 +570,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // What sits beside the plan: the decision date and what to do. A case with neither shows the side panels on their own.
   const hasMain = Boolean(outlook || recentCard || oddsLocked || purposeOpen || officeOpen || hasActions);
   // Every "Unlock" on the page opens one pop-up with the plans for this case.
-  const offer = canBuy && alerts?.state.kind === "off" ? { caseId: c.id, familyCasesLeft: alerts.state.familyCasesLeft, welcomeUntil: alerts.welcomeUntil, included, pitch } : null;
+  const offer = canBuy && alerts?.state.kind === "off" ? { caseId: c.id, familyCasesLeft: alerts.state.familyCasesLeft, welcomeUntil: alerts.welcomeUntil, premiumPrice, included, pitch } : null;
   const startOpen = Boolean(offer) && (await searchParams).unlock === "1";
   const hasSide = Boolean(alerts || hasDetails);
 

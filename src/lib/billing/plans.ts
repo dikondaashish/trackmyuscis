@@ -35,6 +35,19 @@ export const FAMILY_UPGRADE = {
 /** "$10.00". */
 export const upgradePrice = `$${(FAMILY_UPGRADE.cents / 100).toFixed(2)}`;
 
+/**
+ * A Case Pass for a work permit (Form I-765) case on premium processing: USCIS decides these in
+ * weeks, so the pass costs less and covers a shorter time. Same plan, same rights, other price.
+ * Which cases count is decided in premium-price.ts from what USCIS says about the case.
+ */
+export const PREMIUM_CASE = { cents: 499, months: 3 } as const;
+
+/** "$4.99". */
+export const premiumCasePrice = `$${(PREMIUM_CASE.cents / 100).toFixed(2)}`;
+
+/** One sentence for the Terms, the pricing page and anywhere else prices are listed. */
+export const PREMIUM_CASE_NOTE = `For a work permit (Form I-765) case that is on premium processing, a ${PLANS.pass.name} is ${premiumCasePrice} and covers the case until USCIS decides it, for up to ${PREMIUM_CASE.months} months.`;
+
 export type PlanId = keyof typeof PLANS;
 export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && v in PLANS;
 

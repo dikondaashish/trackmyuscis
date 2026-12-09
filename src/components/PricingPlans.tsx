@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { PASS_MONTHS, PLANS, planPrice } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, PREMIUM_CASE_NOTE, planPrice } from "@/lib/billing/plans";
 import { btnPrimary, btnSecondary, card, focusRing } from "@/lib/ui";
 
 type Billing = "pass" | "monthly";
@@ -54,7 +54,7 @@ export function PricingPlans() {
           </p>
           <p className="mt-2 text-body text-slate">
             {pass
-              ? `One case, covered until USCIS decides it, for up to ${PASS_MONTHS} months. Costs less than three months of Monthly.`
+              ? `One case, covered until USCIS decides it, for up to ${PASS_MONTHS} months. Costs less than three months of Monthly. ${PREMIUM_CASE_NOTE}`
               : "One case. Cancel any time and it stops at the end of the month you paid for."}
           </p>
           <ul className="mt-5 grow space-y-3">

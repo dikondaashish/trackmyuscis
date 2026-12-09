@@ -11,6 +11,7 @@ import { covers, unused, PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/e
 import { sendEmail } from "@/lib/email/send";
 import { oneClickUnsubscribeUrl, siteUrl, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { PASS_MONTHS, PLANS } from "@/lib/billing/plans";
+import { premiumPriced } from "@/lib/billing/premium-price";
 import { stripe } from "@/lib/billing/stripe";
 import { checkoutLeftNote, predictionNote, statusChangeNote, welcomeEndingNote } from "@/lib/return-visit/emails";
 import type { Account, Deliver, LeftCheckout, NoteCase, NoteKind, NoteStore, Person, PlanState, Ready, SentNote } from "@/lib/return-visit/notes";
@@ -20,8 +21,9 @@ import type { Account, Deliver, LeftCheckout, NoteCase, NoteKind, NoteStore, Per
  * for the rules). Server only: everything here reads with the secret key.
  */
 
-const NOTE_COLUMNS = "id, user_id, receipt_number, label, form_type, filing_category, current_status, uscis_not_found, checks_stopped, created_at";
-type NoteRow = Pick<CaseRow, "id" | "receipt_number" | "label" | "form_type" | "filing_category" | "current_status" | "uscis_not_found" | "checks_stopped" | "created_at"> & {
+const NOTE_COLUMNS =
+  "id, user_id, receipt_number, label, form_type, filing_category, current_status, uscis_not_found, checks_stopped, created_at, status_history, status_description";
+type NoteRow = Pick<CaseRow, "id" | "receipt_number" | "label" | "form_type" | "filing_category" | "current_status" | "uscis_not_found" | "checks_stopped" | "created_at" | "status_history" | "status_description"> & {
   user_id: string;
 };
 
@@ -34,6 +36,7 @@ export const noteCase = (row: NoteRow): NoteCase => ({
   status: row.current_status,
   notFound: row.uscis_not_found,
   checksStopped: row.checks_stopped,
+  lowerPrice: premiumPriced(row),
 });
 
 /** One saved case as the notes see it, or null when it is gone. */

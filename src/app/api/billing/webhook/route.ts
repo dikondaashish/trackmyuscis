@@ -2,7 +2,7 @@ import { after, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, isPlanId } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, PREMIUM_CASE, isPlanId } from "@/lib/billing/plans";
 import { periodEnd, stripe } from "@/lib/billing/stripe";
 import { purchaseRows } from "@/lib/billing/entitlement";
 import { caseTitle } from "@/lib/cases";
@@ -12,9 +12,9 @@ import { emailEnabled, sendEmail } from "@/lib/email/send";
 const idOf = (v: string | { id: string } | null) => (typeof v === "string" ? v : (v?.id ?? null));
 
 /** The last day a pass bought now covers. */
-function passEnd() {
+function passEnd(months: number = PASS_MONTHS) {
   const end = new Date();
-  end.setMonth(end.getMonth() + PASS_MONTHS);
+  end.setMonth(end.getMonth() + months);
   return end.toISOString();
 }
 
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
         const session = event.data.object;
         // "unpaid" is a bank payment still on its way. A 100% off code leaves nothing to pay and still counts.
         if (session.payment_status === "unpaid") break;
-        const { user_id, case_id, plan } = session.metadata ?? {};
+        const { user_id, case_id, plan, term } = session.metadata ?? {};
         if (!user_id) break;
         const paidCents = session.amount_total ?? 0;
         const payment = {
@@ -133,7 +133,8 @@ export async function POST(request: Request) {
         const subscriptionId = idOf(session.subscription);
         const sub = subscriptionId ? await stripe().subscriptions.retrieve(subscriptionId) : null;
         const { kind, source, count } = purchaseRows(plan);
-        const expires_at = kind === "pass" ? passEnd() : null;
+        // A Case Pass sold at the premium-case price covers the shorter time (checkout sets the term).
+        const expires_at = kind === "pass" ? passEnd(plan === "pass" && term === "premium" ? PREMIUM_CASE.months : PASS_MONTHS) : null;
 
         const rows = Array.from({ length: count }, (_, slot) => ({
           ...payment,

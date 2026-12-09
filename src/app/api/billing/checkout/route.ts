@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, REFUND_DAYS, isPlanId, type PlanId } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, isPlanId, type PlanId } from "@/lib/billing/plans";
+import { PRICE_COLUMNS, premiumPriced, type PricedCase } from "@/lib/billing/premium-price";
 import { billingEnabled, stripe } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, assignFamilyCase, covers, planForCase, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseFinished } from "@/lib/case-finished";
@@ -13,7 +14,7 @@ import { WELCOME_PRICE, welcomePriceUntil } from "@/lib/billing/welcome";
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
-type CaseRef = { id: string; receipt_number: string; current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean };
+type CaseRef = { id: string; receipt_number: string; uscis_not_found: boolean; checks_stopped: boolean } & PricedCase;
 
 /**
  * Starts a payment for email alerts, for the signed-in person. Answers { url } to send the
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
     // Row-level security only returns the person's own cases.
     const { data } = await supabase
       .from("cases")
-      .select("id, receipt_number, current_status, uscis_not_found, checks_stopped")
+      .select(`id, receipt_number, uscis_not_found, checks_stopped, ${PRICE_COLUMNS}`)
       .eq("id", caseId)
       .maybeSingle<CaseRef>();
     if (!data) return fail("We couldn't find that case.", 404);
@@ -83,8 +84,12 @@ export async function POST(request: Request) {
   // Reuse the person's Stripe customer so their payments and the portal stay in one place.
   const customer = (mine ?? []).find((p) => p.stripe_customer_id)?.stripe_customer_id ?? null;
 
+  // A Case Pass for a premium-processing work permit case: the lower price and the shorter cover.
+  const premium = plan === "pass" && !upgrade && c !== null && premiumPriced(c);
   const metadata: Record<string, string> = { user_id: user.id, plan: upgrade ? FAMILY_UPGRADE.id : plan };
   if (c) metadata.case_id = c.id;
+  // The webhook reads this to set how long the pass covers.
+  if (premium) metadata.term = "premium";
 
   const billing = `${siteUrl()}/dashboard/settings/subscription`;
   const back = c ? `${siteUrl()}/dashboard/cases/${c.id}` : billing;
@@ -95,7 +100,7 @@ export async function POST(request: Request) {
   const description = upgrade
     ? `Turns your Case Pass into a Family Pass: email alerts for ${FAMILY_UPGRADE.cases} more cases, ${until} You choose the cases from each case page.`
     : {
-        pass: `Email alerts for case ${receipt}: we email you each time USCIS changes its status, until USCIS decides the case (up to ${PASS_MONTHS} months). One payment, no renewal.`,
+        pass: `Email alerts for case ${receipt}: we email you each time USCIS changes its status, until USCIS decides the case (up to ${premium ? PREMIUM_CASE.months : PASS_MONTHS} months). One payment, no renewal.`,
         family: receipt
           ? `Email alerts for ${PLANS.family.cases} cases, starting with ${receipt}: we email you each time USCIS changes a status, ${until}`
           : `Email alerts for ${PLANS.family.cases} cases: we email you each time USCIS changes a status, ${until} You choose the cases from each case page.`,
@@ -120,7 +125,7 @@ export async function POST(request: Request) {
         quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: upgrade ? FAMILY_UPGRADE.cents : PLANS[plan].cents,
+          unit_amount: upgrade ? FAMILY_UPGRADE.cents : premium ? PREMIUM_CASE.cents : PLANS[plan].cents,
           product_data: {
             name: `${COMPANY.product} ${PLANS[plan].name}${upgrade ? " upgrade" : ""}`,
             description,
@@ -137,7 +142,8 @@ export async function POST(request: Request) {
   };
 
   // A new account's first Case Pass comes with the welcome price already applied.
-  const welcome = plan === "pass" && !upgrade && welcomePriceUntil(user.created_at, mine ?? []) ? await welcomePromotion() : null;
+  // Not on the premium-case price, which is already lower than the welcome price.
+  const welcome = plan === "pass" && !upgrade && !premium && welcomePriceUntil(user.created_at, mine ?? []) ? await welcomePromotion() : null;
 
   try {
     let session: Stripe.Checkout.Session;

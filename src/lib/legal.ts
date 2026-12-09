@@ -8,7 +8,7 @@
 import { COMPANY, LEGAL_UPDATED } from "@/lib/company";
 import { DIRECTORY, directoryFee } from "@/lib/directory";
 import { DISCLAIMER } from "@/lib/site";
-import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, REFUND_DAYS, planPrice } from "@/lib/billing/plans";
+import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, PREMIUM_CASE_NOTE, REFUND_DAYS, planPrice } from "@/lib/billing/plans";
 
 export type LegalSection = { id: string; heading: string; body: (string | string[])[] };
 
@@ -143,6 +143,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           ...(PAID_PLANS_LIVE
             ? [
                 `Tracking your cases is free. Email alerts for a case are a paid feature: a ${PLANS.pass.name} (${planPrice("pass")}, paid once, for one case until USCIS decides it and for at most ${PASS_MONTHS} months), a ${PLANS.family.name} (${planPrice("family")}, paid once, for ${PLANS.family.cases} cases on the same terms) or ${PLANS.monthly.name} (${planPrice("monthly")} a month for one case, renewing each month until you cancel). Without a plan, we may send you up to two short emails about a saved case: one when our prediction for it is ready and one the first time USCIS changes its status. They don't include the prediction or the new status, and you can turn them off in Settings or from the link in either email.`,
+                `${PREMIUM_CASE_NOTE} We decide whether a case is on premium processing from what USCIS says about it on the day you pay.`,
                 "A plan belongs to the case it was first used on and cannot be moved to a different case. If you remove that case and later add the same receipt number again, the plan returns to it. You can cancel Monthly at any time from the case page; it then stops at the end of the month you paid for. We stop a Monthly plan from renewing once USCIS has decided the case or you remove the case.",
                 `You can change a plan from Plans and billing in your settings. A ${PLANS.pass.name} becomes a ${PLANS.family.name} when you pay the difference between the two prices. A pass bought for a case that is on ${PLANS.monthly.name} replaces the ${PLANS.monthly.name} plan, which stops the day you pay. A pass cannot be changed to ${PLANS.monthly.name}.`,
                 "Payments are taken by Stripe on its own page. We never see or store your card number. A plan pays for emails about status changes that USCIS publishes; it does not speed up a case, and an email can arrive late or not at all if USCIS's systems or your mail provider fail, so check your case yourself before any deadline. With or without a plan, a case's page shows when USCIS usually decides cases like it and whether it is past USCIS's normal time, from the processing times USCIS posts. A plan adds steps for a case that is past that time and, for some kinds of case, estimates from how long real cases took. All of these are estimates and general information. They are not a promise about your case. Our [Refund Policy](/refunds) applies to every payment.",

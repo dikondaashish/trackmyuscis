@@ -616,3 +616,16 @@ test("the checkout note says nothing was charged, links to the plans and never s
     assert.ok(!/\$\d/.test(body), "no price");
   }
 });
+
+test("the welcome note is never about a case with its own lower price, since the welcome price isn't for it", async () => {
+  const only = world({ accounts: [endsIn(24)], cases: [aCase({ lowerPrice: true })] });
+  assert.deepEqual(await only.welcome(), { sent: 0, failed: 0, skipped: { lower_price: 1 } });
+  const two = world({
+    accounts: [endsIn(24)],
+    cases: [aCase({ createdAt: ago(5), lowerPrice: true }), aCase({ id: "regular", receiptNumber: "IOE0900000002", createdAt: ago(4) })],
+  });
+  assert.equal((await two.welcome()).sent, 1);
+  assert.equal(two.w.mail[0].caseId, "regular");
+  // The other notes still go to such a case.
+  assert.equal(whyNot("prediction", aCase({ lowerPrice: true }), free, NOW), null);
+});
