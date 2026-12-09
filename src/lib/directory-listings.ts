@@ -29,6 +29,13 @@ export type Listing = {
   licensedSince: number | null;
   /** ISO date we last checked the license or accreditation, when recorded. */
   licenseCheckedOn: string | null;
+  /** What the bar or DOJ roster showed at that check. Each part is null when not recorded. */
+  barRecord: { goodStanding: boolean | null; admittedOn: string | null; discipline: "none" | "on_record" | null };
+  memberships: string[];
+  courtAdmissions: string[];
+  /** Takes immigration clients from every state. */
+  servesNationwide: boolean;
+  whatsapp: string | null;
   officeStreet: string | null;
   officeCity: string;
   officeState: string;
@@ -60,6 +67,7 @@ const PUBLIC_COLUMNS = [
   "id", "slug", "role", "full_name", "firm_name", "phone", "website", "photo_path", "bar_state", "licensed_since",
   "license_checked_on", "office_street", "office_city", "office_state", "office_zip", "languages", "practice_areas",
   "consultation_modes", "free_consultation", "consultation_fee", "education", "career", "bio", "updated_at",
+  "license_good_standing", "license_admitted_on", "license_discipline", "memberships", "court_admissions", "serves_nationwide", "whatsapp",
 ].join(", ");
 
 type Row = {
@@ -87,6 +95,13 @@ type Row = {
   career: string[] | null;
   bio: string;
   updated_at: string;
+  license_good_standing: boolean | null;
+  license_admitted_on: string | null;
+  license_discipline: string | null;
+  memberships: string[] | null;
+  court_admissions: string[] | null;
+  serves_nationwide: boolean | null;
+  whatsapp: string | null;
 };
 
 /** Directories show names without a courtesy title: "Mr. Marcos Garcia" becomes "Marcos Garcia". */
@@ -105,6 +120,15 @@ function toListing(r: Row, rating: Rating | null): Listing {
     barState: r.bar_state,
     licensedSince: r.licensed_since,
     licenseCheckedOn: r.license_checked_on,
+    barRecord: {
+      goodStanding: r.license_good_standing,
+      admittedOn: r.license_admitted_on,
+      discipline: r.license_discipline === "none" || r.license_discipline === "on_record" ? r.license_discipline : null,
+    },
+    memberships: r.memberships ?? [],
+    courtAdmissions: r.court_admissions ?? [],
+    servesNationwide: r.serves_nationwide === true,
+    whatsapp: r.whatsapp,
     officeStreet: r.office_street,
     officeCity: r.office_city,
     officeState: r.office_state,

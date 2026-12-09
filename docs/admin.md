@@ -29,6 +29,8 @@ Never put an admin's email in this repo: it is public.
   lawyer search; representatives: the DOJ roster), then **Approve and list**. Listing records
   today as the license-check date, shows the profile on the site at once and, when email is set
   up, tells the lawyer. **Reject** asks for a private reason. **Unlist** hides a live profile.
+  While the bar's page is open, fill in **Bar record** (good standing, date admitted, public
+  discipline) and save: it shows on the profile as the bar record and moves the check date to today.
   You can also edit the profile, replace the photo and keep private notes. The search box finds
   any application in every status by name, firm, city, state or email (never put in the address);
   the list says when a tab has more than the 500 rows it shows.

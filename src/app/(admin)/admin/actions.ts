@@ -145,6 +145,10 @@ export async function updateLawyerProfile(id: string, input: LawyerApplication):
     licensed_since: a.licensedSince ? Number(a.licensedSince) : null,
     education: lines(a.education),
     career: lines(a.career),
+    memberships: lines(a.memberships),
+    court_admissions: lines(a.courtAdmissions),
+    serves_nationwide: a.servesNationwide,
+    whatsapp: a.whatsapp || null,
     bio: a.bio,
   };
   const changed = Object.keys(next).filter((k) => JSON.stringify((row as Record<string, unknown>)[k] ?? null) !== JSON.stringify((next as Record<string, unknown>)[k] ?? null));
@@ -157,6 +161,39 @@ export async function updateLawyerProfile(id: string, input: LawyerApplication):
   await audit(me.userId, "lawyer.edited", { type: "lawyer", id }, { fields: changed });
   updateTag(LAWYERS_TAG);
   return { ok: true, message: "Saved." };
+}
+
+/**
+ * Saves what the state bar (or DOJ roster) shows: standing, admission date and public discipline.
+ * Counts as a license check, so the check date moves to today.
+ */
+export async function saveLicenseRecord(
+  id: string,
+  input: { goodStanding: boolean | null; admittedOn: string; discipline: "none" | "on_record" | "" },
+): Promise<AdminResult> {
+  const me = await requireAdmin();
+  if (!me) return NOT_ALLOWED;
+  const row = await lawyerById(id);
+  if (!row) return { ok: false, message: "That application no longer exists." };
+  const admitted = typeof input?.admittedOn === "string" ? input.admittedOn.trim() : "";
+  if (admitted && (!/^\d{4}-\d{2}-\d{2}$/.test(admitted) || admitted > today() || admitted < "1950-01-01"))
+    return { ok: false, message: "Enter the admission date as shown by the bar." };
+  const next = {
+    license_good_standing: input.goodStanding === true ? true : input.goodStanding === false ? false : null,
+    license_admitted_on: admitted || null,
+    license_discipline: input.discipline === "none" || input.discipline === "on_record" ? input.discipline : null,
+    // The year on the profile follows the admission date when there is one.
+    ...(admitted ? { licensed_since: Number(admitted.slice(0, 4)) } : {}),
+    license_checked_on: today(),
+  };
+  const { error } = await createAdminClient()!.from("lawyer_applications").update(next).eq("id", id);
+  if (error) {
+    console.error("Lawyer bar record update failed:", error.message);
+    return FAILED;
+  }
+  await audit(me.userId, "lawyer.bar_record_saved", { type: "lawyer", id }, { fields: Object.keys(next) });
+  updateTag(LAWYERS_TAG);
+  return { ok: true, message: "Saved. The check date is today." };
 }
 
 /** Replaces the photo (form field "photo", already cropped in the browser) or, with no file, removes it. */

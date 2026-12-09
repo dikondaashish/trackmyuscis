@@ -94,6 +94,11 @@ const EXAMPLE: Listing = {
   barState: "TX",
   licensedSince: 2015,
   licenseCheckedOn: null,
+  barRecord: { goodStanding: null, admittedOn: null, discipline: null },
+  memberships: [],
+  courtAdmissions: [],
+  servesNationwide: false,
+  whatsapp: null,
   officeStreet: null,
   officeCity: "Houston",
   officeState: "TX",
@@ -114,7 +119,7 @@ const EXAMPLE: Listing = {
 const FEATURES = [
   {
     title: "Your own profile page",
-    body: "Photo, bio, cases you take, languages, consultation fee, office, education and career, at its own address. Built so search engines can read your details.",
+    body: "Photo, bio, cases you take, languages, consultation fee, office, education, career, memberships and court admissions, at its own address. Built so search engines can read your details.",
   },
   {
     title: "A place in our search",
@@ -122,7 +127,7 @@ const FEATURES = [
   },
   {
     title: "A license-checked mark",
-    body: "We check your license before you're listed and show the date, so people know you're real before they call.",
+    body: "We check your license before you're listed and show your bar record (standing, admission date, public discipline) with the date we checked, so people know you're real before they call.",
   },
   {
     title: "Reviews that mean something",
@@ -130,7 +135,7 @@ const FEATURES = [
   },
   {
     title: "Direct contact, no middleman",
-    body: "Calls go to your office and clicks to your website. Share buttons for Facebook, LinkedIn, X, WhatsApp and email come with every profile.",
+    body: "Calls, WhatsApp messages and website clicks go straight to you. Share buttons for Facebook, LinkedIn, X, WhatsApp and email come with every profile.",
   },
 ];
 

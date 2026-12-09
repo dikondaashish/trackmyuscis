@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, CalendarCheck, Check, ChevronRight, MapPin, MessageSquareText, Phone, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, Check, ChevronRight, Globe, MapPin, MessageCircle, MessageSquareText, Phone, ShieldAlert, ShieldCheck } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import {
   ListingCard,
@@ -22,6 +22,7 @@ import {
 } from "@/components/lawyers/LawyerBits";
 import { ShareLinks } from "@/components/ui/ShareLinks";
 import { COMPANY } from "@/lib/company";
+import { whatsappUrl } from "@/lib/directory";
 import { initials } from "@/lib/lawyer-photo";
 import { getListing, lawyerReviews, listedLawyers, type Listing, type Review } from "@/lib/directory-listings";
 import { abs, breadcrumbSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
@@ -84,10 +85,12 @@ function profileSchema(l: Listing, reviews: Review[]) {
     },
     knowsLanguage: l.languages.split(/\s*,\s*/).filter(Boolean),
     knowsAbout: l.practiceAreas.map(areaLabel).filter(Boolean),
+    ...(l.servesNationwide ? { areaServed: { "@type": "Country", name: "United States" } } : {}),
     employee: {
       "@type": "Person",
       name: l.fullName,
       jobTitle: l.role === "attorney" ? "Immigration attorney" : "DOJ-accredited representative",
+      ...(l.memberships.length > 0 ? { memberOf: l.memberships.map((name) => ({ "@type": "Organization", name })) } : {}),
       ...(l.photoUrl ? { image: l.photoUrl } : {}),
     },
     ...(l.rating
@@ -129,6 +132,52 @@ function LawyerHeadshot({ l }: { l: Listing }) {
     </span>
   );
 }
+/**
+ * What the state bar (or DOJ roster) showed when we checked: standing, admission date and public
+ * discipline, then the check date. Falls back to the one-line license sentence when an admin
+ * hasn't recorded those details.
+ */
+function BarRecord({ l }: { l: Listing }) {
+  const { goodStanding, admittedOn, discipline } = l.barRecord;
+  if (goodStanding === null && !admittedOn && !discipline) {
+    return (
+      <span className="flex items-start gap-2">
+        <ShieldCheck aria-hidden className="mt-1 size-4 shrink-0 text-teal" strokeWidth={2.25} />
+        {licenseSentence(l)}
+      </span>
+    );
+  }
+  const attorney = l.role === "attorney";
+  const body = attorney ? `the ${stateName(l.barState)} Bar` : "the Department of Justice";
+  const ok = (text: string) => (
+    <li className="flex items-start gap-2">
+      <Check aria-hidden className="mt-1 size-4 shrink-0 text-teal" strokeWidth={2.5} />
+      {text}
+    </li>
+  );
+  const warn = (text: string) => (
+    <li className="flex items-start gap-2 text-amber">
+      <ShieldAlert aria-hidden className="mt-1 size-4 shrink-0" />
+      {text}
+    </li>
+  );
+  return (
+    <div>
+      <ul className="space-y-1.5">
+        {goodStanding === true && ok(attorney ? `In good standing with ${body}` : "Accredited and active on the Department of Justice roster")}
+        {goodStanding === false && warn(attorney ? `Not in good standing with ${body} at our last check` : "Not active on the Department of Justice roster at our last check")}
+        {admittedOn && ok(`${attorney ? "Admitted" : "Accredited"} ${longDate(admittedOn)}`)}
+        {discipline === "none" && ok("No public discipline found")}
+        {discipline === "on_record" && warn(`Public discipline on record with ${body}`)}
+      </ul>
+      <p className="mt-3 text-small text-slate">
+        {l.licenseCheckedOn ? `Checked by TrackMyUSCIS on ${longDate(l.licenseCheckedOn)}` : "Checked by TrackMyUSCIS before listing"} with{" "}
+        {attorney ? `the ${stateName(l.barState)} Bar's lawyer directory` : "the Department of Justice roster"}.
+      </p>
+    </div>
+  );
+}
+
 const inlineLink = `inline-flex min-h-11 items-center gap-1.5 rounded text-small font-semibold text-blue underline-offset-2 hover:underline ${focusRing}`;
 
 /** Grid columns for the key-facts strip, written out so Tailwind sees each class. */
@@ -251,9 +300,17 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-teal/10 px-2.5 py-1 text-caption font-semibold text-teal">
                   <ShieldCheck aria-hidden className="size-3.5" strokeWidth={2.25} />
-                  {attorney ? "License checked" : "Accreditation checked"}
-                  <span className="max-sm:sr-only"> by TrackMyUSCIS</span>
+                  <span>
+                    {attorney ? "License checked" : "Accreditation checked"}
+                    <span className="max-sm:sr-only"> by TrackMyUSCIS</span>
+                  </span>
                 </span>
+                {l.servesNationwide && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-ice px-2.5 py-1 text-caption font-semibold text-blue">
+                    <Globe aria-hidden className="size-3.5" />
+                    Takes clients in every state
+                  </span>
+                )}
                 {l.rating && (
                   <a href="#reviews" className={`inline-flex min-h-11 items-center rounded ${focusRing}`}>
                     <RatingLine rating={l.rating} />
@@ -283,12 +340,19 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
             <div className={`${card} overflow-hidden lg:sticky lg:top-28`}>
               <div className="p-5 sm:p-6">
                 <p className="text-title text-midnight">Contact {l.firmName}</p>
-                <p className="mt-1 text-small text-slate">{l.website ? "Call the office or visit their website to book a consultation." : "Call the office to book a consultation."}</p>
+                <p className="mt-1 text-small text-slate">{l.whatsapp ? "Call or message the office to book a consultation." : l.website ? "Call the office or visit their website to book a consultation." : "Call the office to book a consultation."}</p>
                 <div className="mt-5 grid gap-2.5">
                   <a href={telHref(l.phone)} className={`${btnPrimary} w-full tabular-nums`}>
                     <Phone aria-hidden className="size-4" />
                     Call {l.phone}
                   </a>
+                  {l.whatsapp && (
+                    <a href={whatsappUrl(l.whatsapp)} target="_blank" rel="nofollow noopener noreferrer" className={`${btnSecondary} w-full`}>
+                      <MessageCircle aria-hidden className="size-4" />
+                      Message on WhatsApp
+                      <span className="sr-only">(opens WhatsApp in a new tab)</span>
+                    </a>
+                  )}
                   {l.website && (
                     <a href={l.website} target="_blank" rel={WEBSITE_REL} className={`${btnSecondary} w-full`}>
                       Visit website
@@ -381,12 +445,18 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
                 Background
               </h2>
               <dl className={`mt-5 ${rows}`}>
-                <Fact label={attorney ? "License" : "Accreditation"}>
-                  <span className="flex items-start gap-2">
-                    <ShieldCheck aria-hidden className="mt-1 size-4 shrink-0 text-teal" strokeWidth={2.25} />
-                    {licenseSentence(l)}
-                  </span>
+                <Fact label={attorney ? "Bar record" : "Accreditation"}>
+                  <BarRecord l={l} />
                 </Fact>
+                {l.courtAdmissions.length > 0 && (
+                  <Fact label="Also admitted to">
+                    <ul className="space-y-1.5">
+                      {l.courtAdmissions.map((c) => (
+                        <li key={c}>{c}</li>
+                      ))}
+                    </ul>
+                  </Fact>
+                )}
                 {l.career.length > 0 && (
                   <Fact label="Experience">
                     <ol>
@@ -405,6 +475,15 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
                     <ul className="space-y-1.5">
                       {l.education.map((e) => (
                         <li key={e}>{e}</li>
+                      ))}
+                    </ul>
+                  </Fact>
+                )}
+                {l.memberships.length > 0 && (
+                  <Fact label="Memberships">
+                    <ul className="space-y-1.5">
+                      {l.memberships.map((m) => (
+                        <li key={m}>{m}</li>
                       ))}
                     </ul>
                   </Fact>
