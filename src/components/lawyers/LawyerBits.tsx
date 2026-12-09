@@ -37,6 +37,29 @@ export const allLanguages = (languages: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+/** Words that end in a full stop without ending a sentence. */
+const ABBREVIATION = /\b(?:mr|mrs|ms|dr|jr|sr|st|ave|blvd|inc|llc|corp|co|vs|etc|esq|no|dept|u\.s|j\.d|ll\.m)\.$/i;
+
+/**
+ * The bio as paragraphs: the lawyer's own breaks when they wrote some, otherwise a long single
+ * paragraph is split every three sentences so it reads like a page, not a wall of text.
+ */
+export function bioParagraphs(bio: string) {
+  const written = bio.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  if (written.length > 1 || bio.length < 480) return written;
+  const sentences: string[] = [];
+  for (const part of bio.trim().split(/(?<=[.!?])\s+(?=[A-Z"“(])/)) {
+    const last = sentences.at(-1);
+    if (last && ABBREVIATION.test(last)) sentences[sentences.length - 1] = `${last} ${part}`;
+    else sentences.push(part);
+  }
+  const out: string[] = [];
+  for (let i = 0; i < sentences.length; i += 3) out.push(sentences.slice(i, i + 3).join(" "));
+  // Never leave a one-sentence paragraph at the end.
+  if (out.length > 1 && sentences.length % 3 === 1) out.splice(-2, 2, `${out.at(-2)} ${out.at(-1)}`);
+  return out;
+}
+
 const PHOTO_BOX = {
   xs: "size-10 text-small",
   sm: "size-14 text-title",

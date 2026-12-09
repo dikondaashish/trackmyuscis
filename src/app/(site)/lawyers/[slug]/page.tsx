@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Award, Check, ChevronRight, Languages, MapPin, MessageSquareText, Phone, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, Check, ChevronRight, MapPin, MessageSquareText, Phone, ShieldCheck } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import {
   ListingCard,
-  ModeIcon,
   RatingLine,
   Stars,
   allLanguages,
+  bioParagraphs,
   areaLabel,
   consultationAmount,
   consultationPrice,
@@ -120,9 +120,9 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 /** The profile's headshot: a rounded square, like a firm's own bio page; initials when there is no photo. */
 function LawyerHeadshot({ l }: { l: Listing }) {
   return (
-    <span className="relative flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-ice text-h2 font-semibold text-blue ring-1 ring-border sm:size-36">
+    <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ice text-h3 font-semibold text-blue ring-1 ring-border sm:size-32 sm:rounded-2xl sm:text-h2">
       {l.photoUrl ? (
-        <Image src={l.photoUrl} alt={`Photo of ${l.fullName}`} fill priority sizes="144px" className="object-cover" />
+        <Image src={l.photoUrl} alt={`Photo of ${l.fullName}`} fill priority sizes="(min-width: 640px) 128px, 80px" className="object-cover" />
       ) : (
         <span aria-hidden>{initials(l.fullName)}</span>
       )}
@@ -130,6 +130,9 @@ function LawyerHeadshot({ l }: { l: Listing }) {
   );
 }
 const inlineLink = `inline-flex min-h-11 items-center gap-1.5 rounded text-small font-semibold text-blue underline-offset-2 hover:underline ${focusRing}`;
+
+/** Grid columns for the key-facts strip, written out so Tailwind sees each class. */
+const FACT_COLS: Record<number, string> = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" };
 
 /** The average, the stars and how the ratings spread from 5 to 1. */
 function RatingSummary({ rating, reviews }: { rating: NonNullable<Listing["rating"]>; reviews: Review[] }) {
@@ -169,9 +172,9 @@ function RatingSummary({ rating, reviews }: { rating: NonNullable<Listing["ratin
 }
 
 /**
- * One lawyer, laid out like a professional profile: a header with who they are, a contact
- * card that stays in view on desktop (and comes first on phones), then their practice,
- * background and reviews.
+ * One lawyer, laid out like a professional profile: a header with who they are and their key
+ * facts, a contact card that stays in view on desktop (and comes first on phones), then their
+ * practice, background and reviews.
  */
 export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/[slug]">) {
   const { slug } = await params;
@@ -182,11 +185,22 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
   const amount = consultationAmount(l);
   const areas = l.practiceAreas.map(areaLabel).filter(Boolean) as string[];
   const langs = allLanguages(l.languages);
+  const modes = l.consultationModes.map(modeLabel).filter(Boolean) as string[];
   const state = stateName(l.officeState);
   const stateSearch = `/lawyers?location=${encodeURIComponent(state)}#directory`;
-  const what = l.role === "attorney" ? "Immigration attorney" : "DOJ-accredited representative";
+  const attorney = l.role === "attorney";
+  const what = attorney ? "Immigration attorney" : "DOJ-accredited representative";
   const nearby = (await listedLawyers()).filter((x) => x.slug !== l.slug && x.officeState === l.officeState).slice(0, 4);
   const shareTitle = `${l.fullName}, ${what.toLowerCase()} in ${l.officeCity}, ${l.officeState}`;
+  const since = l.licensedSince ? ` since ${l.licensedSince}` : "";
+  const keyFacts = [
+    { label: "Office", value: `${l.officeCity}, ${l.officeState}` },
+    attorney
+      ? { label: "License", value: `${stateName(l.barState) || state} bar${since}` }
+      : { label: "Accreditation", value: `Department of Justice${since}` },
+    langs.length > 0 ? { label: langs.length === 1 ? "Language" : "Languages", value: langs.join(", ") } : null,
+    { label: "First consultation", value: amount ?? "Ask the office" },
+  ].filter((f): f is { label: string; value: string } => f !== null);
 
   return (
     <>
@@ -202,7 +216,7 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
       />
 
       <section className="border-b border-border bg-white">
-        <div className={`${container} enter pt-6 pb-10 sm:pt-8 sm:pb-12`}>
+        <div className={`${container} enter pt-4 pb-10 sm:pt-6 sm:pb-12`}>
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-x-1 text-small text-slate">
               <li>
@@ -218,51 +232,47 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
                   {state}
                 </Link>
               </li>
-              <li aria-hidden>
+              <li aria-hidden className="max-sm:hidden">
                 <ChevronRight className="size-3.5" />
               </li>
-              <li aria-current="page" className="min-w-0 truncate px-1 font-medium text-midnight">
+              <li aria-current="page" className="min-w-0 truncate px-1 font-medium text-midnight max-sm:sr-only">
                 {l.fullName}
               </li>
             </ol>
           </nav>
 
-          <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+          <div className="mt-4 flex items-start gap-5 sm:items-center sm:gap-8">
             <LawyerHeadshot l={l} />
             <div className="min-w-0">
               <h1 className="text-h1 text-midnight">{l.fullName}</h1>
-              <p className="mt-1 text-lead text-slate">
-                {what} at <span className="font-semibold text-midnight">{l.firmName}</span>
+              <p className="mt-1 text-body text-slate sm:text-lead">
+                {what} · <span className="font-medium text-midnight">{l.firmName}</span>
               </p>
-              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-small text-midnight">
-                <li className="flex items-center gap-1.5 font-semibold text-teal">
-                  <ShieldCheck aria-hidden className="size-4" strokeWidth={2.25} />
-                  {l.role === "attorney" ? "License checked" : "Accreditation checked"}
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <MapPin aria-hidden className="size-4 text-slate" />
-                  {l.officeCity}, {l.officeState}
-                </li>
-                {l.licensedSince && (
-                  <li className="flex items-center gap-1.5">
-                    <Award aria-hidden className="size-4 text-slate" />
-                    {l.role === "attorney" ? "Licensed" : "Accredited"} since {l.licensedSince}
-                  </li>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-teal/10 px-2.5 py-1 text-caption font-semibold text-teal">
+                  <ShieldCheck aria-hidden className="size-3.5" strokeWidth={2.25} />
+                  {attorney ? "License checked" : "Accreditation checked"}
+                  <span className="max-sm:sr-only"> by TrackMyUSCIS</span>
+                </span>
+                {l.rating && (
+                  <a href="#reviews" className={`inline-flex min-h-11 items-center rounded ${focusRing}`}>
+                    <RatingLine rating={l.rating} />
+                  </a>
                 )}
-                {langs.length > 0 && (
-                  <li className="flex items-center gap-1.5">
-                    <Languages aria-hidden className="size-4 text-slate" />
-                    {langs.join(", ")}
-                  </li>
-                )}
-              </ul>
-              {l.rating && (
-                <a href="#reviews" className={`mt-2 inline-flex min-h-11 items-center rounded ${focusRing}`}>
-                  <RatingLine rating={l.rating} />
-                </a>
-              )}
+              </div>
             </div>
           </div>
+
+          <dl
+            className={`mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:mt-10 ${FACT_COLS[keyFacts.length] ?? "lg:grid-cols-4"} [&>div:last-child:nth-child(odd)]:col-span-2 lg:[&>div:last-child:nth-child(odd)]:col-span-1`}
+          >
+            {keyFacts.map((f) => (
+              <div key={f.label} className="bg-cloud px-4 py-4 sm:px-6 sm:py-5">
+                <dt className="text-small text-slate">{f.label}</dt>
+                <dd className="mt-1 text-body font-semibold text-midnight">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -270,69 +280,64 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-12">
           {/* First in the HTML so phones see how to get in touch right after the name. */}
           <aside aria-label={`Contact ${l.fullName}`} className="lg:col-start-2 lg:row-start-1">
-            <div className="flex flex-col gap-4 lg:sticky lg:top-28">
-              <div className={`${card} overflow-hidden`}>
-                <div className="p-5 sm:p-6">
-                  <p className="text-small text-slate">First consultation</p>
-                  <p className={`mt-1 ${amount ? "text-h2" : "text-title"} text-midnight tabular-nums`}>{amount ?? "Ask the office"}</p>
-                  {l.consultationModes.length > 0 && (
-                    <ul className="mt-4 grid gap-2" aria-label="Ways to meet">
-                      {l.consultationModes.map((m) => (
-                        <li key={m} className="flex items-center gap-2.5 text-small text-midnight">
-                          <span className="flex size-8 items-center justify-center rounded-lg bg-ice text-blue">
-                            <ModeIcon mode={m} />
-                          </span>
-                          {modeLabel(m)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <div className="mt-5 grid gap-2.5">
-                    <a href={telHref(l.phone)} className={`${btnPrimary} w-full tabular-nums`}>
-                      <Phone aria-hidden className="size-4" />
-                      Call {l.phone}
-                    </a>
-                    {l.website && (
-                      <a href={l.website} target="_blank" rel={WEBSITE_REL} className={`${btnSecondary} w-full`}>
-                        Visit website
-                        <ArrowUpRight aria-hidden className="size-4" />
-                        <span className="sr-only">(opens in a new tab)</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-                <div className="border-t border-border p-5 sm:p-6">
-                  <p className="flex items-center gap-2 text-small font-semibold text-midnight">
-                    <MapPin aria-hidden className="size-4 text-slate" />
-                    Office
-                  </p>
-                  <address className="mt-1 pl-6 text-small text-slate not-italic">
-                    {l.officeStreet && (
-                      <>
-                        {l.officeStreet}
-                        <br />
-                      </>
-                    )}
-                    {l.officeCity}, {l.officeState}
-                    {l.officeZip ? ` ${l.officeZip}` : ""}
-                  </address>
-                  <a href={mapsUrl(l)} target="_blank" rel="noopener noreferrer" className={`ml-6 ${inlineLink}`}>
-                    Get directions
-                    <ArrowUpRight aria-hidden className="size-3.5" />
-                    <span className="sr-only">(opens Google Maps in a new tab)</span>
+            <div className={`${card} overflow-hidden lg:sticky lg:top-28`}>
+              <div className="p-5 sm:p-6">
+                <p className="text-title text-midnight">Contact {l.firmName}</p>
+                <p className="mt-1 text-small text-slate">{l.website ? "Call the office or visit their website to book a consultation." : "Call the office to book a consultation."}</p>
+                <div className="mt-5 grid gap-2.5">
+                  <a href={telHref(l.phone)} className={`${btnPrimary} w-full tabular-nums`}>
+                    <Phone aria-hidden className="size-4" />
+                    Call {l.phone}
                   </a>
-                </div>
-                <div className="flex gap-3 border-t border-border bg-teal/5 p-5 sm:p-6">
-                  <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-teal" />
-                  <p className="text-small text-midnight">
-                    <span className="font-semibold">{l.role === "attorney" ? "License checked." : "Accreditation checked."}</span> {licenseSentence(l)}
-                  </p>
+                  {l.website && (
+                    <a href={l.website} target="_blank" rel={WEBSITE_REL} className={`${btnSecondary} w-full`}>
+                      Visit website
+                      <ArrowUpRight aria-hidden className="size-4" />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  )}
                 </div>
               </div>
 
-              <div className={`${card} p-5 sm:p-6`}>
+              <dl className="divide-y divide-border border-t border-border">
+                <div className="flex gap-3 px-5 py-4 sm:px-6">
+                  <CalendarCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-slate" />
+                  <div>
+                    <dt className="text-small font-semibold text-midnight">First consultation</dt>
+                    <dd className="mt-0.5 text-small text-slate">
+                      {l.freeConsultation ? <span className="font-semibold text-teal">Free</span> : (amount ?? "Fee not listed, ask the office")}
+                      {modes.length > 0 && <> · {modes.join(", ")}</>}
+                    </dd>
+                  </div>
+                </div>
+                <div className="flex gap-3 px-5 pt-4 pb-2 sm:px-6">
+                  <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-slate" />
+                  <div>
+                    <dt className="text-small font-semibold text-midnight">Office</dt>
+                    <dd>
+                      <address className="mt-0.5 text-small text-slate not-italic">
+                        {l.officeStreet && (
+                          <>
+                            {l.officeStreet}
+                            <br />
+                          </>
+                        )}
+                        {l.officeCity}, {l.officeState}
+                        {l.officeZip ? ` ${l.officeZip}` : ""}
+                      </address>
+                      <a href={mapsUrl(l)} target="_blank" rel="noopener noreferrer" className={inlineLink}>
+                        Get directions
+                        <ArrowUpRight aria-hidden className="size-3.5" />
+                        <span className="sr-only">(opens Google Maps in a new tab)</span>
+                      </a>
+                    </dd>
+                  </div>
+                </div>
+              </dl>
+
+              <div className="border-t border-border bg-cloud/60 px-5 pt-4 sm:px-6">
                 <p className="text-small font-semibold text-midnight">Share this profile</p>
-                <div className="mt-3">
+                <div className="mt-2">
                   <ShareLinks url={abs(path)} title={shareTitle} text={`${shareTitle}, on TrackMyUSCIS`} />
                 </div>
               </div>
@@ -344,19 +349,21 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
               <h2 id="about" className={sectionTitle}>
                 About {l.fullName}
               </h2>
-              <div className={`mt-5 space-y-4 ${panel} sm:p-8`}>
-                {l.bio.split(/\n{2,}/).map((p) => (
-                  <p key={p} className="text-body whitespace-pre-line text-midnight">
-                    {p}
-                  </p>
-                ))}
+              <div className={`mt-5 ${panel} sm:p-8`}>
+                <div className="max-w-[68ch] space-y-4">
+                  {bioParagraphs(l.bio).map((p) => (
+                    <p key={p} className="text-body leading-7 whitespace-pre-line text-midnight">
+                      {p}
+                    </p>
+                  ))}
+                </div>
               </div>
             </section>
 
             {areas.length > 0 && (
               <section aria-labelledby="cases">
                 <h2 id="cases" className={sectionTitle}>
-                  Cases {l.role === "attorney" ? "they take" : "they help with"}
+                  Practice areas
                 </h2>
                 <ul className={`mt-5 grid gap-x-8 sm:grid-cols-2 ${card} reveal px-5 py-2 sm:px-8 sm:py-3`}>
                   {areas.map((a) => (
@@ -374,7 +381,12 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
                 Background
               </h2>
               <dl className={`mt-5 ${rows}`}>
-                <Fact label={l.role === "attorney" ? "License" : "Accreditation"}>{licenseSentence(l)}</Fact>
+                <Fact label={attorney ? "License" : "Accreditation"}>
+                  <span className="flex items-start gap-2">
+                    <ShieldCheck aria-hidden className="mt-1 size-4 shrink-0 text-teal" strokeWidth={2.25} />
+                    {licenseSentence(l)}
+                  </span>
+                </Fact>
                 {l.career.length > 0 && (
                   <Fact label="Experience">
                     <ol>
@@ -405,46 +417,53 @@ export default async function LawyerProfilePage({ params }: PageProps<"/lawyers/
               <h2 id="reviews" className={`jump-target scroll-mt-28 ${sectionTitle}`}>
                 Reviews
               </h2>
-              <div className="mt-5">
-                {l.rating ? (
-                  <RatingSummary rating={l.rating} reviews={reviews} />
-                ) : (
-                  <div className={`${panel} flex items-start gap-4`}>
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
+              {l.rating ? (
+                <>
+                  <div className="mt-5">
+                    <RatingSummary rating={l.rating} reviews={reviews} />
+                  </div>
+                  {reviews.length > 0 && (
+                    <ul className={`mt-4 ${rows}`}>
+                      {reviews.map((r) => (
+                        <li key={`${r.reviewerName}|${r.date}|${r.body.slice(0, 20)}`} className={`${rowPad} py-5 sm:px-8 sm:py-6`}>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <Stars value={r.rating} />
+                            <time dateTime={r.date} className="text-small text-slate">
+                              {longDate(r.date)}
+                            </time>
+                          </div>
+                          <p className="mt-3 text-body whitespace-pre-line text-midnight">{r.body}</p>
+                          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-small">
+                            <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-ice text-caption font-semibold text-blue">
+                              {initials(r.reviewerName)}
+                            </span>
+                            <span className="font-semibold text-midnight">{r.reviewerName}</span>
+                            <span className="text-slate">· {r.relationship === "client" ? "Hired this lawyer" : "Had a consultation"}</span>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="mt-6">
+                    <ReviewForm slug={l.slug} lawyerName={l.fullName} />
+                  </div>
+                </>
+              ) : (
+                <div className={`mt-5 ${panel} sm:p-8`}>
+                  <div className="flex items-start gap-4">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
                       <MessageSquareText aria-hidden className="size-5" />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-title text-midnight">No reviews yet</p>
-                      <p className="mt-1 text-body text-slate">Worked with {l.fullName}? Your review helps the next person decide.</p>
+                      <p className="mt-1 text-body text-slate">Reviews from people who hired or met {l.fullName} will show here once we have checked them.</p>
+                      <div className="mt-4">
+                        <ReviewForm slug={l.slug} lawyerName={l.fullName} />
+                      </div>
                     </div>
                   </div>
-                )}
-              </div>
-              {reviews.length > 0 && (
-                <ul className={`mt-4 ${rows}`}>
-                  {reviews.map((r) => (
-                    <li key={`${r.reviewerName}|${r.date}|${r.body.slice(0, 20)}`} className={`${rowPad} py-5 sm:px-8 sm:py-6`}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Stars value={r.rating} />
-                        <time dateTime={r.date} className="text-small text-slate">
-                          {longDate(r.date)}
-                        </time>
-                      </div>
-                      <p className="mt-3 text-body whitespace-pre-line text-midnight">{r.body}</p>
-                      <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-small">
-                        <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-ice text-caption font-semibold text-blue">
-                          {initials(r.reviewerName)}
-                        </span>
-                        <span className="font-semibold text-midnight">{r.reviewerName}</span>
-                        <span className="text-slate">· {r.relationship === "client" ? "Hired this lawyer" : "Had a consultation"}</span>
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                </div>
               )}
-              <div className="mt-6">
-                <ReviewForm slug={l.slug} lawyerName={l.fullName} />
-              </div>
               <p className="mt-4 text-small text-slate">
                 Reviews come from signed-in TrackMyUSCIS members. We check each one against our{" "}
                 <Link href="/advertising#reviews" className={`rounded font-medium text-blue underline-offset-2 hover:underline ${focusRing}`}>
