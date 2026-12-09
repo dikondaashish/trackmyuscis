@@ -62,7 +62,7 @@ export function AccountSearch({
 
       <div aria-live="polite" className="flex flex-col gap-2">
         <p className="text-small text-slate">
-          {result ? `${result.hits.length === 25 ? "First 25" : result.hits.length} result${result.hits.length === 1 ? "" : "s"} for “${result.query}”` : "Newest sign-ups"}
+          {result ? `${result.hits.length === 25 ? "First 25" : result.hits.length} result${result.hits.length === 1 ? "" : "s"} for “${result.query}”` : `${initial.length} account${initial.length === 1 ? "" : "s"} · newest first`}
           {result && (
             <>
               {" · "}

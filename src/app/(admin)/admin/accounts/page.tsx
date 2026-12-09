@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { AccountSearch } from "@/components/admin/AccountSearch";
 import { AdminOnly } from "@/components/admin/AdminOnly";
 import { appTitle } from "@/lib/ui";
-import { findAccounts, newestAccounts } from "../actions";
+import { allAccounts, findAccounts } from "../actions";
 
 export const metadata = { title: "Accounts" };
 
 async function Accounts() {
-  const initial = await newestAccounts();
+  const initial = await allAccounts();
   return (
     <div className="flex flex-col gap-5">
       <h1 className={appTitle}>Accounts</h1>

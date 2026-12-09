@@ -350,20 +350,46 @@ const PLAN_ORDER = ["Family Pass", "Case Pass", "Monthly", "Launch (free)"];
 const planLabel = (p: { kind: string; source: string }) =>
   p.kind === "monthly" ? "Monthly" : p.kind === "launch" ? "Launch (free)" : p.source === "family" ? "Family Pass" : "Case Pass";
 
-/** Up to 25 accounts, newest first, with how many cases each has saved and the plans they hold. */
-async function withCaseCounts(rows: { user_id: string; email: string | null; first_name: string | null; last_name: string | null; created_at: string }[]): Promise<AccountHit[]> {
+/** The database hands back at most this many rows per request, so longer lists are read in pages. */
+const PAGE = 1000;
+
+/** Reads every row of a query, a page at a time. `page` must keep a stable order across calls. */
+async function everyRow<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const all: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error) throw error;
+    all.push(...(data ?? []));
+    if (!data || data.length < PAGE) return all;
+  }
+}
+
+type ProfileRow = { user_id: string; email: string | null; first_name: string | null; last_name: string | null; created_at: string };
+
+/**
+ * The given accounts with how many cases each has saved and the plans they hold.
+ * With `everyone`, the rows are every account, so cases and plans are read without an ID filter.
+ */
+async function withCaseCounts(rows: ProfileRow[], everyone = false): Promise<AccountHit[]> {
   const db = createAdminClient()!;
   const ids = rows.map((r) => r.user_id);
-  const [{ data: cases }, { data: alertPlans }] = ids.length
-    ? await Promise.all([
-        db.from("cases").select("user_id").in("user_id", ids),
-        db.from("alert_plans").select("user_id, kind, source, status, expires_at").in("user_id", ids).eq("status", "active"),
-      ])
-    : [{ data: [] }, { data: [] }];
+  const [cases, alertPlans] = !ids.length
+    ? [[], []]
+    : everyone
+      ? await Promise.all([
+          everyRow<{ id: string; user_id: string }>((from, to) => db.from("cases").select("id, user_id").order("id").range(from, to)),
+          everyRow<{ id: string; user_id: string; kind: string; source: string; status: string; expires_at: string | null }>((from, to) =>
+            db.from("alert_plans").select("id, user_id, kind, source, status, expires_at").eq("status", "active").order("id").range(from, to),
+          ),
+        ])
+      : await Promise.all([
+          db.from("cases").select("user_id").in("user_id", ids).then((r) => r.data ?? []),
+          db.from("alert_plans").select("user_id, kind, source, status, expires_at").in("user_id", ids).eq("status", "active").then((r) => r.data ?? []),
+        ]);
   const tally = new Map<string, number>();
-  for (const c of cases ?? []) tally.set(c.user_id as string, (tally.get(c.user_id as string) ?? 0) + 1);
+  for (const c of cases) tally.set(c.user_id as string, (tally.get(c.user_id as string) ?? 0) + 1);
   const held = new Map<string, Set<string>>();
-  for (const p of alertPlans ?? []) {
+  for (const p of alertPlans) {
     if (!covers(p)) continue;
     const set = held.get(p.user_id as string) ?? new Set<string>();
     set.add(planLabel(p));
@@ -381,11 +407,14 @@ async function withCaseCounts(rows: { user_id: string; email: string | null; fir
 
 const PROFILE_COLUMNS = "user_id, email, first_name, last_name, created_at";
 
-/** The newest sign-ups, shown before anything is searched. */
-export async function newestAccounts(): Promise<AccountHit[]> {
+/** Every account, newest first, shown before anything is searched. */
+export async function allAccounts(): Promise<AccountHit[]> {
   if (!(await requireAdmin())) return [];
-  const { data } = await createAdminClient()!.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).limit(20);
-  return withCaseCounts(data ?? []);
+  const db = createAdminClient()!;
+  const rows = await everyRow<ProfileRow>((from, to) =>
+    db.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).order("user_id").range(from, to),
+  );
+  return withCaseCounts(rows, true);
 }
 
 /**
