@@ -143,7 +143,7 @@ export function checkAiCases(post: RawPost, cases: AiCase[], offices: Office[]):
         form,
         mine.length > 1 ? `${c.form_quote}\n${c.received_quote}\n${c.decision_quote}`.toLowerCase() : text.toLowerCase(),
       );
-      const premium = reading.premiumFor(form, category, segments, offered.length === 1);
+      const premium = reading.premiumFor(form, category, segments, offered.length === 1, received, order === "dmy");
       const review: ReviewReason[] = [];
       if (r.ambiguous || d.ambiguous) review.push("ambiguous_date");
       if (premium !== true && days < 14) review.push("short_timeline");
