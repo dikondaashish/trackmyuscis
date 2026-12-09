@@ -1,4 +1,4 @@
-import { SHOWN, type Prediction, type Recent } from "@/lib/community-timelines/recent";
+import { SHOWN, type DecisionRow, type Prediction, type Recent } from "@/lib/community-timelines/recent";
 import { dayOf, timeOfDay } from "@/lib/community-timelines/days";
 import { appPanel } from "@/lib/ui";
 import { Ghost, Locked } from "@/components/app/Locked";
@@ -27,9 +27,14 @@ function Outcome({ outcome }: { outcome: "approved" | "denied" }) {
 
 const TITLE = "Recent decisions for cases like yours";
 
-/** For a case without a plan: the card with its title, and the list itself blurred out. Nothing from the list is in the page. */
-export function RecentDecisionsLocked({ matches }: { matches: number }) {
+/**
+ * For a case without a plan: the card with its title, the newest decision shown in full as a free
+ * sample, and the rest of the list blurred out. Only that one row is in the page; with a single
+ * match there is no sample, because it would be the whole list.
+ */
+export function RecentDecisionsLocked({ matches, sample = null }: { matches: number; sample?: DecisionRow | null }) {
   const shown = Math.min(matches, SHOWN);
+  const rest = shown - 1;
   return (
     <section aria-labelledby="recent-decisions-title" className={appPanel}>
       <h3 id="recent-decisions-title" className="text-small font-semibold text-midnight">
@@ -38,8 +43,31 @@ export function RecentDecisionsLocked({ matches }: { matches: number }) {
       <p className="mt-0.5 max-w-prose text-small text-slate">
         {matches === 1 ? "The one decided case" : `The ${shown} most recent decided cases`} of the same form and kind as yours, next to your own days waiting.
       </p>
-      <Locked what={TITLE} text="See when USCIS received and decided each one, how many days it took and how it ended." className="mt-3">
-        <Ghost shape="rows" n={Math.max(4, Math.min(shown, 5))} />
+      {sample && (
+        <div className="mt-3 rounded-lg bg-ice px-3 py-2.5">
+          <p className="text-caption text-slate">The most recent one, free to see</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small">
+            <span className="font-semibold text-midnight tabular-nums">{days(sample.days)}</span>
+            <Outcome outcome={sample.outcome} />
+            <span className="text-slate tabular-nums">
+              Received {day(sample.receivedOn)}, decided {day(sample.decidedOn)}
+            </span>
+          </p>
+          <p className="mt-1 text-caption text-slate">
+            {SOURCE[sample.source]}. Days run from the day USCIS received the case to its first approval or denial. One case, not a promise about yours.
+          </p>
+        </div>
+      )}
+      <Locked
+        what={TITLE}
+        text={
+          sample
+            ? `See the other ${rest === 1 ? "decision" : `${rest} decisions`}: when USCIS received and decided each one, how many days it took and how it ended.`
+            : "See when USCIS received and decided each one, how many days it took and how it ended."
+        }
+        className="mt-3"
+      >
+        <Ghost shape="rows" n={Math.max(4, Math.min(sample ? rest : shown, 5))} />
       </Locked>
     </section>
   );
