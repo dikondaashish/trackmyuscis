@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BellOff, BellRing, Check, CircleArrowUp, CreditCard, Repeat, Ticket, type LucideIcon } from "lucide-react";
 import { MAX_CASES, caseTitle, shortDate } from "@/lib/cases";
-import { FAMILY_UPGRADE, PLANS, REFUND_DAYS, planPrice, upgradePrice } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, upgradePrice } from "@/lib/billing/plans";
 import { covers, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { appBtnSecondary, appLink, appPanel, appSectionTitle, appTitle, focusRing } from "@/lib/ui";
 import { BillingPortalButton } from "./BillingPortalButton";
@@ -9,15 +9,21 @@ import { ChangedNotice } from "./ChangedNotice";
 import { PlanChangeButton } from "./PlanChangeButton";
 import { PlanCards } from "./PlanCards";
 
+/** A case a plan can go on. `premiumPrice`: a premium-processing work permit case, whose Case Pass has the lower price. */
+export type PlanCase = { caseId: string; title: string; premiumPrice?: boolean };
+
 /** The plan changes this person can make today. */
 export type PlanChanges = {
   /** They hold a Case Pass that can become a Family Pass for the difference. */
   upgrade: boolean;
   /** Cases on a Monthly plan, each of which can switch to a Case Pass. */
-  monthly: { caseId: string; title: string }[];
+  monthly: PlanCase[];
   /** Cases with no alerts that can take a Case Pass or a Monthly plan. */
-  open: { caseId: string; title: string }[];
+  open: PlanCase[];
 };
+
+/** What a Case Pass costs for this case. */
+const passPrice = (c: PlanCase) => (c.premiumPrice ? premiumCasePrice : planPrice("pass"));
 
 const FREE_INCLUDES = [
   `Save up to ${MAX_CASES} receipt numbers`,
@@ -306,12 +312,13 @@ export function PlanPanels({
                     Switch {m.title} to a {PLANS.pass.name}
                   </p>
                   <p className="mt-0.5 text-small text-slate">
-                    {planPrice("pass")} once instead of {planPrice("monthly")} a month. The {PLANS.monthly.name} plan stops the day you pay, and the
-                    month already paid is not refunded.
+                    {passPrice(m)} once instead of {planPrice("monthly")} a month
+                    {m.premiumPrice ? `, the price for a premium-processing case, covering it for up to ${PREMIUM_CASE.months} months` : ""}. The{" "}
+                    {PLANS.monthly.name} plan stops the day you pay, and the month already paid is not refunded.
                   </p>
                 </div>
                 <div className={rowAside}>
-                  <PlanChangeButton body={{ caseId: m.caseId, plan: "pass" }}>Switch · {planPrice("pass")}</PlanChangeButton>
+                  <PlanChangeButton body={{ caseId: m.caseId, plan: "pass" }}>Switch · {passPrice(m)}</PlanChangeButton>
                 </div>
               </li>
             ))}

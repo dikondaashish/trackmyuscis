@@ -7,6 +7,7 @@ import { billingEnabled } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, covers, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { pageMetadata } from "@/lib/seo";
 import { SettingsSkeleton } from "@/components/app/Skeletons";
+import { PRICE_COLUMNS, premiumPriced, type PricedCase } from "@/lib/billing/premium-price";
 import { FreePanel, PlanPanels, describe, type CaseName, type PlanChanges } from "./PlanPanels";
 
 export const metadata = pageMetadata({
@@ -38,8 +39,8 @@ async function Subscription({ searchParams }: { searchParams: Search }) {
     supabase.from("alert_plans").select(PLAN_COLUMNS).order("created_at", { ascending: false }).returns<AlertPlanRow[]>(),
     supabase
       .from("cases")
-      .select("id, label, form_type, filing_category, current_status, uscis_not_found, checks_stopped")
-      .returns<(CaseName & { current_status: string | null; uscis_not_found: boolean; checks_stopped: boolean })[]>(),
+      .select(`id, label, filing_category, uscis_not_found, checks_stopped, ${PRICE_COLUMNS}`)
+      .returns<(CaseName & PricedCase & { uscis_not_found: boolean; checks_stopped: boolean })[]>(),
   ]);
   const byId = new Map((cases ?? []).map((c) => [c.id, c]));
   const rows = (plans ?? []).map((p) => describe(p, byId)).sort((a, b) => Number(b.live) - Number(a.live));
@@ -51,12 +52,12 @@ async function Subscription({ searchParams }: { searchParams: Search }) {
     // A finished case has nothing left to watch, so no pass is offered for it.
     monthly: live.flatMap((p) => {
       const c = p.kind === "monthly" && p.case_id ? byId.get(p.case_id) : undefined;
-      return c && !caseFinished(c.current_status) ? [{ caseId: c.id, title: caseTitle(c) }] : [];
+      return c && !caseFinished(c.current_status) ? [{ caseId: c.id, title: caseTitle(c), premiumPrice: premiumPriced(c) }] : [];
     }),
     // The same cases the case page sells a plan for: no alerts yet, recognized by USCIS, not finished.
     open: (cases ?? [])
       .filter((c) => !live.some((p) => p.case_id === c.id) && !c.uscis_not_found && !c.checks_stopped && !caseFinished(c.current_status))
-      .map((c) => ({ caseId: c.id, title: caseTitle(c) })),
+      .map((c) => ({ caseId: c.id, title: caseTitle(c), premiumPrice: premiumPriced(c) })),
   };
 
   return (
