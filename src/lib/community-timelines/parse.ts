@@ -375,15 +375,77 @@ export function premiumOffered(form: string, category: string | null): boolean |
 
 const USED_PREMIUM = /\b(premium processing|premium|pp|i-?907)\b/i;
 const NO_PREMIUM =
-  /\b(regular processing|normal processing|standard processing|non[- ]?premium|no premium|without premium|not premium|no pp|without pp|did ?n['o]t (?:use|opt|file|do|go|pay)[^.\n]{0,24}(?:premium|pp)|regular (?:filing|queue))\b/i;
+  /\b(regular processing|normal processing|standard processing|non[- ]?premium|no premium|without premium|not premium|no pp|without pp|did ?n['o]t (?:use|opt|file|do|go|pay)[^.\n]{0,24}(?:premium|pp)|regular (?:filing|queue)|(?:premium processing|premium|pp)\s*(?:used|requested)?\s*[:=?–-]\s*(?:no|none|n\/a)(?![a-z])(?!\s+(?:rfe|rfie|noid|issues?|problems?|interview|biometrics?)\b))(?![a-z])/i;
+/**
+ * A premium request added after filing ("Upgraded to PP: April 17", "PP submitted: Aug 6",
+ * "Converted to premium on 10/15"). The wait from the receipt date is then partly regular.
+ */
+const UPGRADE =
+  /\b(?:upgrad\w*|convert\w*|switch\w*|changed (?:it |the case |my case )?to)\b[^.\n]{0,30}\b(?:premium|pp)\b|\b(?:premium processing|premium|pp|i-?907)\b[^.\n]{0,30}\b(?:upgrad\w*|requested|added|applied|submitted|accepted|received)\b|\b(?:added|requested|submitted|decided to pay for)\s+(?:the\s+)?(?:premium|pp|i-?907)\b/i;
+/** A dated premium line in a timeline list: "PP date: Dec 5, 2025", "Sep 4: Premium processing". */
+const PREMIUM_LABEL =
+  /^[\s*•●·\\-]*(?:(?:date|filed|applied for|submitted)\s+)?(?:premium processing|premium|pp)(?:\s+(?:date|filed|applied|requested|submitted|started|upgrade))?\s*[:–-]\s*\S|^[\s*•●·\\-]*(?:[a-z]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?(?:,? 20\d\d)?|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*[:–-]\s*(?:filed |requested |applied for )?(?:premium processing|premium|pp)\b/i;
+/** Status lines about the premium clock are about the case, not when premium was asked for. */
+const PREMIUM_CLOCK = /\bclock/i;
+/** An upgrade the post doesn't date but says came later. */
+const UPGRADE_LATER = /\b(?:later|afterwards?|after (?:a|some|several|\d+) (?:days?|weeks?|months?))\b/i;
+/** An upgrade "at the time of filing" or filed together with the case is ordinary premium. */
+const UPGRADE_AT_FILING = /\b(?:at|on|with)\s+(?:the\s+)?(?:time of\s+)?filing\b|\btogether\b|\bsame day\b/i;
+/** Days after the receipt date within which a premium request still counts as premium. */
+const UPGRADE_GRACE_DAYS = 14;
 
-/** Premium processing as the post states it for this form: true, false, or null (not said). */
-function premiumFor(form: string, category: string | null, segments: string[], onlyOffered: boolean): boolean | null {
+/**
+ * Day number of the premium request in an upgrade line: the first date after the upgrade words
+ * ("PP upgrade: 6/25/2026"), else the last one before them ("April 17: upgraded to PP"). A date
+ * with no year is read as falling on or after `from` (give or take the grace days).
+ */
+function upgradeDayIn(line: string, from: number, dayFirst: boolean): number | null {
+  const at = (UPGRADE.exec(line) ?? USED_PREMIUM.exec(line))?.index ?? 0;
+  const fromYear = new Date(from * 86_400_000).getUTCFullYear();
+  const dated = findDates(line, dayFirst)
+    .map((f) => {
+      let day: number | null;
+      if (f.y !== null) day = dayNumber(f.y, f.m, f.d);
+      else {
+        const same = dayNumber(fromYear, f.m, f.d);
+        day = same !== null && same >= from - UPGRADE_GRACE_DAYS ? same : dayNumber(fromYear + 1, f.m, f.d);
+      }
+      return { index: f.index, day };
+    })
+    .filter((f): f is { index: number; day: number } => f.day !== null)
+    .sort((a, b) => a.index - b.index);
+  const after = dated.find((f) => f.index >= at);
+  return (after ?? dated[dated.length - 1])?.day ?? null;
+}
+
+/**
+ * Premium processing as the post states it for this form: true, false, or null (not said).
+ * A premium request added more than two weeks after the receipt date (or with no date, when the
+ * post says it came later) makes it null: that wait is partly regular processing, so it fits
+ * neither group.
+ */
+function premiumFor(
+  form: string,
+  category: string | null,
+  segments: string[],
+  onlyOffered: boolean,
+  receivedDay: number | null = null,
+  dayFirst = false,
+): boolean | null {
   const offered = premiumOffered(form, category);
   if (offered === false) return false;
   // A statement counts for this form when its line names the form, or this is the only form in
   // the post that could use premium processing.
   const about = segments.filter((s) => (USED_PREMIUM.test(s) || NO_PREMIUM.test(s)) && (formsIn(s).includes(form) || (onlyOffered && !namedForms(s).length)));
+  const late = about.some((s) => {
+    if (NO_PREMIUM.test(s) || PREMIUM_CLOCK.test(s) || UPGRADE_AT_FILING.test(s)) return false;
+    const line = s.trim();
+    if (!UPGRADE.test(line) && !PREMIUM_LABEL.test(line)) return false;
+    const asked = receivedDay === null ? null : upgradeDayIn(line, receivedDay, dayFirst);
+    if (asked === null) return UPGRADE.test(line) && UPGRADE_LATER.test(line);
+    return asked - receivedDay! > UPGRADE_GRACE_DAYS;
+  });
+  if (late) return null;
   const no = about.some((s) => NO_PREMIUM.test(s));
   const yes = about.some((s) => USED_PREMIUM.test(s.replace(new RegExp(NO_PREMIUM.source, "gi"), " ")));
   if (yes && !no) return true;
@@ -595,6 +657,8 @@ function read(post: RawPost, dayFirst: boolean, offices: Office[]): Parsed {
         category,
         cases.pairs.length > 1 ? [segments[received.segment], segments[decided.segment]] : segments,
         offered.length === 1,
+        received.day,
+        dayFirst,
       );
       const review: ReviewReason[] = [];
       const notes: string[] = [];

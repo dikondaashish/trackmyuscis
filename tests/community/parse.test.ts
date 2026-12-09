@@ -80,6 +80,30 @@ test("premium processing stays unknown unless the post says", () => {
   assert.equal(notOffered.premium, false, "a form with no premium processing is regular by definition");
 });
 
+test("a premium upgrade long after filing leaves premium unknown", () => {
+  const read = (body: string) => parsePost(post("H-1B extension approved", body)).timelines[0];
+  const late = read("I-129 receipt date: March 9, 2026\nUpgraded to premium processing: July 22, 2026\nI-129 approved: July 31, 2026");
+  assert.equal(late?.premium, null, "months of regular processing came first");
+  const lateBefore = read("I-129 receipt date: 01/23/2026\n09/02/2026: Converted to PP\nI-129 approved: 09/17/2026");
+  assert.equal(lateBefore?.premium, null, "the upgrade date can come before the words");
+  const sameLine = read("Filing date: 7/31/2025 - PP upgrade: 6/25/2026\nI-129 approved: 8/27/2026");
+  assert.equal(sameLine?.premium, null, "the filing date on the same line is not the upgrade date");
+  const soon = read("I-129 receipt date: June 15, 2026\nPremium processing requested: June 24, 2026\nI-129 approved: August 27, 2026");
+  assert.equal(soon?.premium, true, "an upgrade within two weeks of filing is premium");
+  const atFiling = read("I-129 receipt date: April 29, 2026\nPremium processing: upgraded at time of filing\nI-129 approved: July 1, 2026");
+  assert.equal(atFiling?.premium, true);
+  const noDate = read("I-129 receipt date: March 9, 2026\nWe upgraded to premium later on.\nI-129 approved: July 31, 2026");
+  assert.equal(noDate?.premium, null, "an upgrade with no date can't be placed");
+});
+
+test('"Premium processing: No" means regular, and a date after "PP:" does not', () => {
+  const read = (body: string) => parsePost(post("H-1B extension approved", body)).timelines[0];
+  assert.equal(read("Premium processing: No\nI-129 receipt date: June 24, 2026\nI-129 approved: October 29, 2026")?.premium, false);
+  assert.equal(read("PP - N/A\nI-129 receipt date: June 24, 2026\nI-129 approved: October 29, 2026")?.premium, false);
+  assert.equal(read("I-129 receipt date: November 5, 2026\nPP: Nov 5, 2026\nI-129 approved: November 16, 2026")?.premium, true);
+  assert.equal(read("I-129 receipt date: June 24, 2026 (PP - no RFE)\nI-129 approved: July 9, 2026")?.premium, true, '"no RFE" is not "no premium"');
+});
+
 test("the kind of case stays unknown unless exactly one fits", () => {
   const [t] = parsePost(post("I-765 approved", "I-765 received: June 2, 2026\nI-765 approved: October 9, 2026")).timelines;
   assert.equal(t.category, null);
