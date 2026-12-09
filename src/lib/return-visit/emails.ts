@@ -1,9 +1,10 @@
 /**
- * The two return-visit emails (see notes.ts). Written like the welcome email: a short note from
+ * The three return-visit emails (see notes.ts). Written like the welcome email: a short note from
  * a person, plain text, no logo or buttons, no price, and replies go to a real inbox.
  *
- * What they must never say: the prediction itself, or the new status. Neither is passed in, so
- * neither can leak. Both link to the case page with ?unlock=1, which opens the plans for that case.
+ * What they must never say: the prediction itself, the new status, or a price. None is passed in,
+ * so none can leak. All link to the case page with ?unlock=1, which opens the plans for that case
+ * (and shows the welcome price there, already applied).
  *
  * No imports from the app, so it can be tested on its own.
  */
@@ -42,6 +43,8 @@ type Body = {
   after: string[];
   /** Added to the small print under the signature. */
   fine?: string;
+  /** How often this note is sent, for the small print. "once per case" when left out. */
+  once?: string;
 };
 
 function note(input: NoteInput, body: Body) {
@@ -49,7 +52,7 @@ function note(input: NoteInput, body: Body) {
   const hi = input.firstName ? `Hi ${input.firstName},` : "Hi there,";
   const off = input.unsubscribeUrl ?? `${input.site}/dashboard/settings/preferences`;
   const signature = ["Karthik", input.product];
-  const why = `You're getting this because case emails are on for your ${input.product} account. We send this note once per case.`;
+  const why = `You're getting this because case emails are on for your ${input.product} account. We send this note ${body.once ?? "once per case"}.`;
   const legal = `${input.product} is independent and not affiliated with USCIS or the U.S. government.${body.fine ? ` ${body.fine}` : ""}`;
 
   const text = [
@@ -119,5 +122,41 @@ export function statusChangeNote(input: NoteInput) {
     after: [
       "This is a one-time heads-up. To get an email every time the status changes, with the new status in it, turn on alerts for the case on the same page.",
     ],
+  });
+}
+
+/**
+ * The last day the welcome price can still be used, as "Saturday, December 13": the U.S. Pacific
+ * date twelve hours before it ends. A price that ends in the small hours is then given the day
+ * before, so nobody in the U.S. arrives on the day we named and finds it gone.
+ */
+export function welcomeLastDay(untilIso: string) {
+  return new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Los_Angeles" }).format(
+    new Date(Date.parse(untilIso) - 12 * 3_600_000),
+  );
+}
+
+/**
+ * "Your welcome price ends on December 13." Says which day is the last and what it is for, never
+ * the price: the case page shows that, already applied.
+ */
+export function welcomeEndingNote(input: NoteInput & { until: string; predictionReady: boolean; passName: string; passMonths: number }) {
+  const receipt = maskReceipt(input.receiptNumber);
+  const lastDay = welcomeLastDay(input.until);
+  const adds = input.predictionReady
+    ? "It emails you as soon as USCIS changes the status, and it opens our prediction for the case, which is ready."
+    : "It emails you as soon as USCIS changes the status, and shows when a decision is likely where we have enough decided cases like yours.";
+  return note(input, {
+    // "December 13", without the weekday.
+    subject: `Your welcome price ends on ${lastDay.replace(/^[^,]+, /, "")}`,
+    preview: `${lastDay} is its last day.`,
+    lead: [
+      `Karthik from ${input.product} here. When you signed up, I saved a welcome price on your account. ${lastDay} is its last day.`,
+      `It's for a ${input.passName} on your case "${input.caseTitle}" (${receipt}): one payment that covers the case until USCIS decides it, for up to ${input.passMonths} months. ${adds}`,
+    ],
+    link: "See your welcome price",
+    after: ["After that day the regular price applies. Checking the case yourself on its page stays free."],
+    fine: input.predictionReady ? "Our prediction is an estimate, not a promise about your case." : undefined,
+    once: "once",
   });
 }

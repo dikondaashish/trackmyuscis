@@ -7,8 +7,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   runPredictionNotes,
+  runWelcomeNotes,
   sendStatusNote,
+  welcomeEndsAt,
   whyNot,
+  type Account,
   type Note,
   type NoteCase,
   type NoteStore,
@@ -17,7 +20,7 @@ import {
   type Ready,
   type SentNote,
 } from "../../src/lib/return-visit/notes.ts";
-import { predictionNote, statusChangeNote, unlockUrl } from "../../src/lib/return-visit/emails.ts";
+import { predictionNote, statusChangeNote, unlockUrl, welcomeEndingNote, welcomeLastDay } from "../../src/lib/return-visit/emails.ts";
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-10T15:00:00Z");
@@ -41,9 +44,13 @@ const READY: Ready = { cases: 14, dated: true };
 type Sent = { to: string; caseId: string; note: Note };
 
 /** A store, a mail server and a clock in memory. */
-function world(o: { cases?: NoteCase[]; people?: Record<string, Person>; plans?: Record<string, PlanState>; sent?: SentNote[] } = {}) {
+function world(
+  o: { cases?: NoteCase[]; people?: Record<string, Person>; plans?: Record<string, PlanState>; sent?: SentNote[]; accounts?: Account[]; buyers?: string[] } = {},
+) {
   const w = {
     now: NOW,
+    accounts: o.accounts ?? [],
+    buyers: new Set(o.buyers ?? []),
     cases: o.cases ?? [aCase()],
     people: new Map(Object.entries(o.people ?? { asha })),
     plans: new Map(Object.entries(o.plans ?? {})),
@@ -53,8 +60,22 @@ function world(o: { cases?: NoteCase[]; people?: Record<string, Person>; plans?:
     failures: 0,
     predictions: new Map<string, Ready | null>(),
   };
-  const key = (s: { userId: string; receiptNumber: string; kind: string }) => `${s.userId}|${s.receiptNumber.toUpperCase()}|${s.kind}`;
+  // The welcome note is once per account, whichever case it named (the second unique index).
+  const key = (s: { userId: string; receiptNumber: string; kind: string }) =>
+    s.kind === "welcome_ending" ? `${s.userId}|${s.kind}` : `${s.userId}|${s.receiptNumber.toUpperCase()}|${s.kind}`;
   const store: NoteStore = {
+    async accountsCreatedBetween(from, to, limit) {
+      return w.accounts
+        .filter((a) => a.createdAt >= from && a.createdAt <= to)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .slice(0, limit);
+    },
+    async casesOf(ids) {
+      return w.cases.filter((c) => ids.includes(c.userId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    },
+    async buyers(ids) {
+      return new Set(ids.filter((id) => w.buyers.has(id)));
+    },
     async casesSavedBetween(from, to, limit) {
       return w.cases
         .filter((c) => c.createdAt >= from && c.createdAt <= to)
@@ -92,6 +113,7 @@ function world(o: { cases?: NoteCase[]; people?: Record<string, Person>; plans?:
     w,
     store,
     daily: (more: { dryRun?: boolean } = {}) => runPredictionNotes({ store, predict, deliver, now: () => w.now, ...more }),
+    welcome: (more: { dryRun?: boolean } = {}) => runWelcomeNotes({ store, predict, deliver, now: () => w.now, ...more }),
     changed: (c: NoteCase) => sendStatusNote({ store, deliver, c, now: () => w.now }),
   };
 }
@@ -266,6 +288,114 @@ test("a dry run counts what would go out and sends and records nothing", async (
   assert.equal((await daily()).sent, 1);
 });
 
+// The welcome-price note ---------------------------------------------------------------------
+
+const HOUR = DAY / 24;
+/** An account whose welcome price (a week from sign-up) ends this many hours after NOW. */
+const endsIn = (hours: number, userId = "asha"): Account => ({ userId, createdAt: new Date(NOW - 7 * DAY + hours * HOUR).toISOString() });
+
+test("the welcome note goes the day before the welcome price ends, about the account's oldest case", async () => {
+  const account = endsIn(24);
+  const { w, welcome } = world({
+    accounts: [account],
+    cases: [aCase({ id: "newer", receiptNumber: "IOE0900000002", createdAt: ago(2) }), aCase({ id: "older", createdAt: ago(5) })],
+  });
+  assert.deepEqual(await welcome(), { sent: 1, failed: 0, skipped: {} });
+  assert.deepEqual(w.mail, [
+    { to: "asha@example.com", caseId: "older", note: { kind: "welcome_ending", until: new Date(NOW + 24 * HOUR).toISOString(), predictionReady: true } },
+  ]);
+  assert.equal(welcomeEndsAt(account.createdAt), new Date(NOW + 24 * HOUR).toISOString());
+});
+
+test("the welcome note waits until a day and a half is left, and is not sent in the last hours", async () => {
+  for (const [hours, sent] of [[60, 0], [37, 0], [36, 1], [13, 1], [7, 1], [5, 0], [-3, 0]] as const) {
+    const { welcome } = world({ accounts: [endsIn(hours)] });
+    assert.equal((await welcome()).sent, sent, `${hours} hours left`);
+  }
+  // A daily job meets every account once with 12 to 36 hours left.
+  const { w, welcome } = world({ accounts: [endsIn(50)] });
+  assert.equal((await welcome()).sent, 0);
+  w.now += DAY;
+  assert.equal((await welcome()).sent, 1);
+});
+
+test("an account from before the welcome price existed gets no welcome note", async () => {
+  assert.equal(welcomeEndsAt("2026-11-29T10:00:00Z"), null);
+  assert.equal(welcomeEndsAt("2026-11-30T16:00:00Z"), "2026-12-07T16:00:00.000Z");
+  const { w, welcome } = world({ accounts: [{ userId: "asha", createdAt: "2026-11-30T10:00:00Z" }] });
+  w.now = Date.parse("2026-12-06T15:00:00Z");
+  assert.equal((await welcome()).sent, 0);
+  assert.equal(w.mail.length, 0);
+});
+
+test("no welcome note for someone who bought a plan, has no case, or has no case a plan could go on", async () => {
+  const bought = world({ accounts: [endsIn(24)], buyers: ["asha"] });
+  assert.deepEqual(await bought.welcome(), { sent: 0, failed: 0, skipped: { bought_before: 1 } });
+  const empty = world({ accounts: [endsIn(24)], cases: [] });
+  assert.deepEqual(await empty.welcome(), { sent: 0, failed: 0, skipped: { no_case: 1 } });
+  const decided = world({ accounts: [endsIn(24)], cases: [aCase({ status: "Case Was Approved" })] });
+  assert.deepEqual(await decided.welcome(), { sent: 0, failed: 0, skipped: { decided: 1 } });
+  const off = world({ accounts: [endsIn(24)], people: { asha: { ...asha, emailsOn: false } } });
+  assert.deepEqual(await off.welcome(), { sent: 0, failed: 0, skipped: { emails_off: 1 } });
+  for (const x of [bought, empty, decided, off]) assert.equal(x.w.mail.length, 0);
+});
+
+test("the welcome note is about a case a plan can still go on, and says when our prediction is ready", async () => {
+  const { w, welcome } = world({
+    accounts: [endsIn(24)],
+    cases: [
+      aCase({ id: "decided", createdAt: ago(6), status: "Case Was Approved" }),
+      aCase({ id: "unknown", receiptNumber: "IOE0900000002", createdAt: ago(5), notFound: true }),
+      aCase({ id: "open", receiptNumber: "IOE0900000003", createdAt: ago(4) }),
+    ],
+  });
+  w.predictions.set("open", null);
+  assert.equal((await welcome()).sent, 1);
+  assert.equal(w.mail[0].caseId, "open");
+  assert.equal((w.mail[0].note as { predictionReady: boolean }).predictionReady, false);
+});
+
+test("an account gets the welcome note once, however many cases it has and however often the job runs", async () => {
+  const { w, welcome } = world({
+    accounts: [endsIn(30)],
+    cases: [aCase({ createdAt: ago(5) }), aCase({ id: "case-2", receiptNumber: "IOE0900000002", createdAt: ago(4) })],
+  });
+  const [a, b] = await Promise.all([welcome(), welcome()]);
+  assert.equal(a.sent + b.sent, 1);
+  // 18 hours later it is still inside the window, and still sent only once.
+  w.now += 18 * HOUR;
+  assert.deepEqual(await welcome(), { sent: 0, failed: 0, skipped: { already_sent: 1 } });
+  assert.equal(w.mail.length, 1);
+});
+
+test("yesterday's prediction note doesn't hold the welcome note back; one from this morning does", async () => {
+  const yesterday: SentNote[] = [{ userId: "asha", receiptNumber: "IOE0912345678", kind: "prediction", sentAt: new Date(NOW - DAY + 20_000).toISOString() }];
+  assert.equal((await world({ accounts: [endsIn(24)], sent: yesterday }).welcome()).sent, 1);
+  const morning: SentNote[] = [{ userId: "asha", receiptNumber: "IOE0912345678", kind: "status_change", sentAt: new Date(NOW - 3 * HOUR).toISOString() }];
+  assert.deepEqual(await world({ accounts: [endsIn(24)], sent: morning }).welcome(), { sent: 0, failed: 0, skipped: { sent_today: 1 } });
+});
+
+test("on the day of the welcome note, the prediction note waits for tomorrow", async () => {
+  const { w, welcome, daily } = world({ accounts: [endsIn(24)] });
+  assert.equal((await welcome()).sent, 1);
+  assert.deepEqual(await daily(), { sent: 0, failed: 0, skipped: { sent_today: 1 } });
+  w.now += DAY;
+  assert.equal((await daily()).sent, 1);
+  assert.deepEqual(w.mail.map((m) => m.note.kind), ["welcome_ending", "prediction"]);
+});
+
+test("a welcome note that fails to send is not recorded, and a dry run sends and records nothing", async () => {
+  const { w, welcome } = world({ accounts: [endsIn(30)] });
+  assert.equal((await welcome({ dryRun: true })).sent, 1);
+  assert.equal(w.mail.length + w.log.length, 0);
+  w.failures = 1;
+  assert.deepEqual(await welcome(), { sent: 0, failed: 1, skipped: {} });
+  assert.equal(w.log.length, 0);
+  w.now += 18 * HOUR;
+  assert.equal((await welcome()).sent, 1);
+  assert.equal(w.mail.length, 1);
+});
+
 // The status-change note ---------------------------------------------------------------------
 
 test("the first status change of a free case gets one note; later changes get none", async () => {
@@ -364,4 +494,37 @@ test("a case name with HTML in it is shown as text", () => {
   const m = predictionNote({ ...input, caseTitle: `<b>Mom's</b> "card"`, cases: 3, dated: true });
   assert.ok(!m.html.includes("<b>Mom"));
   assert.ok(m.html.includes("&lt;b&gt;Mom&#39;s&lt;/b&gt;"));
+});
+
+test("the welcome note names the last day and the case, links to the plans and never says a price", () => {
+  // Ends Friday at 7 a.m. Pacific, so Thursday is the last full day.
+  const m = welcomeEndingNote({ ...input, until: "2026-12-11T15:00:00Z", predictionReady: true, passName: "Case Pass", passMonths: 24 });
+  assert.equal(m.subject, "Your welcome price ends on December 10");
+  for (const body of [m.text, m.html]) {
+    assert.match(body, /Hi Asha,/);
+    assert.match(body, /Thursday, December 10 is its last day/);
+    assert.match(body, /a Case Pass on your case/);
+    assert.match(body, /until USCIS decides it, for up to 24 months/);
+    assert.match(body, /our prediction for the case, which is ready/);
+    assert.match(body, /an estimate, not a promise/);
+    assert.match(body, /IOE•••••5678/);
+    assert.ok(!body.includes("IOE0912345678"));
+    assert.ok(body.includes("/dashboard/cases/0b0e3c1e-0000-4000-8000-000000000001?unlock=1"));
+    assert.match(body, /We send this note once\./);
+    assert.ok(!/\$\d/.test(body), "no price");
+    assert.ok(!/WELCOME/.test(body), "no code");
+  }
+  const plain = welcomeEndingNote({ ...input, until: "2026-12-11T15:00:00Z", predictionReady: false, passName: "Case Pass", passMonths: 24 });
+  assert.match(plain.text, /where we have enough decided cases like yours/);
+  assert.ok(!/is ready/.test(plain.text));
+  assert.ok(!/not a promise/.test(plain.text));
+});
+
+test("the last day is never later than the day the price really ends, anywhere in the U.S.", () => {
+  // 01:00 UTC on the 14th is the evening of the 13th across the U.S.
+  assert.equal(welcomeLastDay("2026-12-14T01:00:00Z"), "Sunday, December 13");
+  // 10:00 UTC on the 14th is 2 a.m. Pacific: the 13th is the last day anyone can count on.
+  assert.equal(welcomeLastDay("2026-12-14T10:00:00Z"), "Sunday, December 13");
+  // 21:00 UTC on the 14th is the afternoon of the 14th.
+  assert.equal(welcomeLastDay("2026-12-14T21:00:00Z"), "Monday, December 14");
 });

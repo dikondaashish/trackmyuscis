@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { emailEnabled } from "@/lib/email/send";
-import { runPredictionNotes } from "@/lib/return-visit/notes";
+import { runPredictionNotes, runWelcomeNotes } from "@/lib/return-visit/notes";
 import { deliverNote, predictionReady, supabaseNoteStore } from "@/lib/return-visit/server";
 
 export const maxDuration = 120;
@@ -21,12 +21,15 @@ function authorized(request: Request) {
 }
 
 /**
- * Daily at 15:00 UTC (vercel.json), mid-morning in the U.S.: the "our prediction for your case is
- * ready" note for saved cases with no plan, once each (src/lib/return-visit/notes.ts has the rules).
+ * Daily at 15:00 UTC (vercel.json), mid-morning in the U.S.: two notes for saved cases with no
+ * plan (src/lib/return-visit/notes.ts has the rules). First "your welcome price ends soon", once
+ * per account the day before it ends; then "our prediction for your case is ready", once per
+ * case. The welcome note goes first because it has a deadline, and an account gets one a day.
  * Only while paid plans are on: with them off, nothing is behind a plan to come back for.
  *
  * With ?dry=1 (called by hand, never by the cron) nothing is recorded or sent, and `sent` is how
- * many notes a real run would send now. The answer and the logs carry counts only.
+ * many notes a real run would send now. The answer and the logs carry counts only: the prediction
+ * note's at the top level, as before, and the welcome note's under `welcome`.
  */
 export async function GET(request: Request) {
   if (!authorized(request)) return NextResponse.json({ ok: false }, { status: 401 });
@@ -36,16 +39,16 @@ export async function GET(request: Request) {
 
   const dryRun = new URL(request.url).searchParams.get("dry") === "1";
   try {
-    const counts = await runPredictionNotes({
-      store: supabaseNoteStore(admin),
-      predict: predictionReady(admin),
-      deliver: deliverNote,
-      budgetMs: BUDGET_MS,
-      dryRun,
-    });
+    const started = Date.now();
+    const job = { store: supabaseNoteStore(admin), predict: predictionReady(admin), deliver: deliverNote, dryRun };
+    const welcome = await runWelcomeNotes({ ...job, budgetMs: BUDGET_MS });
+    console.log(`[return-visit] welcome notes${dryRun ? " (dry run)" : ""} ${JSON.stringify(welcome)}`);
+    // Both notes share the one time budget.
+    const counts = await runPredictionNotes({ ...job, budgetMs: Math.max(0, BUDGET_MS - (Date.now() - started)) });
     console.log(`[return-visit] prediction notes${dryRun ? " (dry run)" : ""} ${JSON.stringify(counts)}`);
-    if (counts.failed) console.error(`Return-visit emails: ${counts.failed} failed`);
-    return NextResponse.json({ ok: true, dryRun, ...counts });
+    const failed = welcome.failed + counts.failed;
+    if (failed) console.error(`Return-visit emails: ${failed} failed`);
+    return NextResponse.json({ ok: true, dryRun, ...counts, welcome });
   } catch (error) {
     console.error("Return-visit emails failed:", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json({ ok: false }, { status: 500 });
