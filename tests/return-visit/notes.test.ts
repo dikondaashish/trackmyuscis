@@ -6,12 +6,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  runCheckoutNotes,
   runPredictionNotes,
   runWelcomeNotes,
   sendStatusNote,
   welcomeEndsAt,
   whyNot,
   type Account,
+  type LeftCheckout,
   type Note,
   type NoteCase,
   type NoteStore,
@@ -20,7 +22,7 @@ import {
   type Ready,
   type SentNote,
 } from "../../src/lib/return-visit/notes.ts";
-import { predictionNote, statusChangeNote, unlockUrl, welcomeEndingNote, welcomeLastDay } from "../../src/lib/return-visit/emails.ts";
+import { checkoutLeftNote, predictionNote, statusChangeNote, unlockUrl, welcomeEndingNote, welcomeLastDay } from "../../src/lib/return-visit/emails.ts";
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-10T15:00:00Z");
@@ -45,11 +47,12 @@ type Sent = { to: string; caseId: string; note: Note };
 
 /** A store, a mail server and a clock in memory. */
 function world(
-  o: { cases?: NoteCase[]; people?: Record<string, Person>; plans?: Record<string, PlanState>; sent?: SentNote[]; accounts?: Account[]; buyers?: string[] } = {},
+  o: { cases?: NoteCase[]; people?: Record<string, Person>; plans?: Record<string, PlanState>; sent?: SentNote[]; accounts?: Account[]; buyers?: string[]; left?: LeftCheckout[] } = {},
 ) {
   const w = {
     now: NOW,
     accounts: o.accounts ?? [],
+    left: o.left ?? [],
     buyers: new Set(o.buyers ?? []),
     cases: o.cases ?? [aCase()],
     people: new Map(Object.entries(o.people ?? { asha })),
@@ -69,6 +72,9 @@ function world(
         .filter((a) => a.createdAt >= from && a.createdAt <= to)
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .slice(0, limit);
+    },
+    async casesById(ids) {
+      return w.cases.filter((c) => ids.includes(c.id));
     },
     async casesOf(ids) {
       return w.cases.filter((c) => ids.includes(c.userId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -113,6 +119,8 @@ function world(
     w,
     store,
     daily: (more: { dryRun?: boolean } = {}) => runPredictionNotes({ store, predict, deliver, now: () => w.now, ...more }),
+    checkout: (more: { dryRun?: boolean } = {}) =>
+      runCheckoutNotes({ store, left: async (from, to) => w.left.filter((l) => l.startedAt >= from && l.startedAt <= to), deliver, now: () => w.now, ...more }),
     welcome: (more: { dryRun?: boolean } = {}) => runWelcomeNotes({ store, predict, deliver, now: () => w.now, ...more }),
     changed: (c: NoteCase) => sendStatusNote({ store, deliver, c, now: () => w.now }),
   };
@@ -396,6 +404,72 @@ test("a welcome note that fails to send is not recorded, and a dry run sends and
   assert.equal(w.mail.length, 1);
 });
 
+// The checkout note --------------------------------------------------------------------------
+
+/** A payment page opened this many hours before NOW for a case, and not paid on. */
+const leftAt = (hours: number, caseId = "case-1", userId = "asha"): LeftCheckout => ({ userId, caseId, startedAt: new Date(NOW - hours * HOUR).toISOString() });
+
+test("a payment page left unpaid gets one note, however many times the person tried", async () => {
+  const { w, checkout } = world({ left: [leftAt(20), leftAt(19), leftAt(5)] });
+  assert.deepEqual(await checkout(), { sent: 1, failed: 0, skipped: {} });
+  assert.deepEqual(w.mail, [{ to: "asha@example.com", caseId: "case-1", note: { kind: "checkout_left" } }]);
+  w.now += DAY;
+  assert.deepEqual(await checkout(), { sent: 0, failed: 0, skipped: { already_sent: 1 } });
+  assert.equal(w.mail.length, 1);
+});
+
+test("the checkout note waits an hour and stops after three days", async () => {
+  for (const [hours, sent] of [[0.5, 0], [2, 1], [71, 1], [73, 0]] as const) {
+    const { checkout } = world({ left: [leftAt(hours)] });
+    assert.equal((await checkout()).sent, sent, `${hours} hours ago`);
+  }
+});
+
+test("no checkout note once the case has a plan, is decided or removed, or belongs to someone else", async () => {
+  const paid = world({ left: [leftAt(5)], plans: { "case-1": "covered" } });
+  assert.deepEqual(await paid.checkout(), { sent: 0, failed: 0, skipped: { has_plan: 1 } });
+  const family = world({ left: [leftAt(5)], plans: { "case-1": "spare" } });
+  assert.deepEqual(await family.checkout(), { sent: 0, failed: 0, skipped: { paid_case_unused: 1 } });
+  const decided = world({ left: [leftAt(5)], cases: [aCase({ status: "Case Was Approved" })] });
+  assert.deepEqual(await decided.checkout(), { sent: 0, failed: 0, skipped: { decided: 1 } });
+  const removed = world({ left: [leftAt(5)], cases: [] });
+  assert.deepEqual(await removed.checkout(), { sent: 0, failed: 0, skipped: { no_case: 1 } });
+  const other = world({ left: [leftAt(5, "case-1", "mallory")] });
+  assert.deepEqual(await other.checkout(), { sent: 0, failed: 0, skipped: { no_case: 1 } });
+  const off = world({ left: [leftAt(5)], people: { asha: { ...asha, emailsOn: false } } });
+  assert.deepEqual(await off.checkout(), { sent: 0, failed: 0, skipped: { emails_off: 1 } });
+  for (const x of [paid, family, decided, removed, other, off]) assert.equal(x.w.mail.length, 0);
+});
+
+test("two cases left at the payment page get one note a day, the newest try first", async () => {
+  const { w, checkout } = world({
+    cases: [aCase(), aCase({ id: "case-2", receiptNumber: "IOE0900000002" })],
+    left: [leftAt(30), leftAt(4, "case-2")],
+  });
+  assert.deepEqual(await checkout(), { sent: 1, failed: 0, skipped: { sent_today: 1 } });
+  w.now += DAY;
+  assert.equal((await checkout()).sent, 1);
+  assert.deepEqual(w.mail.map((m) => m.caseId), ["case-2", "case-1"]);
+});
+
+test("on the day of the welcome note the checkout note waits, and it is still sent the next day", async () => {
+  const { w, welcome, checkout } = world({ accounts: [endsIn(24)], left: [leftAt(3)] });
+  assert.equal((await welcome()).sent, 1);
+  assert.deepEqual(await checkout(), { sent: 0, failed: 0, skipped: { sent_today: 1 } });
+  w.now += DAY - 30_000;
+  assert.equal((await checkout()).sent, 1);
+});
+
+test("a checkout note that fails to send is tried again, and a dry run sends nothing", async () => {
+  const { w, checkout } = world({ left: [leftAt(5)] });
+  assert.equal((await checkout({ dryRun: true })).sent, 1);
+  assert.equal(w.mail.length + w.log.length, 0);
+  w.failures = 1;
+  assert.deepEqual(await checkout(), { sent: 0, failed: 1, skipped: {} });
+  assert.equal(w.log.length, 0);
+  assert.equal((await checkout()).sent, 1);
+});
+
 // The status-change note ---------------------------------------------------------------------
 
 test("the first status change of a free case gets one note; later changes get none", async () => {
@@ -527,4 +601,18 @@ test("the last day is never later than the day the price really ends, anywhere i
   assert.equal(welcomeLastDay("2026-12-14T10:00:00Z"), "Sunday, December 13");
   // 21:00 UTC on the 14th is the afternoon of the 14th.
   assert.equal(welcomeLastDay("2026-12-14T21:00:00Z"), "Monday, December 14");
+});
+
+test("the checkout note says nothing was charged, links to the plans and never says a price", () => {
+  const m = checkoutLeftNote(input);
+  assert.equal(m.subject, "Your plan for Initial OPT isn't on yet");
+  for (const body of [m.text, m.html]) {
+    assert.match(body, /Hi Asha,/);
+    assert.match(body, /Nothing was charged/);
+    assert.match(body, /IOE•••••5678/);
+    assert.ok(!body.includes("IOE0912345678"));
+    assert.ok(body.includes("/dashboard/cases/0b0e3c1e-0000-4000-8000-000000000001?unlock=1"));
+    assert.match(body, /once per case/);
+    assert.ok(!/\$\d/.test(body), "no price");
+  }
 });

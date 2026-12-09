@@ -1,5 +1,5 @@
 /**
- * The three return-visit emails (see notes.ts). Written like the welcome email: a short note from
+ * The four return-visit emails (see notes.ts). Written like the welcome email: a short note from
  * a person, plain text, no logo or buttons, no price, and replies go to a real inbox.
  *
  * What they must never say: the prediction itself, the new status, or a price. None is passed in,
@@ -158,5 +158,22 @@ export function welcomeEndingNote(input: NoteInput & { until: string; prediction
     after: ["After that day the regular price applies. Checking the case yourself on its page stays free."],
     fine: input.predictionReady ? "Our prediction is an estimate, not a promise about your case." : undefined,
     once: "once",
+  });
+}
+
+/**
+ * "Your plan isn't on yet." For someone who opened the payment page for a case and left without
+ * paying: says nothing was charged, links back to the plans, and offers help. No price.
+ */
+export function checkoutLeftNote(input: NoteInput) {
+  const receipt = maskReceipt(input.receiptNumber);
+  return note(input, {
+    subject: `Your plan for ${input.caseTitle} isn't on yet`,
+    preview: "The payment page was closed before it finished. Nothing was charged.",
+    lead: [
+      `Karthik from ${input.product} here. You started a plan for your case "${input.caseTitle}" (${receipt}), but the payment page was closed before it finished. Nothing was charged, and the plan isn't on.`,
+    ],
+    link: "Pick up where you left off",
+    after: ["If something on the payment page didn't work, or you'd like to know more about what a plan gives you, tell me and I'll help."],
   });
 }
