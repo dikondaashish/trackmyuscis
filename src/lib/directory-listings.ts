@@ -89,11 +89,14 @@ type Row = {
   updated_at: string;
 };
 
+/** Directories show names without a courtesy title: "Mr. Marcos Garcia" becomes "Marcos Garcia". */
+const displayName = (name: string) => name.trim().replace(/^(?:mr|mrs|ms|miss|mx)\.?\s+/i, "");
+
 function toListing(r: Row, rating: Rating | null): Listing {
   return {
     slug: r.slug,
     role: r.role === "accredited_representative" ? "accredited_representative" : "attorney",
-    fullName: r.full_name,
+    fullName: displayName(r.full_name),
     firmName: r.firm_name,
     phone: r.phone,
     // The table only accepts http(s) addresses; checked again so nothing else can become a link.
