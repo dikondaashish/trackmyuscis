@@ -533,7 +533,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
     recent && c.form_type ? (
       !paid && recentRows ? (
         canBuy ? (
-          <RecentDecisionsLocked matches={recentRows.matches} />
+          <RecentDecisionsLocked matches={recentRows.matches} sample={recentRows.rows.length > 1 ? recentRows.rows[0] : null} />
         ) : null
       ) : (
         <RecentDecisionsCard
