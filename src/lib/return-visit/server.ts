@@ -10,8 +10,9 @@ import { dayOfTime, isoDay } from "@/lib/community-timelines/days";
 import { covers, unused, PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { sendEmail } from "@/lib/email/send";
 import { oneClickUnsubscribeUrl, siteUrl, unsubscribeUrl } from "@/lib/email/unsubscribe";
-import { predictionNote, statusChangeNote } from "@/lib/return-visit/emails";
-import type { Deliver, NoteCase, NoteKind, NoteStore, Person, PlanState, Ready, SentNote } from "@/lib/return-visit/notes";
+import { PASS_MONTHS, PLANS } from "@/lib/billing/plans";
+import { predictionNote, statusChangeNote, welcomeEndingNote } from "@/lib/return-visit/emails";
+import type { Account, Deliver, NoteCase, NoteKind, NoteStore, Person, PlanState, Ready, SentNote } from "@/lib/return-visit/notes";
 
 /**
  * The return-visit emails' link to the database, the prediction and the mail server (see notes.ts
@@ -55,6 +56,39 @@ export function supabaseNoteStore(admin: SupabaseClient): NoteStore {
       return (data ?? []).map(noteCase);
     },
 
+    async accountsCreatedBetween(from, to, limit) {
+      const { data, error } = await admin
+        .from("profiles")
+        .select("user_id, created_at")
+        .gte("created_at", from)
+        .lte("created_at", to)
+        .order("created_at", { ascending: true })
+        .limit(limit)
+        .returns<{ user_id: string; created_at: string }[]>();
+      if (error) throw new Error("Could not read accounts");
+      return (data ?? []).map((p): Account => ({ userId: p.user_id, createdAt: p.created_at }));
+    },
+
+    async casesOf(userIds) {
+      if (userIds.length === 0) return [];
+      const { data, error } = await admin
+        .from("cases")
+        .select(NOTE_COLUMNS)
+        .in("user_id", userIds)
+        .order("created_at", { ascending: true })
+        .returns<NoteRow[]>();
+      if (error) throw new Error("Could not read saved cases");
+      return (data ?? []).map(noteCase);
+    },
+
+    async buyers(userIds) {
+      if (userIds.length === 0) return new Set<string>();
+      // Any plan that was paid for, ended or not: welcomePriceUntil counts them the same way.
+      const { data, error } = await admin.from("alert_plans").select("user_id").in("user_id", userIds).neq("kind", "launch").returns<{ user_id: string }[]>();
+      if (error) throw new Error("Could not read plans");
+      return new Set((data ?? []).map((p) => p.user_id));
+    },
+
     async plans(cases) {
       const state = new Map<string, PlanState>();
       const userIds = [...new Set(cases.map((c) => c.userId))];
@@ -95,6 +129,7 @@ export function supabaseNoteStore(admin: SupabaseClient): NoteStore {
 
     async claim(c, kind, at) {
       // The unique index (user_id, receipt_number, kind) refuses a second row: that is the "once".
+      // For the welcome note a second index on the account alone refuses one about another case.
       const { error } = await admin
         .from("return_emails")
         .insert({ user_id: c.userId, case_id: c.id, receipt_number: c.receiptNumber.trim().toUpperCase(), kind, sent_at: at });
@@ -156,7 +191,12 @@ export const deliverNote: Deliver = async (to, c, note) => {
     receiptNumber: c.receiptNumber,
     unsubscribeUrl: unsubscribeUrl(c.userId),
   };
-  const message = note.kind === "prediction" ? predictionNote({ ...input, ...note.ready }) : statusChangeNote(input);
+  const message =
+    note.kind === "prediction"
+      ? predictionNote({ ...input, ...note.ready })
+      : note.kind === "welcome_ending"
+        ? welcomeEndingNote({ ...input, until: note.until, predictionReady: note.predictionReady, passName: PLANS.pass.name, passMonths: PASS_MONTHS })
+        : statusChangeNote(input);
   await sendEmail({
     to: to.email,
     replyTo: COMPANY.email.support,

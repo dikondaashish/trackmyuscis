@@ -1,18 +1,23 @@
 /**
- * Return-visit emails: the two short notes a saved case with NO plan can get, so a free account
+ * Return-visit emails: the three short notes a saved case with NO plan can get, so a free account
  * has a reason to come back.
  *
- *   prediction     "Our prediction for your case is ready", about a day after the case is saved,
- *                  and only when a prediction really exists for it. Sent by the daily job.
- *   status_change  "USCIS updated your case", the first time its status changes. Sent when the
- *                  change arrives from the case engine.
+ *   prediction      "Our prediction for your case is ready", about a day after the case is saved,
+ *                   and only when a prediction really exists for it. Sent by the daily job.
+ *   status_change   "USCIS updated your case", the first time its status changes. Sent when the
+ *                   change arrives from the case engine.
+ *   welcome_ending  "Your welcome price ends soon", about a day before a new account's welcome
+ *                   price (src/lib/billing/welcome.ts) runs out. Sent by the daily job.
  *
- * Neither says the prediction or the new status: those come with a plan (the status is also free
- * to see on the case page, which is where the note sends people).
+ * None says the prediction, the new status or a price: the first two come with a plan (the status
+ * is also free to see on the case page, which is where the note sends people), and prices stay
+ * out of these emails.
  *
  * The limits, all decided here:
  * - one of each per account and receipt number, ever (the record is written before sending);
- * - one return-visit email per account per day, whatever the kind or case;
+ *   the welcome note goes once per account, about one of its cases;
+ * - one return-visit email per account per day, whatever the kind or case (the welcome note,
+ *   which has a deadline, only keeps half a day clear of another note);
  * - nothing for a case with a plan, an account holding a paid case it hasn't used yet, a case
  *   USCIS has decided, or a receipt number USCIS doesn't recognize;
  * - nothing when case emails are off for the account (Settings, or the link in any email).
@@ -20,16 +25,32 @@
  * No imports from the app, so it can be tested on its own.
  */
 import { caseFinished } from "../case-finished.ts";
+import { WELCOME_PRICE } from "../billing/welcome.ts";
 
-export type NoteKind = "prediction" | "status_change";
+export type NoteKind = "prediction" | "status_change" | "welcome_ending";
 
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 /** The prediction note waits until the case has been saved for this long. */
 export const PREDICTION_AFTER_MS = DAY_MS;
 /** A case saved longer ago than this no longer gets the prediction note. */
 export const PREDICTION_WINDOW_MS = 30 * DAY_MS;
 /** An account gets at most one return-visit email in this long. */
 export const ACCOUNT_GAP_MS = DAY_MS;
+/** How long a new account's welcome price lasts. */
+export const WELCOME_MS = WELCOME_PRICE.days * DAY_MS;
+/**
+ * The welcome note goes out when the welcome price has at most this long left. The job runs once
+ * a day, so each account meets one run with between 12 and 36 hours left: "the day before".
+ */
+export const WELCOME_NOTE_BEFORE_MS = 36 * HOUR_MS;
+/** With less than this left the note is no longer sent: it would be read after the price is gone. */
+export const WELCOME_NOTE_LATEST_MS = 6 * HOUR_MS;
+/**
+ * The welcome note can't wait for tomorrow, so it only keeps clear of another note sent in the
+ * last half day. (Yesterday's run is a few seconds under a day ago, which the full gap would refuse.)
+ */
+export const WELCOME_GAP_MS = 12 * HOUR_MS;
 
 /** A saved case, as much of it as the notes need. */
 export type NoteCase = {
@@ -49,6 +70,8 @@ export type NoteCase = {
 export type PlanState = "covered" | "spare" | "none";
 export type Person = { email: string | null; firstName: string | null; emailsOn: boolean };
 export type SentNote = { userId: string; receiptNumber: string; kind: NoteKind; sentAt: string };
+/** An account and when it was made (ISO). */
+export type Account = { userId: string; createdAt: string };
 
 /** That a prediction exists, and what may be said about it. Never the prediction itself. */
 export type Ready = {
@@ -70,7 +93,9 @@ export type Skip =
   | "sent_today"
   | "too_new"
   | "too_old"
-  | "no_prediction";
+  | "no_prediction"
+  | "no_case"
+  | "bought_before";
 
 const sameReceipt = (a: string, b: string) => a.trim().toUpperCase() === b.trim().toUpperCase();
 
@@ -92,8 +117,10 @@ export function whyNot(
   if (!facts.person?.emailsOn) return "emails_off";
   if (!facts.person.email) return "no_address";
   const mine = facts.sent.filter((s) => s.userId === c.userId);
-  if (mine.some((s) => s.kind === kind && sameReceipt(s.receiptNumber, c.receiptNumber))) return "already_sent";
-  if (mine.some((s) => now - Date.parse(s.sentAt) < ACCOUNT_GAP_MS)) return "sent_today";
+  // The welcome note is about the account's price, so one is enough whichever case it named.
+  if (mine.some((s) => s.kind === kind && (kind === "welcome_ending" || sameReceipt(s.receiptNumber, c.receiptNumber)))) return "already_sent";
+  const gap = kind === "welcome_ending" ? WELCOME_GAP_MS : ACCOUNT_GAP_MS;
+  if (mine.some((s) => now - Date.parse(s.sentAt) < gap)) return "sent_today";
   if (kind === "prediction") {
     const age = now - Date.parse(c.createdAt);
     if (!(age >= PREDICTION_AFTER_MS)) return "too_new";
@@ -111,16 +138,36 @@ export interface NoteStore {
   people(userIds: string[]): Promise<Map<string, Person>>;
   /** Every return-visit email recorded for these accounts. */
   sent(userIds: string[]): Promise<SentNote[]>;
+  /** Accounts made between the two times (ISO), oldest first. */
+  accountsCreatedBetween(from: string, to: string, limit: number): Promise<Account[]>;
+  /** Every saved case of these accounts, oldest first. */
+  casesOf(userIds: string[]): Promise<NoteCase[]>;
+  /** Which of these accounts have ever bought a plan (a free launch plan doesn't count). */
+  buyers(userIds: string[]): Promise<Set<string>>;
   /** Records the note before it is sent. False when it was already recorded. */
   claim(c: NoteCase, kind: NoteKind, at: string): Promise<boolean>;
   /** Takes the record back after a failed send, so a later try can send it. */
   release(c: NoteCase, kind: NoteKind): Promise<void>;
 }
 
-export type Note = { kind: "prediction"; ready: Ready } | { kind: "status_change" };
+export type Note =
+  | { kind: "prediction"; ready: Ready }
+  | { kind: "status_change" }
+  /** `until` is when the welcome price ends (ISO); `predictionReady` that our prediction exists for the case. */
+  | { kind: "welcome_ending"; until: string; predictionReady: boolean };
 export type Deliver = (to: { email: string; firstName: string | null }, c: NoteCase, note: Note) => Promise<void>;
 
 export type RunCounts = { sent: number; failed: number; skipped: Partial<Record<Skip | "out_of_time", number>> };
+
+/**
+ * When an account's welcome price ends (ISO), by the same rule as welcomePriceUntil: a week after
+ * the account was made. Null for an account older than the offer.
+ */
+export function welcomeEndsAt(createdAt: string): string | null {
+  const made = Date.parse(createdAt);
+  if (!Number.isFinite(made) || made < Date.parse(WELCOME_PRICE.startsAt)) return null;
+  return new Date(made + WELCOME_MS).toISOString();
+}
 
 const iso = (t: number) => new Date(t).toISOString();
 
@@ -183,6 +230,87 @@ export async function runPredictionNotes(o: {
       counts.sent++;
     } catch {
       await o.store.release(c, "prediction").catch(() => {});
+      counts.failed++;
+    }
+  }
+  return counts;
+}
+
+/**
+ * The daily job's second note: "your welcome price ends soon", for every account whose welcome
+ * price runs out within the next day and a half and that still has a case a plan could go on.
+ * One per account, about its oldest such case. With `dryRun` nothing is recorded or sent.
+ */
+export async function runWelcomeNotes(o: {
+  store: NoteStore;
+  /** That a prediction exists for the case; the note then says so. Never the prediction. */
+  predict: (c: NoteCase) => Promise<Ready | null>;
+  deliver: Deliver;
+  now?: () => number;
+  /** Most accounts looked at in one run. */
+  limit?: number;
+  /** No new account is started after this long. */
+  budgetMs?: number;
+  dryRun?: boolean;
+}): Promise<RunCounts> {
+  const clock = o.now ?? Date.now;
+  const started = clock();
+  const counts: RunCounts = { sent: 0, failed: 0, skipped: {} };
+  const skip = (why: Skip | "out_of_time") => void (counts.skipped[why] = (counts.skipped[why] ?? 0) + 1);
+
+  // The price ends a week after the account was made, so "ends within 6 to 36 hours" is a window of sign-up times.
+  const from = started - WELCOME_MS + WELCOME_NOTE_LATEST_MS;
+  const to = started - WELCOME_MS + WELCOME_NOTE_BEFORE_MS;
+  const accounts = (await o.store.accountsCreatedBetween(iso(from), iso(to), o.limit ?? 500)).filter((a) => {
+    const made = Date.parse(a.createdAt);
+    return made > from && made <= to && welcomeEndsAt(a.createdAt) !== null;
+  });
+  if (accounts.length === 0) return counts;
+  const userIds = accounts.map((a) => a.userId);
+  const [cases, buyers, people, sent] = await Promise.all([o.store.casesOf(userIds), o.store.buyers(userIds), o.store.people(userIds), o.store.sent(userIds)]);
+  const plans = await o.store.plans(cases);
+
+  for (const account of accounts) {
+    if (o.budgetMs !== undefined && clock() - started > o.budgetMs) {
+      skip("out_of_time");
+      continue;
+    }
+    // Someone who has bought a plan has no welcome price left, whatever their other cases.
+    if (buyers.has(account.userId)) {
+      skip("bought_before");
+      continue;
+    }
+    const own = cases.filter((c) => c.userId === account.userId);
+    if (own.length === 0) {
+      skip("no_case");
+      continue;
+    }
+    const person = people.get(account.userId);
+    const reasons = own.map((c) => whyNot("welcome_ending", c, { plan: plans.get(c.id) ?? "none", person, sent }, started));
+    const at = reasons.indexOf(null);
+    if (at < 0) {
+      skip(reasons[0]!);
+      continue;
+    }
+    const c = own[at];
+    const ready = await o.predict(c).catch(() => null);
+    if (o.dryRun) {
+      counts.sent++;
+      continue;
+    }
+    if (!(await o.store.claim(c, "welcome_ending", iso(clock())))) {
+      skip("already_sent");
+      continue;
+    }
+    try {
+      await o.deliver({ email: person!.email!, firstName: person!.firstName }, c, {
+        kind: "welcome_ending",
+        until: welcomeEndsAt(account.createdAt)!,
+        predictionReady: Boolean(ready && ready.cases >= 1),
+      });
+      counts.sent++;
+    } catch {
+      await o.store.release(c, "welcome_ending").catch(() => {});
       counts.failed++;
     }
   }
