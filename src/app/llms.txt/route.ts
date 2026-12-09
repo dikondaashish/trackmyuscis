@@ -7,7 +7,7 @@ import { DIRECTORY, directoryFee } from "@/lib/directory";
 import { PT_CHECKED, PT_FORMS, PT_OFFICE_FORMS, officePages, rangeSummary } from "@/lib/processing-times";
 import { FEE_SCHEDULE_EDITION, FORM_FACTS, feeSentence } from "@/lib/form-facts";
 import { STATUS_PAGES, statusHref } from "@/lib/statuses";
-import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, planPrice } from "@/lib/billing/plans";
+import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, PREMIUM_CASE_NOTE, planPrice } from "@/lib/billing/plans";
 import { SITE_SUMMARY } from "@/lib/seo";
 import { cutoffAt, cutoffText, lineName, monthName, VB_CHECKED, VB_FIRST, VB_LATEST, VB_LINES } from "@/lib/visa-bulletin";
 import { CIVICS_CHECKED } from "@/lib/civics";
@@ -34,7 +34,7 @@ export function GET() {
     ...(PAID_PLANS_LIVE
       ? [
           `- A paid plan is optional. It adds an email when the status changes, steps for a case that is past USCIS's normal time, and TrackMyUSCIS's own estimate from real decided cases (the dates by which half, and 9 in 10, of matching cases were approved, and the chance of a decision in the next 30 and 90 days).`,
-          `- Plan prices: ${PLANS.pass.name} ${planPrice("pass")} once for one case, covered until USCIS decides it, for up to ${PASS_MONTHS} months; ${PLANS.monthly.name} ${planPrice("monthly")} a month for one case; ${PLANS.family.name} ${planPrice("family")} once for ${PLANS.family.cases} cases.`,
+          `- Plan prices: ${PLANS.pass.name} ${planPrice("pass")} once for one case, covered until USCIS decides it, for up to ${PASS_MONTHS} months; ${PLANS.monthly.name} ${planPrice("monthly")} a month for one case; ${PLANS.family.name} ${planPrice("family")} once for ${PLANS.family.cases} cases. ${PREMIUM_CASE_NOTE}`,
           "- Estimates from real cases are shown only for kinds of case where at least 30 matching cases were approved in the last 12 months. They are general information, not a promise about any case.",
         ]
       : []),

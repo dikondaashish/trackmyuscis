@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
-import { PASS_MONTHS, PLANS, planPrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, PREMIUM_CASE, planPrice, premiumCasePrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { planEvent } from "@/lib/plan-events";
 import { WelcomePriceNote } from "./WelcomePriceNote";
@@ -17,6 +17,9 @@ const on = (iso: string | null) => (iso ? day.format(new Date(iso)) : null);
 
 /** The Case Pass line while a welcome price is on. */
 export const passWelcomeDetail = `${welcomePrice} once (normally ${planPrice("pass")}), until USCIS decides this case`;
+
+/** The Case Pass line for a premium-processing work permit case, which has its own lower price. */
+export const passPremiumDetail = `${premiumCasePrice} once for a premium-processing case (normally ${planPrice("pass")}), until USCIS decides it`;
 
 export const CHOICES: { id: Extract<PlanId, "monthly" | "pass">; label: string; detail: string }[] = [
   { id: "pass", label: PLANS.pass.name, detail: `${planPrice("pass")} once, until USCIS decides this case` },
@@ -34,6 +37,7 @@ export function CaseAlerts({
   justPaid,
   finished,
   welcomeUntil,
+  premiumPrice = false,
   included = [],
   pitch = null,
 }: {
@@ -47,6 +51,8 @@ export function CaseAlerts({
   finished: boolean;
   /** A new account's welcome price on a Case Pass ends then; null when there is none. */
   welcomeUntil: string | null;
+  /** A work permit case on premium processing: its Case Pass has the lower price and shorter cover. */
+  premiumPrice?: boolean;
   /** What a plan gives on this case, in plain words; only the parts this case can actually show. */
   included?: string[];
   /** What is waiting behind the lock on this case, said first when there is no plan. */
@@ -212,17 +218,19 @@ export function CaseAlerts({
                 <input type="radio" name="alert-plan" value={choice.id} checked={plan === choice.id} onChange={() => setPlan(choice.id)} className="mt-1 accent-blue" />
                 <span className="min-w-0">
                   <span className="block text-small font-semibold text-midnight">{choice.label}</span>
-                  <span className="block text-caption text-slate">{welcomeUntil && choice.id === "pass" ? passWelcomeDetail : choice.detail}</span>
+                  <span className="block text-caption text-slate">
+                    {choice.id !== "pass" ? choice.detail : premiumPrice ? passPremiumDetail : welcomeUntil ? passWelcomeDetail : choice.detail}
+                  </span>
                 </span>
               </label>
             ))}
           </fieldset>
           <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan })} className={`${appBtnPrimary} mt-3 w-full`}>
             {busy && <Spinner />}
-            {busy ? "Opening payment…" : `${list ? "Unlock this case" : "Turn on alerts"} · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
+            {busy ? "Opening payment…" : `${list ? "Unlock this case" : "Turn on alerts"} · ${plan !== "pass" ? planPrice(plan) : premiumPrice ? premiumCasePrice : welcomeUntil ? welcomePrice : planPrice(plan)}`}
           </button>
           <p className="mt-2 text-caption text-slate">
-            You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months.
+            You pay on Stripe&apos;s secure page. A pass covers up to {premiumPrice ? PREMIUM_CASE.months : PASS_MONTHS} months.
           </p>
           <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan: "family" })} className={`${appLink} mt-1 cursor-pointer text-left`}>
             Several cases? {PLANS.family.name}: {PLANS.family.cases} cases for {planPrice("family")}

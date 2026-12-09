@@ -1,7 +1,7 @@
 "use client";
 
 import { PLANS, planPrice, type PlanId } from "@/lib/billing/plans";
-import { CHOICES, passWelcomeDetail } from "./CaseAlerts";
+import { CHOICES, passPremiumDetail, passWelcomeDetail } from "./CaseAlerts";
 
 const perCase = (PLANS.family.cents / PLANS.family.cases / 100).toFixed(2);
 
@@ -22,6 +22,7 @@ export function PlanOptions({
   onChange,
   disabled,
   welcome,
+  premium = false,
 }: {
   name: string;
   value: PlanId;
@@ -29,6 +30,8 @@ export function PlanOptions({
   disabled: boolean;
   /** A new account's welcome price on a Case Pass is on. */
   welcome: boolean;
+  /** A work permit case on premium processing: the Case Pass shows its lower price. */
+  premium?: boolean;
 }) {
   return (
     <fieldset className="mt-4 flex flex-col gap-2">
@@ -57,7 +60,7 @@ export function PlanOptions({
                 </span>
               )}
             </span>
-            <span className="block text-caption text-slate">{welcome && option.id === "pass" ? passWelcomeDetail : option.detail}</span>
+            <span className="block text-caption text-slate">{option.id !== "pass" ? option.detail : premium ? passPremiumDetail : welcome ? passWelcomeDetail : option.detail}</span>
           </span>
         </label>
       ))}

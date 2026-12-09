@@ -144,6 +144,7 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
             caseId={next.caseId}
             familyCasesLeft={next.familyCasesLeft}
             welcomeUntil={next.welcomeUntil}
+            premiumPrice={next.premiumPrice}
             prediction={next.prediction}
             onDone={close}
             onSeeCase={() => openCase(next.caseId)}

@@ -6,7 +6,7 @@
 import { COMPANY } from "@/lib/company";
 import { DISCLAIMER } from "@/lib/site";
 import { STATUS_PAGES, type Tone } from "@/lib/statuses";
-import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, planPrice } from "@/lib/billing/plans";
+import { PAID_PLANS_LIVE, PASS_MONTHS, PLANS, PREMIUM_CASE_NOTE, planPrice } from "@/lib/billing/plans";
 
 /** Saved cases per account. Kept equal to MAX_CASES in cases.ts, which this file cannot import (it reads the database). */
 const MAX_SAVED_CASES = 10;
@@ -617,7 +617,7 @@ export const TEXT_PAGES: Record<string, TextPage> = {
           {
             heading: "What it costs",
             body: [
-              `A ${PLANS.pass.name} is ${planPrice("pass")} once and covers one case until USCIS decides it, for up to ${PASS_MONTHS} months. Monthly is ${planPrice("monthly")} a month for one case and can be cancelled at any time. A ${PLANS.family.name} is ${planPrice("family")} once for ${PLANS.family.cases} cases. You choose the case after you sign in, and payment is on Stripe's secure page.`,
+              `A ${PLANS.pass.name} is ${planPrice("pass")} once and covers one case until USCIS decides it, for up to ${PASS_MONTHS} months. Monthly is ${planPrice("monthly")} a month for one case and can be cancelled at any time. A ${PLANS.family.name} is ${planPrice("family")} once for ${PLANS.family.cases} cases. ${PREMIUM_CASE_NOTE} You choose the case after you sign in, and payment is on Stripe's secure page.`,
             ],
           },
         ],

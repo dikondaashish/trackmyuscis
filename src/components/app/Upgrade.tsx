@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Lock } from "lucide-react";
-import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { appBtnPrimary } from "@/lib/ui";
 import { planEvent } from "@/lib/plan-events";
@@ -19,6 +19,8 @@ export type UpgradeOffer = {
   familyCasesLeft: number;
   /** A new account's welcome price on a Case Pass ends then; null when there is none. */
   welcomeUntil: string | null;
+  /** A work permit case on premium processing: its Case Pass has the lower price and shorter cover. */
+  premiumPrice?: boolean;
   /** What a plan gives on this case, in plain words; only the parts this case can actually show. */
   included: string[];
   /** The strongest true thing a plan opens on this case, said first; null when it has nothing beyond the list. */
@@ -128,7 +130,7 @@ function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => v
   const [plan, setPlan] = useState<PlanId>("pass");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { caseId, familyCasesLeft, welcomeUntil, included } = offer;
+  const { caseId, familyCasesLeft, welcomeUntil, included, premiumPrice = false } = offer;
 
   async function send(body: Record<string, unknown>) {
     setBusy(true);
@@ -194,7 +196,7 @@ function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => v
     <div>
       {list}
       {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
-      <PlanOptions name="unlock-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} />
+      <PlanOptions name="unlock-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} premium={premiumPrice} />
       {message}
       <button
         type="button"
@@ -206,10 +208,10 @@ function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => v
         className={`${appBtnPrimary} mt-4 w-full`}
       >
         {busy && <Spinner />}
-        {busy ? "Opening payment…" : `Unlock this case · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
+        {busy ? "Opening payment…" : `Unlock this case · ${plan !== "pass" ? planPrice(plan) : premiumPrice ? premiumCasePrice : welcomeUntil ? welcomePrice : planPrice(plan)}`}
       </button>
       <p className="mt-2 text-center text-caption text-slate">
-        You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months, with a full refund if you ask within {REFUND_DAYS} days.
+        You pay on Stripe&apos;s secure page. A pass covers up to {premiumPrice && plan === "pass" ? PREMIUM_CASE.months : PASS_MONTHS} months, with a full refund if you ask within {REFUND_DAYS} days.
       </p>
     </div>
   );

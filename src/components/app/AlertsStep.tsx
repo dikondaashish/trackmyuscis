@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
-import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, type PlanId } from "@/lib/billing/plans";
 import { appBtnPrimary, appBtnSecondary, focusRing } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
 import { PlanOptions } from "./PlanOptions";
@@ -47,6 +47,7 @@ export function AlertsStep({
   familyCasesLeft,
   welcomeUntil,
   prediction = null,
+  premiumPrice = false,
   onDone,
   onSeeCase,
 }: {
@@ -55,6 +56,8 @@ export function AlertsStep({
   welcomeUntil: string | null;
   /** Our prediction for this case is ready (never the prediction itself); the offer then leads with it. */
   prediction?: { cases: number } | null;
+  /** A work permit case on premium processing: its Case Pass has the lower price and shorter cover. */
+  premiumPrice?: boolean;
   onDone: () => void;
   /** Opens the new case's own page, where the person sees what is free and what a plan opens. */
   onSeeCase?: () => void;
@@ -165,14 +168,14 @@ export function AlertsStep({
       </ul>
       {!prediction && <p className="mt-2 text-caption text-slate">{REAL_CASES_NOTE}</p>}
       {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
-      <PlanOptions name="new-case-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} />
+      <PlanOptions name="new-case-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} premium={premiumPrice} />
       {message}
       <button type="button" disabled={busy} onClick={() => send({ caseId, plan })} className={`${appBtnPrimary} mt-4 w-full`}>
         {busy && <Spinner />}
-        {busy ? "Opening payment…" : `${prediction ? "See my prediction" : "Turn on alerts"} · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
+        {busy ? "Opening payment…" : `${prediction ? "See my prediction" : "Turn on alerts"} · ${plan !== "pass" ? planPrice(plan) : premiumPrice ? premiumCasePrice : welcomeUntil ? welcomePrice : planPrice(plan)}`}
       </button>
       <p className="mt-2 text-center text-caption text-slate">
-        You pay on Stripe&apos;s secure page. A pass covers up to {PASS_MONTHS} months.
+        You pay on Stripe&apos;s secure page. A pass covers up to {premiumPrice && plan === "pass" ? PREMIUM_CASE.months : PASS_MONTHS} months.
       </p>
       <div className="mt-3 border-t border-border pt-2 text-center">
         <button
