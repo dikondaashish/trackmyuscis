@@ -44,6 +44,8 @@ export type ConsultationPrice = "free" | "paid" | "ask";
 export const EDUCATION_MAX = 4;
 export const CAREER_MAX = 5;
 export const LINE_MAX = 150;
+export const MEMBERSHIPS_MAX = 6;
+export const COURTS_MAX = 6;
 
 /** States and territories with their own bar, and where an office can be. */
 export const US_STATES: [code: string, name: string][] = [
@@ -87,6 +89,14 @@ export type LawyerApplication = {
   education: string;
   /** One past role or highlight per line. Optional. */
   career: string;
+  /** One professional membership per line, like "American Immigration Lawyers Association (AILA)". Optional. */
+  memberships: string;
+  /** One court per line, like "U.S. District Court, Southern District of Florida". Optional. */
+  courtAdmissions: string;
+  /** Takes immigration clients from every state, not only near the office. */
+  servesNationwide: boolean;
+  /** A WhatsApp number people can message. Optional. */
+  whatsapp: string;
   bio: string;
   /** "I confirm this is accurate and I may submit it." */
   accurate: boolean;
@@ -117,6 +127,12 @@ export function slugify(s: string) {
     .slice(0, 100)
     .replace(/-+$/g, "");
 }
+/** "+1 (786) 555-0100" → "https://wa.me/17865550100". US numbers written without +1 get it. */
+export function whatsappUrl(number: string) {
+  const digits = number.replace(/\D/g, "");
+  return `https://wa.me/${digits.length === 10 && !number.trim().startsWith("+") ? `1${digits}` : digits}`;
+}
+
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
 /** "example.com/team" → "https://example.com/team"; empty stays empty. */
@@ -149,6 +165,10 @@ export function cleanApplication(a: LawyerApplication): LawyerApplication {
     licensedSince: a.licensedSince.trim(),
     education: lines(a.education).join("\n"),
     career: lines(a.career).join("\n"),
+    memberships: lines(a.memberships).join("\n"),
+    courtAdmissions: lines(a.courtAdmissions).join("\n"),
+    servesNationwide: a.servesNationwide === true,
+    whatsapp: a.whatsapp.trim(),
     bio: a.bio.trim().replace(/\n{3,}/g, "\n\n"),
   };
 }
@@ -199,6 +219,17 @@ export function validateApplication(input: LawyerApplication): ApplicationErrors
   const career = lines(a.career);
   if (career.length > CAREER_MAX || career.some((l) => l.length > LINE_MAX))
     errors.career = `Use up to ${CAREER_MAX} lines of ${LINE_MAX} characters or fewer.`;
+  const memberships = lines(a.memberships);
+  if (memberships.length > MEMBERSHIPS_MAX || memberships.some((l) => l.length > LINE_MAX))
+    errors.memberships = `Use up to ${MEMBERSHIPS_MAX} lines of ${LINE_MAX} characters or fewer.`;
+  const courts = lines(a.courtAdmissions);
+  if (courts.length > COURTS_MAX || courts.some((l) => l.length > LINE_MAX))
+    errors.courtAdmissions = `Use up to ${COURTS_MAX} lines of ${LINE_MAX} characters or fewer.`;
+  if (a.whatsapp) {
+    const wa = a.whatsapp.replace(/\D/g, "");
+    if (!/^\+?[0-9 ().-]{10,25}$/.test(a.whatsapp) || wa.length < 10 || wa.length > 15)
+      errors.whatsapp = "Enter the WhatsApp number with its country code, like +1 786 555 0100, or leave this empty.";
+  }
   if (a.bio.length < BIO_MIN) errors.bio = `Write a little more: at least ${BIO_MIN} characters.`;
   else if (a.bio.length > BIO_MAX) errors.bio = `Keep it to ${BIO_MAX} characters.`;
   if (!a.accurate) errors.accurate = "Please confirm the information is accurate.";

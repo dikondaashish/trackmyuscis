@@ -136,6 +136,70 @@ export function NotesForm({ action, initial }: { action: (notes: string) => Prom
   );
 }
 
+export type BarRecord = { goodStanding: boolean | null; admittedOn: string; discipline: "none" | "on_record" | "" };
+
+/**
+ * What the state bar (or the DOJ roster) shows, copied in by hand while checking the license.
+ * Saving also records today as the check date.
+ */
+export function BarRecordForm({ action, initial, attorney }: { action: (r: BarRecord) => Promise<AdminResult>; initial: BarRecord; attorney: boolean }) {
+  const router = useRouter();
+  const uid = useId();
+  const [r, setR] = useState<BarRecord>(initial);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<AdminResult | null>(null);
+  const radio = <K extends keyof BarRecord>(key: K, value: BarRecord[K], label: string) => (
+    <label key={String(value)} className="flex min-h-9 items-center gap-2 text-small text-midnight">
+      <input type="radio" checked={r[key] === value} onChange={() => setR((p) => ({ ...p, [key]: value }))} className="size-4 accent-blue" />
+      {label}
+    </label>
+  );
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setResult(null);
+        const res = await action(r).catch(() => ({ ok: false as const, message: "Something went wrong." }));
+        setResult(res);
+        setBusy(false);
+        if (res.ok) router.refresh();
+      }}
+      className="flex flex-col gap-3"
+    >
+      <fieldset>
+        <legend className={appFieldLabel}>{attorney ? "Standing with the bar" : "On the DOJ roster"}</legend>
+        <div className="mt-1 flex flex-wrap gap-x-6">
+          {radio("goodStanding", true, attorney ? "In good standing" : "Accredited, active")}
+          {radio("goodStanding", false, "Not in good standing")}
+          {radio("goodStanding", null, "Not recorded")}
+        </div>
+      </fieldset>
+      <div>
+        <label htmlFor={`${uid}-admitted`} className={appFieldLabel}>
+          {attorney ? "Date admitted" : "Date accredited"}
+        </label>
+        <input id={`${uid}-admitted`} type="date" value={r.admittedOn} onChange={(e) => setR((p) => ({ ...p, admittedOn: e.target.value }))} className={`mt-1.5 ${appField} w-44`} />
+      </div>
+      <fieldset>
+        <legend className={appFieldLabel}>Public discipline</legend>
+        <div className="mt-1 flex flex-wrap gap-x-6">
+          {radio("discipline", "none", "None found")}
+          {radio("discipline", "on_record", "On record")}
+          {radio("discipline", "", "Not recorded")}
+        </div>
+      </fieldset>
+      <div className="flex items-center gap-3">
+        <button type="submit" disabled={busy} className={`${appBtnSecondary} disabled:opacity-60`}>
+          {busy && <Spinner className="size-3.5" />}
+          Save bar record
+        </button>
+        <Feedback result={result} />
+      </div>
+    </form>
+  );
+}
+
 /** Replace or remove a lawyer's photo. The new one is cropped in the browser like on the application form. */
 export function PhotoForm({ action, photoUrl, name }: { action: (form: FormData) => Promise<AdminResult>; photoUrl: string | null; name: string }) {
   const router = useRouter();
@@ -189,6 +253,7 @@ const FIELDS: TextField[] = [
   { key: "firmName", label: "Firm or organization" },
   { key: "email", label: "Work email" },
   { key: "phone", label: "Office phone" },
+  { key: "whatsapp", label: "WhatsApp number" },
   { key: "website", label: "Website", wide: true },
   { key: "barState", label: "State bar", type: "state" },
   { key: "barNumber", label: "Bar number" },
@@ -201,6 +266,8 @@ const FIELDS: TextField[] = [
   { key: "bio", label: "About", type: "textarea", wide: true, rows: 6 },
   { key: "education", label: "Education (one per line)", type: "textarea", wide: true, rows: 3 },
   { key: "career", label: "Career (one per line)", type: "textarea", wide: true, rows: 3 },
+  { key: "memberships", label: "Memberships (one per line)", type: "textarea", wide: true, rows: 2 },
+  { key: "courtAdmissions", label: "Other court admissions (one per line)", type: "textarea", wide: true, rows: 2 },
 ];
 
 /** Edit a profile with the same rules as the application form. */
@@ -245,7 +312,7 @@ export function LawyerEditForm({ action, initial }: { action: (a: LawyerApplicat
         ))}
       </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
-        {FIELDS.filter((f) => a.role === "attorney" || (f.key !== "barState" && f.key !== "barNumber")).map((f) => {
+        {FIELDS.filter((f) => a.role === "attorney" || (f.key !== "barState" && f.key !== "barNumber" && f.key !== "courtAdmissions")).map((f) => {
           const id = `${uid}-${f.key}`;
           const value = String(a[f.key] ?? "");
           return (
@@ -283,6 +350,10 @@ export function LawyerEditForm({ action, initial }: { action: (a: LawyerApplicat
           ))}
         </div>
         {err("practiceAreas")}
+        <label className="mt-1 flex min-h-9 items-center gap-2 text-small text-midnight">
+          <input type="checkbox" checked={a.servesNationwide} onChange={(e) => set("servesNationwide", e.target.checked)} className="size-4 accent-blue" />
+          Takes clients from every state
+        </label>
       </fieldset>
       <fieldset>
         <legend className={appFieldLabel}>Consultations</legend>

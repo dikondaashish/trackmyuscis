@@ -9,6 +9,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import {
   BIO_MAX,
   CAREER_MAX,
+  COURTS_MAX,
+  MEMBERSHIPS_MAX,
   CONSULTATION_MODES,
   EDUCATION_MAX,
   PRACTICE_AREAS,
@@ -45,6 +47,10 @@ const EMPTY: LawyerApplication = {
   licensedSince: "",
   education: "",
   career: "",
+  memberships: "",
+  courtAdmissions: "",
+  servesNationwide: false,
+  whatsapp: "",
   bio: "",
   accurate: false,
   agreed: false,
@@ -55,9 +61,9 @@ type Key = keyof LawyerApplication | "photo";
 
 /** Fields in page order, so the first one with a problem can take focus. */
 const ORDER: Key[] = [
-  "role", "fullName", "firmName", "email", "phone", "website", "barState", "barNumber", "licensedSince",
+  "role", "fullName", "firmName", "email", "phone", "whatsapp", "website", "barState", "barNumber", "licensedSince",
   "officeStreet", "officeCity", "officeState", "officeZip", "consultationModes", "consultationFee",
-  "photo", "languages", "practiceAreas", "bio", "education", "career", "accurate", "agreed",
+  "photo", "languages", "practiceAreas", "bio", "education", "career", "memberships", "courtAdmissions", "accurate", "agreed",
 ];
 
 /** One group of fields with a heading, so the form reads as a few short steps. */
@@ -166,7 +172,7 @@ export function JoinForm({ feeLine }: { feeLine: string }) {
     "aria-invalid": errors[key] ? true : undefined,
     "aria-describedby": errors[key] ? id(`${key}-error`) : undefined,
   });
-  type TextKey = "fullName" | "firmName" | "email" | "phone" | "website" | "barNumber" | "officeStreet" | "officeCity" | "officeZip" | "languages" | "licensedSince" | "consultationFee";
+  type TextKey = "fullName" | "firmName" | "email" | "phone" | "whatsapp" | "website" | "barNumber" | "officeStreet" | "officeCity" | "officeZip" | "languages" | "licensedSince" | "consultationFee";
   const text = (key: TextKey, label: React.ReactNode, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="min-w-0">
       <label htmlFor={id(key)} className={fieldLabel}>
@@ -185,7 +191,7 @@ export function JoinForm({ feeLine }: { feeLine: string }) {
       {err(key)}
     </div>
   );
-  const box = (key: "bio" | "education" | "career", label: React.ReactNode, rows: number, placeholder: string, counter = false) => (
+  const box = (key: "bio" | "education" | "career" | "memberships" | "courtAdmissions", label: React.ReactNode, rows: number, placeholder: string, counter = false) => (
     <div>
       <div className="flex items-baseline justify-between gap-4">
         <label htmlFor={id(key)} className={fieldLabel}>
@@ -290,6 +296,7 @@ export function JoinForm({ feeLine }: { feeLine: string }) {
           {text("firmName", attorney ? "Firm name" : "Recognized organization", { autoComplete: "organization" })}
           {text("email", "Work email", { type: "email", autoComplete: "email", inputMode: "email" })}
           {text("phone", "Office phone", { type: "tel", autoComplete: "tel", inputMode: "tel" })}
+          {text("whatsapp", <>WhatsApp number{optional}</>, { type: "tel", inputMode: "tel", placeholder: "e.g. +1 786 555 0100" })}
           <div className="sm:col-span-2">{text("website", <>Website{optional}</>, { autoComplete: "url", inputMode: "url", placeholder: "e.g. www.firm.com" })}</div>
         </div>
       </Group>
@@ -303,6 +310,7 @@ export function JoinForm({ feeLine }: { feeLine: string }) {
           {attorney && text("barNumber", "Bar number", { autoComplete: "off" })}
           {text("licensedSince", <>{attorney ? "Year first licensed" : "Year first accredited"}{optional}</>, { inputMode: "numeric", placeholder: "e.g. 2012", maxLength: 4 })}
         </div>
+        {attorney && box("courtAdmissions", <>Other courts you are admitted to{optional}</>, 2, `One per line, up to ${COURTS_MAX}. e.g. U.S. District Court, Southern District of Florida`)}
       </Group>
 
       <Group title="Your office">
@@ -400,9 +408,23 @@ export function JoinForm({ feeLine }: { feeLine: string }) {
           <div className="mt-1 grid gap-x-6 sm:grid-cols-2">{PRACTICE_AREAS.map((p, i) => check("practiceAreas", p.value, p.label, i === 0))}</div>
           {err("practiceAreas")}
         </fieldset>
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-body text-midnight">
+          <input
+            type="checkbox"
+            checked={a.servesNationwide}
+            onChange={(e) => set("servesNationwide", e.target.checked)}
+            disabled={busy}
+            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-blue"
+          />
+          <span>
+            I take clients from every state
+            <span className="block text-small text-slate">Immigration law is federal, so you can help people outside your own state.</span>
+          </span>
+        </label>
         {box("bio", "About your practice", 5, "Who you help and how. Plain facts only: no promises about results.", true)}
         {box("education", <>Education{optional}</>, 3, `One per line, up to ${EDUCATION_MAX}. e.g. J.D., University of Houston Law Center, 2012`)}
         {box("career", <>Career{optional}</>, 3, `One per line, up to ${CAREER_MAX}. e.g. Founded Lopez Immigration Law, 2018`)}
+        {box("memberships", <>Professional memberships{optional}</>, 2, `One per line, up to ${MEMBERSHIPS_MAX}. e.g. American Immigration Lawyers Association (AILA)`)}
       </Group>
 
       {/* Hidden from people; simple bots fill every field. */}

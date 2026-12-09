@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { AdminButton, LawyerEditForm, NotesForm, PhotoForm } from "@/components/admin/AdminControls";
+import { AdminButton, BarRecordForm, LawyerEditForm, NotesForm, PhotoForm } from "@/components/admin/AdminControls";
 import { AdminOnly } from "@/components/admin/AdminOnly";
 import { areaLabel, stateName } from "@/components/lawyers/LawyerBits";
 import { LAWYER_STATUS_LABEL, type LawyerStatus } from "@/lib/admin";
@@ -12,7 +12,7 @@ import { lawyerPhotoUrl } from "@/lib/lawyer-photo";
 import { longDate } from "@/lib/seo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appCard, appLink, appPanel, appSectionTitle, appTitle, focusRing, rowPad } from "@/lib/ui";
-import { deleteLawyer, markLicenseChecked, saveLawyerNotes, setLawyerPhoto, setLawyerStatus, updateLawyerProfile } from "../../actions";
+import { deleteLawyer, markLicenseChecked, saveLawyerNotes, saveLicenseRecord, setLawyerPhoto, setLawyerStatus, updateLawyerProfile } from "../../actions";
 
 export const metadata = { title: "Lawyer" };
 
@@ -66,6 +66,10 @@ async function LawyerDetail({ params }: { params: PageProps<"/admin/lawyers/[id]
     licensedSince: r.licensed_since ? String(r.licensed_since) : "",
     education: (r.education ?? []).join("\n"),
     career: (r.career ?? []).join("\n"),
+    memberships: (r.memberships ?? []).join("\n"),
+    courtAdmissions: (r.court_admissions ?? []).join("\n"),
+    servesNationwide: r.serves_nationwide === true,
+    whatsapp: r.whatsapp ?? "",
     bio: r.bio,
     accurate: true,
     agreed: true,
@@ -143,6 +147,18 @@ async function LawyerDetail({ params }: { params: PageProps<"/admin/lawyers/[id]
             <Row label="Licensed since">{r.licensed_since ?? "Not given"}</Row>
             <Row label="Last checked">{r.license_checked_on ? longDate(r.license_checked_on) : "Not yet"}</Row>
           </dl>
+          <div className={`border-t border-border ${rowPad} py-3`}>
+            <p className="mb-2 text-small text-slate">Copy what the {attorney ? "bar's lawyer search" : "roster"} shows. It appears on the public profile as the bar record.</p>
+            <BarRecordForm
+              action={saveLicenseRecord.bind(null, id)}
+              attorney={attorney}
+              initial={{
+                goodStanding: r.license_good_standing ?? null,
+                admittedOn: r.license_admitted_on ?? "",
+                discipline: r.license_discipline === "none" || r.license_discipline === "on_record" ? r.license_discipline : "",
+              }}
+            />
+          </div>
         </section>
 
         <section className={appCard}>
