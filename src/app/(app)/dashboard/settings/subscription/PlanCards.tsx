@@ -3,17 +3,20 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronDown } from "lucide-react";
-import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, type PlanId } from "@/lib/billing/plans";
 import { appBtnSecondary, appField, appTitle } from "@/lib/ui";
 import { PlanChangeButton } from "./PlanChangeButton";
 
 const perCase = (PLANS.family.cents / PLANS.family.cases / 100).toFixed(2);
 
+const PASS_COVER = `Covered until USCIS decides, up to ${PASS_MONTHS} months`;
+const PREMIUM_COVER = `Covered until USCIS decides, up to ${PREMIUM_CASE.months} months`;
+
 const CARDS: { id: PlanId; unit: string; points: string[]; action: string }[] = [
   {
     id: "pass",
     unit: "once, for one case",
-    points: ["An email each time USCIS changes the status", "A predicted decision date and recent decisions, where we have enough real cases like yours", "What to do if the case runs late, step by step", `Covered until USCIS decides, up to ${PASS_MONTHS} months`, `Full refund within ${REFUND_DAYS} days`],
+    points: ["An email each time USCIS changes the status", "A predicted decision date and recent decisions, where we have enough real cases like yours", "What to do if the case runs late, step by step", PASS_COVER, `Full refund within ${REFUND_DAYS} days`],
     action: `Get ${PLANS.pass.name}`,
   },
   {
@@ -41,7 +44,7 @@ export function PlanCards({
   family = true,
 }: {
   /** Cases that can take a plan: no alerts yet, and USCIS is still working on them. */
-  cases: { caseId: string; title: string }[];
+  cases: { caseId: string; title: string; premiumPrice?: boolean }[];
   /** Which card gets the blue button and the tag; none once the person already pays. */
   recommend: PlanId | null;
   /** False when a cheaper upgrade to a Family Pass is offered instead of the full price. */
@@ -85,6 +88,9 @@ export function PlanCards({
         {CARDS.filter((card) => family || card.id !== "family").map((card) => {
           const best = card.id === recommend;
           const needsCase = card.id !== "family" && !chosen;
+          // A premium-processing work permit case: its Case Pass has the lower price and the shorter cover.
+          const lower = card.id === "pass" && Boolean(chosen?.premiumPrice);
+          const points = lower ? card.points.map((point) => (point === PASS_COVER ? PREMIUM_COVER : point)) : card.points;
           return (
             <li key={card.id} className={`relative flex flex-col rounded-xl border p-4 ${best ? "border-blue shadow-[0_0_0_1px_var(--color-blue)]" : "border-border"}`}>
               <div className="flex items-center justify-between gap-2">
@@ -92,10 +98,11 @@ export function PlanCards({
                 {best && <span className="rounded-full bg-blue px-2 text-caption leading-5 font-medium text-white">Recommended</span>}
               </div>
               <p className="mt-2">
-                <span className={`${appTitle} tabular-nums`}>{planPrice(card.id)}</span> <span className="text-caption text-slate">{card.unit}</span>
+                <span className={`${appTitle} tabular-nums`}>{lower ? premiumCasePrice : planPrice(card.id)}</span>{" "}
+                <span className="text-caption text-slate">{lower ? `${card.unit}, on premium processing` : card.unit}</span>
               </p>
               <ul className="mt-3 mb-4 flex flex-1 flex-col gap-1.5">
-                {card.points.map((point) => (
+                {points.map((point) => (
                   <li key={point} className="flex items-start gap-2 text-small text-slate">
                     <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-teal" strokeWidth={2.5} />
                     {point}
