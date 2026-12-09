@@ -332,7 +332,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         id: "sensitive",
         heading: "5. Immigration information",
         body: [
-          "Details about an immigration case can be sensitive. We use them to provide the features you ask for and, with names, emails and receipt numbers removed, to produce aggregated statistics such as typical processing times, combined with case information from other services our company runs. We never publish or sell individual cases. We never use them for advertising or profiling, and we never share them with USCIS or any government agency unless the law requires it.",
+          "Details about an immigration case can be sensitive. We use them to provide the features you ask for and, with names, emails and receipt numbers removed, to produce aggregated statistics such as typical processing times, combined with case information from other services our company runs. When you remove a case, we keep only a copy of that kind: the form, the three-letter office code from the receipt number and the dated USCIS steps, with no account, name, email or receipt number, plus the reason you gave if you chose one. We never publish or sell individual cases. We never use them for advertising or profiling, and we never share them with USCIS or any government agency unless the law requires it.",
           "Documents you upload are used only to show them to you, fill in their details and send your expiry reminders. They aren't used for statistics, advertising or profiling, and they're never shared with any government agency unless the law requires it.",
         ],
       },
@@ -366,6 +366,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "Visa Bulletin emails: your address stays on the list until you stop the emails, and then we delete it. If you never press the link that confirms your address, we delete it after 30 days. Backups are overwritten within a further 90 days.",
             "Lawyer directory applications and listings: while the listing is active, and up to 24 months after it is declined or removed.",
             "Reviews: while the review is published, until you ask us to delete it or until you delete your account.",
+            "Cases you remove: gone from your account at once. We keep only the anonymous copy described in section 5, which doesn't include your account or the receipt number.",
             "Documents: until you delete them or your account. Resetting a forgotten Documents passcode deletes them too.",
             "Account information: while your account is open. When you delete it, we delete your information within 30 days, apart from backups, which are overwritten within a further 90 days, and anything the law requires us to keep.",
           ],

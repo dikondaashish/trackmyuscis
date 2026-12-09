@@ -25,6 +25,30 @@ async function copy(text: string) {
   }
 }
 
+type RemoveReason = "wrong_number" | "trying_out" | "case_done" | "other";
+
+/** The optional "why" on the remove dialog. Saved only on an anonymous copy of the case. */
+const REMOVE_REASONS: { id: RemoveReason; label: string }[] = [
+  { id: "wrong_number", label: "Wrong number" },
+  { id: "trying_out", label: "Just trying it out" },
+  { id: "case_done", label: "My case is done" },
+  { id: "other", label: "Something else" },
+];
+
+/**
+ * Removes one of the person's cases. The database keeps an anonymous copy for statistics
+ * (no account or receipt number), with the reason if they gave one. Until that database
+ * function exists, falls back to a plain delete.
+ */
+async function removeCase(caseId: string, reason: RemoveReason | null): Promise<boolean> {
+  const db = createClient();
+  const { error } = await db.rpc("remove_case", { p_case_id: caseId, p_reason: reason });
+  if (!error) return true;
+  if (error.code !== "PGRST202") return false;
+  const { error: fallback } = await db.from("cases").delete().eq("id", caseId);
+  return !fallback;
+}
+
 const AddCaseContext = createContext<(() => void) | null>(null);
 
 /**
@@ -180,8 +204,7 @@ function NotFoundStep({
           onClick={async () => {
             setBusy(true);
             setError(null);
-            const { error } = await createClient().from("cases").delete().eq("id", found.caseId);
-            if (error) {
+            if (!(await removeCase(found.caseId, "wrong_number"))) {
               setBusy(false);
               return setError("We couldn't remove it. Please try again.");
             }
@@ -339,12 +362,12 @@ export function EditRemoveButtons({
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reason, setReason] = useState<RemoveReason | null>(null);
 
   async function remove() {
     setBusy(true);
     setError(null);
-    const { error } = await createClient().from("cases").delete().eq("id", existing.id);
-    if (error) {
+    if (!(await removeCase(existing.id, reason))) {
       setBusy(false);
       return setError("We couldn't remove this case. Please try again.");
     }
@@ -383,6 +406,30 @@ export function EditRemoveButtons({
         title="Remove this case?"
         description={`${existing.receipt_number} will be removed from your list. ${REMOVE_NOTE[plan ?? "none"]}Your case with USCIS is not affected.`}
       >
+        <fieldset className="mb-4">
+          <legend className="text-small font-semibold text-midnight">
+            Why are you removing it? <span className="font-normal text-slate">(optional)</span>
+          </legend>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {REMOVE_REASONS.map((r) => (
+              <label
+                key={r.id}
+                className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-small text-midnight transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${reason === r.id ? "border-blue bg-ice" : "border-border bg-white hover:bg-cloud"}`}
+              >
+                <input
+                  type="radio"
+                  name={`remove-reason-${existing.id}`}
+                  value={r.id}
+                  checked={reason === r.id}
+                  onChange={() => setReason(r.id)}
+                  disabled={busy}
+                  className="accent-blue"
+                />
+                {r.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {error && <p role="alert" className="mb-3 text-small text-red">{error}</p>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={() => setRemoving(false)} disabled={busy} className={appBtnSecondary}>
