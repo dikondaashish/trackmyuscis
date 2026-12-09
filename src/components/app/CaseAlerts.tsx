@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
 import { PASS_MONTHS, PLANS, planPrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
+import { planEvent } from "@/lib/plan-events";
 import { WelcomePriceNote } from "./WelcomePriceNote";
 import type { UpgradePitch } from "./Upgrade";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel, focusRing } from "@/lib/ui";
@@ -57,6 +58,10 @@ export function CaseAlerts({
   const [error, setError] = useState<string | null>(null);
 
   async function send(path: string, body: Record<string, unknown>) {
+    if (path === "/api/billing/checkout") {
+      const chosen = body.useFamilyCase ? "family_case" : (body.plan as PlanId);
+      planEvent({ name: "Payment opened", place: "panel", plan: chosen, welcome: Boolean(welcomeUntil) && chosen === "pass" });
+    }
     setBusy(true);
     setError(null);
     try {

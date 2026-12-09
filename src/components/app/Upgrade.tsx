@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Lock } from "lucide-react";
 import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { appBtnPrimary } from "@/lib/ui";
+import { planEvent } from "@/lib/plan-events";
 import { Spinner } from "@/components/ui/Spinner";
 import { Dialog } from "./Dialog";
 import { PlanOptions } from "./PlanOptions";
@@ -49,11 +50,25 @@ export function UpgradeProvider({
 }) {
   const [open, setOpen] = useState(startOpen && Boolean(offer));
   const [what, setWhat] = useState<string | null>(null);
-  const show = useCallback((part?: string) => {
-    setWhat(part ?? null);
-    setOpen(true);
-  }, []);
-  const close = () => {
+  const welcome = Boolean(offer?.welcomeUntil);
+  const prediction = Boolean(offer?.pitch && offer.included.some((item) => /predict/i.test(item)));
+  const show = useCallback(
+    (part?: string) => {
+      setWhat(part ?? null);
+      setOpen(true);
+      planEvent({ name: "Plans shown", place: "popup", from: "unlock", part, welcome, prediction });
+    },
+    [welcome, prediction],
+  );
+  // Arrived by a link that opens the plans (an email, or "Unlock" in the list of cases): counted once.
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!startOpen || !offer || counted.current) return;
+    counted.current = true;
+    planEvent({ name: "Plans shown", place: "popup", from: "link", welcome, prediction });
+  }, [startOpen, offer, welcome, prediction]);
+  const close = (aside = true) => {
+    if (open && aside) planEvent({ name: "Plans put aside", place: "popup" });
     setOpen(false);
     // Drop "?unlock=1" so a reload or the back button doesn't open the plans again.
     if (startOpen && window.location.search) window.history.replaceState(null, "", window.location.pathname);
@@ -65,7 +80,7 @@ export function UpgradeProvider({
       {offer && (
         <Dialog
           open={open}
-          onClose={close}
+          onClose={() => close()}
           title={pitch?.title ?? "Unlock this case"}
           description={
             what && (!pitch || what !== PREDICTION)
@@ -75,7 +90,7 @@ export function UpgradeProvider({
                 : "One plan opens every locked part of this page."
           }
         >
-          <UpgradeChoice offer={offer} onDone={close} />
+          <UpgradeChoice offer={offer} onDone={() => close(false)} />
         </Dialog>
       )}
     </UpgradeContext.Provider>
@@ -158,7 +173,16 @@ function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => v
           with it.
         </p>
         {message}
-        <button type="button" data-autofocus disabled={busy} onClick={() => send({ caseId, useFamilyCase: true })} className={`${appBtnPrimary} mt-4 w-full`}>
+        <button
+          type="button"
+          data-autofocus
+          disabled={busy}
+          onClick={() => {
+            planEvent({ name: "Payment opened", place: "popup", plan: "family_case", welcome: false });
+            send({ caseId, useFamilyCase: true });
+          }}
+          className={`${appBtnPrimary} mt-4 w-full`}
+        >
           {busy && <Spinner />}
           {busy ? "Unlocking…" : "Use 1 pass case"}
         </button>
@@ -172,7 +196,15 @@ function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => v
       {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
       <PlanOptions name="unlock-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} />
       {message}
-      <button type="button" disabled={busy} onClick={() => send({ caseId, plan })} className={`${appBtnPrimary} mt-4 w-full`}>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          planEvent({ name: "Payment opened", place: "popup", plan, welcome: Boolean(welcomeUntil) });
+          send({ caseId, plan });
+        }}
+        className={`${appBtnPrimary} mt-4 w-full`}
+      >
         {busy && <Spinner />}
         {busy ? "Opening payment…" : `Unlock this case · ${welcomeUntil && plan === "pass" ? welcomePrice : planPrice(plan)}`}
       </button>

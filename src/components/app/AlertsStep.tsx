@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { PASS_MONTHS, PLANS, REFUND_DAYS, planPrice, type PlanId } from "@/lib/billing/plans";
 import { appBtnPrimary, appBtnSecondary, focusRing } from "@/lib/ui";
@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { PlanOptions } from "./PlanOptions";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { WelcomePriceNote } from "./WelcomePriceNote";
+import { planEvent } from "@/lib/plan-events";
 
 /**
  * What a plan gives, said before the prices. Only what is true today: keep it in step with the
@@ -63,8 +64,21 @@ export function AlertsStep({
   const [on, setOn] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const welcome = Boolean(welcomeUntil);
+  const hasPrediction = Boolean(prediction);
+
+  // The step is keyed by case, so this counts once for each case the plans are shown for.
+  useEffect(() => {
+    planEvent({ name: "Plans shown", place: "after_adding", welcome, prediction: hasPrediction });
+  }, [welcome, hasPrediction]);
 
   async function send(body: Record<string, unknown>) {
+    planEvent({
+      name: "Payment opened",
+      place: "after_adding",
+      plan: body.useFamilyCase ? "family_case" : plan,
+      welcome: welcome && !body.useFamilyCase,
+    });
     setBusy(true);
     setError(null);
     try {
@@ -119,7 +133,15 @@ export function AlertsStep({
         <p className="mt-3 text-caption text-slate">Or keep it free: the case stays in your list with its latest status, without emails.</p>
         {message}
         <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onDone} disabled={busy} className={appBtnSecondary}>
+          <button
+            type="button"
+            onClick={() => {
+              planEvent({ name: "Plans put aside", place: "after_adding" });
+              onDone();
+            }}
+            disabled={busy}
+            className={appBtnSecondary}
+          >
             Keep it free
           </button>
           <button type="button" data-autofocus disabled={busy} onClick={() => send({ caseId, useFamilyCase: true })} className={appBtnPrimary}>
@@ -156,6 +178,7 @@ export function AlertsStep({
         <button
           type="button"
           onClick={() => {
+            planEvent({ name: "Plans put aside", place: "after_adding" });
             if (!onSeeCase) return onDone();
             setLeaving(true);
             onSeeCase();
