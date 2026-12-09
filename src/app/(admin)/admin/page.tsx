@@ -63,6 +63,106 @@ function describe(r: LogRow, lawyerName: Map<string, string>, reviewLawyer: Map<
   return { text, href: r.target_id && r.action !== "lawyer.deleted" && lawyerName.has(r.target_id) ? `/admin/lawyers/${r.target_id}` : null };
 }
 
+/** The answers to "Why are you removing it?" on the case page, in the order it asks them. */
+const REMOVE_REASONS = [
+  ["wrong_number", "Wrong number"],
+  ["trying_out", "Just trying it out"],
+  ["case_done", "My case is done"],
+  ["other", "Something else"],
+  [null, "Didn't say"],
+] as const;
+
+type RemovedRow = {
+  id: number;
+  removed_on: string;
+  reason: string | null;
+  form_type: string | null;
+  service_center: string | null;
+  last_status: string | null;
+  uscis_not_found: boolean;
+  days_tracked: number;
+};
+
+const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** Why people remove cases, from the anonymous copies kept on removal. No account or receipt number is stored. */
+async function RemovedCases() {
+  const db = createAdminClient()!;
+  const counted = (reason: string | null) => {
+    const q = db.from("removed_cases").select("id", { count: "exact", head: true });
+    return (reason ? q.eq("reason", reason) : q.is("reason", null)).then((r) => r.count ?? 0);
+  };
+  const [counts, latest] = await Promise.all([
+    Promise.all(REMOVE_REASONS.map(([reason]) => counted(reason))),
+    db
+      .from("removed_cases")
+      .select("id, removed_on, reason, form_type, service_center, last_status, uscis_not_found, days_tracked")
+      .order("id", { ascending: false })
+      .limit(10),
+  ]);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const rows = (latest.data ?? []) as RemovedRow[];
+  const label = new Map<string | null, string>(REMOVE_REASONS.map(([k, v]) => [k, v]));
+
+  return (
+    <section className={appCard}>
+      <div className={`border-b border-border ${rowPad} py-3`}>
+        <h2 className={appSectionTitle}>Removed cases</h2>
+        <p className="mt-0.5 text-small text-slate">
+          Why people removed a case, from the optional question when they press Remove. Kept without the account or receipt number.
+        </p>
+      </div>
+      {total === 0 ? (
+        <p className={`${rowPad} py-4 text-small text-slate`}>No cases removed yet.</p>
+      ) : (
+        <div className="grid lg:grid-cols-2 lg:divide-x lg:divide-border">
+          <ul className={`flex flex-col gap-3 ${rowPad} py-4`}>
+            {REMOVE_REASONS.map(([reason, text], i) => {
+              const share = Math.round((counts[i] / total) * 100);
+              return (
+                <li key={text} className="text-small">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className={reason ? "text-midnight" : "text-slate"}>{text}</span>
+                    <span className="text-slate tabular-nums">
+                      <span className="font-semibold text-midnight">{counts[i]}</span> · {share}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 rounded-full bg-border">
+                    <div className={`h-full rounded-full ${reason ? "bg-blue" : "bg-slate/50"}`} style={{ width: `${share}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+            <li className="text-small text-slate">
+              <span className="font-semibold text-midnight tabular-nums">{total}</span> removed in all
+            </li>
+          </ul>
+          <div className="max-lg:border-t max-lg:border-border">
+            <h3 className={`${rowPad} pt-4 pb-1 text-small font-semibold text-midnight`}>Latest</h3>
+            <ul className="divide-y divide-border">
+              {rows.map((r) => (
+                <li key={r.id} className={`flex items-start justify-between gap-3 ${rowPad} py-2.5 text-small`}>
+                  <span className="min-w-0">
+                    <span className="block text-midnight">
+                      {[r.form_type, r.service_center].filter(Boolean).join(" · ") || "Unknown form"}
+                      <span className="text-slate"> · {label.get(r.reason) ?? "Didn't say"}</span>
+                    </span>
+                    <span className="block text-slate">
+                      {r.uscis_not_found ? "USCIS didn't recognize it" : (r.last_status ?? "Not checked yet")} · tracked{" "}
+                      {r.days_tracked === 0 ? "under a day" : `${r.days_tracked} day${r.days_tracked === 1 ? "" : "s"}`}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-slate tabular-nums">{day(r.removed_on)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** What needs doing first, then the totals and the latest changes. */
 async function Overview() {
   const db = createAdminClient()!;
@@ -173,6 +273,10 @@ async function Overview() {
           </div>
         ))}
       </section>
+
+      <Suspense fallback={<div className="skeleton h-48 rounded-xl" />}>
+        <RemovedCases />
+      </Suspense>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={appCard}>
