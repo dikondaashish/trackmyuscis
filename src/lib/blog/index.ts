@@ -3,6 +3,10 @@
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
 import type { Block, BlogPost, BlogTopic } from "./types";
+import { februaryVisaBulletin2027 } from "./posts/february-2027-visa-bulletin";
+import { refugeeTravelDocument } from "./posts/refugee-travel-document";
+import { dacaRenewal2026 } from "./posts/daca-renewal-2026";
+import { eb1aCriteria } from "./posts/eb1a-criteria";
 import { publicChargeRule2026 } from "./posts/public-charge-rule-2026";
 import { greenCardInterviewQuestions } from "./posts/green-card-interview-questions";
 import { uscisOnlineAccountAccessCode } from "./posts/uscis-online-account-access-code";
@@ -56,6 +60,10 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  februaryVisaBulletin2027,
+  refugeeTravelDocument,
+  dacaRenewal2026,
+  eb1aCriteria,
   publicChargeRule2026,
   greenCardInterviewQuestions,
   h1bCapGapOpt,

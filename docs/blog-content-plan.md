@@ -172,6 +172,19 @@ Still open, in order:
 3. **Non-minister religious workers (EB-4) sunset after Dec. 10, 2026** unless Congress extends it. Small audience; check the January 2027 bulletin.
 4. The earlier list below (OPT denied and biometrics, EB-1A, fee tool, I-129F).
 
+## Research 2026-12-10: what brings impressions, and what's missing
+
+**Search Console (3 months to 2026-12-10):** 212 clicks, 12.2K impressions, average position 33. Blog posts carry 5.6K of the impressions and 119 of the clicks; office pages 1.6K and 62; form pages 1.6K impressions with no clicks (positions 70 to 85).
+- Best posts by impressions: December 2026 bulletin 1,513 (position 12), January 2027 bulletin 792 (position 8, 69 clicks), USCIS phone number 372 (17), STEM OPT pending 180 days 241 (11), OPT premium processing 224 (10), I-94 211 (61), H-1B case status 205 (47), I-140 status 181 (17), CIP code 162 (16), I-131 150 (15), EAD status 146 (18).
+- By topic (queries): Visa Bulletin 671 impressions and 38 of the query clicks, position 22; I-485 259 at 69; I-140 238 at 40; USCIS phone 206 at 13, all without clicks.
+- Queries with no page of their own: refugee travel document (position 55), request for evidence (57 to 79), perm tracking number (41), work permit renewal status (6), green card renewal fee for senior citizens (93), entry exit record (61).
+
+**Keyword Planner (US, Dec 2025 to Nov 2026, monthly):** daca renewal 10K–100K; refugee travel document, eb1a (+900% YoY), eb1a criteria, ead automatic extension, h1b 100k fee, what happens after biometrics appointment 1K–10K; rfe response time (+900% YoY), opt biometrics (+900% YoY), uscis rfe, request for evidence, ead renewal, work permit renewal, opt denied, opt to h1b, perm tracking number, ioe receipt number, writ of mandamus uscis, tps renewal, case was transferred and a new office has jurisdiction 100–1K. No data yet for "february 2027 visa bulletin" (a future month).
+
+**Written the same day:** February 2027 Visa Bulletin early page (month pages bring most clicks; February bulletins were online by January 12 to 13 in 2023 to 2026), DACA renewal, refugee travel document, EB-1A criteria.
+
+**Next:** expand the after-biometrics guide (1K–10K, position 30), EAD automatic extension, H-1B $100K fee, OPT biometrics and OPT denied, an RFE post only if USCIS publishes a response-to-decision time, and the March 2027 early page around February 1.
+
 ## Visa Bulletin release day (each month)
 
 travel.state.gov blocks automated reads (HTTP 403), so the bulletin has to be opened in a normal browser.
