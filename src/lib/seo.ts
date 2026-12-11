@@ -211,9 +211,9 @@ export const webApplicationSchema = {
     "A check of whether a case is past USCIS's normal processing time",
     ...(PAID_PLANS_LIVE
       ? [
+          "Decision-date estimates and charts from real decided cases, for kinds of case with enough data",
           "Email alerts when a case status changes",
           "Steps for a case that is past USCIS's normal processing time",
-          "Decision-date estimates and charts from real decided cases, for kinds of case with enough data",
         ]
       : []),
   ],

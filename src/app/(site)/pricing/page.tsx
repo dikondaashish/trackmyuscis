@@ -11,7 +11,7 @@ import { paidPlansShown } from "@/lib/billing/stripe";
 export const metadata = pageMetadata(
   PAID_PLANS_LIVE
     ? {
-        title: "Pricing: Free USCIS Case Tracker, Alerts and Estimates",
+        title: "Pricing: Free USCIS Case Tracker, Decision Estimates",
         description: `Tracking your USCIS case is free. A plan adds decision estimates from real cases, email alerts and late-case steps: ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month.`,
         path: "/pricing",
       }
@@ -34,11 +34,11 @@ const FREE = [
 
 export default function PricingPage() {
   const paid = paidPlansShown();
-  const summary = paid ? "Tracking your case is free. A plan adds email alerts, estimates from real cases and steps for a late case, for a small one-time or monthly payment." : "TrackMyUSCIS is free.";
+  const summary = paid ? "Tracking your case is free. A plan shows when a decision is likely, from real cases like yours, and adds email alerts and steps for a late case, for a small one-time or monthly payment." : "TrackMyUSCIS is free.";
   return (
     <>
       <JsonLd data={[webPageSchema({ name: "Pricing", description: summary, path: "/pricing" }), breadcrumbSchema([{ name: "Pricing", path: "/pricing" }])]} />
-      <PageIntro title="Pricing" description={paid ? "Tracking your case is free. A plan adds email alerts, estimates from real cases and help if your case runs late." : "Everything on TrackMyUSCIS is free."} width={readContainer} />
+      <PageIntro title="Pricing" description={paid ? "Tracking your case is free. A plan shows when a decision is likely, from real cases like yours, and emails you when USCIS changes your case." : "Everything on TrackMyUSCIS is free."} width={readContainer} />
       <section className={section}>
         <div className={readContainer}>
           <div className={`${card} grid overflow-hidden sm:grid-cols-[1fr_1.4fr]`}>
@@ -66,7 +66,7 @@ export default function PricingPage() {
             <>
               <h2 className="mt-12 text-center text-h2 text-midnight">A plan for your case</h2>
               <p className="mx-auto mt-3 max-w-xl text-center text-lead text-slate">
-                Stop checking every day. We email you when USCIS changes your case, and show when a decision is likely.
+                Know when to expect a decision. Where we have enough real cases like yours, we show when they were decided and our predicted date for yours.
               </p>
               <div className="mt-8">
                 <PricingPlans />

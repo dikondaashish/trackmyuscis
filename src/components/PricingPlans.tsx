@@ -14,14 +14,14 @@ const TABS: { id: Billing; label: string }[] = [
 ];
 
 const INCLUDED = [
-  "An email as soon as USCIS changes the case's status",
-  "The new status with USCIS's own description, and a link to your case",
+  "Our predicted decision date and your chance of a decision soon, where we have enough real cases like yours",
+  "The most recent decisions on cases like yours, with how long each took and the outcome",
+  "An email as soon as USCIS changes the case's status, with what the new status means",
   "If your case runs late: the steps that usually help, in order, with letters to copy",
-  "Where we have enough real cases like yours: a predicted decision date, your chance of a decision soon, and charts",
   "Everything in Free",
 ];
 
-/** The two ways to pay for email alerts, behind a Monthly / Case Pass switch. Case Pass is shown first. */
+/** The two ways to pay for a plan, behind a Monthly / Case Pass switch. Case Pass is shown first. */
 export function PricingPlans() {
   const [billing, setBilling] = useState<Billing>("pass");
   const pass = billing === "pass";
@@ -81,7 +81,7 @@ export function PricingPlans() {
               {PLANS.family.cases} cases, each covered until USCIS decides it, for up to {PASS_MONTHS} months. For households filing several forms.
             </p>
             <ul className="mt-5 grow space-y-3">
-              {[`Alerts for ${PLANS.family.cases} cases in one account`, "Use the cases now or as you file later", "The late-case steps and real-case estimates for each of those cases", "Everything in Free"].map((item) => (
+              {[`Everything in a ${PLANS.pass.name}, for ${PLANS.family.cases} cases in one account`, "Use the cases now or as you file later", "Everything in Free"].map((item) => (
                 <li key={item} className="flex items-start gap-3 text-body text-midnight">
                   <Check aria-hidden className="mt-1 size-4 shrink-0 text-teal" strokeWidth={2.5} />
                   {item}

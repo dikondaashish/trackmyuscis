@@ -55,13 +55,14 @@ export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && v 
 export const planPrice = (id: PlanId) => `$${(PLANS[id].cents / 100).toFixed(2)}`;
 
 /**
- * What any plan adds to a case, in the homepage's words ("Every plan adds"). The plan email
+ * What any plan adds to a case, in the homepage's words ("Every plan adds"). The decision date
+ * comes first: it is what people pay for, since USCIS's own account can email status changes. The plan email
  * lists the same things, so what people read before and after paying matches.
  */
 export const PLAN_ADDS = [
-  "An email as soon as USCIS changes the status",
   "Our estimate of when a decision is likely, from real decided cases like yours, where we have enough of them",
   "The most recent decisions for cases like yours, with days and outcome",
+  "An email as soon as USCIS changes the status",
   "If the case runs late: the steps that usually help, with letters to copy",
 ] as const;
 
