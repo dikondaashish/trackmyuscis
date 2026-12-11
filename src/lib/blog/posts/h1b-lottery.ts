@@ -70,6 +70,7 @@ export const h1bLottery: BlogPost = {
       id: "weighted",
       heading: "The wage-weighted selection",
       blocks: [
+        { kind: "callout", tone: "info", title: "DOL raises the wage levels on February 9, 2027", text: "A Department of Labor final rule raises all four OEWS wage levels from February 9, 2027. USCIS hadn't said by December 11, 2026 whether the FY 2028 registration will use the new levels. See [the new H-1B wage levels](/blog/h1b-prevailing-wage-levels-2027)." },
         "USCIS says that starting with the fiscal year 2027 season it uses a weighted selection that favors higher-skilled and higher-paid workers, while keeping a chance for every wage level. On the registration, the employer gives the highest Occupational Employment and Wage Statistics (OEWS) wage level that your offered pay meets or beats for the job and location.",
         {
           kind: "table",
@@ -209,6 +210,7 @@ export const h1bLottery: BlogPost = {
   ],
   sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.h1bCapFeeProposal, STATUS_SRC.h1bRegistration, STATUS_SRC.h1bCapSeason, STATUS_SRC.h1b, STATUS_SRC.fees],
   links: [
+    { href: "/blog/h1b-prevailing-wage-levels-2027", label: "New H-1B and PERM wage levels from February 9, 2027" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/blog/h1b-transfer", label: "H-1B transfer: when you can start the new job" },
     { href: "/forms/i-129", label: "Form I-129: petition for a nonimmigrant worker" },
