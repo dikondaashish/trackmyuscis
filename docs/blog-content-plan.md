@@ -183,7 +183,11 @@ Still open, in order:
 
 **Written the same day:** February 2027 Visa Bulletin early page (month pages bring most clicks; February bulletins were online by January 12 to 13 in 2023 to 2026), DACA renewal, refugee travel document, EB-1A criteria.
 
-**Next:** expand the after-biometrics guide (1K–10K, position 30), EAD automatic extension, H-1B $100K fee, OPT biometrics and OPT denied, an RFE post only if USCIS publishes a response-to-decision time, and the March 2027 early page around February 1.
+**Second batch the same day:** EAD automatic extension, H-1B $100K fee, OPT biometrics and OPT denied posts, and the after-biometrics guide expanded (what to bring, wrong-office rule, under-12-hours rescheduling by phone, next steps by form).
+
+**Found while writing, not fixed yet:** the five older H-1B posts call it "the September 2025 proclamation" and don't mention its extension (Proclamation 11069, signed September 18, 2026, to September 21, 2027) or the 9-11 Biometric Fee rule (effective September 9, 2026). The OPT and EAD posts don't mention the December 1, 2026 I-765 filing-address change. statuses.ts: the "Case Was Denied" FAQ gives the 3 mailing days to motions only (USCIS gives them to appeals too); the "Biometrics Appointment Was Scheduled" page says "No one asks about your case" and that the notice is "usually" in the online account, neither sourced.
+
+**Next:** fix the items above, an RFE post only if USCIS publishes a response-to-decision time, and the March 2027 early page around February 1.
 
 ## Visa Bulletin release day (each month)
 
