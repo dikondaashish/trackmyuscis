@@ -597,11 +597,11 @@ export const TEXT_PAGES: Record<string, TextPage> = {
             heading: "What a plan adds",
             body: [
               [
-                "An email as soon as we see that USCIS changed the status, with the new status and USCIS's own description of it.",
-                "If the case is past USCIS's normal time: the steps that usually help, in order, with the official links and letters you can copy.",
                 "Our own estimate, for kinds of case where we have enough real cases: the dates by which half, and 9 in 10, of cases like yours were approved.",
                 "Your chance of a decision in the next 30 and 90 days, and charts of how long real cases took.",
                 "The most recent decisions for cases like yours, with the days each one took.",
+                "An email as soon as we see that USCIS changed the status, with the new status and USCIS's own description of it.",
+                "If the case is past USCIS's normal time: the steps that usually help, in order, with the official links and letters you can copy.",
                 "USCIS's numbers for your kind of case as charts: cases filed and decided, the waiting line and the approval rate, by quarter.",
               ],
               "A case's page lists only the parts it can show for that case, before you pay.",
