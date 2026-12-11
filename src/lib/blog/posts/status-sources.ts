@@ -10,6 +10,18 @@ export const STATUS_SRC = {
   caseStatus: { label: "USCIS: Checking your case status online", href: "https://www.uscis.gov/tools/checking-your-case-status-online" },
   times: { label: "USCIS: Check case processing times", href: "https://egov.uscis.gov/processing-times/" },
   fees: { label: "USCIS: Fee schedule (Form G-1055)", href: "https://www.uscis.gov/g-1055" },
+  h1bProclamationExtension: {
+    label: "Federal Register: Proclamation 11069, extending the H-1B entry restriction to September 21, 2027 (91 FR 60497)",
+    href: "https://www.federalregister.gov/documents/2026/09/23/2026-19554/restriction-on-entry-of-certain-nonimmigrant-workers",
+  },
+  biometricFeeRule: {
+    label: "Federal Register: 9-11 Response and Biometric Entry-Exit Fee for H-1B and L-1 Visas, final rule effective September 9, 2026 (91 FR 51360)",
+    href: "https://www.federalregister.gov/documents/2026/08/10/2026-16231/9-11-response-and-biometric-entry-exit-fee-for-h-1b-and-l-1-visas",
+  },
+  h1bCapFeeProposal: {
+    label: "Federal Register: Fee for Certain H-1B Petitions, proposed rule (91 FR 54817)",
+    href: "https://www.federalregister.gov/documents/2026/08/25/2026-17324/fee-for-certain-h-1b-petitions",
+  },
   contactCenter: { label: "USCIS: Contact Center", href: "https://www.uscis.gov/contactcenter" },
   i751: { label: "USCIS: Form I-751, Petition to Remove Conditions on Residence", href: "https://www.uscis.gov/i-751" },
   conditional: {

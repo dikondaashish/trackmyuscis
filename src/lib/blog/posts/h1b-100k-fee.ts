@@ -51,7 +51,7 @@ export const h1b100kFee: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-10",
   author: "karthik",
-  updated: "2026-12-10",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "An HR manager and an engineer study a printed spreadsheet across a conference table, with a laptop showing a bar chart between them",
@@ -184,7 +184,7 @@ export const h1b100kFee: BlogPost = {
       heading: "The lottery and the FY 2028 season",
       blocks: [
         "Registering for the lottery costs $215 per person on USCIS's Fee Schedule. USCIS's pages tie the $100,000 to the petition filed after selection, not to the registration, and its FAQ says the payment covers lottery petitions too.",
-        "The proclamation as extended runs until September 21, 2027. The last registration window ran March 4 to March 19, 2026, and cap petitions could be filed from April 1. USCIS hadn't posted dates for the FY 2028 registration when we checked on December 10, 2026, and hasn't said how the payment will apply to that season while the court order stands. More in [the H-1B lottery guide](/blog/h1b-lottery).",
+        "The proclamation as extended runs until September 21, 2027. The last registration window ran March 4 to March 19, 2026, and cap petitions could be filed from April 1. USCIS hadn't posted dates for the FY 2028 registration when we checked on December 10, 2026, and hasn't said how the payment will apply to that season while the court order stands. Separately, DHS proposed on August 25, 2026 a $103,265 fee on every cap-subject H-1B petition. It's only a proposal: it isn't final and nobody pays it today. We'll update this page if that changes. More in [the H-1B lottery guide](/blog/h1b-lottery).",
       ],
     },
     {
@@ -240,7 +240,7 @@ export const h1b100kFee: BlogPost = {
       a: "The proclamation was extended until September 21, 2027. But a court vacated USCIS's guidance on June 8, 2026, the First Circuit refused to pause that order, and DHS says it's complying while it considers next steps. Ask the employer's attorney before filing.",
     },
   ],
-  sources: [
+  sources: [STATUS_SRC.h1bCapFeeProposal, 
     STATUS_SRC.h1b,
     {
       label: "Federal Register: Proclamation 10973, Restriction on Entry of Certain Nonimmigrant Workers (90 FR 46027)",

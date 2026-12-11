@@ -46,7 +46,7 @@ export const h1bCapGapOpt: BlogPost = {
   topic: "Students & OPT",
   published: "2026-12-04",
   author: "charlie",
-  updated: "2026-12-04",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A smiling young professional in an office holds a blank card and an opened envelope, with two blank calendar pages joined by a small bridge on the wall",
@@ -152,7 +152,7 @@ export const h1bCapGapOpt: BlogPost = {
           kind: "callout",
           tone: "info",
           title: "The $100,000 payment",
-          text: "USCIS says the September 2025 proclamation's $100,000 payment applies to certain petitions for people outside the U.S. without a valid H-1B visa. It also reports that a federal court vacated its guidance on the payment on June 8, 2026. A change of status from F-1 inside the U.S. is the situation the cap-gap covers; ask your employer how it's filing yours. More in [the H-1B lottery guide](/blog/h1b-lottery).",
+          text: "USCIS says the $100,000 payment from the September 2025 proclamation, which a September 2026 proclamation extended until September 21, 2027, applies to certain petitions for people outside the U.S. without a valid H-1B visa. It also reports that a federal court vacated its guidance on the payment on June 8, 2026. A change of status from F-1 inside the U.S. is the situation the cap-gap covers; ask your employer how it's filing yours. More in [the H-1B lottery guide](/blog/h1b-lottery). Separately, DHS proposed on August 25, 2026 a $103,265 fee on every cap-subject H-1B petition. It's only a proposal: it isn't final and nobody pays it today. We'll update this page if that changes.",
         },
         "Your employer gets the notices, not you. [Save the H-1B receipt number with us](/sign-up) and we check it with USCIS about once a day. With a plan, we email you as soon as the status changes, so an RFE or a denial never sits unseen while your 60 days run.",
       ],
@@ -180,7 +180,7 @@ export const h1bCapGapOpt: BlogPost = {
       a: "Not while the petition is pending: leaving abandons the change of status. After approval, you can generally travel and return in F-1 status before your H-1B start date.",
     },
   ],
-  sources: [SRC.capGap, SRC.sevp, STATUS_SRC.h1bRegistration, STATUS_SRC.h1b, OPT_SRC.stem, OPT_SRC.opt],
+  sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.h1bCapFeeProposal, SRC.capGap, SRC.sevp, STATUS_SRC.h1bRegistration, STATUS_SRC.h1b, OPT_SRC.stem, OPT_SRC.opt],
   links: [
     { href: "/h1b-cap-gap-calculator", label: "H-1B cap-gap calculator" },
     { href: "/blog/h1b-lottery", label: "H-1B lottery: registration and selection" },

@@ -161,7 +161,7 @@ export const STATUS_PAGES: StatusPage[] = [
       {
         heading: "What it means",
         body: [
-          "USCIS uses biometrics to confirm who you are, run background checks and print any card you are approved for. The appointment itself is short: staff take your fingerprints, a photo and your signature. No one asks about your case.",
+          "USCIS uses biometrics to confirm who you are, run background checks and print any card you are approved for. At the appointment, staff take your fingerprints, a photo and your signature. When you sign, you confirm that your application was complete, true and correct when you filed it.",
         ],
       },
       {
@@ -169,7 +169,7 @@ export const STATUS_PAGES: StatusPage[] = [
         body: [
           [
             "Your appointment notice, Form I-797C. If you received more than one, bring them all.",
-            "Valid photo identification, such as a green card, passport or driver's license.",
+            "Valid, unexpired photo identification, such as a green card, passport or driver's license.",
           ],
           "Your notice may list other things to bring, so read it all.",
         ],
@@ -177,14 +177,15 @@ export const STATUS_PAGES: StatusPage[] = [
       {
         heading: "If you can't go on that day",
         body: [
-          "Ask to reschedule through your USCIS online account at least 12 hours before the appointment time, and give a good reason. If you miss the appointment without rescheduling, USCIS may treat your application as abandoned and deny it.",
+          "Ask to reschedule through your USCIS online account at least 12 hours before the appointment time, and give a good reason. With less than 12 hours to go, or if you already missed it, call the USCIS Contact Center at 800-375-5283. If you miss the appointment without rescheduling, USCIS may treat your application as abandoned and deny it.",
+          "Go to the office on your notice. USCIS says it won't process an appointment at a different Application Support Center unless you rescheduled to that office first.",
         ],
       },
     ],
     faq: [
       {
         q: "What if the notice hasn't arrived?",
-        a: "If you have a USCIS online account, the appointment notice is usually there too. If nothing arrives, submit a case inquiry through USCIS e-Request in the “did not receive notice by mail” category or call the USCIS Contact Center at 800-375-5283.",
+        a: "If nothing arrives, submit a case inquiry through USCIS e-Request in the “did not receive notice by mail” category or call the USCIS Contact Center at 800-375-5283.",
       },
       {
         q: "What happens after the appointment?",
@@ -944,7 +945,7 @@ export const STATUS_PAGES: StatusPage[] = [
     faq: [
       {
         q: "How long do I have to appeal a USCIS denial?",
-        a: "Generally 30 days from the date of the decision, not the date you received it. USCIS adds 3 days for a motion when the decision was mailed. Some decisions have shorter deadlines, and your notice states yours.",
+        a: "Generally 30 days from the date of the decision, not the date you received it. USCIS adds 3 days to that deadline when the decision was mailed, for an appeal or a motion. Some decisions have shorter deadlines, and your notice states yours.",
       },
       {
         q: "Can I apply again after a denial?",

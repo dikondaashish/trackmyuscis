@@ -19,7 +19,7 @@ export const h1bCaseStatus: BlogPost = {
   topic: "Employment-based",
   published: "2026-11-28",
   author: "karthik",
-  updated: "2026-11-28",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A software engineer at a standing desk checks a petition timeline on a monitor, with an employee badge on a lanyard and a notice envelope beside the keyboard",
@@ -141,7 +141,7 @@ export const h1bCaseStatus: BlogPost = {
           kind: "callout",
           tone: "info",
           title: "The $100,000 payment",
-          text: "USCIS's H-1B page says certain petitions filed on or after September 21, 2025 for workers outside the U.S. without a valid H-1B visa must include an additional $100,000 payment. It also reports that a federal court vacated the guidance implementing it on June 8, 2026, that DHS is complying with the order, and that DHS still plans to collect the payment if the order is lifted. Ask your employer's attorney how this applies to you.",
+          text: "USCIS's H-1B page says certain petitions filed on or after September 21, 2025 for workers outside the U.S. without a valid H-1B visa must include an additional $100,000 payment. A September 2026 proclamation extended that rule until September 21, 2027. It also reports that a federal court vacated the guidance implementing it on June 8, 2026, that DHS is complying with the order, and that DHS still plans to collect the payment if the order is lifted. Ask your employer's attorney how this applies to you.",
         },
       ],
     },
@@ -172,7 +172,7 @@ export const h1bCaseStatus: BlogPost = {
       a: "Your employer's USCIS account shows the registration status. \"Selected\" means the employer may file an H-1B cap petition for you.",
     },
   ],
-  sources: [STATUS_SRC.h1b, STATUS_SRC.h1bRegistration, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.fees],
+  sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.h1b, STATUS_SRC.h1bRegistration, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
     { href: "/forms/i-129", label: "Form I-129: petition for a temporary worker" },
     { href: "/processing-times/i-129", label: "Form I-129 processing time" },

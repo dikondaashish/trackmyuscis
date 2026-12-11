@@ -16,7 +16,7 @@ export const h4Ead2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-14",
   author: "charlie",
-  updated: "2026-11-24",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A woman in work clothes holds a blank work permit card beside her husband with a laptop bag, a calendar and hourglass on the shelf",
@@ -93,7 +93,7 @@ export const h4Ead2026: BlogPost = {
             },
             {
               title: "Pay the fee",
-              text: "$470 online or $520 on paper. If you're filing with Form I-485, use category (c)(9) instead, not (c)(26).",
+              text: "$470 online or $520 on paper. If you're filing with Form I-485, use category (c)(9) instead, not (c)(26). On paper, check USCIS's [I-765 filing addresses](https://www.uscis.gov/i-765-addresses) first: they changed on December 1, 2026, and a form sent to an old address is accepted only if it's postmarked on or before January 4, 2027.",
             },
             {
               title: "Wait for approval before working",
@@ -130,7 +130,7 @@ export const h4Ead2026: BlogPost = {
       a: "$470 if you file Form I-765 online or $520 on paper.",
     },
   ],
-  sources: [OPT_SRC.h4ead, OPT_SRC.times, OPT_SRC.fees, OPT_SRC.autoExtension, OPT_SRC.eadRule, OPT_SRC.premium],
+  sources: [{ label: "USCIS: Direct filing addresses for Form I-765", href: "https://www.uscis.gov/i-765-addresses" }, OPT_SRC.h4ead, OPT_SRC.times, OPT_SRC.fees, OPT_SRC.autoExtension, OPT_SRC.eadRule, OPT_SRC.premium],
   links: [
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/blog/ead-delays-2026", label: "EAD taking too long? What you can do" },

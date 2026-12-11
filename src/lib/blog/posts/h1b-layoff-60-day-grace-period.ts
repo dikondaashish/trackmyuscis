@@ -25,7 +25,7 @@ export const h1bLayoffGracePeriod: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "charlie",
-  updated: "2026-12-01",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A man at a home desk circles a day on a wall calendar with one week shaded, beside a laptop showing job cards and a box of belongings on the floor",
@@ -130,7 +130,7 @@ export const h1bLayoffGracePeriod: BlogPost = {
           kind: "callout",
           tone: "warning",
           title: "The $100,000 payment",
-          text: "USCIS says the September 2025 proclamation's $100,000 payment applies to certain petitions for people who are outside the United States without a valid H-1B visa, or that request consular or port-of-entry notification. USCIS also reports that a federal court vacated its guidance on the payment on June 8, 2026, that it is complying with that order, and that it still plans to collect the payment if the order is lifted. Ask the new employer's attorney how this applies to your petition on the day it's filed.",
+          text: "USCIS says the $100,000 payment from the September 2025 proclamation, which a September 2026 proclamation extended until September 21, 2027, applies to certain petitions for people who are outside the United States without a valid H-1B visa, or that request consular or port-of-entry notification. USCIS also reports that a federal court vacated its guidance on the payment on June 8, 2026, that it is complying with that order, and that it still plans to collect the payment if the order is lifted. Ask the new employer's attorney how this applies to your petition on the day it's filed.",
         },
       ],
     },
@@ -180,7 +180,7 @@ export const h1bLayoffGracePeriod: BlogPost = {
       a: "The regulation allows it once during each authorized validity period. USCIS has said a new approved petition with a new validity period can make you eligible again.",
     },
   ],
-  sources: [STATUS_SRC.gracePeriodRule, STATUS_SRC.h1b, STATUS_SRC.afterTermination, STATUS_SRC.i129],
+  sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.gracePeriodRule, STATUS_SRC.h1b, STATUS_SRC.afterTermination, STATUS_SRC.i129],
   links: [
     { href: "/h1b-grace-period-calculator", label: "H-1B 60-day grace period calculator" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
