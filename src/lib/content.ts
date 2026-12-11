@@ -407,43 +407,61 @@ export const GUIDES: Guide[] = [
   {
     slug: "what-happens-after-biometrics",
     published: "2026-11-21",
-    updated: "2026-11-21",
+    updated: "2026-12-10",
     title: "What happens after biometrics",
-    seoTitle: "What Happens After Biometrics? USCIS Next Steps",
-    summary: "Background checks, interview scheduling and the usual path to a decision.",
+    seoTitle: "What Happens After Your Biometrics Appointment? Next Steps",
+    summary: "Background checks, interviews, how long it takes and what comes next for each form.",
     description:
-      "After biometrics, USCIS runs identity and background checks, then schedules an interview if your form needs one. Each step from fingerprints to decision.",
+      "After your biometrics appointment, USCIS runs identity and background checks, then decides or schedules an interview. How long it takes and next steps by form.",
     sections: [
       {
         heading: "What biometrics are for",
-        body: "Your fingerprints, photo and signature are used for identity and background checks, and to print any card you are approved for.",
+        body: "USCIS takes your fingerprints, photo and signature to confirm your identity and run the required background and security checks. For a work permit (Form I-765) or a replacement green card (Form I-90), it also uses them to print your card. When you sign on the machine, you confirm that everything in your application was complete, true and correct when you filed it.",
       },
       {
         heading: "Right after the appointment",
-        body: "Your status may update to show fingerprints were taken. Background checks then run while the case waits for review.",
+        body: "Your case status may change to “Case Was Updated To Show Fingerprints Were Taken”. Background checks then run while the case waits for an officer. You don't need to do anything unless a notice arrives in the mail or in your USCIS online account.",
       },
       {
-        heading: "The interview",
-        body: "Some cases need one. Naturalization (N-400) always includes an interview, and many green card cases (I-485) do too. USCIS mails a notice with the date and office.",
+        heading: "How long after biometrics until a decision?",
+        body: "USCIS doesn't publish a time from biometrics to decision. It publishes a processing time for the whole case, by form, category and office, counted from the received date on your receipt notice. Compare that date with the time shown for your form on USCIS's Check Case Processing Times page. If your case is outside the normal time, you can send a case inquiry.",
       },
       {
-        heading: "The decision",
-        body: "USCIS approves the case, asks for more evidence, or denies it. Approved card cases move on to card production and mailing.",
+        heading: "Work permit cases (I-765)",
+        body: "If USCIS needs more from you, it sends a request for evidence. If it approves the case, it prints the card with the photo and fingerprints from your appointment, and the status moves to the card being produced and then mailed.",
+      },
+      {
+        heading: "Green card cases (I-485)",
+        body: "USCIS reviews the case to decide whether an interview is needed. It may also send a request for more evidence; answer by the deadline, because a late answer can lead to a denial. The decision arrives as a written notice.",
+      },
+      {
+        heading: "Citizenship cases (N-400)",
+        body: "Naturalization always includes an interview, and USCIS mails a notice with the date and office. After the interview, the decision is granted, continued (it needs more evidence or a retest) or denied. You become a citizen only when you take the Oath of Allegiance at a naturalization ceremony.",
+      },
+      {
+        heading: "Replacement green card cases (I-90)",
+        body: "USCIS uses the photo and fingerprints from your appointment to produce the new card. After approval, the status moves to the card being produced and then mailed.",
+      },
+      {
+        heading: "Haven't had the appointment yet? What to bring",
+        body: "Bring your appointment notice (Form I-797C), every biometrics notice if you got more than one, and valid, unexpired photo ID such as a green card, passport or driver's license. Your attorney doesn't need to come. Weapons, including pepper spray and knives, aren't allowed in USCIS buildings.",
+      },
+      {
+        heading: "Go to the office on your notice",
+        body: "If you show up at a different Application Support Center than the one on your notice without rescheduling first, USCIS says your appointment won't be processed. To change the location, reschedule in your USCIS online account before the appointment and pick the new office.",
       },
       {
         heading: "If you can't make the appointment",
-        body: "Ask to reschedule through your USCIS online account at least 12 hours before the appointment time, and give a good reason. If you miss it without rescheduling, USCIS may treat your application as abandoned and deny it.",
-      },
-      {
-        heading: "Green card cases",
-        body: "For Form I-485, USCIS reviews the case to decide whether an interview is needed. It may also send a request for more evidence; answer by the deadline, because a late answer can lead to a denial. The decision arrives as a written notice.",
-      },
-      {
-        heading: "Citizenship cases",
-        body: "For Form N-400, USCIS mails a decision after the interview: granted, continued (it needs more evidence or a retest) or denied. You become a citizen only when you take the Oath of Allegiance at a naturalization ceremony.",
+        body: "Ask to reschedule through your USCIS online account at least 12 hours before the appointment time, and give a good reason. With less than 12 hours to go, or if you already missed it, call the USCIS Contact Center at 800-375-5283. If you miss it without rescheduling, USCIS may treat your application as abandoned and deny it.",
       },
     ],
-    sources: [SRC_BIOMETRICS, SRC_ADJUSTMENT, SRC_NATURALIZATION_STEPS],
+    sources: [
+      SRC_BIOMETRICS,
+      { label: "USCIS: Check case processing times", href: "https://egov.uscis.gov/processing-times/" },
+      { label: "USCIS: Case inquiry for a case outside normal processing time", href: "https://egov.uscis.gov/e-request/Intro.do" },
+      SRC_ADJUSTMENT,
+      SRC_NATURALIZATION_STEPS,
+    ],
   },
   {
     slug: "how-long-does-i-485-take",
