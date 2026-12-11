@@ -3,6 +3,8 @@
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
 import type { Block, BlogPost, BlogTopic } from "./types";
+import { uscisChangeOfAddress } from "./posts/uscis-change-of-address-10-day-rule";
+import { h1bPrevailingWageLevels2027 } from "./posts/h1b-prevailing-wage-levels-2027";
 import { eadAutomaticExtension } from "./posts/ead-automatic-extension";
 import { h1b100kFee } from "./posts/h1b-100k-fee";
 import { optBiometrics } from "./posts/opt-biometrics";
@@ -64,6 +66,8 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  h1bPrevailingWageLevels2027,
+  uscisChangeOfAddress,
   eadAutomaticExtension,
   h1b100kFee,
   optBiometrics,

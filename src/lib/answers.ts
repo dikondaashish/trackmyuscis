@@ -476,7 +476,7 @@ export const ANSWERS: Answer[] = [
     sections: [
       {
         heading: "Who must report",
-        body: ["All noncitizens in the United States must report a change of address within 10 days of moving. This doesn't apply to A and G visa holders or visa waiver visitors."],
+        body: ["Almost all noncitizens in the United States must report a change of address within 10 days of moving, even with no case pending. People in A or G status don't have to, and from January 8, 2027 neither does anyone in the U.S. for less than 30 days (until then, visa waiver visitors are exempt however long they stay). Not reporting is a misdemeanor with a fine of up to $5,000. [The 10-day rule and the $5,000 fine](/blog/uscis-change-of-address-10-day-rule)."],
       },
       {
         heading: "How to do it",
@@ -484,6 +484,7 @@ export const ANSWERS: Answer[] = [
           [
             "Online (best): use the change-of-address tool in your USCIS online account. Enter the receipt number of each pending case so your notices and cards go to the new address.",
             "By mail: file Form AR-11. It meets the legal requirement, but it doesn't automatically update your pending cases.",
+            "A change of address with the Postal Service doesn't count. USCIS only uses an address you give it directly.",
           ],
         ],
       },

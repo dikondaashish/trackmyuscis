@@ -117,7 +117,7 @@ export const h1bExtension: BlogPost = {
           ],
           note: "USCIS data published November 20, 2026, checked November 24, at Service Center Operations. See our [I-129 processing time page](/processing-times/i-129).",
         },
-        "The employer requests premium processing with Form I-907. If USCIS misses the deadline, it refunds the premium fee. The fees are on USCIS's [fee schedule](https://www.uscis.gov/g-1055). Since September 9, 2026, a covered employer (50 or more U.S. employees, more than half of them in H-1B or L-1 status) also pays the 9-11 Biometric Fee on every H-1B petition, except an amended petition that doesn't extend the worker's stay. More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
+        "The employer requests premium processing with Form I-907. If USCIS misses the deadline, it refunds the premium fee. The fees are on USCIS's [fee schedule](https://www.uscis.gov/g-1055). A covered employer (50 or more U.S. employees, more than half of them in H-1B or L-1 status) pays the $4,000 9-11 Biometric Fee, listed on the fee schedule as the Public Law 114-113 fee. Since September 9, 2026, that includes every extension with the same employer; only an amended petition that doesn't extend the worker's stay skips it. More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
       ],
     },
     {
@@ -131,6 +131,7 @@ export const h1bExtension: BlogPost = {
       id: "checklist",
       heading: "A simple plan",
       blocks: [
+        "**If the extension needs a new LCA,** one filed on or after February 9, 2027 uses DOL's higher prevailing wage levels. Approved LCAs aren't reopened. See [the new H-1B wage levels](/blog/h1b-prevailing-wage-levels-2027).",
         {
           kind: "steps",
           items: [
@@ -187,6 +188,7 @@ export const h1bExtension: BlogPost = {
   ],
   sources: [STATUS_SRC.biometricFeeRule, STATUS_SRC.h1b, STATUS_SRC.extensionWorkRule, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
+    { href: "/blog/h1b-prevailing-wage-levels-2027", label: "New H-1B and PERM wage levels from February 9, 2027" },
     { href: "/h1b-6-year-limit-calculator", label: "H-1B 6-year limit calculator" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/blog/h1b-transfer", label: "H-1B transfer: when you can start the new job" },

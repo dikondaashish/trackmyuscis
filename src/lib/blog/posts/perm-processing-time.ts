@@ -25,7 +25,7 @@ export const permProcessingTime: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "charlie",
-  updated: "2026-12-01",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A woman at an office desk studies a monitor showing a bar chart and a step timeline, with a wall calendar and a stack of folders nearby",
@@ -67,6 +67,7 @@ export const permProcessingTime: BlogPost = {
       id: "prevailing-wage",
       heading: "The prevailing wage step comes first",
       blocks: [
+        { kind: "callout", tone: "warning", title: "Higher wage levels from February 9, 2027", text: "DOL's final rule of December 11, 2026 raises all four prevailing wage levels for PERM wage requests filed on or after February 9, 2027 (Level I to the 34th percentile, Level IV to the 88th). Wage determinations already issued aren't reopened. See [the new wage levels](/blog/h1b-prevailing-wage-levels-2027)." },
         "Before filing PERM, the employer asks the Department of Labor what the job must pay. That's the prevailing wage determination. The department publishes which filing month it has reached:",
         {
           kind: "table",
@@ -169,6 +170,7 @@ export const permProcessingTime: BlogPost = {
   ],
   sources: [STATUS_SRC.permTimes, STATUS_SRC.h1b],
   links: [
+    { href: "/blog/h1b-prevailing-wage-levels-2027", label: "New H-1B and PERM wage levels from February 9, 2027" },
     { href: "/blog/i-140-status-check", label: "I-140 status: how to check it" },
     { href: "/blog/h1b-extension-6-year-limit", label: "H-1B extension and the 6-year limit" },
     { href: "/forms/i-140", label: "Form I-140: petition for a worker" },

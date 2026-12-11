@@ -68,6 +68,7 @@ export const h1bTransfer: BlogPost = {
       id: "timeline",
       heading: "How long the petition takes",
       blocks: [
+        "**New wage levels from February 9, 2027.** The new employer files a fresh Labor Condition Application, and DOL's final rule raises the prevailing wage levels for LCAs filed on or after that date, transfers included. See [the new H-1B wage levels](/blog/h1b-prevailing-wage-levels-2027).",
         {
           kind: "table",
           caption: "H-1B petition processing times (Form I-129)",
@@ -118,7 +119,7 @@ export const h1bTransfer: BlogPost = {
       id: "fees",
       heading: "Fees and the $100,000 payment",
       blocks: [
-        "The employer pays the petition fees. USCIS's Form I-129 page doesn't list the amount; it points to the [fee schedule](https://www.uscis.gov/g-1055). Since September 9, 2026, a covered employer (50 or more U.S. employees, more than half of them in H-1B or L-1 status) also pays the 9-11 Biometric Fee on every H-1B petition, except an amended petition that doesn't extend the worker's stay.",
+        "The employer pays the petition fees. USCIS's Form I-129 page doesn't list the amount; it points to the [fee schedule](https://www.uscis.gov/g-1055). A covered employer (50 or more U.S. employees, more than half of them in H-1B or L-1 status) pays the $4,000 9-11 Biometric Fee, listed on the fee schedule as the Public Law 114-113 fee. Since September 9, 2026, that includes every extension with the same employer; only an amended petition that doesn't extend the worker's stay skips it.",
         {
           kind: "callout",
           tone: "warning",
@@ -157,6 +158,7 @@ export const h1bTransfer: BlogPost = {
   ],
   sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.biometricFeeRule, STATUS_SRC.h1b, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
+    { href: "/blog/h1b-prevailing-wage-levels-2027", label: "New H-1B and PERM wage levels from February 9, 2027" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/blog/h1b-layoff-60-day-grace-period", label: "Laid off on H-1B: the 60-day grace period" },
     { href: "/forms/i-129", label: "Form I-129: petition for a nonimmigrant worker" },
