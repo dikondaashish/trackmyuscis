@@ -26,7 +26,7 @@ export const marriageGreenCard: BlogPost = {
   topic: "Green card",
   published: "2026-12-01",
   author: "kiran",
-  updated: "2026-12-01",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A married couple smile as they fill in forms at a kitchen table, with a framed wedding photo, a folder and two mugs between them",
@@ -167,7 +167,7 @@ export const marriageGreenCard: BlogPost = {
       id: "filing-changes",
       heading: "Filing changes in December 2026",
       blocks: [
-        "USCIS changed the mailing locations for Form I-485, Form I-864, Form I-765 and Form I-131 on December 1, 2026. Forms sent to a previous location are accepted if postmarked on or before January 4, 2027. Form I-864 also has a new edition, dated 08/24/26. Check each form's page for the current address and edition before you mail anything. Fees are on USCIS's [fee schedule](https://www.uscis.gov/g-1055).",
+        "USCIS changed the mailing locations for Form I-485, Form I-864, Form I-765 and Form I-131 on December 1, 2026. Forms sent to a previous location are accepted if postmarked on or before January 4, 2027. Form I-864 also has a new edition, dated 08/24/26. Check each form's page for the current address and edition before you mail anything; the family-based lockbox for each state is in [new USCIS mailing addresses](/blog/uscis-new-filing-addresses-december-2026). Fees are on USCIS's [fee schedule](https://www.uscis.gov/g-1055).",
       ],
     },
   ],
@@ -208,6 +208,7 @@ export const marriageGreenCard: BlogPost = {
     STATUS_SRC.fees,
   ],
   links: [
+    { href: "/blog/uscis-new-filing-addresses-december-2026", label: "New USCIS mailing addresses from December 1, 2026" },
     { href: "/forms/i-130", label: "Form I-130: petition for a relative" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },
     { href: "/blog/i-130-case-status", label: "I-130 case status: check a family petition" },

@@ -3,6 +3,11 @@
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
 import type { Block, BlogPost, BlogTopic } from "./types";
+import { travelBanCountriesList2026 } from "./posts/travel-ban-countries-list-2026";
+import { h1b60DayGracePeriodProposal } from "./posts/h1b-60-day-grace-period-proposal";
+import { uscisNewFilingAddressesDecember2026 } from "./posts/uscis-new-filing-addresses-december-2026";
+import { advanceParoleTravelDelcarmenLara } from "./posts/advance-parole-travel-delcarmen-lara";
+import { goldCardVisaI140g } from "./posts/gold-card-visa-i-140g";
 import { uscisChangeOfAddress } from "./posts/uscis-change-of-address-10-day-rule";
 import { h1bPrevailingWageLevels2027 } from "./posts/h1b-prevailing-wage-levels-2027";
 import { o1Visa } from "./posts/o1-visa";
@@ -70,6 +75,11 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  travelBanCountriesList2026,
+  h1b60DayGracePeriodProposal,
+  uscisNewFilingAddressesDecember2026,
+  advanceParoleTravelDelcarmenLara,
+  goldCardVisaI140g,
   h1bPrevailingWageLevels2027,
   uscisChangeOfAddress,
   uscisCaseStuck,
