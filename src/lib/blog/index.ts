@@ -5,6 +5,10 @@
 import type { Block, BlogPost, BlogTopic } from "./types";
 import { uscisChangeOfAddress } from "./posts/uscis-change-of-address-10-day-rule";
 import { h1bPrevailingWageLevels2027 } from "./posts/h1b-prevailing-wage-levels-2027";
+import { o1Visa } from "./posts/o1-visa";
+import { l1Visa } from "./posts/l1-visa";
+import { tnVisa } from "./posts/tn-visa";
+import { uscisCaseStuck } from "./posts/uscis-case-stuck";
 import { eadAutomaticExtension } from "./posts/ead-automatic-extension";
 import { h1b100kFee } from "./posts/h1b-100k-fee";
 import { optBiometrics } from "./posts/opt-biometrics";
@@ -68,6 +72,10 @@ export { AUTHORS, type AuthorId } from "./authors";
 export const BLOG_POSTS: BlogPost[] = [
   h1bPrevailingWageLevels2027,
   uscisChangeOfAddress,
+  uscisCaseStuck,
+  o1Visa,
+  l1Visa,
+  tnVisa,
   eadAutomaticExtension,
   h1b100kFee,
   optBiometrics,

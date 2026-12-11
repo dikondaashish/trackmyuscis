@@ -211,7 +211,7 @@ export const ANSWERS: Answer[] = [
       {
         heading: "How to tell if it's taking too long",
         body: [
-          "Compare how long it has been since the received date on your receipt notice with the time shown for your form and office on the [official processing times page](https://egov.uscis.gov/processing-times/). If yours is longer, you can [ask USCIS about it](/answers/contact-uscis-about-delayed-case).",
+          "Compare how long it has been since the received date on your receipt notice with the time shown for your form and office on the [official processing times page](https://egov.uscis.gov/processing-times/). The same page shows a “receipt date for a case inquiry”. If your receipt date is before it, you can [ask USCIS about your case](/answers/contact-uscis-about-delayed-case).",
           "A case saved in a [free TrackMyUSCIS account](/sign-up) does this comparison for you and says whether it is past USCIS's normal time.",
         ],
       },
@@ -444,7 +444,7 @@ export const ANSWERS: Answer[] = [
       {
         heading: "Check first",
         body: [
-          "Look up your form and office on the [official processing times page](https://egov.uscis.gov/processing-times/). USCIS usually accepts an inquiry only once a case is outside the normal processing time.",
+          "Look up your form and office on the [official processing times page](https://egov.uscis.gov/processing-times/). It shows a “receipt date for a case inquiry” for each one. If your receipt date is before that date, your case is outside normal processing time and USCIS accepts an inquiry.",
         ],
       },
       {
