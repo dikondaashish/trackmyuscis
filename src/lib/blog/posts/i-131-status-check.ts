@@ -21,7 +21,7 @@ export const i131StatusCheck: BlogPost = {
   topic: "Green card",
   published: "2026-12-01",
   author: "kiran",
-  updated: "2026-12-01",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A woman sits on a sofa beside a packed suitcase checking a tracker on her phone, with a travel booklet on the table and a plane in the sky",
@@ -89,6 +89,7 @@ export const i131StatusCheck: BlogPost = {
       id: "before-you-travel",
       heading: "Before you travel: the risks USCIS warns about",
       blocks: [
+        { kind: "callout", tone: "warning", title: "Advance parole and unlawful presence", text: "Since the Board of Immigration Appeals' decision in Matter of Delcarmen-Lara on August 13, 2026, leaving on advance parole counts as a departure for the 3- and 10-year unlawful presence bars. If you've ever had more than 180 days of unlawful presence, read [advance parole after Delcarmen-Lara](/blog/advance-parole-travel-delcarmen-lara) before you travel." },
         "USCIS's travel documents page says travel outside the United States may have severe immigration-related consequences. These are the ones that catch people out:",
         [
           "**Pending green card application.** If you leave while your I-485 is pending without first getting advance parole, USCIS says it will deny the case unless you fit a narrow exception for people in certain nonimmigrant statuses.",
@@ -164,6 +165,7 @@ export const i131StatusCheck: BlogPost = {
   ],
   sources: [STATUS_SRC.i131, STATUS_SRC.travelDocuments, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
+    { href: "/blog/advance-parole-travel-delcarmen-lara", label: "Advance parole after Matter of Delcarmen-Lara" },
     { href: "/processing-times/i-131", label: "Form I-131 processing time" },
     { href: "/forms/i-131", label: "Form I-131: travel documents" },
     { href: "/blog/i-485-status-check", label: "I-485 status: check your green card application" },

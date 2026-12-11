@@ -162,6 +162,7 @@ export const eadStatusCheck: BlogPost = {
   ],
   sources: [STATUS_SRC.i765, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.eRequest, OPT_SRC.autoExtension, OPT_SRC.eadRule, STATUS_SRC.fees],
   links: [
+    { href: "/blog/uscis-new-filing-addresses-december-2026", label: "New USCIS mailing addresses from December 1, 2026" },
     { href: "/processing-times/i-765", label: "Form I-765 processing time by category" },
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/blog/ead-delays-2026", label: "EAD taking too long? What you can do" },

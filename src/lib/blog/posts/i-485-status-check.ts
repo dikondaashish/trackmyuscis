@@ -166,6 +166,7 @@ export const i485StatusCheck: BlogPost = {
   ],
   sources: [STATUS_SRC.i485, STATUS_SRC.adjustment, STATUS_SRC.filingCharts, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
+    { href: "/blog/uscis-new-filing-addresses-december-2026", label: "New USCIS mailing addresses from December 1, 2026" },
     { href: "/processing-times/i-485", label: "Form I-485 processing time by office" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },
     { href: "/guides/how-long-does-i-485-take", label: "How long I-485 processing takes" },

@@ -44,6 +44,7 @@ export const h1bLayoffGracePeriod: BlogPost = {
       id: "the-rule",
       heading: "What the 60-day grace period is",
       blocks: [
+        { kind: "callout", tone: "warning", title: "DHS has proposed ending this grace period", text: "On September 11, 2026, DHS proposed removing the 60-day grace period for E, H-1B, H-1B1, L-1, O-1 and TN workers. It isn't final, so the grace period still applies today. See [the 60-day grace period proposal](/blog/h1b-60-day-grace-period-proposal)." },
         "The rule is in the federal regulations at 8 CFR 214.1(l)(2). It says a worker in H-1B status, and their dependents, won't be treated as having failed to maintain status only because the job ended, for up to 60 consecutive days or until the end of the authorized validity period, whichever is shorter.",
         {
           kind: "table",
@@ -182,6 +183,7 @@ export const h1bLayoffGracePeriod: BlogPost = {
   ],
   sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.gracePeriodRule, STATUS_SRC.h1b, STATUS_SRC.afterTermination, STATUS_SRC.i129],
   links: [
+    { href: "/blog/h1b-60-day-grace-period-proposal", label: "DHS proposal to end the 60-day grace period" },
     { href: "/h1b-grace-period-calculator", label: "H-1B 60-day grace period calculator" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/forms/i-129", label: "Form I-129: petition for a nonimmigrant worker" },
