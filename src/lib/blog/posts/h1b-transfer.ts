@@ -23,7 +23,7 @@ export const h1bTransfer: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "karthik",
-  updated: "2026-12-01",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A woman holding a folder shakes hands with a manager in a bright office, with a box of belongings on a chair and a laptop on the desk",
@@ -118,12 +118,12 @@ export const h1bTransfer: BlogPost = {
       id: "fees",
       heading: "Fees and the $100,000 payment",
       blocks: [
-        "The employer pays the petition fees. USCIS's Form I-129 page doesn't list the amount; it points to the [fee schedule](https://www.uscis.gov/g-1055).",
+        "The employer pays the petition fees. USCIS's Form I-129 page doesn't list the amount; it points to the [fee schedule](https://www.uscis.gov/g-1055). Since September 9, 2026, a covered employer (50 or more U.S. employees, more than half of them in H-1B or L-1 status) also pays the 9-11 Biometric Fee on every H-1B petition, except an amended petition that doesn't extend the worker's stay.",
         {
           kind: "callout",
           tone: "warning",
           title: "The $100,000 payment",
-          text: "USCIS says the September 2025 proclamation's $100,000 payment applies to certain petitions for people who are outside the United States without a valid H-1B visa, or that request consular or port-of-entry notification. USCIS also reports that a federal court vacated its guidance on the payment on June 8, 2026, that it is complying with that order, and that it still plans to collect the payment if the order is lifted. Ask the new employer's attorney how this applies on the day your petition is filed.",
+          text: "USCIS says the $100,000 payment from the September 2025 proclamation, which a September 2026 proclamation extended until September 21, 2027, applies to certain petitions for people who are outside the United States without a valid H-1B visa, or that request consular or port-of-entry notification. USCIS also reports that a federal court vacated its guidance on the payment on June 8, 2026, that it is complying with that order, and that it still plans to collect the payment if the order is lifted. Ask the new employer's attorney how this applies on the day your petition is filed.",
         },
         "One more thing for paper filings: USCIS changed the filing location for Form I-129 on December 1, 2026, and accepts petitions sent to a previous location if postmarked on or before January 4, 2027.",
       ],
@@ -155,7 +155,7 @@ export const h1bTransfer: BlogPost = {
       a: "Yes, if the new employer files before your authorized stay ends. After a layoff that is up to 60 consecutive days, or until your validity period ends if that's sooner.",
     },
   ],
-  sources: [STATUS_SRC.h1b, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.times, STATUS_SRC.fees],
+  sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.biometricFeeRule, STATUS_SRC.h1b, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/blog/h1b-layoff-60-day-grace-period", label: "Laid off on H-1B: the 60-day grace period" },

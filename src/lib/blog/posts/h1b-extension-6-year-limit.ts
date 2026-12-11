@@ -24,7 +24,7 @@ export const h1bExtension: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "charlie",
-  updated: "2026-12-01",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A man at an office desk looks at a monitor showing a timeline of four filled blocks and three empty ones, with a desk calendar and a folder beside him",
@@ -117,7 +117,7 @@ export const h1bExtension: BlogPost = {
           ],
           note: "USCIS data published November 20, 2026, checked November 24, at Service Center Operations. See our [I-129 processing time page](/processing-times/i-129).",
         },
-        "The employer requests premium processing with Form I-907. If USCIS misses the deadline, it refunds the premium fee. The fees are on USCIS's [fee schedule](https://www.uscis.gov/g-1055). More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
+        "The employer requests premium processing with Form I-907. If USCIS misses the deadline, it refunds the premium fee. The fees are on USCIS's [fee schedule](https://www.uscis.gov/g-1055). Since September 9, 2026, a covered employer (50 or more U.S. employees, more than half of them in H-1B or L-1 status) also pays the 9-11 Biometric Fee on every H-1B petition, except an amended petition that doesn't extend the worker's stay. More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
       ],
     },
     {
@@ -185,7 +185,7 @@ export const h1bExtension: BlogPost = {
       a: "No. It makes you eligible. Your employer still has to file an H-1B extension petition and show that a visa isn't available to you on the filing date.",
     },
   ],
-  sources: [STATUS_SRC.h1b, STATUS_SRC.extensionWorkRule, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.times, STATUS_SRC.fees],
+  sources: [STATUS_SRC.biometricFeeRule, STATUS_SRC.h1b, STATUS_SRC.extensionWorkRule, STATUS_SRC.i129, STATUS_SRC.premium, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
     { href: "/h1b-6-year-limit-calculator", label: "H-1B 6-year limit calculator" },
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },

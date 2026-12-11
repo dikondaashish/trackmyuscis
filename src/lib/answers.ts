@@ -303,7 +303,7 @@ export const ANSWERS: Answer[] = [
         body: [
           [
             "Your appointment notice, Form I-797C. If you received more than one, bring them all.",
-            "Valid photo identification, such as a green card, passport or driver's license.",
+            "Valid, unexpired photo identification, such as a green card, passport or driver's license.",
           ],
           "Your notice may list other things to bring, so read it carefully.",
         ],
@@ -311,7 +311,8 @@ export const ANSWERS: Answer[] = [
       {
         heading: "If you need to reschedule",
         body: [
-          "Request it through your USCIS online account at least 12 hours before the appointment time, and explain the good reason for the change. Don't mail the request. Missing an appointment without rescheduling can lead to your case being treated as abandoned.",
+          "Request it through your USCIS online account at least 12 hours before the appointment time, and explain the good reason for the change. Don't mail the request. With less than 12 hours to go, or if you already missed it, call the USCIS Contact Center at 800-375-5283. Missing an appointment without rescheduling can lead to your case being treated as abandoned.",
+          "Go to the office on your notice. USCIS says it won't process an appointment at a different Application Support Center unless you rescheduled to that office first.",
         ],
       },
       {

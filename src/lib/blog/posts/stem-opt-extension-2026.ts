@@ -15,7 +15,7 @@ export const stemOptExtension2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-21",
   author: "kiran",
-  updated: "2026-12-03",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "An engineer in a lab coat works beside a robot arm and code on a monitor, under a timeline ribbon with an extended teal section",
@@ -67,7 +67,7 @@ export const stemOptExtension2026: BlogPost = {
             },
             {
               title: "File Form I-765",
-              text: "Category (c)(3)(C). Include the fee ($470 online or $520 on paper), your employer's name exactly as listed in E-Verify and its E-Verify company ID number, your I-20 endorsed within the last 60 days, and a copy of your STEM degree.",
+              text: "Category (c)(3)(C). Include the fee ($470 online or $520 on paper), your employer's name exactly as listed in E-Verify and its E-Verify company ID number, your I-20 endorsed within the last 60 days, and a copy of your STEM degree. On paper, check USCIS's [I-765 filing addresses](https://www.uscis.gov/i-765-addresses) first: they changed on December 1, 2026, and a form sent to an old address is accepted only if it's postmarked on or before January 4, 2027.",
             },
             {
               title: "Keep working while you wait",
@@ -175,7 +175,7 @@ export const stemOptExtension2026: BlogPost = {
       a: "Possibly. If you later earn another qualifying STEM degree at a higher level, you may get one more 24-month extension based on it.",
     },
   ],
-  sources: [OPT_SRC.stem, OPT_SRC.opt, OPT_SRC.times, OPT_SRC.fees, OPT_SRC.unemploymentCounter, OPT_SRC.eadRule, OPT_SRC.feeProposal],
+  sources: [{ label: "USCIS: Direct filing addresses for Form I-765", href: "https://www.uscis.gov/i-765-addresses" }, OPT_SRC.stem, OPT_SRC.opt, OPT_SRC.times, OPT_SRC.fees, OPT_SRC.unemploymentCounter, OPT_SRC.eadRule, OPT_SRC.feeProposal],
   links: [
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/blog/opt-processing-time-2026", label: "OPT processing time in 2026" },

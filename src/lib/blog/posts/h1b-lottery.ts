@@ -23,7 +23,7 @@ export const h1bLottery: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "karthik",
-  updated: "2026-12-01",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A young woman at a desk looks up hopefully beside a laptop showing a grid of tiles with a few highlighted, a desk calendar and a cup",
@@ -165,7 +165,7 @@ export const h1bLottery: BlogPost = {
           kind: "callout",
           tone: "warning",
           title: "The $100,000 payment",
-          text: "USCIS says the September 2025 proclamation's $100,000 payment applies to certain petitions for people who are outside the United States without a valid H-1B visa. It also reports that a federal court vacated its guidance on the payment on June 8, 2026, that it is complying with that order, and that it still plans to collect the payment if the order is lifted. If you'd be hired from abroad, ask the employer how it plans for this.",
+          text: "USCIS says the $100,000 payment from the September 2025 proclamation, which a September 2026 proclamation extended until September 21, 2027, applies to certain petitions for people who are outside the United States without a valid H-1B visa. It also reports that a federal court vacated its guidance on the payment on June 8, 2026, that it is complying with that order, and that it still plans to collect the payment if the order is lifted. If you'd be hired from abroad, ask the employer how it plans for this. Separately, DHS proposed on August 25, 2026 a $103,265 fee on every cap-subject H-1B petition. It's only a proposal: it isn't final and nobody pays it today. We'll update this page if that changes.",
         },
       ],
     },
@@ -207,7 +207,7 @@ export const h1bLottery: BlogPost = {
       a: "Your employer can file an H-1B cap petition for you, starting April 1, with a start date of October 1 or later.",
     },
   ],
-  sources: [STATUS_SRC.h1bRegistration, STATUS_SRC.h1bCapSeason, STATUS_SRC.h1b, STATUS_SRC.fees],
+  sources: [STATUS_SRC.h1bProclamationExtension, STATUS_SRC.h1bCapFeeProposal, STATUS_SRC.h1bRegistration, STATUS_SRC.h1bCapSeason, STATUS_SRC.h1b, STATUS_SRC.fees],
   links: [
     { href: "/blog/h1b-case-status", label: "H-1B case status: how to check it" },
     { href: "/blog/h1b-transfer", label: "H-1B transfer: when you can start the new job" },

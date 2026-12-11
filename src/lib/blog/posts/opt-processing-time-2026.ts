@@ -15,7 +15,7 @@ export const optProcessingTime2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-22",
   author: "karthik",
-  updated: "2026-12-03",
+  updated: "2026-12-11",
   cover: {
     src: cover,
     alt: "A graduate in a gown holds a blank work permit card beside an hourglass, a calendar of months and a laptop progress bar",
@@ -64,7 +64,7 @@ export const optProcessingTime2026: BlogPost = {
             },
             {
               title: "You file Form I-765 within 30 days",
-              text: "File online or on paper with the fee and documents the form instructions list. USCIS requires this 30-day deadline for post-completion OPT, so don't let it slip.",
+              text: "File online or on paper with the fee and documents the form instructions list. USCIS requires this 30-day deadline for post-completion OPT, so don't let it slip. On paper, check USCIS's [I-765 filing addresses](https://www.uscis.gov/i-765-addresses) first: they changed on December 1, 2026, and a form sent to an old address is accepted only if it's postmarked on or before January 4, 2027.",
             },
             {
               title: "USCIS sends a receipt notice",
@@ -175,7 +175,7 @@ export const optProcessingTime2026: BlogPost = {
       a: "The premium fee rose to $1,780. A rule ending duration of status for students was vacated by a court on November 16, 2026, and a $70,000 OPT fee was proposed but not adopted.",
     },
   ],
-  sources: [OPT_SRC.times, OPT_SRC.opt, OPT_SRC.i765, OPT_SRC.fees, OPT_SRC.premium, OPT_SRC.premiumFeeAlert, OPT_SRC.sevpOpt, OPT_SRC.fixedAdmissionRule, OPT_SRC.feeProposal],
+  sources: [{ label: "USCIS: Direct filing addresses for Form I-765", href: "https://www.uscis.gov/i-765-addresses" }, OPT_SRC.times, OPT_SRC.opt, OPT_SRC.i765, OPT_SRC.fees, OPT_SRC.premium, OPT_SRC.premiumFeeAlert, OPT_SRC.sevpOpt, OPT_SRC.fixedAdmissionRule, OPT_SRC.feeProposal],
   links: [
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026: eligibility and the 180-day rule" },
