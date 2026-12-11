@@ -167,7 +167,7 @@ Searched current news and the top results for topics with no post. What we found
 - **Cap-gap / OPT to H-1B.** Seasonal before the March 2027 registration. Now a post.
 
 Still open, in order:
-1. **USCIS adjudication holds (PM-602-0192 and PM-602-0194).** Pending cases for nationals of the 39 proclamation countries were held; on Aug. 24, 2026 a court (Red Eagle Law v. Edlow, N.D. Cal.) enjoined both memos and certified a class, and USCIS says it will "issue updated instructions pending further litigation". High intent ("why is my case stuck"), but it changes with the litigation: read the USCIS alerts page the day you write and add a review date.
+1. **USCIS adjudication holds (PM-602-0192 and PM-602-0194).** Done 2026-12-11 as /blog/uscis-case-stuck. Corrected facts: PM-602-0192 held every pending I-589 asylum application from any country plus benefit requests from nationals of the Proclamation 10949 countries; PM-602-0194 the Proclamation 10998 countries. A Rhode Island court (Dorcas International Institute v. USCIS) vacated both memos on June 5, 2026, agency-wide; Red Eagle Law v. Edlow (N.D. Cal.) enjoined them on Aug. 24, 2026. USCIS stamps both memos "no longer in effect". Recheck the alerts page monthly.
 2. **EAD automatic extension ended (final rule Oct 14, 2026).** Covered inside the EAD, H-4 EAD and EAD delays posts; a dedicated post could target the rising "ead automatic extension" searches.
 3. **Non-minister religious workers (EB-4) sunset after Dec. 10, 2026** unless Congress extends it. Small audience; check the January 2027 bulletin.
 4. The earlier list below (OPT denied and biometrics, EB-1A, fee tool, I-129F).
@@ -186,6 +186,8 @@ Still open, in order:
 **Second batch the same day:** EAD automatic extension, H-1B $100K fee, OPT biometrics and OPT denied posts, and the after-biometrics guide expanded (what to bring, wrong-office rule, under-12-hours rescheduling by phone, next steps by form).
 
 **Found while writing, fixed 2026-12-11:** the five older H-1B posts call it "the September 2025 proclamation" and don't mention its extension (Proclamation 11069, signed September 18, 2026, to September 21, 2027) or the 9-11 Biometric Fee rule (effective September 9, 2026). The OPT and EAD posts don't mention the December 1, 2026 I-765 filing-address change. statuses.ts: the "Case Was Denied" FAQ gives the 3 mailing days to motions only (USCIS gives them to appeals too); the "Biometrics Appointment Was Scheduled" page says "No one asks about your case" and that the notice is "usually" in the online account, neither sourced.
+
+**Third batch, 2026-12-11:** O-1, L-1, TN, and a "USCIS case stuck" post (inquiry date, Ombudsman, the hold memos, mandamus). Also fixed: the inquiry-date wording in two answers, the 9-11 fee wording in two H-1B posts (it is the same fee as the Public Law 114-113 fee).
 
 Also found and added that day: DHS's proposed $103,265 fee on every cap-subject H-1B petition (91 FR 54817, August 25, 2026; not final) in the lottery, cap-gap and $100K posts. Recheck the Federal Register for a final rule before the FY 2028 registration.
 

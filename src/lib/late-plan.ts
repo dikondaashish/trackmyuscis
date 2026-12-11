@@ -111,7 +111,7 @@ export function lateSteps(d: LateDetails): LateStep[] {
     {
       id: "ombudsman",
       title: "Ask the CIS Ombudsman for help",
-      body: "The CIS Ombudsman is a free office in the Department of Homeland Security, separate from USCIS. It asks that you contacted USCIS in the last 90 days and gave USCIS at least 60 days to fix the problem.",
+      body: "The CIS Ombudsman is an office in the Department of Homeland Security, separate from USCIS. It asks that you contacted USCIS in the last 90 days and gave USCIS at least 60 days to fix the problem.",
       links: [{ label: "Case assistance on dhs.gov", href: tool("ombudsman"), external: true }],
     },
     {
