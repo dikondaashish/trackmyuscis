@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { clearPendingReceipt, readPendingReceipt } from "@/lib/pending-receipt";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Check, Copy, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Lock, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { USCIS_CASE_STATUS } from "@/lib/content";
 import { appBtnDanger, appBtnPrimary, appBtnSecondary, appIconBtn, appLink, focusRing } from "@/lib/ui";
@@ -15,6 +15,9 @@ import { AlertsStep } from "./AlertsStep";
 import { purposesFor } from "@/lib/filing-category";
 import { Spinner } from "@/components/ui/Spinner";
 import { alertOfferFor, recheckMyCase, syncMyCases, type RecheckResult } from "@/app/(app)/dashboard/actions";
+import { UnlockButton } from "./Upgrade";
+import { REFRESH_SECONDS } from "@/lib/case-refresh";
+import type { RefreshResponse } from "@/app/api/cases/[id]/refresh/route";
 
 async function copy(text: string) {
   try {
@@ -349,15 +352,67 @@ const REMOVE_NOTE = {
   launch: "Its free email alerts stop. Add the same receipt number again and they come back. ",
 } as const;
 
-/** Edit and remove buttons for one case. Remove asks once more before deleting. */
+/** Refresh on the case page, as shown to the person: works (with a plan), locked (a plan can be bought), or not shown. */
+export type RefreshState = { kind: "on"; refreshedAt: string | null } | { kind: "locked" };
+
+const headerBtn = `${appBtnSecondary} max-sm:w-10 max-sm:px-0`;
+
+/**
+ * "Refresh": looks the case up with USCIS now. The server allows one refresh per case per minute;
+ * after each click the button waits out that minute and the line under it says how long is left.
+ */
+function useRefresh(caseId: string, refreshedAt: string | null) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  // When the next refresh is allowed (ms), and the clock that counts down to it.
+  const [until, setUntil] = useState(() => (refreshedAt ? Date.parse(refreshedAt) + REFRESH_SECONDS * 1000 : 0));
+  const [now, setNow] = useState(0);
+  const left = Math.max(0, Math.ceil((until - now) / 1000));
+  const waiting = now > 0 && left > 0;
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, []);
+
+  async function refresh() {
+    setBusy(true);
+    setMessage(null);
+    const response = await fetch(`/api/cases/${caseId}/refresh`, { method: "POST" }).catch(() => null);
+    const body = (await response?.json().catch(() => null)) as RefreshResponse | null;
+    setBusy(false);
+    const wait = body?.retryAfter ?? (response?.status === 429 ? REFRESH_SECONDS : 0);
+    if (wait) {
+      setUntil(Date.now() + wait * 1000);
+      setNow(Date.now());
+    }
+    if (response?.status === 429) return setMessage("You can refresh a case once a minute.");
+    if (!body?.ok) return setMessage(body?.error ?? "We couldn't refresh right now. Please try again.");
+    setMessage(body.changed ? "Status updated." : body.refreshed ? "Checked with USCIS. No change." : "No newer update from USCIS yet.");
+    router.refresh();
+  }
+
+  return { busy, waiting, left, message, refresh };
+}
+
+/** Refresh, Edit and Remove for one case. Remove asks once more before deleting. */
 export function EditRemoveButtons({
   existing,
   plan = null,
+  refresh = null,
 }: {
   existing: { id: string; receipt_number: string; label: string | null; form_type: string | null };
   /** The email-alert plan on this case, so the person is told what removing does to it. */
   plan?: "pass" | "monthly" | "launch" | null;
+  /** Refresh, when the case has it or can get it with a plan. */
+  refresh?: RefreshState | null;
 }) {
+  const r = useRefresh(existing.id, refresh?.kind === "on" ? refresh.refreshedAt : null);
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -380,9 +435,30 @@ export function EditRemoveButtons({
 
   return (
     <>
-      {/* On phones: two small icon buttons beside the title, so the status stays at the top of the screen. */}
-      <div className="flex shrink-0 gap-2">
-        <button type="button" onClick={() => setEditing(true)} aria-label="Edit case" className={`${appBtnSecondary} max-sm:w-10 max-sm:px-0`}>
+      {/* On phones: small icon buttons beside the title, so the status stays at the top of the screen. */}
+      <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="flex gap-2">
+        {refresh?.kind === "on" && (
+          <button
+            type="button"
+            onClick={r.refresh}
+            disabled={r.busy || r.waiting}
+            aria-label={r.busy ? "Refreshing" : "Refresh status"}
+            title="Get the latest status from USCIS"
+            className={headerBtn}
+          >
+            {r.busy ? <Spinner /> : <RefreshCw aria-hidden className="size-4 sm:size-3.5" />}
+            <span className="max-sm:hidden">{r.busy ? "Refreshing…" : "Refresh"}</span>
+          </button>
+        )}
+        {refresh?.kind === "locked" && (
+          <UnlockButton what="Refresh" className={headerBtn}>
+            <Lock aria-hidden className="size-4 sm:size-3.5" />
+            <span className="max-sm:hidden">Refresh</span>
+            <span className="sr-only sm:hidden">Refresh (comes with a plan)</span>
+          </UnlockButton>
+        )}
+        <button type="button" onClick={() => setEditing(true)} aria-label="Edit case" className={headerBtn}>
           <Pencil aria-hidden className="size-4 sm:size-3.5" />
           <span className="max-sm:hidden">Edit</span>
         </button>
@@ -390,11 +466,17 @@ export function EditRemoveButtons({
           type="button"
           onClick={() => setRemoving(true)}
           aria-label="Remove case"
-          className={`${appBtnSecondary} hover:border-red/40 hover:text-red max-sm:w-10 max-sm:px-0`}
+          className={`${headerBtn} hover:border-red/40 hover:text-red`}
         >
           <Trash2 aria-hidden className="size-4 sm:size-3.5" />
           <span className="max-sm:hidden">Remove</span>
         </button>
+      </div>
+      {refresh?.kind === "on" && (
+        <p aria-live="polite" className="max-w-60 text-right text-caption text-slate tabular-nums empty:hidden">
+          {[r.message, r.waiting && !r.busy && `Refresh again in ${r.left}s`].filter(Boolean).join(" ")}
+        </p>
+      )}
       </div>
 
       <Dialog open={editing} onClose={() => setEditing(false)} title="Edit case" description={existing.receipt_number}>

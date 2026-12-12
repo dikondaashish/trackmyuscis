@@ -22,7 +22,7 @@ import {
 import { USCIS_PROCESSING_TIMES, officialFormUrl, statusId } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { CheckOnUscisButton, CopyButton, EditRemoveButtons, RecheckButton } from "@/components/app/CaseActions";
+import { CheckOnUscisButton, CopyButton, EditRemoveButtons, RecheckButton, type RefreshState } from "@/components/app/CaseActions";
 import { CaseSkeleton } from "@/components/app/Skeletons";
 import { StatusTimeline } from "@/components/app/StatusTimeline";
 import { CasePurpose } from "@/components/app/CasePurpose";
@@ -72,7 +72,8 @@ import { caseOutlook, currentStep, firstDecision, premiumStart, receivedOn, deci
 import { billingEnabled } from "@/lib/billing/stripe";
 import { caseFinished } from "@/lib/case-finished";
 import type { CaseAlertState } from "@/lib/billing/plans";
-import { PLAN_COLUMNS, alertState, type AlertPlanRow } from "@/lib/billing/entitlement";
+import { PLAN_COLUMNS, alertState, covers, type AlertPlanRow } from "@/lib/billing/entitlement";
+import { refreshIncluded } from "@/lib/case-refresh";
 import { welcomePriceUntil } from "@/lib/billing/welcome";
 import { premiumPriced } from "@/lib/billing/premium-price";
 import { lawyersForCase } from "@/lib/case-lawyers";
@@ -573,6 +574,17 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   const offer = canBuy && alerts?.state.kind === "off" ? { caseId: c.id, familyCasesLeft: alerts.state.familyCasesLeft, welcomeUntil: alerts.welcomeUntil, premiumPrice, included, pitch } : null;
   const startOpen = Boolean(offer) && (await searchParams).unlock === "1";
   const hasSide = Boolean(alerts || hasDetails);
+  // Refresh (a USCIS lookup now) comes with a paid plan on this case. Without one it shows locked where a plan
+  // can be bought; a free launch plan or a case USCIS doesn't recognize doesn't show it.
+  const casePlan = plans?.find((p) => p.case_id === c.id && covers(p));
+  const refresh: RefreshState | null =
+    !autoChecks || c.uscis_not_found
+      ? null
+      : casePlan && refreshIncluded(casePlan.kind)
+        ? { kind: "on", refreshedAt: await lastRefresh(supabase, c.id) }
+        : offer
+          ? { kind: "locked" }
+          : null;
 
   return (
     <UpgradeProvider offer={offer} startOpen={startOpen}>
@@ -596,6 +608,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
         <EditRemoveButtons
           existing={{ id: c.id, receipt_number: c.receipt_number, label: c.label, form_type: c.form_type }}
           plan={alerts?.state.kind === "on" ? alerts.state.plan : null}
+          refresh={refresh}
         />
       </header>
 
@@ -1019,4 +1032,10 @@ function UscisText({ text }: { text: string }) {
       )}
     </>
   );
+}
+
+/** When the person last refreshed this case, so a reload keeps counting down the minute. Null if unknown. */
+async function lastRefresh(supabase: Awaited<ReturnType<typeof createClient>>, caseId: string) {
+  const { data } = await supabase.from("cases").select("refreshed_at").eq("id", caseId).maybeSingle<{ refreshed_at: string | null }>();
+  return data?.refreshed_at ?? null;
 }
