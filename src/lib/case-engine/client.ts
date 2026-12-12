@@ -137,6 +137,16 @@ export const engine = {
       case: r.case,
       rechecked: r.rechecked === true,
     })),
+  /**
+   * A fresh USCIS lookup of one case the person saved, for Refresh on the case page. Only their
+   * own receipt number is sent, never any other. `refreshed` is false when the engine didn't look
+   * again (it checked moments ago, or doesn't offer refreshes); the case is then what it last saw.
+   */
+  refresh: (userId: string, receiptNumber: string) =>
+    call<{ case: EngineCase; refreshed?: boolean }>("POST", {}, { userRef: userId, receiptNumber, refresh: true }).then((r) => ({
+      case: r.case,
+      refreshed: r.refreshed === true,
+    })),
   remove: (userId: string, receiptNumber?: string) =>
     call<{ removed: number }>("DELETE", receiptNumber ? { userRef: userId, receiptNumber } : { userRef: userId }),
   /** Counts behind how long cases of each kind took to be approved, and the dates and outcome of the newest decided ones. No person or receipt is in it. */
