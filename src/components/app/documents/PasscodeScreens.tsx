@@ -91,10 +91,15 @@ export function UnlockScreen({
   lockedUntil: initialLock,
   lockoutMinutes,
   onDone,
+  title = "Your documents are locked",
+  description = "Enter your passcode to open them.",
 }: {
   lockedUntil: string | null;
   lockoutMinutes: number;
   onDone: () => void;
+  /** Other pages behind the same lock (the form fill) say what they hold. */
+  title?: string;
+  description?: string;
 }) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -117,8 +122,8 @@ export function UnlockScreen({
   }
 
   return (
-    <Frame icon={<Lock aria-hidden className="size-5" />} title="Your documents are locked">
-      <p className="mt-1 text-small text-slate">Enter your passcode to open them.</p>
+    <Frame icon={<Lock aria-hidden className="size-5" />} title={title}>
+      <p className="mt-1 text-small text-slate">{description}</p>
       <form onSubmit={submit} noValidate className="mt-5 flex flex-col gap-3 text-left">
         <div>
           <label htmlFor={id} className={appFieldLabel}>

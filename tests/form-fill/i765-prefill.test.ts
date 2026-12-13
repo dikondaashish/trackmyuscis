@@ -33,7 +33,7 @@ test("answers come from the newest document of each type and the profile", () =>
   assert.equal(answers.lastArrival, "2024-08-15");
   assert.equal(answers.sevis, "0012345678");
   assert.equal(answers.name.family, "Tester");
-  assert.deepEqual(from, ["your profile", "passport", "work permit", "I-94", "I-20"]);
+  assert.deepEqual(from, ["your profile", "your passport", "your work permit", "your I-94", "your I-20"]);
 });
 
 test("nothing saved means an empty start", () => {

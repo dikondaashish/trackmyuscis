@@ -49,6 +49,8 @@ export function I765Fill() {
   const [view, setView] = useState<View>("loading");
   const [vault, setVault] = useState<Vault | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Bumped on every load, so the questions start fresh after the answers are deleted.
+  const [version, setVersion] = useState(0);
 
   const load = useCallback(async () => {
     const lock = await api<Vault>("/api/documents/vault");
@@ -60,6 +62,7 @@ export function I765Fill() {
     if (res.status === 423) return setView("locked");
     if (!res.ok) return setView("error");
     setDraft(res.data);
+    setVersion((v) => v + 1);
     setView("open");
   }, []);
 
@@ -87,9 +90,15 @@ export function I765Fill() {
       )}
       {view === "setup" && <SetupGate onDone={() => void load()} />}
       {view === "locked" && (
-        <UnlockScreen lockedUntil={vault?.lockedUntil ?? null} lockoutMinutes={vault?.lockoutMinutes ?? 5} onDone={() => void load()} />
+        <UnlockScreen
+          lockedUntil={vault?.lockedUntil ?? null}
+          lockoutMinutes={vault?.lockoutMinutes ?? 5}
+          onDone={() => void load()}
+          title="Your answers are locked"
+          description="Enter your Documents passcode to open your saved answers."
+        />
       )}
-      {view === "open" && draft && <Flow draft={draft} onLocked={() => setView("locked")} onDeleted={() => void load()} />}
+      {view === "open" && draft && <Flow key={version} draft={draft} onLocked={() => setView("locked")} onDeleted={() => void load()} />}
     </>
   );
 }
@@ -223,7 +232,7 @@ function Flow({ draft, onLocked, onDeleted }: { draft: Draft; onLocked: () => vo
         )}
         {draft.prefilledFrom.length > 0 && !savedAt && place === "category" && (
           <p className="mt-4 rounded-lg bg-ice px-3 py-2.5 text-small text-midnight">
-            We filled in some answers from your {listWords(draft.prefilledFrom)}. Please check each one as you go.
+            We filled in some answers from {listWords(draft.prefilledFrom)}. Please check each one as you go.
           </p>
         )}
 

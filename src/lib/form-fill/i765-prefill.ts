@@ -35,7 +35,7 @@ const get = (d: PrefillDoc, ...keys: string[]) => {
   return "";
 };
 
-/** Answers to start from, and which saved things they came from ("passport", "I-94"…). */
+/** Answers to start from, and which saved things they came from ("your passport", "your I-94"…), ready for a sentence. */
 export function prefillI765(docs: PrefillDoc[], profile: PrefillProfile): { answers: I765Answers; from: string[] } {
   const a = emptyI765();
   const from = new Set<string>();
@@ -59,7 +59,7 @@ export function prefillI765(docs: PrefillDoc[], profile: PrefillProfile): { answ
     a.citizenship = [get(passport, "nationality")];
     a.dob = readDate(get(passport, "date_of_birth"));
     a.passportExpiry = passport.expiry_date ?? "";
-    if (a.passport || a.passportCountry) from.add("passport");
+    if (a.passport || a.passportCountry) from.add("your passport");
   }
 
   const ead = latest("ead_card");
@@ -69,7 +69,7 @@ export function prefillI765(docs: PrefillDoc[], profile: PrefillProfile): { answ
     if (uscis.length >= 7 && uscis.length <= 9) a.aNumber = uscis;
     a.birthCountry = get(ead, "country_of_birth");
     a.filedBefore = "yes";
-    from.add("work permit");
+    from.add("your work permit");
   }
 
   const i94 = latest("i94");
@@ -79,7 +79,7 @@ export function prefillI765(docs: PrefillDoc[], profile: PrefillProfile): { answ
     a.lastArrival = readDate(get(i94, "most_recent_entry", "date_of_entry", "admission_date"));
     const cls = get(i94, "class_of_admission").toUpperCase().replace(/\s/g, "");
     if (cls === "F1" || cls === "F-1") a.statusAtArrival = "F-1 student";
-    from.add("I-94");
+    from.add("your I-94");
   }
 
   const i20 = latest("i20");
@@ -87,7 +87,7 @@ export function prefillI765(docs: PrefillDoc[], profile: PrefillProfile): { answ
     const sevis = get(i20, "sevis_id", "sevis_number").replace(/\D/g, "");
     if (sevis.length === 10) {
       a.sevis = sevis;
-      from.add("I-20");
+      from.add("your I-20");
     }
   }
 
