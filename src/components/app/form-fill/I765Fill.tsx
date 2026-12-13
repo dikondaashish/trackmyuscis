@@ -9,7 +9,7 @@ import { api } from "@/components/app/documents/shared";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
-import { FORM_FACTS } from "@/lib/form-facts";
+import { i765Checklist } from "@/lib/form-fill/i765-checklist";
 import {
   checkStep,
   firstIncomplete,
@@ -30,7 +30,6 @@ type View = "loading" | "error" | "setup" | "locked" | "open";
 type Place = StepId | "review";
 
 const FILING_ADDRESSES = "https://www.uscis.gov/i-765-addresses";
-const FACTS = FORM_FACTS["i-765"];
 
 /** Sets a value deep inside the answers by a dotted path, copying only what changes. */
 function setIn<T>(obj: T, path: string[], value: unknown): T {
@@ -430,7 +429,7 @@ function Review({
     onDeleted();
   }
 
-  const fees = FACTS.fees.filter((f) => /paper|online/i.test(f.label) && !/I-485/.test(f.label));
+  const list = i765Checklist(a);
 
   return (
     <div className="mt-4 flex flex-col gap-5">
@@ -500,7 +499,7 @@ function Review({
             Download answers sheet
           </button>
         </div>
-        <p className="mt-2 text-caption text-slate">Filing online instead? The answers sheet lists every answer by form item, to copy in as you go.</p>
+        <p className="mt-2 text-caption text-slate">Filing online? The answers sheet lists every answer by form item, to copy in as you go.</p>
         {done && (
           <div className="mt-4">
             <FormMessage tone="success">Your form is downloaded. Open it and check every page before you sign.</FormMessage>
@@ -521,28 +520,22 @@ function Review({
             signature.
           </li>
           <li>
-            <strong className="font-semibold">Pay the fee:</strong> {fees.map((f) => `${f.amount} ${f.label.toLowerCase()}`).join(", ")}. Check it on
-            USCIS&apos;s Fee Schedule before you pay.
+            <strong className="font-semibold">Pay the fee:</strong> {list.fee}
           </li>
           <li>
             <strong className="font-semibold">Add your documents.</strong>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-slate">
-              {FACTS.documents?.items.map((d) => <li key={d}>{d}</li>)}
-              {a.category === "c3b" && <li>Evidence of any CPT or OPT you had before, and the academic level of each</li>}
-              {a.category === "c3c" && (
-                <>
-                  <li>Evidence that your degree is on the STEM Designated Degree Program List</li>
-                  <li>If the extension is based on an earlier STEM degree: a copy of that degree and evidence the school is accredited and SEVP-certified</li>
-                </>
-              )}
+              {list.documents.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
             </ul>
+            {list.note && <p className="mt-1.5 text-slate">{list.note}</p>}
           </li>
-          <li>
-            <strong className="font-semibold">File in time.</strong>{" "}
-            {a.category === "c3c"
-              ? "Your school must put its STEM OPT recommendation in SEVIS first, and USCIS must get your form within 60 days of it."
-              : "Your school must put its OPT recommendation in SEVIS first, and USCIS must get your form within 30 days of it."}
-          </li>
+          {list.deadline && (
+            <li>
+              <strong className="font-semibold">File in time.</strong> {list.deadline}
+            </li>
+          )}
           <li>
             <strong className="font-semibold">Mail it to the right address.</strong> USCIS lists them by category on its{" "}
             <a href={FILING_ADDRESSES} target="_blank" rel="noopener noreferrer" className="font-medium text-blue underline underline-offset-2">

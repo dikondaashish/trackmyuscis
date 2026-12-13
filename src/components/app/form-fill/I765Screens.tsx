@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import {
+  isOpt,
   I765_STATES,
   LIMITS,
   MAX_CITIZENSHIPS,
   MAX_OTHER_NAMES,
   type Address,
+  type Category,
   type I765Answers,
   type Problems,
   type StepId,
@@ -55,6 +57,9 @@ function AddressFields({ prefix, addr, p, set }: { prefix: "mailing" | "physical
   );
 }
 
+/** "Your status now" to start from for each category; the person can change it. */
+const STATUS_FOR: Record<Category, string> = { c3b: "F-1 student", c3c: "F-1 student", c9: "", c26: "H-4" };
+
 /** The questions on one screen. */
 export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
   switch (step) {
@@ -65,7 +70,10 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
             id="category"
             label="What are you applying for?"
             value={a.category}
-            onChange={(v) => set("category", v)}
+            onChange={(v) => {
+              set("category", v);
+              if (!a.currentStatus.trim() || Object.values(STATUS_FOR).includes(a.currentStatus)) set("currentStatus", STATUS_FOR[v]);
+            }}
             error={p.category}
             options={[
               {
@@ -78,11 +86,21 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
                 label: "STEM OPT extension",
                 hint: "The 24-month extension, category (c)(3)(C). USCIS says to file up to 90 days before your current OPT ends, and within 60 days of your school's recommendation in SEVIS.",
               },
+              {
+                value: "c9",
+                label: "Work permit while your green card application is pending",
+                hint: "Category (c)(9), with Form I-485 or after you filed it. Asylees and refugees who applied for a green card use (a)(5) or (a)(3) instead, which we don't fill yet.",
+              },
+              {
+                value: "c26",
+                label: "H-4 spouse of an H-1B worker",
+                hint: "Category (c)(26). Your spouse needs an approved Form I-140, or H-1B time beyond 6 years under AC21 sections 106(a) and (b).",
+              },
             ]}
           />
           <p className="text-caption text-slate">
-            Applying for another reason? For now we fill Form I-765 for OPT and STEM OPT only. If you aren&apos;t sure which category is yours, ask your
-            school&apos;s international student office or{" "}
+            Applying for another reason? For now we fill Form I-765 for these four categories only. If you aren&apos;t sure which category is yours, ask
+            your school&apos;s international student office (for OPT) or{" "}
             <Link href="/dashboard/lawyers" className="font-medium text-blue underline underline-offset-2">
               a lawyer
             </Link>
@@ -99,7 +117,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
           value={a.reason}
           onChange={(v) => set("reason", v)}
           error={p.reason}
-          hint="Your school's international student office can tell you which one fits your case."
+          hint={isOpt(a.category) ? "Your school's international student office can tell you which one fits your case." : "Renewal means you have a work permit in this category now and are asking for the next one."}
           options={[
             { value: "initial", label: "Initial permission to accept employment" },
             { value: "renewal", label: "Renewal of my permission to accept employment", hint: "Attach a copy of your current work permit card." },
@@ -258,10 +276,10 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
       return (
         <>
           <TextQ id="i94" label="I-94 number (if any)" hint="11 letters and numbers, on your I-94 record from CBP." value={a.i94} onChange={(v) => set("i94", v.replace(/\s/g, ""))} error={p.i94} maxLength={11} upper />
-          <TextQ id="passport" label="Passport number" hint="From the passport you used most recently, even if it has expired." value={a.passport} onChange={(v) => set("passport", v)} error={p.passport} maxLength={LIMITS.passport} upper />
+          <TextQ id="passport" label={isOpt(a.category) ? "Passport number" : "Passport number (if any)"} hint="From the passport you used most recently, even if it has expired." value={a.passport} onChange={(v) => set("passport", v)} error={p.passport} maxLength={LIMITS.passport} upper />
           <TextQ id="travelDoc" label="Travel document number (if any)" value={a.travelDoc} onChange={(v) => set("travelDoc", v)} error={p.travelDoc} maxLength={LIMITS.passport} upper />
-          <TextQ id="passportCountry" label="Country that issued your passport" value={a.passportCountry} onChange={(v) => set("passportCountry", v)} error={p.passportCountry} maxLength={LIMITS.country} />
-          <TextQ id="passportExpiry" type="date" label="Passport expiration date" value={a.passportExpiry} onChange={(v) => set("passportExpiry", v)} error={p.passportExpiry} className="sm:max-w-56" />
+          <TextQ id="passportCountry" label="Country that issued your passport or travel document" value={a.passportCountry} onChange={(v) => set("passportCountry", v)} error={p.passportCountry} maxLength={LIMITS.country} />
+          <TextQ id="passportExpiry" type="date" label="Its expiration date" value={a.passportExpiry} onChange={(v) => set("passportExpiry", v)} error={p.passportExpiry} className="sm:max-w-56" />
         </>
       );
 
@@ -270,9 +288,55 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
         <>
           <TextQ id="lastArrival" type="date" label="Date of your last arrival in the United States" value={a.lastArrival} onChange={(v) => set("lastArrival", v)} error={p.lastArrival} className="sm:max-w-56" />
           <TextQ id="lastArrivalPlace" label="Place of your last arrival" placeholder="e.g. Chicago, IL" value={a.lastArrivalPlace} onChange={(v) => set("lastArrivalPlace", v)} error={p.lastArrivalPlace} maxLength={LIMITS.place} />
-          <TextQ id="statusAtArrival" label="Your status when you last arrived" placeholder="e.g. F-1 student" value={a.statusAtArrival} onChange={(v) => set("statusAtArrival", v)} error={p.statusAtArrival} maxLength={LIMITS.status} />
-          <TextQ id="currentStatus" label="Your status now" placeholder="e.g. F-1 student" value={a.currentStatus} onChange={(v) => set("currentStatus", v)} error={p.currentStatus} maxLength={LIMITS.status} />
-          <TextQ id="sevis" label="SEVIS number" prefix="N" hint="The 10 digits after the N, at the top of your I-20." value={a.sevis} onChange={(v) => set("sevis", v.replace(/[^\d]/g, ""))} error={p.sevis} maxLength={10} inputMode="numeric" />
+          <TextQ id="statusAtArrival" label="Your status when you last arrived" placeholder={isOpt(a.category) ? "e.g. F-1 student" : "e.g. H-1B, B-2 visitor or no status"} value={a.statusAtArrival} onChange={(v) => set("statusAtArrival", v)} error={p.statusAtArrival} maxLength={LIMITS.status} />
+          <TextQ id="currentStatus" label="Your status now" placeholder={isOpt(a.category) ? "e.g. F-1 student" : "e.g. H-4, or pending adjustment of status"} value={a.currentStatus} onChange={(v) => set("currentStatus", v)} error={p.currentStatus} maxLength={LIMITS.status} />
+          <TextQ id="sevis" label={isOpt(a.category) ? "SEVIS number" : "SEVIS number (if any)"} prefix="N" hint={isOpt(a.category) ? "The 10 digits after the N, at the top of your I-20." : "Only if you were ever a student or exchange visitor. The 10 digits after the N."} value={a.sevis} onChange={(v) => set("sevis", v.replace(/[^\d]/g, ""))} error={p.sevis} maxLength={10} inputMode="numeric" />
+        </>
+      );
+
+    case "c9":
+      return (
+        <>
+          <ChoiceQ
+            id="withI485"
+            label="Are you sending this form with your Form I-485?"
+            value={a.withI485}
+            onChange={(v) => set("withI485", v)}
+            error={p.withI485}
+            options={[
+              { value: "yes", label: "Yes, in the same package" },
+              { value: "no", label: "No, my Form I-485 is already filed", hint: "You'll attach a copy of its receipt notice." },
+            ]}
+          />
+          <p className="rounded-lg bg-cloud px-3 py-2.5 text-caption text-slate">
+            If your Form I-485 is with the immigration court instead of USCIS, USCIS asks for proof that you are in proceedings and that it is still
+            pending.{" "}
+            <Link href="/dashboard/lawyers" className="font-medium text-blue underline underline-offset-2">
+              A lawyer
+            </Link>{" "}
+            can help with that.
+          </p>
+        </>
+      );
+
+    case "c26":
+      return (
+        <>
+          <TextQ
+            id="spouseReceipt"
+            label="Receipt number on your spouse's most recent I-797 notice for Form I-129"
+            hint="3 letters and 10 digits, at the top left of the notice. It goes in item 29."
+            value={a.spouseReceipt}
+            onChange={(v) => set("spouseReceipt", v.replace(/[^A-Za-z0-9]/g, ""))}
+            error={p.spouseReceipt}
+            maxLength={13}
+            upper
+            placeholder="EAC2690012345"
+          />
+          <p className="rounded-lg bg-cloud px-3 py-2.5 text-caption text-slate">
+            USCIS also asks for proof of your H-4 status, your marriage certificate and proof that your spouse has an approved Form I-140 or an AC21
+            extension. You&apos;ll see the full list before you download.
+          </p>
         </>
       );
 

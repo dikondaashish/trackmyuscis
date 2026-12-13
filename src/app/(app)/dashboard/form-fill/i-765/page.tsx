@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 import { appPage, appTitle, focusRing } from "@/lib/ui";
 
 export const metadata = pageMetadata({
-  title: "Fill in Form I-765 for OPT or STEM OPT",
+  title: "Fill in Form I-765 (work permit)",
   description: "Answer plain questions and download the official Form I-765 filled in, ready to sign and mail.",
   path: "/dashboard/form-fill/i-765",
   noindex: true,
@@ -22,10 +22,10 @@ export default function I765FillPage() {
         Form I-765
       </Link>
       <div className="enter">
-        <h1 className={appTitle}>Fill in Form I-765 for OPT or STEM OPT</h1>
+        <h1 className={appTitle}>Fill in Form I-765</h1>
         <p className="mt-0.5 max-w-2xl text-small text-slate">
-          Answer plain questions and download the official form with your answers typed in, ready to sign and mail. We don&apos;t give legal
-          advice and we don&apos;t file anything for you.
+          For OPT, STEM OPT, a pending green card application (c)(9) or an H-4 spouse (c)(26). Answer plain questions and download the official
+          form with your answers typed in, ready to sign and mail. We don&apos;t give legal advice and we don&apos;t file anything for you.
         </p>
       </div>
       <I765Fill />

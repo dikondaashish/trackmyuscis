@@ -1,4 +1,5 @@
 import { GuidePage } from "@/components/app/Guide";
+import { FormFillCallout } from "@/components/app/form-fill/FormFillCallout";
 import { H4EadChecker } from "@/components/tools/H4EadChecker";
 import { pageMetadata } from "@/lib/seo";
 
@@ -14,6 +15,11 @@ export default function Page() {
   return (
     <GuidePage title="H-4 EAD" description="Whether you can get a work permit as an H-4 spouse, and the first day you can file your renewal.">
       <H4EadChecker />
+      <FormFillCallout
+        className="mt-6"
+        title="Ready to file?"
+        text="Answer plain questions and download Form I-765 for category (c)(26) filled in."
+      />
     </GuidePage>
   );
 }

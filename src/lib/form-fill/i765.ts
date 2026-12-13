@@ -1,6 +1,7 @@
 /**
- * Form I-765 form fill for F-1 students: post-completion OPT (c)(3)(B) and the STEM OPT
- * extension (c)(3)(C). The questions, their checks and how each answer is written on the
+ * Form I-765 form fill for four categories: F-1 post-completion OPT (c)(3)(B), the STEM OPT
+ * extension (c)(3)(C), a pending green card application (c)(9) and H-4 spouses of H-1B workers
+ * (c)(26). The questions, their checks and how each answer is written on the
  * official PDF. Safe in the browser (no pdf-lib here; the server fills the file in i765-pdf.ts).
  *
  * Read against the 08/21/25 edition of the form and its instructions. Field names inside the
@@ -19,8 +20,21 @@ export type Unit = "" | "apt" | "ste" | "flr";
 export type Name = { family: string; given: string; middle: string };
 export type Address = { street: string; unitType: Unit; unit: string; city: string; state: string; zip: string };
 
+export type Category = "c3b" | "c3c" | "c9" | "c26";
+export const CATEGORIES: readonly Category[] = ["c3b", "c3c", "c9", "c26"];
+/** The F-1 categories: SEVIS number, passport and the Part 6 history are required for these. */
+export const isOpt = (c: Category | "") => c === "c3b" || c === "c3c";
+/** How each category is written in item 27, box by box: (c)(3)(B) → ["c", "3", "B"]. */
+export const CATEGORY_BOXES: Record<Category, [string, string, string]> = {
+  c3b: ["c", "3", "B"],
+  c3c: ["c", "3", "C"],
+  c9: ["c", "9", ""],
+  c26: ["c", "26", ""],
+};
+export const categoryCode = (c: Category) => CATEGORY_BOXES[c].filter(Boolean).map((b) => `(${b})`).join("");
+
 export type I765Answers = {
-  category: "" | "c3b" | "c3c";
+  category: "" | Category;
   reason: "" | "initial" | "replacement" | "renewal";
   name: Name;
   otherNames: Name[];
@@ -52,6 +66,10 @@ export type I765Answers = {
   degree: string;
   employer: string;
   everifyId: string;
+  /** (c)(9): filing this together with Form I-485 (only changes the checklist). */
+  withI485: YesNo;
+  /** (c)(26), item 29: the H-1B spouse's most recent I-129 receipt number. */
+  spouseReceipt: string;
   /** Part 6: earlier SEVIS numbers and earlier CPT or OPT, one per line. */
   previousSevis: string;
   previousTraining: string;
@@ -92,11 +110,13 @@ export function emptyI765(): I765Answers {
     lastArrival: "",
     lastArrivalPlace: "",
     statusAtArrival: "",
-    currentStatus: "F-1 student",
+    currentStatus: "",
     sevis: "",
     degree: "",
     employer: "",
     everifyId: "",
+    withI485: "",
+    spouseReceipt: "",
     previousSevis: "",
     previousTraining: "",
     english: "",
@@ -137,7 +157,7 @@ export function cleanI765(raw: unknown): I765Answers {
     const v = r[key];
     switch (key) {
       case "category":
-        out.category = pick(v, ["c3b", "c3c"] as const);
+        out.category = pick(v, CATEGORIES);
         break;
       case "reason":
         out.reason = pick(v, ["initial", "replacement", "renewal"] as const);
@@ -151,6 +171,7 @@ export function cleanI765(raw: unknown): I765Answers {
       case "sameAddress":
       case "filedBefore":
       case "english":
+      case "withI485":
         out[key] = pick(v, ["yes", "no"] as const);
         break;
       case "name":
@@ -221,6 +242,8 @@ export type StepId =
   | "travel"
   | "arrival"
   | "stem"
+  | "c9"
+  | "c26"
   | "history"
   | "contact";
 
@@ -229,6 +252,8 @@ export type Step = { id: StepId; title: string; applies?: (a: I765Answers) => bo
 /** The screens, in order. A screen whose `applies` says no is skipped. */
 export const I765_STEPS: Step[] = [
   { id: "category", title: "What you're applying for" },
+  { id: "c9", title: "Your green card application", applies: (a) => a.category === "c9" },
+  { id: "c26", title: "Your H-1B spouse's petition", applies: (a) => a.category === "c26" },
   { id: "reason", title: "Reason for applying" },
   { id: "name", title: "Your name" },
   { id: "mailing", title: "Mailing address" },
@@ -239,7 +264,7 @@ export const I765_STEPS: Step[] = [
   { id: "travel", title: "Passport and I-94" },
   { id: "arrival", title: "Arrival and status" },
   { id: "stem", title: "STEM OPT employer", applies: (a) => a.category === "c3c" },
-  { id: "history", title: "Earlier SEVIS numbers and training" },
+  { id: "history", title: "Earlier SEVIS numbers and training", applies: (a) => isOpt(a.category) },
   { id: "contact", title: "Contact and language" },
 ];
 
@@ -251,6 +276,8 @@ export const stepsFor = (a: I765Answers) => I765_STEPS.filter((s) => !s.applies 
 export type Problems = Record<string, string>;
 
 export const digits = (v: string) => v.replace(/\D/g, "");
+/** A USCIS receipt number: 3 letters, 10 digits. */
+export const RECEIPT = /^[A-Z]{3}\d{10}$/;
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 
 function need(p: Problems, key: string, value: string, message: string) {
@@ -322,12 +349,15 @@ export function checkStep(id: StepId, a: I765Answers): Problems {
     }
     case "travel":
       if (a.i94.trim() && !/^[A-Za-z0-9]{11}$/.test(a.i94.trim())) p.i94 = "An I-94 number has 11 letters and numbers.";
-      need(p, "passport", a.passport, "Enter your passport number.");
+      if (isOpt(a.category)) need(p, "passport", a.passport, "Enter your passport number.");
       fits(p, "passport", a.passport, LIMITS.passport);
       fits(p, "travelDoc", a.travelDoc, LIMITS.passport);
-      need(p, "passportCountry", a.passportCountry, "Enter the country that issued it.");
+      // A passport is required for F-1 students. Others enter one only if they traveled on it.
+      if (a.passport.trim() || a.travelDoc.trim() || isOpt(a.category)) {
+        need(p, "passportCountry", a.passportCountry, "Enter the country that issued it.");
+        date(p, "passportExpiry", a.passportExpiry, "Enter the expiration date.");
+      } else date(p, "passportExpiry", a.passportExpiry, "", false);
       fits(p, "passportCountry", a.passportCountry, LIMITS.country);
-      date(p, "passportExpiry", a.passportExpiry, "Enter the expiration date.");
       break;
     case "arrival":
       date(p, "lastArrival", a.lastArrival, "Enter the date you last arrived.");
@@ -337,7 +367,7 @@ export function checkStep(id: StepId, a: I765Answers): Problems {
       fits(p, "statusAtArrival", a.statusAtArrival, LIMITS.status);
       need(p, "currentStatus", a.currentStatus, "Enter your current status.");
       fits(p, "currentStatus", a.currentStatus, LIMITS.status);
-      if (digits(a.sevis).length !== 10) p.sevis = "Enter the 10 digits after the N.";
+      if ((isOpt(a.category) || a.sevis.trim()) && digits(a.sevis).length !== 10) p.sevis = "Enter the 10 digits after the N.";
       break;
     case "stem":
       need(p, "degree", a.degree, "Enter your degree and major.");
@@ -346,6 +376,12 @@ export function checkStep(id: StepId, a: I765Answers): Problems {
       fits(p, "employer", a.employer, LIMITS.employer);
       need(p, "everifyId", a.everifyId, "Enter the E-Verify company ID.");
       fits(p, "everifyId", a.everifyId, LIMITS.everifyId);
+      break;
+    case "c9":
+      if (!a.withI485) p.withI485 = "Choose yes or no.";
+      break;
+    case "c26":
+      if (!RECEIPT.test(a.spouseReceipt.trim().toUpperCase())) p.spouseReceipt = "A receipt number has 3 letters and 10 digits, like EAC2690012345.";
       break;
     case "history":
       fits(p, "previousSevis", a.previousSevis, LIMITS.part6);
@@ -477,6 +513,7 @@ export type FormValues = {
 
 /** Part 6 entries: earlier SEVIS numbers (item 26) and earlier CPT or OPT (item 27), as USCIS asks for OPT. */
 export function part6Entries(a: I765Answers) {
+  if (!isOpt(a.category)) return [];
   const lines = (v: string) => v.split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
   const out: { page: string; part: string; item: string; text: string }[] = [];
   if (lines(a.previousSevis)) out.push({ page: "3", part: "2", item: "26", text: `Previously used SEVIS numbers:\n${lines(a.previousSevis)}` });
@@ -515,7 +552,7 @@ export function i765Values(a: I765Answers, ssn: string | null): FormValues {
       t(fields.unit, addr.unit);
     }
     t(fields.city, addr.city);
-    dropdowns[fields.state] = addr.state;
+    if ((I765_STATES as readonly string[]).includes(addr.state)) dropdowns[fields.state] = addr.state;
     t(fields.zip, addr.zip);
   };
   t(FIELDS.mailing.inCareOf, orNA(a.mailing.inCareOf));
@@ -538,22 +575,17 @@ export function i765Values(a: I765Answers, ssn: string | null): FormValues {
   t(FIELDS.dob, formDate(a.dob));
 
   t(FIELDS.i94, a.i94.trim().toUpperCase() || NA);
-  t(FIELDS.passport, a.passport.toUpperCase());
+  t(FIELDS.passport, a.passport.trim().toUpperCase() || NA);
   t(FIELDS.travelDoc, orNA(a.travelDoc));
-  t(FIELDS.passportCountry, a.passportCountry);
-  t(FIELDS.passportExpiry, formDate(a.passportExpiry));
+  t(FIELDS.passportCountry, a.passportCountry.trim() || NA);
+  t(FIELDS.passportExpiry, formDate(a.passportExpiry) || NA);
   t(FIELDS.lastArrival, formDate(a.lastArrival));
   t(FIELDS.lastArrivalPlace, a.lastArrivalPlace);
   t(FIELDS.statusAtArrival, a.statusAtArrival);
   t(FIELDS.currentStatus, a.currentStatus);
-  t(FIELDS.sevis, digits(a.sevis));
+  t(FIELDS.sevis, digits(a.sevis) || NA);
 
-  if (a.category) {
-    const [c1, c2, c3] = FIELDS.category;
-    t(c1, "c");
-    t(c2, "3");
-    t(c3, a.category === "c3b" ? "B" : "C");
-  }
+  if (a.category) CATEGORY_BOXES[a.category].forEach((box, i) => t(FIELDS.category[i], box));
   if (a.category === "c3c") {
     t(FIELDS.degree, a.degree);
     t(FIELDS.employer, a.employer);
@@ -561,7 +593,7 @@ export function i765Values(a: I765Answers, ssn: string | null): FormValues {
   } else {
     [FIELDS.degree, FIELDS.employer, FIELDS.everifyId].forEach((f) => t(f, NA));
   }
-  t(FIELDS.c26Receipt, NA);
+  t(FIELDS.c26Receipt, a.category === "c26" ? a.spouseReceipt.trim().toUpperCase() : NA);
   t(FIELDS.c35Receipt, NA);
 
   if (a.english === "yes") checks.push(FIELDS.english);
@@ -637,16 +669,16 @@ export function i765Sheet(a: I765Answers): SheetRow[] {
     { item: "Part 2, 15", label: "Place of birth", value: [a.birthCity, a.birthState, a.birthCountry].filter((s) => s.trim()).join(", "), step: "birth" },
     { item: "Part 2, 16", label: "Date of birth", value: formDate(a.dob), step: "about" },
     { item: "Part 2, 17", label: "I-94 number", value: none(a.i94.toUpperCase()), step: "travel" },
-    { item: "Part 2, 18", label: "Passport number", value: a.passport.toUpperCase(), step: "travel" },
+    { item: "Part 2, 18", label: "Passport number", value: none(a.passport.toUpperCase()), step: "travel" },
     { item: "Part 2, 19", label: "Travel document number", value: none(a.travelDoc), step: "travel" },
-    { item: "Part 2, 20", label: "Country that issued it", value: a.passportCountry, step: "travel" },
+    { item: "Part 2, 20", label: "Country that issued it", value: none(a.passportCountry), step: "travel" },
     { item: "Part 2, 21", label: "Passport expiration date", value: formDate(a.passportExpiry), step: "travel" },
     { item: "Part 2, 22", label: "Date of last arrival", value: formDate(a.lastArrival), step: "arrival" },
     { item: "Part 2, 23", label: "Place of last arrival", value: a.lastArrivalPlace, step: "arrival" },
     { item: "Part 2, 24", label: "Status at last arrival", value: a.statusAtArrival, step: "arrival" },
     { item: "Part 2, 25", label: "Current status", value: a.currentStatus, step: "arrival" },
-    { item: "Part 2, 26", label: "SEVIS number", value: digits(a.sevis) ? `N${digits(a.sevis)}` : "", step: "arrival" },
-    { item: "Part 2, 27", label: "Eligibility category", value: a.category === "c3b" ? "(c)(3)(B)" : a.category === "c3c" ? "(c)(3)(C)" : "", step: "category" },
+    { item: "Part 2, 26", label: "SEVIS number", value: digits(a.sevis) ? `N${digits(a.sevis)}` : none(""), step: "arrival" },
+    { item: "Part 2, 27", label: "Eligibility category", value: a.category ? categoryCode(a.category) : "", step: "category" },
   );
   if (a.category === "c3c") {
     rows.push(
@@ -655,6 +687,7 @@ export function i765Sheet(a: I765Answers): SheetRow[] {
       { item: "Part 2, 28.c", label: "E-Verify company ID", value: a.everifyId, step: "stem" },
     );
   }
+  if (a.category === "c26") rows.push({ item: "Part 2, 29", label: "H-1B spouse's I-129 receipt number", value: a.spouseReceipt.toUpperCase(), step: "c26" });
   rows.push(
     { item: "Part 3, 1", label: "Read in English", value: a.english === "no" ? `No, an interpreter read it in ${a.language}` : yn(a.english), step: "contact" },
     { item: "Part 3, 3", label: "Daytime phone", value: digits(a.dayPhone), step: "contact" },

@@ -17,6 +17,7 @@ import {
   type I765Answers,
 } from "../../src/lib/form-fill/i765.ts";
 import { fillPdf } from "../../src/lib/form-fill/i765-pdf.ts";
+import { i765Checklist } from "../../src/lib/form-fill/i765-checklist.ts";
 
 const template = readFileSync(I765_TEMPLATE);
 
@@ -91,7 +92,7 @@ test("missing and oversized answers are caught on their screen", () => {
 });
 
 test("saved answers of the wrong shape are cleaned", () => {
-  const a = cleanI765({ category: "c9", sex: "x", name: { family: 3 }, citizenship: "no", otherNames: [{}, {}, {}, {}, {}], extra: 1 });
+  const a = cleanI765({ category: "c8", sex: "x", name: { family: 3 }, citizenship: "no", otherNames: [{}, {}, {}, {}, {}], extra: 1 });
   assert.equal(a.category, "");
   assert.equal(a.sex, "");
   assert.equal(a.name.family, "");
@@ -139,4 +140,64 @@ test("the answers sheet lists items in form order and never shows an SSN", () =>
   assert.equal(rows[0].item, "Part 1");
   assert.ok(rows.some((r) => r.item === "Part 2, 28.b" && r.value === "Example Labs Inc"));
   assert.ok(!rows.some((r) => /\d{9}/.test(r.value) && r.item === "Part 2, 13"));
+});
+
+test("(c)(9): no SEVIS or passport needed, item 27 is (c)(9) and the checklist follows the I-485", async () => {
+  const a = sample({
+    category: "c9",
+    withI485: "no",
+    sevis: "",
+    passport: "",
+    passportCountry: "",
+    passportExpiry: "",
+    statusAtArrival: "No status",
+    currentStatus: "Pending adjustment of status",
+    degree: "",
+    employer: "",
+    everifyId: "",
+    previousSevis: "N0011111111",
+  });
+  assert.equal(firstIncomplete(a), null);
+  assert.ok(stepsFor(a).some((s) => s.id === "c9"));
+  assert.ok(!stepsFor(a).some((s) => s.id === "history" || s.id === "stem" || s.id === "c26"));
+  assert.ok(checkStep("c9", { ...a, withI485: "" }).withI485);
+  // A SEVIS number, if given, still has to be complete.
+  assert.ok(checkStep("arrival", { ...a, sevis: "123" }).sevis);
+
+  const v = i765Values(a, null);
+  assert.deepEqual(FIELDS.category.map((f) => v.text[f]), ["c", "9", undefined]);
+  assert.equal(v.text[FIELDS.sevis], "N/A");
+  assert.equal(v.text[FIELDS.passport], "N/A");
+  assert.equal(v.text[FIELDS.passportExpiry], "N/A");
+  assert.equal(v.text[FIELDS.c26Receipt], "N/A");
+  // Part 6 history is only for OPT, even if old answers are still saved.
+  assert.equal(v.text[FIELDS.part6[0][3]], undefined);
+
+  const list = i765Checklist(a);
+  assert.ok(list.fee.startsWith("$260"));
+  assert.ok(!list.documents.some((d) => d.startsWith("A copy of your Form I-94")));
+  assert.ok(list.documents.some((d) => d.includes("Form I-485 receipt notice")));
+  assert.equal(list.deadline, null);
+  assert.ok(i765Checklist({ ...a, withI485: "yes" }).documents.some((d) => d.includes("same package")));
+
+  const form = (await PDFDocument.load(await fillPdf(template, v))).getForm();
+  assert.equal(form.getTextField(FIELDS.category[1]).getText(), "9");
+  assert.equal(form.getTextField(FIELDS.category[2]).getText(), undefined);
+});
+
+test("(c)(26): the spouse's I-129 receipt goes in item 29", async () => {
+  const a = sample({ category: "c26", spouseReceipt: "eac2690012345", sevis: "", currentStatus: "H-4", degree: "", employer: "", everifyId: "" });
+  assert.equal(firstIncomplete(a), null);
+  assert.ok(checkStep("c26", { ...a, spouseReceipt: "EAC123" }).spouseReceipt);
+  const v = i765Values(a, null);
+  assert.deepEqual(FIELDS.category.map((f) => v.text[f]), ["c", "26", undefined]);
+  assert.equal(v.text[FIELDS.c26Receipt], "EAC2690012345");
+  assert.equal(v.text[FIELDS.degree], "N/A");
+  assert.ok(i765Sheet(a).some((r) => r.item === "Part 2, 29" && r.value === "EAC2690012345"));
+  const list = i765Checklist(a);
+  assert.ok(list.documents.some((d) => d.includes("marriage certificate")));
+  assert.ok(list.note?.includes("I-539"));
+  const form = (await PDFDocument.load(await fillPdf(template, v))).getForm();
+  assert.equal(form.getTextField(FIELDS.c26Receipt).getText(), "EAC2690012345");
+  assert.equal(form.getTextField(FIELDS.category[1]).getText(), "26");
 });

@@ -1,4 +1,5 @@
 import { GuidePage } from "@/components/app/Guide";
+import { FormFillCallout } from "@/components/app/form-fill/FormFillCallout";
 import { RenewalPlanner, type PostedTime } from "@/components/tools/RenewalPlanner";
 import { inMonths, PT_LATEST } from "@/lib/processing-times";
 import { pageMetadata } from "@/lib/seo";
@@ -28,6 +29,11 @@ export default function Page() {
       description="When to renew your work permit and advance parole while your green card application (I-485) is pending."
     >
       <RenewalPlanner ead={slowest("I-765", "147-C9")} ap={slowest("I-131", "141B-OTH")} />
+      <FormFillCallout
+        className="mt-6"
+        title="Renewing your work permit?"
+        text="Answer plain questions and download Form I-765 for category (c)(9) filled in."
+      />
     </GuidePage>
   );
 }
