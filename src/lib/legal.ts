@@ -69,6 +69,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "explains case statuses, forms and the usual steps in plain language",
             "links to the official USCIS processing times",
             "publishes immigration guides",
+            "fills in the official Form I-765 for OPT and STEM OPT from your answers, for you to check, sign and file yourself",
           ],
           "Some features are on their way and are labeled as such on the site, including the lawyer directory. When they launch, these Terms apply to them too.",
         ],
@@ -79,6 +80,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         body: [
           `${product} is not a law firm and does not give legal advice. Nothing on the Service is legal advice, and using it does not create an attorney–client relationship with us.`,
           DISCLAIMER,
+          "Our form fill types your own answers into the official USCIS form. It doesn't choose your category or answers for you, check whether you qualify, or file anything. Read every page before you sign: you are responsible for what you send to USCIS.",
           "We cannot see inside, change or speed up your case. Your USCIS notices and uscis.gov are the official source. For advice about your situation, talk to a licensed immigration attorney or a DOJ-accredited representative. See our [Disclaimer](/disclaimer).",
         ],
       },
@@ -246,7 +248,8 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "If you sign in with Google, we receive only your name, email address and profile picture from Google, and use them only to run your account.",
             "We don't sell your personal information or share it for targeted advertising.",
             "We don't use advertising cookies. We count page visits and measure page speed with tools that set no cookies and don't follow you to other sites.",
-            "We never ask for your A-Number or Social Security number. If you choose to keep documents in Documents (such as a passport or green card), they're stored privately, locked with your passcode, and read by Google's Gemini AI only to fill in their details.",
+            "We ask for your A-Number or Social Security number only if you use our form fill, because the official form asks for them. Your Social Security number goes into the form you download and is never saved. If you choose to keep documents in Documents (such as a passport or green card), they're stored privately, locked with your passcode, and read by Google's Gemini AI only to fill in their details.",
+            "If you fill in a USCIS form with us, we save your answers behind the same passcode as Documents so you can come back to them, and delete them 90 days after you last change them. We don't keep a copy of the form you download.",
             `You can ask us to see, correct or delete your information at any time: ${email.privacy}.`,
           ],
         ],
@@ -275,6 +278,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "When you use your account: the receipt numbers you save, any name you give a case (such as \"My work permit\") and the date you saved it.",
             "Your choices in Settings > Preferences: whether we may email you about case updates, and whether your community profile and activity status may be shown to other users once community features launch (both off unless you turn them on).",
             "If you use Documents: the files you upload (for example a passport, green card, work permit or USCIS notice), the type, dates, one-line summary and key details read from each one (which can include your name, document numbers and date of birth), your 6-digit passcode (stored only as a secure hash), your lock settings and whether expiry reminders are on. Documents is optional; nothing is uploaded unless you choose a file.",
+            "If you use the form fill (today, Form I-765 for OPT and STEM OPT): the answers you give for the form, which can include your name and other names you've used, mailing and home addresses, sex, marital status, date and place of birth, countries of citizenship, A-Number, USCIS online account number, passport, travel document, I-94 and SEVIS numbers, arrival details and immigration status, your degree and employer details, earlier CPT or OPT, phone number and email, plus which form and edition they're for and when you last changed them. If you type your Social Security number on the download screen, it's used only to make that one file and is never saved or logged. The filled form goes straight to your device; we don't keep a copy. The form fill is optional.",
             "When you agree to our Terms and this policy at sign-up: which versions you agreed to and when.",
             "When you create an account: how you found us on the visit you signed up, so we know which sites and links bring people. That is the name of the site that linked to us (such as google.com), or that there wasn't one; any campaign tags in the link (utm_source, utm_medium and utm_campaign); and the first page you opened, with any case or account ID removed. We keep it only in the open page while you browse, with no cookie and nothing saved in your browser, and we save it once, with your account. If your browser sends a [Global Privacy Control](" + GPC + ") signal, we don't record it.",
             "If you write a review of a lawyer: your rating, what you write, whether you hired them or had a consultation, and the date. It is shown publicly with your first name and last initial, taken from your account.",
@@ -321,6 +325,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "if you apply to the lawyer directory: to check your license, publish your profile, and contact and bill you about it",
             "if you write a review: to check it against our review rules and publish it on the lawyer's profile",
             "to store the documents you upload, read their type, dates and key details with AI, and, if reminders are on, email you before they expire",
+            "if you use the form fill: to save your answers, suggest first answers from your profile and the details read from your documents for you to check, and type your answers into the official form you download",
             "if you signed up for Visa Bulletin emails and confirmed your address: to email you once when each month's bulletin is out",
             "to send the account messages you need",
             "to protect the Service, our users and us from fraud, abuse and security threats",
@@ -335,7 +340,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         heading: "5. Immigration information",
         body: [
           "Details about an immigration case can be sensitive. We use them to provide the features you ask for and, with names, emails and receipt numbers removed, to produce aggregated statistics such as typical processing times, combined with case information from other services our company runs. When you remove a case, we keep only a copy of that kind: the form, the three-letter office code from the receipt number and the dated USCIS steps, with no account, name, email or receipt number, plus the reason you gave if you chose one. We never publish or sell individual cases. We never use them for advertising or profiling, and we never share them with USCIS or any government agency unless the law requires it.",
-          "Documents you upload are used only to show them to you, fill in their details and send your expiry reminders. They aren't used for statistics, advertising or profiling, and they're never shared with any government agency unless the law requires it.",
+          "Documents you upload and form answers you save are used only to show them to you, fill in their details, fill in the forms you ask for and send your expiry reminders. They aren't used for statistics, advertising or profiling, and they're never shared with any government agency unless the law requires it. We never file a form for you: you choose whether and how to send it to USCIS.",
         ],
       },
       {
@@ -370,6 +375,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "Reviews: while the review is published, until you ask us to delete it or until you delete your account.",
             "Cases you remove: gone from your account at once. We keep only the anonymous copy described in section 5, which doesn't include your account or the receipt number.",
             "Documents: until you delete them or your account. Resetting a forgotten Documents passcode deletes them too.",
+            "Form answers: until you delete them or your account, and never more than 90 days after you last changed them. Your Social Security number and the filled form you download aren't kept at all.",
             "Account information: while your account is open. When you delete it, we delete your information within 30 days, apart from backups, which are overwritten within a further 90 days, and anything the law requires us to keep.",
           ],
         ],
@@ -378,7 +384,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         id: "security",
         heading: "9. Security",
         body: [
-          "Every page is served over an encrypted (HTTPS) connection, access to personal information is limited to people who need it, and passwords are stored only as secure hashes. Documents are kept in private storage, open only after you unlock them with your passcode, and shown through links that expire after 5 minutes. No system is perfectly secure, so we can't guarantee absolute security. Our [Security](/security) page explains more and how to report a problem.",
+          "Every page is served over an encrypted (HTTPS) connection, access to personal information is limited to people who need it, and passwords are stored only as secure hashes. Documents are kept in private storage, open only after you unlock them with your passcode, and shown through links that expire after 5 minutes. Saved form answers sit behind the same passcode. No system is perfectly secure, so we can't guarantee absolute security. Our [Security](/security) page explains more and how to report a problem.",
         ],
       },
       {
@@ -774,7 +780,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           [
             "Every page is served over an encrypted HTTPS connection.",
             "The receipt number check runs in your browser, so the number never reaches our servers.",
-            "We never ask for A-Numbers or Social Security numbers. Documents you choose to upload stay in private storage, locked with your own passcode, and open through links that expire after 5 minutes.",
+            "We ask for an A-Number or Social Security number only in the form fill, because the official form asks for them. The Social Security number goes into your downloaded form and is never saved. Documents you choose to upload and form answers you save stay locked with your own passcode, and documents open through links that expire after 5 minutes.",
             "Passwords will be stored only as secure hashes, never as plain text.",
             "Only the people who need access to personal information to run the Service have it.",
             "We keep our software and its dependencies up to date.",
