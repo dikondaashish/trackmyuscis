@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { OfficialSources } from "@/components/OfficialSources";
@@ -8,7 +9,7 @@ import { getAnswer } from "@/lib/answers";
 import { FORM_RELATED, FORMS, FORMS_UPDATED, getForm, getGuide, officialFormUrl, USCIS_FEE_SCHEDULE, USCIS_PROCESSING_TIMES } from "@/lib/content";
 import { inAppHref } from "@/lib/in-app";
 import { longDate, pageMetadata } from "@/lib/seo";
-import { appBtnSecondary, appCard, appPanel } from "@/lib/ui";
+import { appBtnPrimary, appBtnSecondary, appCard, appPanel } from "@/lib/ui";
 
 /** Every known form is prerendered; unknown ones return a real 404. */
 export const instant = false;
@@ -58,6 +59,17 @@ export default async function DashboardFormPage({ params }: PageProps<"/dashboar
       }
       back={{ href: "/dashboard/forms", label: "All forms" }}
     >
+      {f.slug === "i-765" && (
+        <div className={`${appPanel} mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+          <div>
+            <h2 className="text-small font-semibold text-midnight">Filing for OPT or STEM OPT?</h2>
+            <p className="mt-0.5 text-small text-slate">Answer plain questions and download the official form filled in.</p>
+          </div>
+          <Link href="/dashboard/form-fill/i-765" className={`${appBtnPrimary} shrink-0`}>
+            Fill in Form I-765
+          </Link>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {external(officialFormUrl(f), `${f.form} on uscis.gov`)}
         {external(USCIS_PROCESSING_TIMES, "Official processing times")}
