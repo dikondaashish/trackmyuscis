@@ -1,5 +1,6 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import { X } from "lucide-react";
 import type { Problems } from "@/lib/form-fill/common";
 import { US_STATES } from "@/lib/form-fill/common";
@@ -17,47 +18,69 @@ const STATE_OPTIONS = [{ value: "", label: "Choose" }, ...US_STATES.map((s) => (
 const DEGREE_OPTIONS = (Object.keys(DEGREE_LEVELS) as Exclude<DegreeLevel, "">[]).map((k) => ({ value: k, label: DEGREE_LEVELS[k] }));
 const grid2 = "grid gap-4 sm:grid-cols-2";
 
+/** Who is answering: the student, or their employer through the employer link. Changes only the wording. */
+export const I983Audience = createContext<"student" | "employer">("student");
+const useEmployer = () => useContext(I983Audience) === "employer";
+
 /** What a DSO looks for in each Section 5 box, and a short example. Examples are for one kind of job only. */
-const PLAN_HELP: Record<PlanKey, { label: string; look: string[]; example: string }> = {
+const PLAN_HELP: Record<PlanKey, { label: string; look: string[]; example: string; employer: { label: string; look: string[] } }> = {
   role: {
     label: "Your role, and how it builds on your STEM degree",
     look: ["Your job title and team", "The main work you do", "Which parts of your degree you use, like specific courses or skills"],
+    employer: {
+      label: "The student's role, and how it builds on their STEM degree",
+      look: ["The student's job title and team", "The main work they do", "Which parts of their degree they use, like specific courses or skills"],
+    },
     example:
       "I'm a Software Engineer on the Data Platform team. I design and build data pipelines in Python and SQL, write tests and take part in design reviews. The work builds directly on my M.S. in Computer Science, in particular my courses in distributed systems, databases and algorithms.",
   },
   goals: {
     label: "Your goals and how you'll reach them",
     look: ["Specific skills or knowledge you'll gain, not \"learn a lot\"", "How you'll gain each one: projects, mentoring, training", "Rough timing helps, like \"in the first six months\""],
+    employer: {
+      label: "The student's goals and how they'll reach them",
+      look: ["Specific skills or knowledge they'll gain, not \"learn a lot\"", "How they'll gain each one: projects, mentoring, training", "Rough timing helps, like \"in the first six months\""],
+    },
     example:
       "Goal 1: design reliable distributed data pipelines. In the first six months I'll build two production pipelines, with a senior engineer reviewing each design. Goal 2: learn cloud infrastructure by owning our deployment scripts, alongside the company's internal training course. Goal 3: lead a small project from design to launch by month 18.",
   },
   oversight: {
     label: "How your employer supervises you",
     look: ["Who supervises you, and how often you meet", "Reviews of your work, like code or design reviews", "Any training program your employer has for people in your role"],
+    employer: {
+      label: "How you supervise the student",
+      look: ["Who supervises the student, and how often you meet", "Reviews of their work, like code or design reviews", "Any training program you have for people in this role"],
+    },
     example:
       "My manager, the team's engineering manager, supervises my work. We meet one-on-one every week to review progress against my goals. Every change I make is reviewed by a senior engineer before it ships. The company's onboarding and engineering training program applies to all new engineers.",
   },
   measures: {
     label: "How your employer measures your progress",
     look: ["How your employer checks that you're learning: reviews, goals, feedback", "How often that happens", "That it's the same as for others in your role"],
+    employer: {
+      label: "How you measure the student's progress",
+      look: ["How you check that they're learning: reviews, goals, feedback", "How often that happens", "That it's the same as for others in this role"],
+    },
     example:
       "My progress is measured in the company's twice-yearly performance reviews against written goals, and in quarterly check-ins with my manager. Feedback from design reviews and the results of my projects are part of each review. These are the same measures used for all engineers in this role.",
   },
   remarks: {
     label: "Additional remarks (optional)",
     look: ["Anything that helps explain the plan", "For example, that your employer attaches its own training program"],
+    employer: { label: "Additional remarks (optional)", look: ["Anything that helps explain the plan", "For example, that you attach your own training program"] },
     example: "My employer's written training program for new engineers is attached.",
   },
 };
 
 function PlanBox({ id, a, p, set }: Props & { id: PlanKey }) {
-  const help = PLAN_HELP[id];
+  const employer = useEmployer();
+  const help = employer ? { ...PLAN_HELP[id], ...PLAN_HELP[id].employer } : PLAN_HELP[id];
   const length = a[id].trim().length;
   const limit = id === "remarks" ? LIMITS.remarks : LIMITS.plan;
   return (
     <>
       <div className="rounded-lg bg-cloud px-3 py-2.5">
-        <p className="text-small font-medium text-midnight">What your DSO looks for</p>
+        <p className="text-small font-medium text-midnight">{employer ? "What the student's DSO looks for" : "What your DSO looks for"}</p>
         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-small text-slate">
           {help.look.map((l) => (
             <li key={l}>{l}</li>
@@ -69,7 +92,7 @@ function PlanBox({ id, a, p, set }: Props & { id: PlanKey }) {
             <span className="font-medium text-midnight">Example, for a software engineer: </span>
             {help.example}
           </p>
-          <p className="mt-1 text-caption text-slate">Write about your own job. A DSO can tell when a plan is copied.</p>
+          <p className="mt-1 text-caption text-slate">{employer ? "Write about this job." : "Write about your own job."} A DSO can tell when a plan is copied.</p>
         </details>
       </div>
       <TextAreaQ
@@ -92,6 +115,7 @@ function PlanBox({ id, a, p, set }: Props & { id: PlanKey }) {
 
 /** The questions on one screen. */
 export function I983Screen({ step, a, p, set }: Props & { step: StepId }) {
+  const employer = useEmployer();
   switch (step) {
     case "student":
       return (
@@ -188,7 +212,7 @@ export function I983Screen({ step, a, p, set }: Props & { step: StepId }) {
         <>
           <TextQ id="employer" label="Employer name" value={a.employer} onChange={(v) => set("employer", v)} error={p.employer} maxLength={LIMITS.short} />
           <TextQ id="website" label="Employer website" value={a.website} onChange={(v) => set("website", v)} error={p.website} maxLength={LIMITS.short} />
-          <TextQ id="ein" label="Employer ID number (EIN)" hint="9 digits. HR or payroll can tell you. It's also in box b of a W-2." value={a.ein} onChange={(v) => set("ein", v)} error={p.ein} maxLength={10} inputMode="numeric" />
+          <TextQ id="ein" label="Employer ID number (EIN)" hint={employer ? "9 digits, as on your tax filings." : "9 digits. HR or payroll can tell you. It's also in box b of a W-2."} value={a.ein} onChange={(v) => set("ein", v)} error={p.ein} maxLength={10} inputMode="numeric" />
           <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
             <TextQ id="street" label="Street address" value={a.street} onChange={(v) => set("street", v)} error={p.street} maxLength={LIMITS.short} autoComplete="off" />
             <TextQ id="suite" label="Suite" value={a.suite} onChange={(v) => set("suite", v)} error={p.suite} maxLength={20} />
@@ -205,7 +229,7 @@ export function I983Screen({ step, a, p, set }: Props & { step: StepId }) {
       return (
         <>
           <div className={grid2}>
-            <TextQ id="startDate" type="date" label="Start date of the job" value={a.startDate} onChange={(v) => set("startDate", v)} error={p.startDate} />
+            <TextQ id="startDate" type="date" label={employer ? "The student's start date" : "Start date of the job"} value={a.startDate} onChange={(v) => set("startDate", v)} error={p.startDate} />
             <TextQ id="hours" label="Hours per week" hint="At least 20." value={a.hours} onChange={(v) => set("hours", v.replace(/\D/g, ""))} error={p.hours} maxLength={2} inputMode="numeric" />
           </div>
           <TextQ id="salary" label="Yearly salary" prefix="$" value={a.salary} onChange={(v) => set("salary", v.replace(/[^\d,]/g, ""))} error={p.salary} maxLength={12} inputMode="numeric" />
@@ -226,7 +250,7 @@ export function I983Screen({ step, a, p, set }: Props & { step: StepId }) {
           </div>
           <div className={grid2}>
             <TextQ id="employees" label="Full-time employees in the U.S." value={a.employees} onChange={(v) => set("employees", v)} error={p.employees} maxLength={9} inputMode="numeric" />
-            <TextQ id="naics" label="NAICS code" hint="2 to 6 digits for the employer's industry. HR knows it." value={a.naics} onChange={(v) => set("naics", v.replace(/\D/g, ""))} error={p.naics} maxLength={6} inputMode="numeric" />
+            <TextQ id="naics" label="NAICS code" hint={employer ? "2 to 6 digits for your industry." : "2 to 6 digits for the employer's industry. HR knows it."} value={a.naics} onChange={(v) => set("naics", v.replace(/\D/g, ""))} error={p.naics} maxLength={6} inputMode="numeric" />
           </div>
         </>
       );
@@ -234,14 +258,14 @@ export function I983Screen({ step, a, p, set }: Props & { step: StepId }) {
     case "site":
       return (
         <>
-          <ChoiceQ id="siteSame" label="Do you work at the employer's address?" value={a.siteSame} onChange={(v) => set("siteSame", v)} options={YES_NO} error={p.siteSame} inline />
+          <ChoiceQ id="siteSame" label={employer ? "Does the student work at the address above?" : "Do you work at the employer's address?"} value={a.siteSame} onChange={(v) => set("siteSame", v)} options={YES_NO} error={p.siteSame} inline />
           {a.siteSame === "no" && (
             <>
               <TextQ id="siteName" label="Work site name" value={a.siteName} onChange={(v) => set("siteName", v)} error={p.siteName} maxLength={LIMITS.short} />
               <TextQ id="siteAddress" label="Work site address" hint="Street, city, state and ZIP." value={a.siteAddress} onChange={(v) => set("siteAddress", v)} error={p.siteAddress} maxLength={LIMITS.short} />
             </>
           )}
-          <p className="text-small font-medium text-midnight">Your supervisor</p>
+          <p className="text-small font-medium text-midnight">{employer ? "The student's supervisor" : "Your supervisor"}</p>
           <div className={grid2}>
             <TextQ id="officialName" label="Name" value={a.officialName} onChange={(v) => set("officialName", v)} error={p.officialName} maxLength={LIMITS.name} />
             <TextQ id="officialTitle" label="Job title" value={a.officialTitle} onChange={(v) => set("officialTitle", v)} error={p.officialTitle} maxLength={LIMITS.name} />
@@ -250,7 +274,7 @@ export function I983Screen({ step, a, p, set }: Props & { step: StepId }) {
           </div>
           <ChoiceQ
             id="signerSame"
-            label="Will your supervisor sign the form for your employer?"
+            label={employer ? "Will the supervisor also sign the form for your organization?" : "Will your supervisor sign the form for your employer?"}
             hint="Sections 4 and 6 are signed by someone who can sign for the employer, often a manager or someone in HR."
             value={a.signerSame}
             onChange={(v) => set("signerSame", v)}

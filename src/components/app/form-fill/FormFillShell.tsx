@@ -30,6 +30,8 @@ export type ReviewProps<A, S extends string> = {
   onGo: (to: S | "review") => void;
   onLocked: () => void;
   onDeleted: () => void;
+  /** Loads the saved answers again (after something outside the screens changed them). */
+  onReload: () => void;
 };
 
 export type FormSpec<A, S extends string> = {
@@ -108,7 +110,7 @@ export function FormFill<A, S extends string>({ spec }: { spec: FormSpec<A, S> }
           description="Enter your Documents passcode to open your saved answers."
         />
       )}
-      {view === "open" && draft && <Flow key={version} spec={spec} draft={draft} onLocked={() => setView("locked")} onDeleted={() => void load()} />}
+      {view === "open" && draft && <FormFlow key={version} spec={spec} draft={draft} onLocked={() => setView("locked")} onDeleted={() => void load()} />}
     </>
   );
 }
@@ -135,7 +137,22 @@ function SetupGate({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Flow<A, S extends string>({ spec, draft, onLocked, onDeleted }: { spec: FormSpec<A, S>; draft: ShellDraft<A>; onLocked: () => void; onDeleted: () => void }) {
+/** Where answers are saved: by default the signed-in person's draft (spec.api); the employer page saves through its link. */
+export type Persist<A> = (answers: A) => Promise<{ ok: true; savedAt: string } | { ok: false; error: string; locked?: boolean }>;
+
+export function FormFlow<A, S extends string>({
+  spec,
+  draft,
+  onLocked,
+  onDeleted,
+  persist,
+}: {
+  spec: FormSpec<A, S>;
+  draft: ShellDraft<A>;
+  onLocked: () => void;
+  onDeleted: () => void;
+  persist?: Persist<A>;
+}) {
   type Place = S | "review";
   const [a, setA] = useState<A>(draft.answers);
   const [place, setPlace] = useState<Place>(() => (!draft.savedAt ? spec.firstStep : (spec.firstIncomplete(draft.answers) ?? "review")));
@@ -174,17 +191,14 @@ function Flow<A, S extends string>({ spec, draft, onLocked, onDeleted }: { spec:
     setA(next);
     setSaving(true);
     setError(null);
-    const res = await api<{ savedAt?: string }>(spec.api, { method: "PUT", body: { answers: next } });
+    const result = persist ? await persist(next) : await saveDraft(spec.api, next);
     setSaving(false);
-    if (res.status === 423) {
-      onLocked();
+    if (!result.ok) {
+      if (result.locked) onLocked();
+      else setError(result.error);
       return false;
     }
-    if (!res.ok) {
-      setError(res.data.error ?? "We couldn't save your answers. Please try again.");
-      return false;
-    }
-    setSavedAt(res.data.savedAt ?? new Date().toISOString());
+    setSavedAt(result.savedAt);
     return true;
   }
 
@@ -286,11 +300,18 @@ function Flow<A, S extends string>({ spec, draft, onLocked, onDeleted }: { spec:
             </div>
           </form>
         ) : (
-          <Review a={a} headingRef={headingRef} onGo={go} onLocked={onLocked} onDeleted={onDeleted} />
+          <Review a={a} headingRef={headingRef} onGo={go} onLocked={onLocked} onDeleted={onDeleted} onReload={onDeleted} />
         )}
       </div>
     </div>
   );
+}
+
+async function saveDraft<A>(path: string, answers: A): ReturnType<Persist<A>> {
+  const res = await api<{ savedAt?: string }>(path, { method: "PUT", body: { answers } });
+  if (res.status === 423) return { ok: false, error: "", locked: true };
+  if (!res.ok) return { ok: false, error: res.data.error ?? "We couldn't save your answers. Please try again." };
+  return { ok: true, savedAt: res.data.savedAt ?? new Date().toISOString() };
 }
 
 function listWords(items: string[]) {

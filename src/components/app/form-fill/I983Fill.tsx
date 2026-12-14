@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { checkStep, cleanI983, employerGaps, firstIncomplete, I983_EDITION, I983_STEPS, i983Sheet, type I983Answers, type StepId } from "@/lib/form-fill/i983";
 import { appBtnPrimary, appLink, appPanel } from "@/lib/ui";
 import { DeleteAnswers, FormFill, ReviewError, saveBlob, type FormSpec, type ReviewProps, type ShellStep } from "./FormFillShell";
+import { I983Invite } from "./I983Invite";
 import { I983Screen } from "./I983Screens";
 
 const EMPLOYER_NOTE = "Fill in what you know. Leave the rest empty: your employer completes it on the form before signing.";
@@ -22,7 +23,7 @@ export function I983Fill() {
   return <FormFill spec={SPEC} />;
 }
 
-function Review({ a, headingRef, onGo, onLocked, onDeleted }: ReviewProps<I983Answers, StepId>) {
+function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload }: ReviewProps<I983Answers, StepId>) {
   const rows = i983Sheet(a);
   const gaps = employerGaps(a);
   const employerStep = new Set(I983_STEPS.filter((s) => s.employer).map((s) => s.id));
@@ -78,6 +79,8 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted }: ReviewProps<I983An
         </dl>
       </section>
 
+      <I983Invite a={a} onLocked={onLocked} onReload={onReload} />
+
       <section className={appPanel} aria-labelledby="download-title">
         <h2 id="download-title" className="text-body font-semibold text-midnight">
           Download your filled form
@@ -87,7 +90,8 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted }: ReviewProps<I983An
         </p>
         {gaps.length > 0 && (
           <p className="mt-3 rounded-lg bg-ice px-3 py-2.5 text-small text-midnight">
-            Some of your employer&apos;s answers are empty. That&apos;s fine: they stay blank on the form for your employer to complete before signing.
+            Some of your employer&apos;s answers are empty. Invite your employer above to complete them online, or download now: empty answers stay
+            blank on the form for your employer to complete before signing.
           </p>
         )}
         <ReviewError message={error} />

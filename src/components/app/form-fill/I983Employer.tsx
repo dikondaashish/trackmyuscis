@@ -1,0 +1,218 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Pencil, ShieldCheck } from "lucide-react";
+import { FormMessage } from "@/components/auth/FormMessage";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Spinner } from "@/components/ui/Spinner";
+import { i983Sheet, I983_EDITION, type I983Answers, type StepId } from "@/lib/form-fill/i983";
+import { asAnswers, checkEmployerStep, cleanEmployer, EMPLOYER_STEPS, firstEmployerIncomplete, type EmployerAnswers } from "@/lib/form-fill/i983-share";
+import { appBtnPrimary, appCard, appLink, appPanel } from "@/lib/ui";
+import { FormFlow, ReviewError, type FormSpec, type Persist, type ReviewProps } from "./FormFillShell";
+import { I983Audience, I983Screen } from "./I983Screens";
+
+type Loaded = { studentName: string; employerName: string; status: "open" | "finished"; finishedAt: string | null; expiresAt: string; answers: EmployerAnswers };
+type View = { kind: "loading" } | { kind: "error"; message: string } | { kind: "open"; data: Loaded } | { kind: "finished"; data: Loaded };
+
+const TITLES: Partial<Record<StepId, string>> = {
+  employer: "Your organization",
+  job: "The job",
+  site: "Work site and who signs",
+  role: "The student's role",
+  goals: "Goals and objectives",
+  oversight: "How you supervise the student",
+  measures: "How progress is measured",
+  remarks: "Anything else (optional)",
+};
+
+const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+async function call<T>(body: Record<string, unknown>): Promise<{ ok: boolean; status: number; data: T & { error?: string; step?: StepId } }> {
+  const res = await fetch("/api/forms/i-983/employer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), cache: "no-store" });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+/**
+ * The employer's side of a student's Form I-983 (docs/i983-plan.md, phase 2). No account: the
+ * token after "#" in the link is the key, and it never reaches our server logs. The employer sees
+ * the employer sections, the training plan and the student's name, never Section 1.
+ */
+export function I983Employer() {
+  const [token, setToken] = useState("");
+  const [view, setView] = useState<View>({ kind: "loading" });
+
+  useEffect(() => {
+    const t = window.location.hash.slice(1);
+    // The token is read from the address once, in the browser only.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToken(t);
+    if (!t) return setView({ kind: "error", message: "This link is missing its code. Open the link from the email again, or ask the student to send a new one." });
+    void call<Loaded>({ token: t, action: "load" }).then((res) => {
+      if (!res.ok) return setView({ kind: "error", message: res.data.error ?? "We couldn't open this training plan. Please try again." });
+      setView({ kind: res.data.status === "finished" ? "finished" : "open", data: res.data });
+    });
+  }, []);
+
+  if (view.kind === "loading") {
+    return (
+      <div className="mt-6 flex flex-col gap-3" aria-hidden>
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-72 w-full" />
+      </div>
+    );
+  }
+  if (view.kind === "error") {
+    return (
+      <div className={`${appCard} mt-6 p-5`}>
+        <FormMessage tone="error">{view.message}</FormMessage>
+      </div>
+    );
+  }
+  if (view.kind === "finished") return <Thanks data={view.data} />;
+  return <EmployerFlow token={token} data={view.data} onFinished={() => setView({ kind: "finished", data: { ...view.data, status: "finished", finishedAt: new Date().toISOString() } })} />;
+}
+
+function Intro({ data }: { data: Loaded }) {
+  return (
+    <section className={`${appPanel} mt-6`} aria-labelledby="intro-title">
+      <h2 id="intro-title" className="text-body font-semibold text-midnight">
+        {data.studentName} asked you to complete your part of their training plan
+      </h2>
+      <p className="mt-1 text-small text-slate">
+        {data.studentName} is applying for the STEM OPT extension. Their school needs Form I-983 (edition {I983_EDITION}), the training plan, with your
+        organization&apos;s details and how you&apos;ll train and supervise them. They filled in what they knew. Check each answer, complete the rest and send
+        it back. Your answers are saved as you go, until {longDate(data.expiresAt)}.
+      </p>
+      <p className="mt-3 flex gap-2 text-caption text-slate">
+        <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" />
+        <span>
+          TrackMyUSCIS is an independent service the student uses to fill in their forms. It isn&apos;t the government, and nothing here is sent to the
+          government. You see only your part of the form, not the student&apos;s immigration numbers.
+        </span>
+      </p>
+    </section>
+  );
+}
+
+function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded; onFinished: () => void }) {
+  const spec = useMemo<FormSpec<I983Answers, StepId>>(() => {
+    function Review(props: ReviewProps<I983Answers, StepId>) {
+      return <SendBack {...props} token={token} studentName={data.studentName} onFinished={onFinished} />;
+    }
+    return {
+      api: "",
+      form: "I-983",
+      edition: I983_EDITION,
+      firstStep: "employer",
+      steps: () =>
+        EMPLOYER_STEPS.map((id) => ({
+          id,
+          title: TITLES[id] ?? id,
+          note: id === "employer" ? `${data.studentName} filled in what they knew. Check each answer and complete the rest.` : undefined,
+        })),
+      check: checkEmployerStep,
+      firstIncomplete: firstEmployerIncomplete,
+      clean: (raw) => asAnswers(cleanEmployer(raw)),
+      Screen: I983Screen,
+      Review,
+    };
+  }, [token, data.studentName, onFinished]);
+
+  const persist: Persist<I983Answers> = async (answers) => {
+    const res = await call<{ savedAt: string }>({ token, action: "save", answers });
+    if (!res.ok) return { ok: false, error: res.data.error ?? "We couldn't save your answers. Please try again." };
+    return { ok: true, savedAt: res.data.savedAt };
+  };
+
+  return (
+    <>
+      <Intro data={data} />
+      <I983Audience.Provider value="employer">
+        <FormFlow
+          spec={spec}
+          draft={{ answers: asAnswers(data.answers), savedAt: null, edition: I983_EDITION, currentEdition: I983_EDITION, prefilledFrom: [] }}
+          onLocked={() => undefined}
+          onDeleted={() => undefined}
+          persist={persist}
+        />
+      </I983Audience.Provider>
+    </>
+  );
+}
+
+function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: ReviewProps<I983Answers, StepId> & { token: string; studentName: string; onFinished: () => void }) {
+  const rows = i983Sheet(a).filter((r) => r.item !== "Section 1");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function finish() {
+    setError(null);
+    setBusy(true);
+    const res = await call({ token, action: "finish" });
+    setBusy(false);
+    if (res.data.step) return onGo(res.data.step);
+    if (!res.ok) return setError(res.data.error ?? "We couldn't send it back. Please try again.");
+    onFinished();
+  }
+
+  return (
+    <div className="mt-4 flex flex-col gap-5">
+      <section className={appPanel} aria-labelledby="review-title">
+        <h2 id="review-title" ref={headingRef} tabIndex={-1} className="text-body font-semibold text-midnight outline-none">
+          Check your answers
+        </h2>
+        <p className="mt-0.5 text-small text-slate">Each answer is shown next to the section it fills on the form.</p>
+        <dl className="mt-3 divide-y divide-border">
+          {rows.map((r, i) => (
+            <div key={`${r.label}-${i}`} className="grid gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[9rem_1fr_auto] sm:items-start">
+              <dt className="text-caption text-slate">
+                {r.item}
+                <span className="block text-small font-medium text-midnight sm:mt-0.5">{r.label}</span>
+              </dt>
+              <dd className="line-clamp-4 text-small break-words whitespace-pre-line text-midnight sm:pt-[1.125rem]">{r.value || <span className="text-slate">Not answered</span>}</dd>
+              <dd className="sm:pt-4">
+                <button type="button" onClick={() => onGo(r.step)} className={appLink}>
+                  <Pencil aria-hidden className="size-3" />
+                  Change<span className="sr-only"> {r.label}</span>
+                </button>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className={appPanel} aria-labelledby="send-title">
+        <h2 id="send-title" className="text-body font-semibold text-midnight">
+          Send it back to {studentName}
+        </h2>
+        <p className="mt-0.5 text-small text-slate">
+          {studentName} adds your answers to their form and prints it. Then someone who can sign for your organization signs and dates Section 4 (page 2)
+          and Section 6 (page 4). You can&apos;t change your answers here after you send them.
+        </p>
+        <ReviewError message={error} />
+        <button type="button" onClick={() => void finish()} disabled={busy} className={`${appBtnPrimary} mt-4`}>
+          {busy ? (
+            <>
+              <Spinner />
+              Sending…
+            </>
+          ) : (
+            `Send it back to ${studentName}`
+          )}
+        </button>
+      </section>
+    </div>
+  );
+}
+
+function Thanks({ data }: { data: Loaded }) {
+  return (
+    <section className={`${appCard} enter mt-6 px-5 py-8 text-center sm:px-8`}>
+      <CheckCircle2 aria-hidden className="mx-auto size-8 text-teal" />
+      <h2 className="mt-3 text-body font-semibold text-midnight">Thank you. {data.studentName} has your answers.</h2>
+      <p className="mx-auto mt-1 max-w-md text-small text-slate">
+        {data.studentName} adds them to their form, prints it and brings it to you to sign. If something needs to change, ask them to send you a new link.
+      </p>
+    </section>
+  );
+}
