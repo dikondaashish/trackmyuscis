@@ -25,13 +25,13 @@ export const metadata: Metadata = pageMetadata({ title: tool.seoTitle, descripti
 
 const ways = [
   { title: "You fill it all", text: "Add what you know about the job. Your employer checks it, fills any blanks and signs." },
-  { title: "Invite your employer", text: "Send your supervisor a link. They add their part online, no account needed. They see only your name and their sections." },
+  { title: "Invite your employer", text: "Send your supervisor a link. They add their part and can sign online, no account needed. They see only your name and their sections." },
 ];
 
 const steps = [
   { title: "Answer plain questions", text: "One short screen at a time. Some answers fill in from your I-20 and work permit." },
   { title: "Write the training plan", text: "Each box has a one-line hint, an example and a count of what fits." },
-  { title: "Download and sign", text: "You and your employer sign. Give it to your DSO." },
+  { title: "Sign and download", text: "Sign by hand, or online if your DSO accepts it. Give it to your DSO." },
   { title: "Write your evaluations", text: "At 12 months and at the end. We can email you a week before each is due." },
 ];
 
@@ -47,7 +47,7 @@ const questions = [
   { q: "Do you send the form to my DSO?", a: "No. We fill in the official form. You and your employer sign it, and you give it to your DSO." },
   { q: "What does my employer see?", a: "Your name, their sections and the training plan. Never your SEVIS ID, work permit number or school details." },
   { q: "Will you write my training plan?", a: "No. Each box has a short example. The words are yours and your employer's." },
-  { q: "Can we sign online?", a: "Not here yet. Sign by hand, unless your DSO says e-signatures are fine." },
+  { q: "Can we sign online?", a: "Yes, if your DSO accepts e-signatures. You and your employer type your names, and can draw a signature too. Signing by hand works as well." },
   { q: "Which edition of Form I-983 do you fill in?", a: `ICE's ${I983_EDITION} edition, the current one.` },
   { q: "Is this legal advice?", a: "No. Only a licensed attorney or a DOJ-accredited representative can give immigration legal advice." },
 ];
@@ -67,6 +67,7 @@ export default function I983FillPage() {
               "A hint, an example and a fits-on-the-form count for each training plan box",
               "A link for the employer to complete Sections 3 to 6 without an account",
               "The 12-month and final self-evaluations, with optional email reminders",
+              "Optional online signing for the student and the employer official, with a signature record page",
               "Answers filled in from a saved I-20 and work permit",
             ],
           }),
@@ -91,7 +92,7 @@ export default function I983FillPage() {
           <div className={`${card} p-5 sm:p-6`}>
             <p className="text-small text-slate">What you get</p>
             <ul className="mt-4 grid gap-3">
-              {["The official form, filled in", "Help with each training plan box", "A link for your employer", "Evaluation reminders"].map((t) => (
+              {["The official form, filled in", "Help with each training plan box", "A link for your employer", "Sign by hand or online"].map((t) => (
                 <li key={t} className="flex gap-3 text-body text-midnight">
                   <FileCheck2 aria-hidden className="mt-0.5 size-5 shrink-0 text-teal" />
                   {t}

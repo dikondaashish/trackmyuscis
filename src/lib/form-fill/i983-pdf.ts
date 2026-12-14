@@ -1,5 +1,7 @@
-import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage, type PDFTextField } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFForm, type PDFPage, type PDFTextField } from "pdf-lib";
+import { formDate } from "./common.ts";
 import { I983_EDITION, type I983Values } from "./i983.ts";
+import type { Stamp } from "./i983-sign.ts";
 
 /**
  * Writes the answers into the prepared ICE Form I-983 (see scripts/prepare-uscis-form.py) and
@@ -10,8 +12,10 @@ import { I983_EDITION, type I983Values } from "./i983.ts";
  * - A Section 5 answer longer than its box fills the box line by line, ends it with a note, and
  *   carries on, in full sentences, on continuation pages added after page 5. Those pages repeat
  *   the student's name and SEVIS ID, so a loose page can be matched to the form.
- * - Signatures, the dates next to them and the evaluation page stay blank: they are filled in
- *   when the form is signed.
+ * - Signature lines and the dates next to them stay blank for signing by hand, unless a
+ *   signature was made online (phase 4): then the name (and drawing) goes on the line with a
+ *   small "Signed electronically" note, the date beside it, and a signature record page at the
+ *   end lists who signed what, when and the fingerprint of the answers it covers.
  * - The fields stay editable, so a typo can be fixed in a PDF reader.
  */
 
@@ -139,13 +143,92 @@ function addContinuation(doc: PDFDocument, header: string, parts: { label: strin
   }
 }
 
-export async function fillI983(template: Uint8Array, values: I983Values): Promise<Uint8Array> {
+const INK = rgb(0.08, 0.16, 0.42);
+const GREY = rgb(0.32, 0.38, 0.46);
+
+/** Puts one online signature on its lines: the drawing or the typed name, and a short note. The signature field goes. */
+function stamp(doc: PDFDocument, form: PDFForm, s: Stamp, font: PDFFont, italic: PDFFont) {
+  const pages = doc.getPages();
+  for (const name of s.signature) {
+    const field = form.getFieldMaybe(name);
+    if (!field) continue;
+    const widget = field.acroField.getWidgets()[0];
+    const page = pages.find((p) => p.ref === widget.P());
+    const r = widget.getRectangle();
+    form.removeField(field);
+    if (!page) continue;
+
+    const notes = ["Signed electronically", `${formDate(s.signedOn, "-")} via TrackMyUSCIS`];
+    const noteSize = 5.5;
+    const noteW = Math.max(...notes.map((n) => font.widthOfTextAtSize(n, noteSize))) + 4;
+    notes.forEach((n, i) => page.drawText(n, { x: r.x + r.width - noteW, y: r.y + r.height / 2 + (i === 0 ? 1 : -noteSize - 0.5), size: noteSize, font, color: GREY }));
+
+    const area = { x: r.x + 3, y: r.y + 1.5, w: r.width - noteW - 9, h: r.height - 3 };
+    if (s.strokes?.length) {
+      const xs = s.strokes.flatMap((st) => st.filter((_, i) => i % 2 === 0));
+      const ys = s.strokes.flatMap((st) => st.filter((_, i) => i % 2 === 1));
+      const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      const scale = Math.min(area.w / Math.max(maxX - minX, 1), area.h / Math.max(maxY - minY, 1));
+      const top = area.y + area.h - (area.h - (maxY - minY) * scale) / 2;
+      const path = s.strokes
+        .map((st) => {
+          const pts = [];
+          for (let i = 0; i < st.length; i += 2) pts.push(`${st[i]} ${st[i + 1]}`);
+          return `M ${pts[0]} ${pts.length === 1 ? `L ${pts[0]}` : pts.slice(1).map((p) => `L ${p}`).join(" ")}`;
+        })
+        .join(" ");
+      page.drawSvgPath(path, { x: area.x - minX * scale, y: top + minY * scale, scale, borderColor: INK, borderWidth: 1.1 / scale });
+    } else {
+      const text = printable(italic, s.name);
+      let size = Math.min(area.h * 0.8, 14);
+      while (size > 6 && italic.widthOfTextAtSize(text, size) > area.w) size -= 0.5;
+      page.drawText(text, { x: area.x, y: area.y + (area.h - size * 0.72) / 2, size, font: italic, color: INK });
+    }
+  }
+}
+
+/** The signature record page: who signed which part, when, from where, and what it covers. */
+function addRecord(doc: PDFDocument, header: string, stamps: Stamp[], font: PDFFont, bold: PDFFont) {
+  const [W, H, M] = [612, 792, 54];
+  const page = doc.addPage([W, H]);
+  let y = H - M;
+  const line = (text: string, f: PDFFont, size = 10, color = rgb(0, 0, 0)) => {
+    for (const l of wrap(printable(f, text), f, size, W - M * 2)) {
+      page.drawText(l.text, { x: M, y, size, font: f, color });
+      y -= size * 1.4;
+    }
+  };
+  line(`ICE Form I-983 (${I983_EDITION}), signature record`, bold, 12);
+  line(header, font);
+  y -= 10;
+  for (const s of stamps) {
+    const r = s.record;
+    line(r.label, bold);
+    line(`Signed by ${r.name} on ${new Date(r.signedAt).toISOString().replace("T", " at ").slice(0, 22)} UTC${r.country ? `, from a connection in ${r.country}` : ""}.`, font);
+    line(`Signature: ${r.drawn ? "typed name and drawn signature" : "typed name"}. Covers the answers with fingerprint ${r.fingerprint.slice(0, 16)} (SHA-256).`, font);
+    y -= 8;
+  }
+  y -= 4;
+  line(
+    "These signatures were made online through TrackMyUSCIS. Each person typed their name as it appears on the form, agreed to sign electronically and said the school accepts electronic signatures. A signature covers the answers as they were when it was made; if they change, it is left off the form. TrackMyUSCIS is not the government and doesn't send this form anywhere.",
+    font,
+    9,
+    GREY,
+  );
+}
+
+export async function fillI983(template: Uint8Array, values: I983Values, stamps: Stamp[] = []): Promise<Uint8Array> {
   const doc = await PDFDocument.load(template);
   const form = doc.getForm();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const italic = await doc.embedFont(StandardFonts.HelveticaOblique);
 
-  for (const [name, raw] of Object.entries(values.text)) {
+  // The date beside each online signature is the day it was signed.
+  const texts = { ...values.text };
+  for (const s of stamps) for (const d of s.date) texts[d] = formDate(s.signedOn, "-");
+
+  for (const [name, raw] of Object.entries(texts)) {
     const field = form.getTextField(name);
     const text = printable(font, raw);
     const size = fitSize(field, text, font);
@@ -164,7 +247,10 @@ export async function fillI983(template: Uint8Array, values: I983Values): Promis
     if (more) rest.push({ label, text: more });
   }
 
+  for (const s of stamps) stamp(doc, form, s, font, italic);
+
   form.updateFieldAppearances(font);
   if (rest.length) addContinuation(doc, printable(font, values.header), rest, font, bold);
+  if (stamps.length) addRecord(doc, printable(font, values.header), stamps, font, bold);
   return doc.save();
 }

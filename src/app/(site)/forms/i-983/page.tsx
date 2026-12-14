@@ -78,7 +78,7 @@ const questions = [
   },
   {
     q: "Can Form I-983 be signed electronically?",
-    a: "SEVP's pages don't say. Ask your DSO before you sign online.",
+    a: "SEVP's pages don't say. Ask your DSO. If they accept them, you and your employer can sign online here.",
   },
   {
     q: "Is there a fee for Form I-983?",

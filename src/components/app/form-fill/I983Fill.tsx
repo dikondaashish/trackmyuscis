@@ -10,6 +10,7 @@ import { appBtnPrimary, appLink, appPanel } from "@/lib/ui";
 import { DeleteAnswers, FormFill, ReviewError, type FormSpec, type ReviewProps, type ShellStep } from "./FormFillShell";
 import { downloadI983, I983Changed, I983Evaluations, localToday } from "./I983After";
 import { I983Invite } from "./I983Invite";
+import { I983Signatures, useSignatures } from "./I983Sign";
 import { I983Screen } from "./I983Screens";
 
 const EMPLOYER_NOTE = "Leave blank what you don't know. Your employer fills it in.";
@@ -35,7 +36,8 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: 
 
   // Once STEM OPT has started, the plan is in use: evaluations and changes come first.
   const [started] = useState(() => !!a.periodFrom && a.periodFrom <= localToday());
-  const after = { a, onSave, onLocked, onGo };
+  const signatures = useSignatures(a, onLocked);
+  const after = { a, onSave, onLocked, onGo, signatures };
 
   async function download() {
     setError(null);
@@ -86,6 +88,8 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: 
 
       <I983Invite a={a} onLocked={onLocked} onReload={onReload} />
 
+      <I983Signatures a={a} signatures={signatures} onGo={onGo} />
+
       <section className={appPanel} aria-labelledby="download-title">
         <h2 id="download-title" className="text-body font-semibold text-midnight">
           Download your filled form
@@ -121,7 +125,7 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: 
           </h2>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-small text-midnight">
             <li>Your employer checks it and fills in any blanks.</li>
-            <li>You sign page 1. Your employer signs pages 2 and 4. Ask your DSO if e-signatures are OK.</li>
+            <li>You sign page 1. Your employer signs pages 2 and 4, by hand or online.</li>
             <li>Give it to your DSO. They recommend you in SEVIS and send a new I-20.</li>
             <li>
               Within 60 days, file Form I-765.{" "}

@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Pencil, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Pencil, PenLine, ShieldCheck } from "lucide-react";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import { i983Sheet, I983_EDITION, type I983Answers, type StepId } from "@/lib/form-fill/i983";
 import { asAnswers, checkEmployerStep, cleanEmployer, EMPLOYER_STEPS, firstEmployerIncomplete, type EmployerAnswers } from "@/lib/form-fill/i983-share";
-import { appBtnPrimary, appCard, appLink, appPanel } from "@/lib/ui";
+import { expectedSigner } from "@/lib/form-fill/i983-sign";
+import { appBtnPrimary, appBtnSecondary, appCard, appLink, appPanel } from "@/lib/ui";
 import { FormFlow, ReviewError, type FormSpec, type Persist, type ReviewProps } from "./FormFillShell";
 import { I983Audience, I983Screen } from "./I983Screens";
+import { SignDialog } from "./I983Sign";
 
-type Loaded = { studentName: string; employerName: string; status: "open" | "finished"; finishedAt: string | null; expiresAt: string; answers: EmployerAnswers };
+type Loaded = { studentName: string; employerName: string; status: "open" | "finished"; finishedAt: string | null; expiresAt: string; answers: EmployerAnswers; signedAt: string | null };
 type View = { kind: "loading" } | { kind: "error"; message: string } | { kind: "open"; data: Loaded } | { kind: "finished"; data: Loaded };
 
 const TITLES: Partial<Record<StepId, string>> = {
@@ -69,9 +71,9 @@ export function I983Employer() {
       </div>
     );
   }
-  if (view.kind === "finished") return <Thanks data={view.data} />;
-  const finished = () => {
-    setView({ kind: "finished", data: { ...view.data, status: "finished", finishedAt: new Date().toISOString() } });
+  if (view.kind === "finished") return <Thanks data={view.data} token={token} />;
+  const finished = (answers: EmployerAnswers) => {
+    setView({ kind: "finished", data: { ...view.data, answers, status: "finished", finishedAt: new Date().toISOString(), signedAt: null } });
     // The thank-you is short: bring it into view instead of leaving the page at the footer.
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -93,7 +95,7 @@ function Intro({ data }: { data: Loaded }) {
   );
 }
 
-function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded; onFinished: () => void }) {
+function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded; onFinished: (answers: EmployerAnswers) => void }) {
   const spec = useMemo<FormSpec<I983Answers, StepId>>(() => {
     function Review(props: ReviewProps<I983Answers, StepId>) {
       return <SendBack {...props} token={token} studentName={data.studentName} onFinished={onFinished} />;
@@ -139,7 +141,7 @@ function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded
   );
 }
 
-function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: ReviewProps<I983Answers, StepId> & { token: string; studentName: string; onFinished: () => void }) {
+function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: ReviewProps<I983Answers, StepId> & { token: string; studentName: string; onFinished: (answers: EmployerAnswers) => void }) {
   const rows = i983Sheet(a).filter((r) => r.item !== "Section 1");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -151,7 +153,7 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
     setBusy(false);
     if (res.data.step) return onGo(res.data.step);
     if (!res.ok) return setError(res.data.error ?? "We couldn't send it back. Please try again.");
-    onFinished();
+    onFinished(cleanEmployer(a));
   }
 
   return (
@@ -182,7 +184,7 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
         <h2 id="send-title" className="text-body font-semibold text-midnight">
           Send it back to {studentName}
         </h2>
-        <p className="mt-0.5 text-small text-slate">They print it and bring it to you to sign. You can&apos;t edit it after sending.</p>
+        <p className="mt-0.5 text-small text-slate">Then sign it online or by hand. You can&apos;t edit it after sending.</p>
         <ReviewError message={error} />
         <button type="button" onClick={() => void finish()} disabled={busy} className={`${appBtnPrimary} mt-4`}>
           {busy ? (
@@ -199,12 +201,55 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
   );
 }
 
-function Thanks({ data }: { data: Loaded }) {
+function Thanks({ data, token }: { data: Loaded; token: string }) {
+  const [open, setOpen] = useState(false);
+  const [signedAt, setSignedAt] = useState(data.signedAt);
+  const expected = expectedSigner(asAnswers(data.answers), "employer");
   return (
-    <section className={`${appCard} enter mt-6 px-5 py-8 text-center sm:px-8`}>
-      <CheckCircle2 aria-hidden className="mx-auto size-8 text-teal" />
-      <h2 className="mt-3 text-body font-semibold text-midnight">Thank you. {data.studentName} has your answers.</h2>
-      <p className="mx-auto mt-1 max-w-md text-small text-slate">They&apos;ll bring the form for you to sign. Need a change? Ask them for a new link.</p>
-    </section>
+    <>
+      <section className={`${appCard} enter mt-6 px-5 py-8 text-center sm:px-8`}>
+        <CheckCircle2 aria-hidden className="mx-auto size-8 text-teal" />
+        <h2 className="mt-3 text-body font-semibold text-midnight">Thank you. {data.studentName} has your answers.</h2>
+        <p className="mx-auto mt-1 max-w-md text-small text-slate">Need a change? Ask them for a new link.</p>
+      </section>
+      {expected && (
+        <section className={`${appPanel} mt-4`} aria-labelledby="sign-title">
+          <h2 id="sign-title" className="text-body font-semibold text-midnight">
+            Sign Sections 4 and 6
+          </h2>
+          {signedAt ? (
+            <p className="mt-1 flex items-center gap-1.5 text-small text-teal">
+              <CheckCircle2 aria-hidden className="size-4" />
+              Signed online {longDate(signedAt)}. {data.studentName} gets it on their form.
+            </p>
+          ) : (
+            <>
+              <p className="mt-0.5 text-small text-slate">
+                {expected} signs online here, or by hand when {data.studentName} brings the form.
+              </p>
+              <button type="button" onClick={() => setOpen(true)} className={`${appBtnSecondary} mt-4`}>
+                <PenLine aria-hidden className="size-4" />
+                Sign online
+              </button>
+            </>
+          )}
+          <SignDialog
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Sign the training plan"
+            expected={expected}
+            who="employer"
+            studentName={data.studentName}
+            onSign={async (input) => {
+              const res = await call<{ signedAt: string }>({ token, action: "sign", ...input });
+              if (!res.ok) return { error: res.data.error ?? "We couldn't save the signature. Please try again.", field: (res.data as { field?: string }).field };
+              setSignedAt(res.data.signedAt);
+              setOpen(false);
+              return null;
+            }}
+          />
+        </section>
+      )}
+    </>
   );
 }

@@ -24,6 +24,7 @@ import {
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel } from "@/lib/ui";
 import { saveBlob, type ReviewProps } from "./FormFillShell";
 import { TextAreaQ, TextQ } from "./fields";
+import { EvalSign, type Signatures } from "./I983Sign";
 
 /**
  * What a student does with their I-983 once STEM OPT is under way (docs/i983-plan.md, phase 3):
@@ -31,7 +32,7 @@ import { TextAreaQ, TextQ } from "./fields";
  * changes. Shown on the review.
  */
 
-type Props = Pick<ReviewProps<I983Answers, StepId>, "a" | "onSave" | "onLocked" | "onGo">;
+type Props = Pick<ReviewProps<I983Answers, StepId>, "a" | "onSave" | "onLocked" | "onGo"> & { signatures: Signatures };
 
 const shortDate = (iso: string) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
 
@@ -57,7 +58,7 @@ export async function downloadI983(name: string): Promise<{ ok: true } | { ok: f
 const EXAMPLE =
   "I met my first goal: I built two data pipelines, each reviewed by a senior engineer. I finished the cloud course and now run our weekly releases. My manager and I check my progress every quarter. Next, I'll lead a small project.";
 
-export function I983Evaluations({ a, onSave, onLocked, onGo }: Props) {
+export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props) {
   const [open, setOpen] = useState<EvalKind | null>(null);
   const [done, setDone] = useState<EvalKind | null>(null);
   const [reminders, setReminders] = useState<{ on: boolean; available: boolean } | null>(null);
@@ -114,6 +115,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo }: Props) {
                       {shortDate(range.from)} to {shortDate(range.to)} · Due {shortDate(evalDue(range.to))}
                     </p>
                   )}
+                  {written && <EvalSign a={a} part={kind} signatures={signatures} />}
                 </div>
                 {open !== kind && (
                   <button
@@ -135,6 +137,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo }: Props) {
                   onSave={onSave}
                   onLocked={onLocked}
                   onGo={onGo}
+                  signatures={signatures}
                   onClose={(downloaded) => {
                     setOpen(null);
                     if (downloaded) setDone(kind);
@@ -143,7 +146,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo }: Props) {
               )}
               {done === kind && (
                 <div className="mt-3">
-                  <FormMessage tone="success">Downloaded. You and your employer sign page 5. Then give it to your DSO.</FormMessage>
+                  <FormMessage tone="success">Downloaded. You and your employer sign page 5, then give it to your DSO.</FormMessage>
                 </div>
               )}
             </li>
@@ -260,6 +263,8 @@ export function I983Changed({ a, onSave, onLocked, onGo }: Props) {
       setBusy(false);
       return onLocked();
     }
+    // Signatures were for the old plan.
+    await api("/api/forms/i-983/sign", { method: "DELETE", body: { all: true } });
     const ok = await onSave(newEmployerPlan(a), "employer");
     setBusy(false);
     if (!ok) return setError("We couldn't start a new plan. Please try again.");

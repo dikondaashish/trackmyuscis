@@ -5,6 +5,9 @@ import { forbidden, sameOrigin } from "@/lib/documents/vault";
 import { savedAnswers } from "@/lib/form-fill/draft-api";
 import { cleanI983, firstIncomplete, I983_TEMPLATE, i983Values } from "@/lib/form-fill/i983";
 import { fillI983 } from "@/lib/form-fill/i983-pdf";
+import { signatureRows, stampsFor } from "@/lib/form-fill/sign-server";
+import { requireUnlocked } from "@/lib/documents/vault";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * The filled Form I-983, built from the saved answers. Nothing about the request is logged, and
@@ -19,7 +22,11 @@ export async function POST(request: Request) {
 
   try {
     const template = await readFile(path.join(process.cwd(), I983_TEMPLATE));
-    const pdf = await fillI983(template, i983Values(answers));
+    // Online signatures that still match the answers (phase 4); none means signing by hand.
+    const admin = createAdminClient();
+    const signed = await requireUnlocked();
+    const stamps = admin && !(signed instanceof NextResponse) ? stampsFor(await signatureRows(admin, signed.user.id), answers) : [];
+    const pdf = await fillI983(template, i983Values(answers), stamps);
     return new Response(Buffer.from(pdf), {
       headers: {
         "content-type": "application/pdf",
