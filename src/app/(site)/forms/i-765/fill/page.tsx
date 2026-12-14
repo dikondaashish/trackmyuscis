@@ -24,51 +24,37 @@ const fee = (label: string) => facts.fees.find((f) => f.label.toLowerCase().star
 export const metadata: Metadata = pageMetadata({ title: tool.seoTitle, description: tool.description, path: tool.path });
 
 const steps = [
-  {
-    title: "Answer plain questions",
-    text: "Choose your category, then answer one short screen at a time. We fill in what we can from documents you saved, like your passport, I-94 and I-20, and you check each answer.",
-  },
-  {
-    title: "Check your answers",
-    text: "Every answer is listed next to the form item it fills, so you can see exactly what goes where and change anything before you download.",
-  },
-  {
-    title: "Download, sign and mail",
-    text: "Get the official 7-page Form I-765 with your answers typed in, and a list of what to send for your category. Sign it by hand and mail it, or use the answers sheet to file online.",
-  },
+  { title: "Answer plain questions", text: "One short screen at a time. Some answers fill in from your saved documents." },
+  { title: "Check your answers", text: "See each answer next to the form item it fills." },
+  { title: "Download and sign", text: "Print, sign and mail. Or copy the answers to file online." },
 ];
 
-const privacy = [
-  "Your answers are saved behind your Documents passcode, the same lock that protects your saved documents.",
-  "Your Social Security number is typed only on the download screen and goes into that one file. We never save it.",
-  "Saved answers are deleted 90 days after you last change them, or whenever you choose \"Delete my answers\".",
-  "We never send anything to USCIS. You decide what to file, and you sign it yourself.",
-];
+const privacy = ["Locked with your Documents passcode", "Your Social Security number is never saved", "Deleted after 90 days, or whenever you choose", "We never send anything to USCIS"];
 
 const questions = [
   {
     q: "Is the Form I-765 form fill free?",
-    a: `Yes. Filling in the form is free with a free TrackMyUSCIS account, which saves your answers between visits. USCIS's own filing fee is separate: ${fee("filed on paper")} on paper or ${fee("filed online")} online for most applicants, and ${fee("with a pending form i-485")} for a (c)(9) work permit when your Form I-485 was filed with a fee on or after April 1, 2024. Check your category on the USCIS Fee Schedule before you pay.`,
+    a: `Yes, with a free account. USCIS's filing fee is separate: ${fee("filed on paper")} on paper or ${fee("filed online")} online for most people, and ${fee("with a pending form i-485")} for (c)(9) if you paid for your I-485 on or after April 1, 2024.`,
   },
   {
     q: "Does TrackMyUSCIS file Form I-765 for me?",
-    a: "No. We type your answers into the official form. You print it, sign it by hand and mail it to USCIS yourself, or file online with your own USCIS account.",
+    a: "No. We fill in the official form. You sign it and mail it, or file online yourself.",
   },
   {
     q: "Can I file Form I-765 online instead?",
-    a: `USCIS lets some categories, including OPT and STEM OPT, file Form I-765 online through a USCIS online account, for ${fee("filed online")} instead of ${fee("filed on paper")} on paper. Download the answers sheet: it lists every answer by form item, so you can copy them in as you go.`,
+    a: `Yes, for some categories, including OPT and STEM OPT, for ${fee("filed online")} instead of ${fee("filed on paper")}. Copy your answers from the answers sheet.`,
   },
   {
     q: "Which edition of Form I-765 do you fill in?",
-    a: `The edition dated ${I765_EDITION}, the one USCIS accepts now. The edition date is printed at the bottom of every page, and USCIS rejects forms on an edition it no longer accepts.`,
+    a: `The ${I765_EDITION} edition, the one USCIS accepts now.`,
   },
   {
     q: "Which categories can I fill in?",
-    a: "Four for now: (c)(3)(B) post-completion OPT, (c)(3)(C) STEM OPT extension, (c)(9) work permit with a pending green card application, and (c)(26) H-4 spouse of an H-1B worker. If your category is different, or you aren't sure which one is yours, ask your school's international student office (for OPT) or an immigration lawyer.",
+    a: "(c)(3)(B) OPT, (c)(3)(C) STEM OPT, (c)(9) pending green card and (c)(26) H-4 spouse. Not sure which is yours? Ask your school or an immigration lawyer.",
   },
   {
     q: "Is this legal advice?",
-    a: "No. The form fill types your own answers into the official form and shows USCIS's own instructions. Only a licensed attorney or a DOJ-accredited representative can give immigration legal advice.",
+    a: "No. Only a licensed attorney or a DOJ-accredited representative can give immigration legal advice.",
   },
 ];
 
@@ -101,16 +87,16 @@ export default function I765FillPage() {
       <ToolHero
         back={{ href: "/forms/i-765", label: "Form I-765" }}
         title={tool.name}
-        description={"Answer plain questions and download the official USCIS Form I-765 with your answers typed in, ready to sign and mail. For OPT, STEM OPT, a pending green card application and H\u20114 spouses."}
+        description={"Answer plain questions. Get the official form filled in, ready to sign. For OPT, STEM OPT, (c)(9) and H\u20114 spouses."}
         meta={<p>Edition {I765_EDITION} · Updated {longDate(tool.updated)}</p>}
         aside={
           <div className={`${card} p-5 sm:p-6`}>
             <p className="text-small text-slate">What you get</p>
             <ul className="mt-4 grid gap-3">
               {[
-                "The official Form I-765, filled in and ready to sign",
+                "The official form, filled in",
                 "An answers sheet for filing online",
-                "What to send and the fee for your category",
+                "What to send, and the fee",
               ].map((t) => (
                 <li key={t} className="flex gap-3 text-body text-midnight">
                   <FileCheck2 aria-hidden className="mt-0.5 size-5 shrink-0 text-teal" />
@@ -122,16 +108,16 @@ export default function I765FillPage() {
               Fill in Form I-765
               <ArrowRight aria-hidden className="size-4" />
             </Link>
-            <p className="mt-3 text-small text-slate">Free. You&apos;ll sign in or create a free account so your answers are saved.</p>
+            <p className="mt-3 text-small text-slate">Free. Sign in to save your answers.</p>
           </div>
         }
       >
         <Stats
           items={[
-            { label: "Price", value: "Free", note: "USCIS's filing fee is separate" },
+            { label: "Price", value: "Free", note: "USCIS fee is separate" },
             { label: "Categories", value: String(CATEGORIES.length), note: "OPT, STEM OPT, (c)(9), (c)(26)", href: "#who" },
-            { label: "Form edition", value: I765_EDITION, note: "The edition USCIS accepts" },
-            { label: "Social Security number", value: "Never saved", note: "Typed only when you download", href: "#privacy" },
+            { label: "Form edition", value: I765_EDITION, note: "Accepted by USCIS" },
+            { label: "Social Security number", value: "Never saved", href: "#privacy" },
           ]}
         />
       </ToolHero>
@@ -149,9 +135,7 @@ export default function I765FillPage() {
         <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12`}>
           <div className="min-w-0">
             <IconHeading id="who" icon={Users}>Who it&apos;s for</IconHeading>
-            <p className="mt-3 max-w-2xl text-body text-slate">
-              We fill in Form I-765 for four eligibility categories. You choose yours on the first screen; we never pick it for you.
-            </p>
+            <p className="mt-3 max-w-2xl text-body text-slate">Pick yours on the first screen.</p>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {CATEGORIES.map((c) => (
                 <div key={c} className={panel}>
@@ -162,15 +146,10 @@ export default function I765FillPage() {
               ))}
             </div>
             <p className="mt-4 max-w-2xl text-small text-slate">
-              Another category, or not sure which is yours? Read the{" "}
-              <Link href="/forms/i-765" className="font-medium text-blue underline underline-offset-2">
-                Form I-765 guide
-              </Link>{" "}
-              for the fee and documents, and ask your school&apos;s international student office or{" "}
+              Not sure which?{" "}
               <Link href="/lawyers" className="font-medium text-blue underline underline-offset-2">
-                an immigration lawyer
+                Ask a lawyer
               </Link>
-              .
             </p>
 
             <IconHeading id="how" icon={ListChecks} className="mt-14">How it works</IconHeading>
@@ -186,7 +165,7 @@ export default function I765FillPage() {
               ))}
             </ol>
 
-            <IconHeading id="privacy" icon={LockKeyhole} className="mt-14">Your answers stay yours</IconHeading>
+            <IconHeading id="privacy" icon={LockKeyhole} className="mt-14">Your answers stay private</IconHeading>
             <ul className={`mt-6 ${panel} grid gap-4`}>
               {privacy.map((t) => (
                 <li key={t} className="flex gap-3 text-body text-midnight">
@@ -196,12 +175,10 @@ export default function I765FillPage() {
               ))}
             </ul>
             <p className="mt-4 max-w-2xl text-small text-slate">
-              We fill in the form from your answers. We don&apos;t give legal advice and we don&apos;t file anything for you. The blank form is free on
-              uscis.gov. Read our{" "}
+              We fill in the form. We don&apos;t give legal advice or file anything.{" "}
               <Link href="/privacy" className="font-medium text-blue underline underline-offset-2">
                 Privacy Policy
-              </Link>{" "}
-              for the details.
+              </Link>
             </p>
 
             <IconHeading id="faq" icon={CircleHelp} className="mt-14">Common questions</IconHeading>
@@ -229,7 +206,7 @@ export default function I765FillPage() {
 
           <aside className="lg:pt-1">
             <div className="lg:sticky lg:top-36">
-              <TrackCard title="Filed your I-765?" text="Enter your receipt number to see which office has it, then save it to follow its status." />
+              <TrackCard title="Filed your I-765?" text="Enter your receipt number to track it." />
             </div>
           </aside>
         </div>

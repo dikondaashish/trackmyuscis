@@ -36,7 +36,7 @@ const FORM_FILL: Record<string, { start: string; about: string; text: string }> 
   "i-765": {
     start: "/dashboard/form-fill/i-765",
     about: PUBLIC_TOOLS.formFill.path,
-    text: "For OPT, STEM OPT, a pending green card application (c)(9) and H-4 spouses (c)(26). Answer plain questions and download the official form with your answers typed in. Free with an account.",
+    text: "For OPT, STEM OPT, (c)(9) and H-4 spouses. Plain questions in, the official form out. Free.",
   },
 };
 
