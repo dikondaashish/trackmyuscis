@@ -12,10 +12,13 @@
  * No imports with "@/": the tests load this file directly.
  */
 
+import { checkDate as date, digits, fits, formDate as anyDate, need, tidy, US_STATES, type Problems, type YesNo } from "./common.ts";
+
+export { digits, tidy, type Problems, type YesNo };
+
 export const I765_EDITION = "08/21/25";
 export const I765_TEMPLATE = "src/assets/forms/i-765-08-21-25.pdf";
 
-export type YesNo = "" | "yes" | "no";
 export type Unit = "" | "apt" | "ste" | "flr";
 export type Name = { family: string; given: string; middle: string };
 export type Address = { street: string; unitType: Unit; unit: string; city: string; state: string; zip: string };
@@ -161,9 +164,6 @@ export function statusForCategory(a: Pick<I765Answers, "category" | "currentStat
   return guess && ours ? guess : a.currentStatus;
 }
 
-/** Drops spaces around an answer and commas or semicolons left at its end ("San Francisco," → "San Francisco"). */
-export const tidy = (v: string) => v.trim().replace(/[\s,;]+$/, "");
-
 /**
  * Saved answers can come from an older version of this file or from anywhere: keep only known
  * keys with the right types, so every other function can trust the shape.
@@ -239,12 +239,7 @@ export const MAX_OTHER_NAMES = 3;
 export const MAX_CITIZENSHIPS = 2;
 
 /** The states and territories the form's own list offers, in its order. */
-export const I765_STATES = [
-  "AA", "AE", "AK", "AL", "AP", "AR", "AS", "AZ", "CA", "CO", "CT", "DC", "DE", "FL", "FM", "GA", "GU", "HI", "IA",
-  "ID", "IL", "IN", "KS", "KY", "LA", "MA", "MD", "ME", "MH", "MI", "MN", "MO", "MP", "MS", "MT", "NC", "ND", "NE",
-  "NH", "NJ", "NM", "NV", "NY", "OH", "OK", "OR", "PA", "PR", "PW", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VI",
-  "VT", "WA", "WI", "WV", "WY",
-] as const;
+export const I765_STATES = US_STATES;
 
 /** How many characters fit, from the PDF's own limits, or the box width for fields without one. */
 export const LIMITS = {
@@ -309,25 +304,8 @@ export const stepsFor = (a: I765Answers) => I765_STEPS.filter((s) => !s.applies 
 
 // ── Checks ───────────────────────────────────────────────────────────────────────────────
 
-/** Field path ("name.family") → what's wrong, in plain words. */
-export type Problems = Record<string, string>;
-
-export const digits = (v: string) => v.replace(/\D/g, "");
 /** A USCIS receipt number: 3 letters, 10 digits. */
 export const RECEIPT = /^[A-Z]{3}\d{10}$/;
-const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
-
-function need(p: Problems, key: string, value: string, message: string) {
-  if (!value.trim()) p[key] = message;
-}
-function fits(p: Problems, key: string, value: string, max: number) {
-  if (!p[key] && value.trim().length > max) p[key] = `The form has room for ${max} characters. Shorten it to fit.`;
-}
-function date(p: Problems, key: string, value: string, message: string, required = true) {
-  if (!value) {
-    if (required) p[key] = message;
-  } else if (!isDate(value)) p[key] = "Enter a real date.";
-}
 function address(p: Problems, prefix: string, a: Address) {
   need(p, `${prefix}.street`, a.street, "Enter the street number and name.");
   fits(p, `${prefix}.street`, a.street, LIMITS.street);
@@ -456,7 +434,7 @@ export function cleanSsn(v: string) {
 // ── Writing the answers on the form ──────────────────────────────────────────────────────
 
 /** mm/dd/yyyy, the way the form asks. */
-export const formDate = (iso: string) => (isDate(iso) ? `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}` : "");
+export const formDate = (iso: string) => anyDate(iso);
 
 /** USCIS: "If a question does not apply to you, type or print N/A." */
 const NA = "N/A";

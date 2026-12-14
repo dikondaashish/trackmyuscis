@@ -1,4 +1,5 @@
 import { GuidePage } from "@/components/app/Guide";
+import { FormFillCallout } from "@/components/app/form-fill/FormFillCallout";
 import { StemCheck } from "@/components/tools/StemCheck";
 import { pageMetadata } from "@/lib/seo";
 
@@ -17,6 +18,13 @@ export default function Page() {
       description="Whether your degree's CIP code is on the DHS STEM list, so you can get the 24-month STEM OPT extension."
     >
       <StemCheck />
+      <FormFillCallout
+        className="mt-6"
+        title="Applying for STEM OPT?"
+        text="Fill in Form I-983, your STEM OPT training plan, with help writing each part. Then download it for your employer to check and sign."
+        href="/dashboard/form-fill/i-983"
+        cta="Fill in Form I-983"
+      />
     </GuidePage>
   );
 }

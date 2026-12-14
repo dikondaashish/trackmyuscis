@@ -14,6 +14,7 @@ import {
   CalendarSearch,
   CalendarX,
   ClipboardCheck,
+  ClipboardPen,
   Clock,
   FileSearch,
   FilePen,
@@ -75,6 +76,7 @@ const TOOLS = [
   tool("citizenship-date", "Citizenship date", CalendarCheck, ["gc-holder"]),
   tool("citizenship-test", "Citizenship test", ClipboardCheck, ["gc-holder"]),
   tool("form-fill/i-765", "Fill in Form I-765", FilePen, ["f1", "f1-opt", "f1-stem-opt", "h4", "gc-pending"]),
+  tool("form-fill/i-983", "STEM OPT training plan", ClipboardPen, ["f1-opt", "f1-stem-opt"]),
   tool("fees", "Fee calculator", Receipt, ALL),
 ];
 

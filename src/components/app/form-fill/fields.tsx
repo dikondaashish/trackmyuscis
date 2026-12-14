@@ -8,6 +8,9 @@ import { appField, appFieldLabel, focusRing } from "@/lib/ui";
  * visible label, an optional hint and an error under it tied with aria-describedby.
  */
 
+/** Sets one answer by its path: "name.family", "otherNames.0.given", "citizenship.1". */
+export type SetAnswer = (path: string, value: unknown) => void;
+
 type Base = { id: string; label: string; hint?: React.ReactNode; error?: string };
 
 function Described({ id, hint, error }: { id: string; hint?: React.ReactNode; error?: string }) {

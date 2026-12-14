@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
   // The form fill reads the prepared official PDF from disk (src/lib/form-fill/i765.ts).
   outputFileTracingIncludes: {
     "/api/forms/i-765/pdf": ["./src/assets/forms/**/*"],
+    "/api/forms/i-983/pdf": ["./src/assets/forms/**/*"],
   },
   partialPrefetching: true,
   turbopack: {

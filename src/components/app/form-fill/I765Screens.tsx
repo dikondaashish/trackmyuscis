@@ -17,10 +17,9 @@ import {
   type StepId,
 } from "@/lib/form-fill/i765";
 import { appIconBtn } from "@/lib/ui";
-import { AddButton, ChoiceQ, SelectQ, TextAreaQ, TextQ } from "./fields";
+import { AddButton, ChoiceQ, SelectQ, TextAreaQ, TextQ, type SetAnswer } from "./fields";
 
-/** Sets one answer by its path: "name.family", "otherNames.0.given", "citizenship.1". */
-export type SetAnswer = (path: string, value: unknown) => void;
+export type { SetAnswer };
 
 type Props = { a: I765Answers; p: Problems; set: SetAnswer };
 
