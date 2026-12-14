@@ -66,9 +66,9 @@ export function useSignatures(a: I983Answers, onLocked: () => void) {
 export type Signatures = ReturnType<typeof useSignatures>;
 
 /** One signature's state, in a few words. */
-export function SignatureState({ info }: { info: SignatureInfo | null }) {
+export function SignatureState({ info, theirs = false }: { info: SignatureInfo | null; theirs?: boolean }) {
   if (!info) return <span className="text-slate">Not signed online</span>;
-  if (!info.valid) return <span className="text-amber">Answers changed since signing. Sign again.</span>;
+  if (!info.valid) return <span className="text-amber">{theirs ? "Answers changed since they signed. Send a new link, or they sign by hand." : "Answers changed since signing. Sign again."}</span>;
   return (
     <span className="inline-flex items-center gap-1 text-teal">
       <CheckCircle2 aria-hidden className="size-3.5" />
@@ -118,7 +118,7 @@ export function I983Signatures({ a, signatures, onGo }: { a: I983Answers; signat
         <li className="py-3">
           <p className="text-small font-medium text-midnight">{official || "Your employer"} · Sections 4 and 6</p>
           <p className="text-caption">
-            {theirs ? <SignatureState info={theirs} /> : <span className="text-slate">Signs by hand, or online after finishing their link.</span>}
+            {theirs ? <SignatureState info={theirs} theirs /> : <span className="text-slate">Signs by hand, or online after finishing their link.</span>}
           </p>
         </li>
       </ul>
@@ -225,7 +225,19 @@ function SignForm({ expected, who, studentName, onSign, onCancel }: { expected: 
   const box = "mt-0.5 size-4 shrink-0 cursor-pointer accent-blue";
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <TextQ id="signName" label="Type your full name" hint={`As on the form: ${expected}`} value={name} onChange={setName} error={nameError} maxLength={120} autoComplete="name" />
+      <TextQ
+        id="signName"
+        label="Type your full name"
+        hint={`As on the form: ${expected}`}
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          setNameError(undefined);
+        }}
+        error={nameError}
+        maxLength={120}
+        autoComplete="name"
+      />
       <ChoiceQ id="signMethod" label="Your signature" value={method} onChange={setMethod} options={METHODS} inline />
       {method === "typed" ? (
         <p aria-hidden className="min-h-12 rounded-lg border border-border bg-white px-4 py-2 text-h3 text-blue italic">
