@@ -49,7 +49,7 @@ function AddressFields({ prefix, addr, p, set }: { prefix: "mailing" | "physical
           <TextQ id={f("unit")} label="Number" value={addr.unit} onChange={(v) => set(f("unit"), v)} error={p[f("unit")]} maxLength={LIMITS.unit} />
         )}
       </div>
-      <TextQ id={f("city")} label="City or town" value={addr.city} onChange={(v) => set(f("city"), v)} error={p[f("city")]} maxLength={LIMITS.city} autoComplete="address-level2" hint={`The form has room for ${LIMITS.city} characters.`} />
+      <TextQ id={f("city")} label="City or town" value={addr.city} onChange={(v) => set(f("city"), v)} error={p[f("city")]} maxLength={LIMITS.city} autoComplete="address-level2" hint={`Up to ${LIMITS.city} characters.`} />
       <div className={grid2}>
         <SelectQ id={f("state")} label="State" value={addr.state} onChange={(v) => set(f("state"), v)} options={STATE_OPTIONS} error={p[f("state")]} />
         <TextQ id={f("zip")} label="ZIP code" value={addr.zip} onChange={(v) => set(f("zip"), v.replace(/\D/g, ""))} error={p[f("zip")]} maxLength={5} inputMode="numeric" autoComplete="postal-code" />
@@ -77,12 +77,10 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
             options={CATEGORIES.map((c) => ({ value: c, ...CATEGORY_INFO[c] }))}
           />
           <p className="text-caption text-slate">
-            Applying for another reason? For now we fill Form I-765 for these four categories only. If you aren&apos;t sure which category is yours, ask
-            your school&apos;s international student office (for OPT) or{" "}
+            Not sure which?{" "}
             <Link href="/dashboard/lawyers" className="font-medium text-blue underline underline-offset-2">
-              a lawyer
+              Ask a lawyer
             </Link>
-            .
           </p>
         </>
       );
@@ -107,7 +105,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
     case "name":
       return (
         <>
-          <p className="text-small text-slate">Your full legal name, as on your birth certificate or legal name change document.</p>
+          <p className="text-small text-slate">Your full legal name.</p>
           <div className={grid2}>
             <TextQ id="name.family" label="Family name (last name)" value={a.name.family} onChange={(v) => set("name.family", v)} error={p["name.family"]} maxLength={LIMITS.name} autoComplete="family-name" />
             <TextQ id="name.given" label="Given name (first name)" value={a.name.given} onChange={(v) => set("name.given", v)} error={p["name.given"]} maxLength={LIMITS.name} autoComplete="given-name" />
@@ -116,7 +114,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
 
           <div className="border-t border-border pt-4">
             <h3 className="text-small font-semibold text-midnight">Other names you have used</h3>
-            <p className="mt-0.5 text-caption text-slate">All other names you have ever used, including a maiden name and nicknames. Leave this empty if there are none.</p>
+            <p className="mt-0.5 text-caption text-slate">Like a maiden name or nickname. Skip if none.</p>
             {a.otherNames.map((n, i) => (
               <div key={i} className="mt-3 rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
@@ -145,7 +143,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
                 </AddButton>
               </div>
             ) : (
-              <p className="mt-2 text-caption text-slate">The form has room for 3. Write any more in Part 6 on page 7 by hand.</p>
+              <p className="mt-2 text-caption text-slate">The form fits 3. Add more by hand on page 7.</p>
             )}
           </div>
         </>
@@ -154,8 +152,8 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
     case "mailing":
       return (
         <>
-          <p className="text-small text-slate">A U.S. address. USCIS sends your work permit card here.</p>
-          <TextQ id="mailing.inCareOf" label="In care of name (if any)" hint="Only if your mail goes to someone else at this address." value={a.mailing.inCareOf} onChange={(v) => set("mailing.inCareOf", v)} error={p["mailing.inCareOf"]} maxLength={LIMITS.inCareOf} />
+          <p className="text-small text-slate">Your card is mailed here.</p>
+          <TextQ id="mailing.inCareOf" label="In care of name (if any)" hint="Only if mail goes to someone else." value={a.mailing.inCareOf} onChange={(v) => set("mailing.inCareOf", v)} error={p["mailing.inCareOf"]} maxLength={LIMITS.inCareOf} />
           <AddressFields prefix="mailing" addr={a.mailing} p={p} set={set} />
           <ChoiceQ id="sameAddress" label="Is this also where you live?" value={a.sameAddress} onChange={(v) => set("sameAddress", v)} error={p.sameAddress} options={YES_NO} inline />
         </>
@@ -164,7 +162,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
     case "physical":
       return (
         <>
-          <p className="text-small text-slate">The U.S. address where you live now.</p>
+          <p className="text-small text-slate">Where you live now.</p>
           <AddressFields prefix="physical" addr={a.physical} p={p} set={set} />
         </>
       );
@@ -208,10 +206,10 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
         <>
           <TextQ id="birthCity" label="City, town or village of birth" value={a.birthCity} onChange={(v) => set("birthCity", v)} error={p.birthCity} maxLength={LIMITS.country} />
           <TextQ id="birthState" label="State or province of birth (if any)" value={a.birthState} onChange={(v) => set("birthState", v)} error={p.birthState} maxLength={LIMITS.country} />
-          <TextQ id="birthCountry" label="Country of birth" hint="As the country was named when you were born, even if the name has changed." value={a.birthCountry} onChange={(v) => set("birthCountry", v)} error={p.birthCountry} maxLength={LIMITS.country} />
+          <TextQ id="birthCountry" label="Country of birth" hint="Its name when you were born." value={a.birthCountry} onChange={(v) => set("birthCountry", v)} error={p.birthCountry} maxLength={LIMITS.country} />
           <div className="border-t border-border pt-4">
             <h3 className="text-small font-semibold text-midnight">Countries of citizenship</h3>
-            <p className="mt-0.5 text-caption text-slate">Every country where you are a citizen or national. This isn&apos;t always the country where you were born.</p>
+            <p className="mt-0.5 text-caption text-slate">Every country you&apos;re a citizen of.</p>
             <div className="mt-3 flex flex-col gap-3">
               {a.citizenship.map((c, i) => (
                 <div key={i} className="flex items-end gap-2">
@@ -232,7 +230,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
                 </AddButton>
               </div>
             ) : (
-              <p className="mt-2 text-caption text-slate">The form has room for 2. Write any more in Part 6 on page 7 by hand.</p>
+              <p className="mt-2 text-caption text-slate">The form fits 2. Add more by hand on page 7.</p>
             )}
           </div>
         </>
@@ -241,11 +239,11 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
     case "numbers":
       return (
         <>
-          <TextQ id="aNumber" label="A-Number (if any)" prefix="A-" hint="On a work permit card it's the number after USCIS#. Leave it empty if you don't have one." value={a.aNumber} onChange={(v) => set("aNumber", v.replace(/[^\d]/g, ""))} error={p.aNumber} maxLength={9} inputMode="numeric" />
-          <TextQ id="uscisAccount" label="USCIS online account number (if any)" hint="You only have one if you filed a form with a receipt number starting with IOE. It isn't your A-Number." value={a.uscisAccount} onChange={(v) => set("uscisAccount", v.replace(/[^\d]/g, ""))} error={p.uscisAccount} maxLength={12} inputMode="numeric" />
-          <ChoiceQ id="filedBefore" label="Have you filed Form I-765 before?" hint="For example for OPT before STEM OPT." value={a.filedBefore} onChange={(v) => set("filedBefore", v)} error={p.filedBefore} options={YES_NO} inline />
+          <TextQ id="aNumber" label="A-Number (if any)" prefix="A-" hint="The USCIS# on a work permit card." value={a.aNumber} onChange={(v) => set("aNumber", v.replace(/[^\d]/g, ""))} error={p.aNumber} maxLength={9} inputMode="numeric" />
+          <TextQ id="uscisAccount" label="USCIS online account number (if any)" hint="Only if you filed online before." value={a.uscisAccount} onChange={(v) => set("uscisAccount", v.replace(/[^\d]/g, ""))} error={p.uscisAccount} maxLength={12} inputMode="numeric" />
+          <ChoiceQ id="filedBefore" label="Have you filed Form I-765 before?" hint="Like for OPT before STEM OPT." value={a.filedBefore} onChange={(v) => set("filedBefore", v)} error={p.filedBefore} options={YES_NO} inline />
           <p className="rounded-lg bg-cloud px-3 py-2.5 text-caption text-slate">
-            The form also asks for your Social Security number, if you have one. You type it on the last screen, when you download. We never save it.
+            Your Social Security number goes in at download. We never save it.
           </p>
         </>
       );
@@ -253,8 +251,8 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
     case "travel":
       return (
         <>
-          <TextQ id="i94" label="I-94 number (if any)" hint="11 letters and numbers, on your I-94 record from CBP." value={a.i94} onChange={(v) => set("i94", v.replace(/\s/g, ""))} error={p.i94} maxLength={11} upper />
-          <TextQ id="passport" label={isOpt(a.category) ? "Passport number" : "Passport number (if any)"} hint="From the passport you used most recently, even if it has expired." value={a.passport} onChange={(v) => set("passport", v)} error={p.passport} maxLength={LIMITS.passport} upper />
+          <TextQ id="i94" label="I-94 number (if any)" hint="11 characters, from your I-94 record." value={a.i94} onChange={(v) => set("i94", v.replace(/\s/g, ""))} error={p.i94} maxLength={11} upper />
+          <TextQ id="passport" label={isOpt(a.category) ? "Passport number" : "Passport number (if any)"} hint="Your most recent one, even if expired." value={a.passport} onChange={(v) => set("passport", v)} error={p.passport} maxLength={LIMITS.passport} upper />
           <TextQ id="travelDoc" label="Travel document number (if any)" value={a.travelDoc} onChange={(v) => set("travelDoc", v)} error={p.travelDoc} maxLength={LIMITS.passport} upper />
           <TextQ id="passportCountry" label="Country that issued your passport or travel document" value={a.passportCountry} onChange={(v) => set("passportCountry", v)} error={p.passportCountry} maxLength={LIMITS.country} />
           <TextQ id="passportExpiry" type="date" label="Its expiration date" value={a.passportExpiry} onChange={(v) => set("passportExpiry", v)} error={p.passportExpiry} className="sm:max-w-56" />
@@ -268,7 +266,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
           <TextQ id="lastArrivalPlace" label="Place of your last arrival" placeholder="e.g. Chicago, IL" value={a.lastArrivalPlace} onChange={(v) => set("lastArrivalPlace", v)} error={p.lastArrivalPlace} maxLength={LIMITS.place} />
           <TextQ id="statusAtArrival" label="Your status when you last arrived" placeholder={isOpt(a.category) ? "e.g. F-1 student" : "e.g. H-1B, B-2 visitor or no status"} value={a.statusAtArrival} onChange={(v) => set("statusAtArrival", v)} error={p.statusAtArrival} maxLength={LIMITS.status} />
           <TextQ id="currentStatus" label="Your status now" placeholder={isOpt(a.category) ? "e.g. F-1 student" : "e.g. H-4, or pending adjustment of status"} value={a.currentStatus} onChange={(v) => set("currentStatus", v)} error={p.currentStatus} maxLength={LIMITS.status} />
-          <TextQ id="sevis" label={isOpt(a.category) ? "SEVIS number" : "SEVIS number (if any)"} prefix="N" hint={isOpt(a.category) ? "The 10 digits after the N, at the top of your I-20." : "Only if you were ever a student or exchange visitor. The 10 digits after the N."} value={a.sevis} onChange={(v) => set("sevis", v.replace(/[^\d]/g, ""))} error={p.sevis} maxLength={10} inputMode="numeric" />
+          <TextQ id="sevis" label={isOpt(a.category) ? "SEVIS number" : "SEVIS number (if any)"} prefix="N" hint={isOpt(a.category) ? "Top of your I-20." : "Only if you were ever an F or J student."} value={a.sevis} onChange={(v) => set("sevis", v.replace(/[^\d]/g, ""))} error={p.sevis} maxLength={10} inputMode="numeric" />
         </>
       );
 
@@ -286,13 +284,11 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
               { value: "no", label: "No, my Form I-485 is already filed", hint: "You'll attach a copy of its receipt notice." },
             ]}
           />
-          <p className="rounded-lg bg-cloud px-3 py-2.5 text-caption text-slate">
-            If your Form I-485 is with the immigration court instead of USCIS, USCIS asks for proof that you are in proceedings and that it is still
-            pending.{" "}
+          <p className="text-caption text-slate">
+            I-485 with the immigration court?{" "}
             <Link href="/dashboard/lawyers" className="font-medium text-blue underline underline-offset-2">
-              A lawyer
-            </Link>{" "}
-            can help with that.
+              Ask a lawyer
+            </Link>
           </p>
         </>
       );
@@ -303,7 +299,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
           <TextQ
             id="spouseReceipt"
             label="Receipt number on your spouse's most recent I-797 notice for Form I-129"
-            hint="3 letters and 10 digits, at the top left of the notice. It goes in item 29."
+            hint="Top left of the notice."
             value={a.spouseReceipt}
             onChange={(v) => set("spouseReceipt", v.replace(/[^A-Za-z0-9]/g, ""))}
             error={p.spouseReceipt}
@@ -311,10 +307,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
             upper
             placeholder="EAC2690012345"
           />
-          <p className="rounded-lg bg-cloud px-3 py-2.5 text-caption text-slate">
-            USCIS also asks for proof of your H-4 status, your marriage certificate and proof that your spouse has an approved Form I-140 or an AC21
-            extension. You&apos;ll see the full list before you download.
-          </p>
+
         </>
       );
 
@@ -324,29 +317,26 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
           <TextQ
             id="degree"
             label="Your STEM degree and major"
-            hint={`The form has room for ${LIMITS.degree} characters, for example "MS Comp Science".`}
+            hint={`Up to ${LIMITS.degree} characters, like "MS Comp Science".`}
             value={a.degree}
             onChange={(v) => set("degree", v)}
             error={p.degree}
             maxLength={LIMITS.degree}
           />
-          <TextQ id="employer" label="Employer's name as listed in E-Verify" hint="Your employer can tell you the exact name." value={a.employer} onChange={(v) => set("employer", v)} error={p.employer} maxLength={LIMITS.employer} />
-          <TextQ id="everifyId" label="Employer's E-Verify company ID" hint="Or their E-Verify client company ID. Your employer can give you this number." value={a.everifyId} onChange={(v) => set("everifyId", v)} error={p.everifyId} maxLength={LIMITS.everifyId} />
+          <TextQ id="employer" label="Employer's name as listed in E-Verify" hint="Ask your employer." value={a.employer} onChange={(v) => set("employer", v)} error={p.employer} maxLength={LIMITS.employer} />
+          <TextQ id="everifyId" label="Employer's E-Verify company ID" hint="Or client company ID. Ask your employer." value={a.everifyId} onChange={(v) => set("everifyId", v)} error={p.everifyId} maxLength={LIMITS.everifyId} />
         </>
       );
 
     case "history":
       return (
         <>
-          <p className="text-small text-slate">
-            USCIS asks OPT applicants for every SEVIS number they used before and any CPT or OPT they had before, with the academic level. We write these in
-            Part 6 on page 7. Leave a box empty if you have nothing to add.
-          </p>
+          <p className="text-small text-slate">Skip a box if you have nothing to add.</p>
           <TextAreaQ id="previousSevis" label="SEVIS numbers you used before" hint="One per line." placeholder="N0012345678" value={a.previousSevis} onChange={(v) => set("previousSevis", v)} error={p.previousSevis} rows={3} />
           <TextAreaQ
             id="previousTraining"
             label="CPT or OPT you had before"
-            hint="One per line: the kind, the academic level and the dates."
+            hint="One per line: type, level and dates."
             placeholder="CPT, Bachelor's, 06/01/2024 to 08/15/2024"
             value={a.previousTraining}
             onChange={(v) => set("previousTraining", v)}
@@ -361,7 +351,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
         <>
           <ChoiceQ
             id="english"
-            label="Can you read and understand English, and did you understand every question?"
+            label="Did you read and understand every question in English?"
             value={a.english}
             onChange={(v) => set("english", v)}
             error={p.english}
@@ -371,7 +361,7 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
           {a.english === "no" && (
             <>
               <TextQ id="language" label="Language the interpreter read it to you in" value={a.language} onChange={(v) => set("language", v)} error={p.language} maxLength={LIMITS.language} />
-              <p className="text-caption text-slate">Your interpreter fills in and signs Part 4 on pages 4 and 5 by hand.</p>
+              <p className="text-caption text-slate">Your interpreter signs Part 4 by hand.</p>
             </>
           )}
           <div className={grid2}>

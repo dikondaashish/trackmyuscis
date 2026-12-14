@@ -14,10 +14,8 @@ export default function I983EmployerPage() {
   return (
     <section className={`${section} bg-cloud`}>
       <div className={docContainer}>
-        <h1 className="text-h2 text-midnight">Form I-983: your part of the training plan</h1>
-        <p className="mt-2 max-w-2xl text-body text-slate">
-          The STEM OPT training plan a student&apos;s school asks for. You complete the employer&apos;s sections here, then sign the printed form.
-        </p>
+        <h1 className="text-h2 text-midnight">Your part of a STEM OPT training plan</h1>
+        <p className="mt-2 max-w-2xl text-body text-slate">Form I-983, for a student on your team.</p>
         <I983Employer />
       </div>
     </section>

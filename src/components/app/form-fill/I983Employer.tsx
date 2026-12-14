@@ -82,19 +82,12 @@ function Intro({ data }: { data: Loaded }) {
   return (
     <section className={`${appPanel} mt-6`} aria-labelledby="intro-title">
       <h2 id="intro-title" className="text-body font-semibold text-midnight">
-        {data.studentName} asked you to complete your part of their training plan
+        {data.studentName} asked you to fill in your part
       </h2>
-      <p className="mt-1 text-small text-slate">
-        {data.studentName} is applying for the STEM OPT extension. Their school needs Form I-983 (edition {I983_EDITION}), the training plan, with your
-        organization&apos;s details and how you&apos;ll train and supervise them. They filled in what they knew. Check each answer, complete the rest and send
-        it back. Your answers are saved as you go, until {longDate(data.expiresAt)}.
-      </p>
-      <p className="mt-3 flex gap-2 text-caption text-slate">
+      <p className="mt-1 text-small text-slate">Check what they entered, fill in the rest and send it back. Saved as you go, until {longDate(data.expiresAt)}.</p>
+      <p className="mt-2 flex gap-2 text-caption text-slate">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" />
-        <span>
-          TrackMyUSCIS is an independent service the student uses to fill in their forms. It isn&apos;t the government, and nothing here is sent to the
-          government. You see only your part of the form, not the student&apos;s immigration numbers.
-        </span>
+        TrackMyUSCIS isn&apos;t the government. You won&apos;t see the student&apos;s immigration numbers.
       </p>
     </section>
   );
@@ -114,7 +107,7 @@ function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded
         EMPLOYER_STEPS.map((id) => ({
           id,
           title: TITLES[id] ?? id,
-          note: id === "employer" ? `${data.studentName} filled in what they knew. Check each answer and complete the rest.` : undefined,
+          note: id === "employer" ? "Check each answer and fill in the rest." : undefined,
         })),
       check: checkEmployerStep,
       firstIncomplete: firstEmployerIncomplete,
@@ -167,7 +160,6 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
         <h2 id="review-title" ref={headingRef} tabIndex={-1} className="text-body font-semibold text-midnight outline-none">
           Check your answers
         </h2>
-        <p className="mt-0.5 text-small text-slate">Each answer is shown next to the section it fills on the form.</p>
         <dl className="mt-3 divide-y divide-border">
           {rows.map((r, i) => (
             <div key={`${r.label}-${i}`} className="grid gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[9rem_1fr_auto] sm:items-start">
@@ -190,10 +182,7 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
         <h2 id="send-title" className="text-body font-semibold text-midnight">
           Send it back to {studentName}
         </h2>
-        <p className="mt-0.5 text-small text-slate">
-          {studentName} adds your answers to their form and prints it. Then someone who can sign for your organization signs and dates Section 4 (page 2)
-          and Section 6 (page 4). You can&apos;t change your answers here after you send them.
-        </p>
+        <p className="mt-0.5 text-small text-slate">They print it and bring it to you to sign. You can&apos;t edit it after sending.</p>
         <ReviewError message={error} />
         <button type="button" onClick={() => void finish()} disabled={busy} className={`${appBtnPrimary} mt-4`}>
           {busy ? (
@@ -215,9 +204,7 @@ function Thanks({ data }: { data: Loaded }) {
     <section className={`${appCard} enter mt-6 px-5 py-8 text-center sm:px-8`}>
       <CheckCircle2 aria-hidden className="mx-auto size-8 text-teal" />
       <h2 className="mt-3 text-body font-semibold text-midnight">Thank you. {data.studentName} has your answers.</h2>
-      <p className="mx-auto mt-1 max-w-md text-small text-slate">
-        {data.studentName} adds them to their form, prints it and brings it to you to sign. If something needs to change, ask them to send you a new link.
-      </p>
+      <p className="mx-auto mt-1 max-w-md text-small text-slate">They&apos;ll bring the form for you to sign. Need a change? Ask them for a new link.</p>
     </section>
   );
 }

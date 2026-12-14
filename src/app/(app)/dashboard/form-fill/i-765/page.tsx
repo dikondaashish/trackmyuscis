@@ -23,10 +23,7 @@ export default function I765FillPage() {
       </Link>
       <div className="enter">
         <h1 className={appTitle}>Fill in Form I-765</h1>
-        <p className="mt-0.5 max-w-2xl text-small text-slate">
-          For OPT, STEM OPT, a pending green card application (c)(9) or an H-4 spouse (c)(26). Answer plain questions and download the official
-          form with your answers typed in, ready to sign and mail. We don&apos;t give legal advice and we don&apos;t file anything for you.
-        </p>
+        <p className="mt-0.5 max-w-2xl text-small text-slate">For OPT, STEM OPT, (c)(9) and H-4 (c)(26). Answer plain questions, get the official form filled in.</p>
       </div>
       <I765Fill />
     </div>

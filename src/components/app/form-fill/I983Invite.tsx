@@ -6,7 +6,6 @@ import { api } from "@/components/app/documents/shared";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Spinner } from "@/components/ui/Spinner";
 import type { I983Answers } from "@/lib/form-fill/i983";
-import { SHARE_DAYS } from "@/lib/form-fill/i983-share";
 import { appBtnPrimary, appBtnSecondary, appField, appLink, appPanel } from "@/lib/ui";
 import { TextQ } from "./fields";
 
@@ -124,9 +123,7 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
       {share?.status === "open" && !editing && (
         <div className="mt-2">
           <p className="text-small text-midnight">
-            Waiting for <strong className="font-semibold">{share.employerName}</strong>
-            {share.sentAt && share.employerEmail ? ` · emailed to ${share.employerEmail} on ${day(share.sentAt)}` : ""}. The link works until{" "}
-            {day(share.expiresAt)}.
+            Waiting for <strong className="font-semibold">{share.employerName}</strong> · link works until {day(share.expiresAt)}
           </p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
             <button type="button" onClick={() => setEditing(true)} className={appLink}>
@@ -144,13 +141,12 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
           <p className="flex items-start gap-2 text-small text-midnight">
             <UserRoundCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" />
             <span>
-              <strong className="font-semibold">{share.employerName}</strong> finished their part on {share.finishedAt ? day(share.finishedAt) : "—"}.
-              {share.appliedAt ? ` You added their answers on ${day(share.appliedAt)}.` : ""}
+              <strong className="font-semibold">{share.employerName}</strong> finished{share.finishedAt ? ` on ${day(share.finishedAt)}` : ""}.
+              {share.appliedAt ? " Their answers are in your form." : ""}
             </span>
           </p>
           {!share.appliedAt ? (
             <>
-              <p className="mt-1 text-caption text-slate">Their answers replace yours in the employer sections and the training plan.</p>
               <button type="button" onClick={() => void apply()} disabled={busy !== null} className={`${appBtnPrimary} mt-3`}>
                 {busy === "apply" ? (
                   <>
@@ -173,9 +169,8 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
       {showForm && (
         <div className="mt-2">
           <p className="text-small text-slate">
-            {share?.status === "expired" ? "Your last link has expired. " : ""}Your supervisor can complete the employer sections and the training plan with you
-            online, with no account. They see your name and those parts only, never your SEVIS ID, work permit number or school details. The link works for{" "}
-            {SHARE_DAYS} days.
+            {share?.status === "expired" ? "Your last link expired. " : ""}Your supervisor fills in their part online. They see only your name and their
+            sections.
           </p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <TextQ id="inviteName" label="Their name" value={name} onChange={setName} error={problems.inviteName} maxLength={120} />
@@ -190,7 +185,7 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
             )}
             <button type="button" onClick={() => void invite(false)} disabled={busy !== null} className={appBtnSecondary}>
               {busy === "copy" ? <Spinner /> : <Copy aria-hidden className="size-4" />}
-              {canEmail ? "Copy a link instead" : "Make a link to send them"}
+              {canEmail ? "Copy a link" : "Make a link"}
             </button>
             {editing && (
               <button type="button" onClick={() => setEditing(false)} className={`${appLink} text-slate`}>
@@ -198,19 +193,18 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
               </button>
             )}
           </div>
-          {canEmail && <p className="mt-2 text-caption text-slate">We email it from &quot;{[a.given, a.family].join(" ").trim()} via TrackMyUSCIS&quot;, and their replies come to you.</p>}
         </div>
       )}
 
       {sentTo && (
         <div className="mt-4">
-          <FormMessage tone="success">Sent to {sentTo}. We&apos;ll email you when they finish.</FormMessage>
+          <FormMessage tone="success">Sent to {sentTo}. We&apos;ll email you when they&apos;re done.</FormMessage>
         </div>
       )}
       {link && (
         <div className="mt-4">
           <label htmlFor="share-link" className="text-small font-medium text-midnight">
-            Send this link to {share?.employerName ?? "your supervisor"}
+            Link for {share?.employerName ?? "your supervisor"}
           </label>
           <div className="mt-1.5 flex gap-2">
             <input id="share-link" readOnly value={link} onFocus={(e) => e.currentTarget.select()} className={`${appField} min-w-0 flex-1 text-caption`} />
@@ -219,7 +213,7 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className="mt-1 text-caption text-slate">Anyone with this link can see and change your employer&apos;s part, so send it only to them. We show it only now.</p>
+          <p className="mt-1 text-caption text-slate">Send it only to them. We show it once.</p>
         </div>
       )}
       {error && (

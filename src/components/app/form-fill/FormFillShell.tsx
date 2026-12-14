@@ -125,7 +125,7 @@ function SetupGate({ onDone }: { onDone: () => void }) {
       </span>
       <h2 className="mt-4 text-body font-semibold text-midnight">Set a passcode first</h2>
       <p className="mt-1 text-small text-slate">
-        Your answers include your immigration numbers, so we keep them behind the same 6-digit passcode as your Documents.
+        Your answers are locked with your Documents passcode.
       </p>
       <button type="button" onClick={() => setOpen(true)} className={`${appBtnPrimary} mt-5`}>
         Set a passcode
@@ -251,12 +251,12 @@ export function FormFlow<A, S extends string>({
 
         {oldEdition && (
           <p className="mt-4 rounded-lg bg-amber/10 px-3 py-2.5 text-small text-amber">
-            You answered these for an older edition of the form. The current edition is {draft.currentEdition}, so please check every answer again.
+            The form has a new edition. Please check your answers.
           </p>
         )}
         {draft.prefilledFrom.length > 0 && !savedAt && place === spec.firstStep && (
           <p className="mt-4 rounded-lg bg-ice px-3 py-2.5 text-small text-midnight">
-            We filled in some answers from {listWords(draft.prefilledFrom)}. Please check each one as you go.
+            Some answers come from {listWords(draft.prefilledFrom)}. Check each one.
           </p>
         )}
 

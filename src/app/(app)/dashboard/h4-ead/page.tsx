@@ -18,7 +18,7 @@ export default function Page() {
       <FormFillCallout
         className="mt-6"
         title="Ready to file?"
-        text="Answer plain questions and download Form I-765 for category (c)(26) filled in."
+        text="Get Form I-765 (c)(26) filled in from plain questions."
       />
     </GuidePage>
   );

@@ -80,7 +80,6 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted }: ReviewProps<I765An
         <h2 id="review-title" ref={headingRef} tabIndex={-1} className="text-body font-semibold text-midnight outline-none">
           Check your answers
         </h2>
-        <p className="mt-0.5 text-small text-slate">Each answer is shown next to the item it fills on the form.</p>
         <dl className="mt-3 divide-y divide-border">
           {rows.map((r, i) => (
             <div key={`${r.item}-${i}`} className="grid gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[9rem_1fr_auto] sm:items-start">
@@ -104,12 +103,12 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted }: ReviewProps<I765An
         <h2 id="download-title" className="text-body font-semibold text-midnight">
           Download your filled form
         </h2>
-        <p className="mt-0.5 text-small text-slate">The official 7-page Form I-765, edition {I765_EDITION}, with your answers typed in.</p>
+        <p className="mt-0.5 text-small text-slate">The official form, filled in.</p>
         <div className="mt-4 sm:max-w-xs">
           <TextQ
             id="ssn"
             label="Social Security number (if you have one)"
-            hint="Goes into item 13 of this file only. We never save it."
+            hint="Used for this file only. Never saved."
             value={ssn}
             onChange={setSsn}
             error={ssnError}
@@ -138,55 +137,50 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted }: ReviewProps<I765An
             Download answers sheet
           </button>
         </div>
-        <p className="mt-2 text-caption text-slate">Filing online? The answers sheet lists every answer by form item, to copy in as you go.</p>
+        <p className="mt-2 text-caption text-slate">Filing online? Copy from the answers sheet.</p>
         {done && (
           <div className="mt-4">
-            <FormMessage tone="success">Your form is downloaded. Open it and check every page before you sign.</FormMessage>
+            <FormMessage tone="success">Downloaded. Check every page before you sign.</FormMessage>
           </div>
         )}
       </form>
 
       <section className={appPanel} aria-labelledby="next-title">
         <h2 id="next-title" className="text-body font-semibold text-midnight">
-          Before you file
+          Next steps
         </h2>
-        <ol className="mt-3 flex flex-col gap-3 text-small text-midnight">
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-small text-midnight">
+          <li>Print all 7 pages.</li>
+          <li>Sign page 4 by hand, in black ink.</li>
+          <li>Pay the fee: {list.fee}</li>
           <li>
-            <strong className="font-semibold">Print all 7 pages,</strong> even the ones that don&apos;t apply to you. USCIS asks for every page.
+            <details>
+              <summary className="cursor-pointer">
+                Add your documents <span className="text-blue">({list.documents.length})</span>
+              </summary>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-slate">
+                {list.documents.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+              {list.note && <p className="mt-1.5 text-slate">{list.note}</p>}
+            </details>
           </li>
+          {list.deadline && <li>File in time: {list.deadline}</li>}
           <li>
-            <strong className="font-semibold">Sign and date Part 3</strong> (item 7.a and 7.b, page 4) by hand in black ink. USCIS doesn&apos;t accept a typed
-            signature.
-          </li>
-          <li>
-            <strong className="font-semibold">Pay the fee:</strong> {list.fee}
-          </li>
-          <li>
-            <strong className="font-semibold">Add your documents.</strong>
-            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-slate">
-              {list.documents.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-            {list.note && <p className="mt-1.5 text-slate">{list.note}</p>}
-          </li>
-          {list.deadline && (
-            <li>
-              <strong className="font-semibold">File in time.</strong> {list.deadline}
-            </li>
-          )}
-          <li>
-            <strong className="font-semibold">Mail it to the right address.</strong> USCIS lists them by category on its{" "}
+            Mail it to the address on USCIS&apos;s{" "}
             <a href={FILING_ADDRESSES} target="_blank" rel="noopener noreferrer" className="font-medium text-blue underline underline-offset-2">
               filing addresses page
               <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-            . They changed on December 1, 2026, so check it on the day you mail.
+            </a>{" "}
+            (changed Dec 1, 2026).
           </li>
         </ol>
         <p className="mt-4 text-caption text-slate">
-          We fill in the form from your answers. We don&apos;t give legal advice and we don&apos;t file anything for you. When your receipt notice
-          arrives, <Link href="/dashboard" className="font-medium text-blue underline underline-offset-2">add the case</Link> to track it.
+          We fill in the form. We don&apos;t give legal advice or file anything. Got your receipt?{" "}
+          <Link href="/dashboard" className="font-medium text-blue underline underline-offset-2">
+            Add the case
+          </Link>
         </p>
       </section>
 

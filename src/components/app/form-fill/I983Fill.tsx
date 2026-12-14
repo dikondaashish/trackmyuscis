@@ -11,7 +11,7 @@ import { DeleteAnswers, FormFill, ReviewError, saveBlob, type FormSpec, type Rev
 import { I983Invite } from "./I983Invite";
 import { I983Screen } from "./I983Screens";
 
-const EMPLOYER_NOTE = "Fill in what you know. Leave the rest empty: your employer completes it on the form before signing.";
+const EMPLOYER_NOTE = "Leave blank what you don't know. Your employer fills it in.";
 const STEPS: ShellStep<StepId>[] = I983_STEPS.map((s) => ({ id: s.id, title: s.title, note: s.employer ? EMPLOYER_NOTE : undefined }));
 
 /**
@@ -57,7 +57,6 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload }: ReviewPr
         <h2 id="review-title" ref={headingRef} tabIndex={-1} className="text-body font-semibold text-midnight outline-none">
           Check your answers
         </h2>
-        <p className="mt-0.5 text-small text-slate">Each answer is shown next to the section it fills on the form.</p>
         <dl className="mt-3 divide-y divide-border">
           {rows.map((r, i) => (
             <div key={`${r.label}-${i}`} className="grid gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[9rem_1fr_auto] sm:items-start">
@@ -85,15 +84,7 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload }: ReviewPr
         <h2 id="download-title" className="text-body font-semibold text-midnight">
           Download your filled form
         </h2>
-        <p className="mt-0.5 text-small text-slate">
-          The official 5-page Form I-983, edition {I983_EDITION}, with your answers typed in. Long training plan answers continue on attached pages.
-        </p>
-        {gaps.length > 0 && (
-          <p className="mt-3 rounded-lg bg-ice px-3 py-2.5 text-small text-midnight">
-            Some of your employer&apos;s answers are empty. Invite your employer above to complete them online, or download now: empty answers stay
-            blank on the form for your employer to complete before signing.
-          </p>
-        )}
+        {gaps.length > 0 && <p className="mt-0.5 text-small text-slate">Blank answers stay blank for your employer to fill in.</p>}
         <ReviewError message={error} />
         <div className="mt-5">
           <button type="button" onClick={() => void download()} disabled={busy} className={appBtnPrimary}>
@@ -112,42 +103,28 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload }: ReviewPr
         </div>
         {done && (
           <div className="mt-4">
-            <FormMessage tone="success">Your form is downloaded. Read every page, then give it to your employer to check and sign.</FormMessage>
+            <FormMessage tone="success">Downloaded. Check it, then give it to your employer to sign.</FormMessage>
           </div>
         )}
       </section>
 
       <section className={appPanel} aria-labelledby="next-title">
         <h2 id="next-title" className="text-body font-semibold text-midnight">
-          Before you hand it in
+          Next steps
         </h2>
-        <ol className="mt-3 flex flex-col gap-3 text-small text-midnight">
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-small text-midnight">
+          <li>Your employer checks it and fills in any blanks.</li>
+          <li>You sign page 1. Your employer signs pages 2 and 4. Ask your DSO if e-signatures are OK.</li>
+          <li>Give it to your DSO. They recommend you in SEVIS and send a new I-20.</li>
           <li>
-            <strong className="font-semibold">Go over it with your employer.</strong> They check every section, complete anything left blank and agree on
-            the training plan in Section 5 with you.
-          </li>
-          <li>
-            <strong className="font-semibold">Sign it.</strong> You sign and date Section 2 on page 1. Someone who can sign for your employer signs and dates
-            Section 4 on page 2 and Section 6 on page 4. Ask your DSO whether your school accepts electronic signatures; if not, sign in ink.
-          </li>
-          <li>
-            <strong className="font-semibold">Give it to your DSO</strong> the way your school asks. Your DSO recommends your STEM OPT in SEVIS and gives you a
-            new I-20.
-          </li>
-          <li>
-            <strong className="font-semibold">Then file Form I-765</strong> for the STEM OPT extension, within 60 days of your DSO&apos;s recommendation and
-            before your current OPT ends.{" "}
+            Within 60 days, file Form I-765.{" "}
             <Link href="/dashboard/form-fill/i-765" className="font-medium text-blue underline underline-offset-2">
-              Fill in Form I-765
+              Fill it in here
             </Link>
-            .
           </li>
-          <li>
-            <strong className="font-semibold">Keep a copy.</strong> Your first self-evaluation is due within 12 months of your STEM OPT start date, on page 5 of
-            this form, and you send your DSO an updated plan if anything important about the job changes.
-          </li>
+          <li>Keep a copy for your 12-month evaluation.</li>
         </ol>
-        <p className="mt-4 text-caption text-slate">We fill in the form from your answers. We don&apos;t give legal advice and we don&apos;t file anything for you.</p>
+        <p className="mt-4 text-caption text-slate">We fill in the form. We don&apos;t give legal advice or file anything.</p>
       </section>
 
       <DeleteAnswers api="/api/forms/i-983" form="I-983" onLocked={onLocked} onDeleted={onDeleted} onError={setError} />

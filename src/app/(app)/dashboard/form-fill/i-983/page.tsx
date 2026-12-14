@@ -14,10 +14,7 @@ export default function I983FillPage() {
     <div className={appPage}>
       <div className="enter">
         <h1 className={appTitle}>Fill in Form I-983</h1>
-        <p className="mt-0.5 max-w-2xl text-small text-slate">
-          Your STEM OPT training plan. Answer plain questions, get help writing the training plan, and download the official form filled in, ready for
-          your employer to check and sign. We don&apos;t give legal advice and we don&apos;t file anything for you.
-        </p>
+        <p className="mt-0.5 max-w-2xl text-small text-slate">Your STEM OPT training plan, filled in step by step.</p>
       </div>
       <I983Fill />
     </div>

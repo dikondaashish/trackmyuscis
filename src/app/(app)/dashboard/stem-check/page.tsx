@@ -21,7 +21,7 @@ export default function Page() {
       <FormFillCallout
         className="mt-6"
         title="Applying for STEM OPT?"
-        text="Fill in Form I-983, your STEM OPT training plan, with help writing each part. Then download it for your employer to check and sign."
+        text="Fill in your training plan, Form I-983, step by step."
         href="/dashboard/form-fill/i-983"
         cta="Fill in Form I-983"
       />

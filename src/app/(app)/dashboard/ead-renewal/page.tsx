@@ -32,7 +32,7 @@ export default function Page() {
       <FormFillCallout
         className="mt-6"
         title="Renewing your work permit?"
-        text="Answer plain questions and download Form I-765 for category (c)(9) filled in."
+        text="Get Form I-765 (c)(9) filled in from plain questions."
       />
     </GuidePage>
   );

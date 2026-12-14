@@ -16,7 +16,7 @@ export function i765Checklist(a: I765Answers): Checklist {
   const paper = FACTS.fees.find((f) => /paper/i.test(f.label));
   const online = FACTS.fees.find((f) => /online/i.test(f.label));
   const withI485 = FACTS.fees.find((f) => /I-485/.test(f.label));
-  const standardFee = `${paper?.amount} filed on paper, ${online?.amount} filed online. Check it on USCIS's Fee Schedule before you pay.`;
+  const standardFee = `${paper?.amount} on paper, ${online?.amount} online.`;
 
   // USCIS doesn't ask (c)(9) applicants for the I-94, passport or travel document copy.
   const base = (FACTS.documents?.items ?? []).filter((d) => !(a.category === "c9" && I94_COPY.test(d)));
@@ -26,7 +26,7 @@ export function i765Checklist(a: I765Answers): Checklist {
       return {
         fee: standardFee,
         documents: [...base, "Evidence of any CPT or OPT you had before, and the academic level of each"],
-        deadline: "Your school must put its OPT recommendation in SEVIS first, and USCIS must get your form within 30 days of it.",
+        deadline: "Within 30 days of your DSO's recommendation.",
         note: null,
       };
     case "c3c":
@@ -37,12 +37,12 @@ export function i765Checklist(a: I765Answers): Checklist {
           "Evidence that your degree is on the STEM Designated Degree Program List",
           "If the extension is based on an earlier STEM degree: a copy of that degree and evidence the school is accredited and SEVP-certified",
         ],
-        deadline: "Your school must put its STEM OPT recommendation in SEVIS first, and USCIS must get your form within 60 days of it.",
+        deadline: "Within 60 days of your DSO's recommendation.",
         note: null,
       };
     case "c9":
       return {
-        fee: `${withI485?.amount} if your Form I-485 was filed with a fee on or after April 1, 2024. Other (c)(9) cases can pay a different fee or none, so find yours on USCIS's Fee Schedule before you pay.`,
+        fee: `${withI485?.amount} if you paid for your I-485 on or after April 1, 2024. Otherwise, check USCIS's Fee Schedule.`,
         documents:
           a.withI485 === "yes"
             ? [...base, "Send this form in the same package as your Form I-485"]
@@ -60,7 +60,7 @@ export function i765Checklist(a: I765Answers): Checklist {
           "Your spouse's I-797 notice for an approved Form I-140, or evidence of their H-1B extension under AC21 sections 106(a) and (b)",
         ],
         deadline: null,
-        note: "You can send this with Form I-539, and with your spouse's Form I-129. USCIS decides the I-539 before this form.",
+        note: "You can file it with your I-539 and your spouse's I-129.",
       };
     default:
       return { fee: standardFee, documents: base, deadline: null, note: null };
