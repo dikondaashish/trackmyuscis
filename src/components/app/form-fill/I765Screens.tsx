@@ -8,8 +8,8 @@ import {
   LIMITS,
   MAX_CITIZENSHIPS,
   MAX_OTHER_NAMES,
+  statusForCategory,
   type Address,
-  type Category,
   type I765Answers,
   type Problems,
   type StepId,
@@ -57,9 +57,6 @@ function AddressFields({ prefix, addr, p, set }: { prefix: "mailing" | "physical
   );
 }
 
-/** "Your status now" to start from for each category; the person can change it. */
-const STATUS_FOR: Record<Category, string> = { c3b: "F-1 student", c3c: "F-1 student", c9: "", c26: "H-4" };
-
 /** The questions on one screen. */
 export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
   switch (step) {
@@ -72,7 +69,8 @@ export function I765Screen({ step, a, p, set }: Props & { step: StepId }) {
             value={a.category}
             onChange={(v) => {
               set("category", v);
-              if (!a.currentStatus.trim() || Object.values(STATUS_FOR).includes(a.currentStatus)) set("currentStatus", STATUS_FOR[v]);
+              const status = statusForCategory(a, v);
+              if (status !== a.currentStatus) set("currentStatus", status);
             }}
             error={p.category}
             options={[

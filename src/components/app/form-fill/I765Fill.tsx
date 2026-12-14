@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { i765Checklist } from "@/lib/form-fill/i765-checklist";
 import {
   checkStep,
+  cleanI765,
   firstIncomplete,
   i765Sheet,
   I765_EDITION,
@@ -161,7 +162,10 @@ function Flow({ draft, onLocked, onDeleted }: { draft: Draft; onLocked: () => vo
     });
   };
 
-  async function save(next: I765Answers) {
+  async function save(answers: I765Answers) {
+    // Save what the server will keep, and show it, so the review matches the filled form.
+    const next = cleanI765(answers);
+    setA(next);
     setSaving(true);
     setError(null);
     const res = await api<{ savedAt?: string }>("/api/forms/i-765", { method: "PUT", body: { answers: next } });

@@ -127,6 +127,23 @@ export function emptyI765(): I765Answers {
   };
 }
 
+/** "Your status now" to start from for each category; the person can change it. */
+const STATUS_FOR: Record<Category, string> = { c3b: "F-1 student", c3c: "F-1 student", c9: "", c26: "H-4" };
+
+/**
+ * "Your status now" after choosing a category: fill in that category's usual status when the
+ * field is empty or still holds the previous category's guess. Never over something the person
+ * typed, and never cleared: (c)(9) has no usual status, so it keeps what is there.
+ */
+export function statusForCategory(a: Pick<I765Answers, "category" | "currentStatus">, next: Category): string {
+  const guess = STATUS_FOR[next];
+  const ours = !a.currentStatus.trim() || (a.category !== "" && a.currentStatus === STATUS_FOR[a.category]);
+  return guess && ours ? guess : a.currentStatus;
+}
+
+/** Drops spaces around an answer and commas or semicolons left at its end ("San Francisco," → "San Francisco"). */
+export const tidy = (v: string) => v.trim().replace(/[\s,;]+$/, "");
+
 /**
  * Saved answers can come from an older version of this file or from anywhere: keep only known
  * keys with the right types, so every other function can trust the shape.
@@ -135,7 +152,7 @@ export function cleanI765(raw: unknown): I765Answers {
   const base = emptyI765();
   if (!raw || typeof raw !== "object") return base;
   const r = raw as Record<string, unknown>;
-  const str = (v: unknown, max = 600) => (typeof v === "string" ? v.slice(0, max) : "");
+  const str = (v: unknown, max = 600) => (typeof v === "string" ? tidy(v).slice(0, max) : "");
   const pick = <T extends string>(v: unknown, allowed: readonly T[]): T | "" => (allowed.includes(v as T) ? (v as T) : "");
   const name = (v: unknown): Name => {
     const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;

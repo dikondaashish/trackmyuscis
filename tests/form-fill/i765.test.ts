@@ -13,7 +13,9 @@ import {
   formDate,
   i765Sheet,
   i765Values,
+  statusForCategory,
   stepsFor,
+  tidy,
   type I765Answers,
 } from "../../src/lib/form-fill/i765.ts";
 import { fillPdf } from "../../src/lib/form-fill/i765-pdf.ts";
@@ -99,7 +101,7 @@ test("saved answers of the wrong shape are cleaned", () => {
   assert.deepEqual(a.citizenship, [""]);
   assert.equal(a.otherNames.length, 3);
   assert.ok(!("extra" in a));
-  assert.deepEqual(cleanI765(sample()), sample());
+  assert.deepEqual(cleanI765(sample()), sample({ previousSevis: sample().previousSevis.trim() }));
 });
 
 test("dates, SSN and N/A are written the way USCIS asks", () => {
@@ -200,4 +202,28 @@ test("(c)(26): the spouse's I-129 receipt goes in item 29", async () => {
   const form = (await PDFDocument.load(await fillPdf(template, v))).getForm();
   assert.equal(form.getTextField(FIELDS.c26Receipt).getText(), "EAC2690012345");
   assert.equal(form.getTextField(FIELDS.category[1]).getText(), "26");
+});
+
+test("choosing a category fills in a status guess but never clears or overwrites one", () => {
+  // An empty field gets the category's usual status.
+  assert.equal(statusForCategory({ category: "", currentStatus: "" }, "c26"), "H-4");
+  // The previous category's guess is replaced by the new one.
+  assert.equal(statusForCategory({ category: "c26", currentStatus: "H-4" }, "c3b"), "F-1 student");
+  // (c)(9) has no usual status, so whatever is there stays.
+  assert.equal(statusForCategory({ category: "c26", currentStatus: "H-4" }, "c9"), "H-4");
+  assert.equal(statusForCategory({ category: "", currentStatus: "" }, "c9"), "");
+  // Something the person typed is kept.
+  assert.equal(statusForCategory({ category: "c9", currentStatus: "Pending adjustment of status" }, "c26"), "Pending adjustment of status");
+  assert.equal(statusForCategory({ category: "", currentStatus: "H-4" }, "c3b"), "H-4");
+});
+
+test("saved answers lose stray spaces and trailing commas", () => {
+  assert.equal(tidy("  San Francisco, "), "San Francisco");
+  assert.equal(tidy("123 Main St,;"), "123 Main St");
+  assert.equal(tidy("Newark, NJ"), "Newark, NJ");
+  assert.equal(tidy("J."), "J.");
+  const a = cleanI765(sample({ mailing: { ...sample().mailing, street: "1 Market St, ", city: "San Francisco," }, birthCity: " Pune ," }));
+  assert.equal(a.mailing.street, "1 Market St");
+  assert.equal(a.mailing.city, "San Francisco");
+  assert.equal(a.birthCity, "Pune");
 });
