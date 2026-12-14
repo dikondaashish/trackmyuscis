@@ -69,25 +69,79 @@ export async function assignFamilyCase(admin: SupabaseClient, userId: string, c:
   return !!data?.length;
 }
 
+const errorText = (error: unknown) =>
+  error instanceof Error ? error.message : error && typeof error === "object" && "message" in error ? String(error.message) : "unknown error";
+
+/** Monthly plans that still renew. */
+const renewingMonthly = (admin: SupabaseClient) =>
+  admin.from("alert_plans").select(PLAN_COLUMNS).eq("kind", "monthly").eq("status", "active").eq("cancel_at_period_end", false);
+
+/**
+ * Sets each plan to stop at the end of the month already paid for, in Stripe and in our table.
+ * One plan failing does not stop the others. Returns how many were stopped and how many failed.
+ */
+async function stopPlans(admin: SupabaseClient, plans: AlertPlanRow[], reason: string) {
+  let stopped = 0;
+  let failed = 0;
+  for (const plan of plans) {
+    if (!plan.stripe_subscription_id) continue;
+    try {
+      await stripe().subscriptions.update(plan.stripe_subscription_id, { cancel_at_period_end: true });
+      const { error } = await admin.from("alert_plans").update({ cancel_at_period_end: true }).eq("id", plan.id);
+      // Stripe's subscription.updated webhook writes the same flag, so a failed write here heals itself.
+      if (error) console.error(`Monthly plan ${plan.id} stopped in Stripe, saving it failed:`, errorText(error));
+      console.log(`Monthly plan ${plan.id} set to stop at period end (${reason}).`);
+      stopped++;
+    } catch (error) {
+      console.error(`Stopping monthly plan ${plan.id} failed:`, errorText(error));
+      failed++;
+    }
+  }
+  return { stopped, failed };
+}
+
 /**
  * Stops monthly plans that have nothing left to watch, at the end of the month already paid for:
- * the case was removed, or USCIS has finished with it (see case-finished.ts). Never throws; a failure is retried on the next call.
+ * the case was removed, or USCIS has finished with it (see case-finished.ts).
+ * Never throws. A plan missed here is caught by the daily sweep (stopAllFinishedMonthly).
  */
 export async function stopFinishedMonthly(admin: SupabaseClient, where: { userId: string } | { caseId: string; status: string }) {
   try {
-    let query = admin.from("alert_plans").select(PLAN_COLUMNS).eq("kind", "monthly").eq("status", "active").eq("cancel_at_period_end", false);
+    let query = renewingMonthly(admin);
     if ("userId" in where) query = query.eq("user_id", where.userId).is("case_id", null);
     else if (caseFinished(where.status)) query = query.eq("case_id", where.caseId);
     else return;
-    const { data } = await query.returns<AlertPlanRow[]>();
-    for (const plan of data ?? []) {
-      if (!plan.stripe_subscription_id) continue;
-      await stripe().subscriptions.update(plan.stripe_subscription_id, { cancel_at_period_end: true });
-      await admin.from("alert_plans").update({ cancel_at_period_end: true }).eq("id", plan.id);
-    }
+    const { data, error } = await query.returns<AlertPlanRow[]>();
+    if (error) throw error;
+    await stopPlans(admin, data ?? [], "userId" in where ? "case removed" : "case finished");
   } catch (error) {
-    console.error("Stopping a monthly plan failed:", error instanceof Error ? error.message : "unknown error");
+    console.error("Stopping a monthly plan failed:", errorText(error));
   }
+}
+
+/**
+ * Daily sweep: every monthly plan that still renews though its case was removed or is finished.
+ * Catches any plan the status update missed. Throws when the plans or cases can't be read.
+ */
+export async function stopAllFinishedMonthly(admin: SupabaseClient) {
+  const { data: plans, error } = await renewingMonthly(admin).returns<AlertPlanRow[]>();
+  if (error) throw error;
+  const caseIds = [...new Set((plans ?? []).flatMap((p) => (p.case_id ? [p.case_id] : [])))];
+  const status = new Map<string, string | null>();
+  if (caseIds.length) {
+    const { data: cases, error: casesError } = await admin
+      .from("cases")
+      .select("id, current_status")
+      .in("id", caseIds)
+      .returns<{ id: string; current_status: string | null }[]>();
+    if (casesError) throw casesError;
+    for (const c of cases ?? []) status.set(c.id, c.current_status);
+  }
+  const removed = (plans ?? []).filter((p) => !p.case_id || !status.has(p.case_id));
+  const finished = (plans ?? []).filter((p) => p.case_id && caseFinished(status.get(p.case_id) ?? ""));
+  const a = await stopPlans(admin, removed, "case removed");
+  const b = await stopPlans(admin, finished, "case finished");
+  return { checked: plans?.length ?? 0, stopped: a.stopped + b.stopped, failed: a.failed + b.failed };
 }
 
 /** The rows one purchase creates: what kind, and how many cases it covers. */
