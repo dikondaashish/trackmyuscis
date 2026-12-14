@@ -183,6 +183,7 @@ export default function OptDateCalculatorPage() {
                 {
                   title: "A training plan",
                   body: "You and your employer fill in Form I-983 before your DSO recommends the extension, then a self-evaluation at 12 months and at the end.",
+                  link: { href: "/forms/i-983", label: "About Form I-983" },
                 },
                 {
                   title: "Reports every 6 months",
@@ -192,6 +193,12 @@ export default function OptDateCalculatorPage() {
                 <li key={t.title} className={panel}>
                   <h3 className="text-title text-midnight">{t.title}</h3>
                   <p className="mt-2 text-body text-slate">{t.body}</p>
+                  {"link" in t && t.link && (
+                    <Link href={t.link.href} className="link-draw mt-2 inline-flex min-h-11 items-center gap-1.5 rounded text-small font-semibold text-blue">
+                      {t.link.label}
+                      <ArrowRight aria-hidden className="size-4" />
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

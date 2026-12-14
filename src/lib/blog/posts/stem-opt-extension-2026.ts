@@ -59,7 +59,7 @@ export const stemOptExtension2026: BlogPost = {
           items: [
             {
               title: "Agree a training plan with your employer",
-              text: "You complete Form I-983, the training plan, and get it signed by your employer. The regulation says your DSO can't recommend the extension until it's done.",
+              text: "You complete Form I-983, the training plan, and get it signed by your employer. The regulation says your DSO can't recommend the extension until it's done. You can [fill it in here](/forms/i-983/fill), and invite your employer to add their part.",
             },
             {
               title: "Get your DSO's recommendation",
@@ -178,6 +178,7 @@ export const stemOptExtension2026: BlogPost = {
   sources: [{ label: "USCIS: Direct filing addresses for Form I-765", href: "https://www.uscis.gov/i-765-addresses" }, OPT_SRC.stem, OPT_SRC.opt, OPT_SRC.times, OPT_SRC.fees, OPT_SRC.unemploymentCounter, OPT_SRC.eadRule, OPT_SRC.feeProposal],
   links: [
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
+    { href: "/forms/i-983", label: "Form I-983: the STEM OPT training plan" },
     { href: "/blog/opt-processing-time-2026", label: "OPT processing time in 2026" },
     { href: "/blog/opt-unemployment-90-days", label: "The OPT 90-day unemployment rule" },
     { href: "/answers/how-to-check-uscis-case-status", label: "How to check your USCIS case status" },

@@ -151,6 +151,12 @@ export default function I765FillPage() {
                 Ask a lawyer
               </Link>
             </p>
+            <p className="mt-2 max-w-2xl text-small text-slate">
+              STEM OPT? Your Form I-983 comes first.{" "}
+              <Link href={PUBLIC_TOOLS.i983Fill.path} className="font-medium text-blue underline underline-offset-2">
+                Fill it in here
+              </Link>
+            </p>
 
             <IconHeading id="how" icon={ListChecks} className="mt-14">How it works</IconHeading>
             <ol className="stagger mt-6 grid gap-4 md:grid-cols-3">

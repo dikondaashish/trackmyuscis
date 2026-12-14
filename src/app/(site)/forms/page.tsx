@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Banknote, Clock } from "lucide-react";
+import { ArrowRight, Banknote, Clock, Send } from "lucide-react";
 import { TrackBand } from "@/components/TrackBand";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SourceNote } from "@/components/ui/SourceNote";
@@ -98,6 +98,35 @@ export default function FormsPage() {
                 </li>
               );
             })}
+            {/* Not a USCIS form (ICE's), but every STEM OPT student needs it before their I-765. */}
+            <li>
+              <Link href="/forms/i-983" className={`flex h-full flex-col p-5 sm:p-6 ${cardLift}`}>
+                <span className="flex items-center justify-between gap-4">
+                  <span className="rounded-full bg-ice px-2.5 py-1 text-caption font-semibold text-blue tabular-nums">Form I-983 · ICE</span>
+                  <span aria-hidden className={cardArrow}>
+                    <ArrowRight className="size-4 transition-[translate] duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                  </span>
+                </span>
+                <span className="mt-4 block text-h3 text-midnight transition-colors duration-200 group-hover:text-blue">STEM OPT training plan</span>
+                <span className="mt-2 mb-5 block text-body text-slate">You and your employer fill it in for your DSO, before your STEM OPT extension.</span>
+                <span className="mt-auto grid grid-cols-2 gap-3">
+                  <span className="rounded-lg bg-cloud p-3">
+                    <span className="flex items-center gap-1.5 text-small text-slate">
+                      <Banknote aria-hidden className="size-4" />
+                      Fee
+                    </span>
+                    <span className="mt-1 block text-body font-semibold text-midnight">None</span>
+                  </span>
+                  <span className="rounded-lg bg-cloud p-3">
+                    <span className="flex items-center gap-1.5 text-small text-slate">
+                      <Send aria-hidden className="size-4" />
+                      Goes to
+                    </span>
+                    <span className="mt-1 block text-body font-semibold text-midnight">Your DSO</span>
+                  </span>
+                </span>
+              </Link>
+            </li>
           </ul>
 
           <TrackBand className="mt-16" />

@@ -105,6 +105,28 @@ export const PUBLIC_TOOLS = {
     keywords: "i-765 online fill out form i-765 work permit ead application opt stem opt c3b c3c c9 c26 h-4 ead form filler prepare i-765 pdf",
     updated: "2026-12-14",
   },
+  i983: {
+    path: "/forms/i-983",
+    name: "Form I-983: the STEM OPT training plan",
+    seoTitle: "Form I-983: STEM OPT Training Plan and Evaluations",
+    description:
+      "What Form I-983 is, who fills in each section, when the 12-month and final evaluations are due, and which changes need a new plan. Checked against SEVP.",
+    og: "Who fills in each section, and when the evaluations are due.",
+    llms: "ICE Form I-983 (edition 7/16), the training plan every STEM OPT student and employer complete before the DSO recommends the 24-month extension in SEVIS. Explains who fills in which part (the student Section 1, the employer Sections 3 to 6, both the training plan in Section 5), what the employer must do (E-Verify, an EIN, at least 20 hours a week of paid work, pay like similar U.S. workers), the 12-month and final self-evaluations (due to the DSO within 10 days after each period ends, signed by the employer), the final evaluation within 10 days of leaving a job, a new I-983 for each new employer, the 6-month validation reports, and the changes that need a modified plan. Checked against SEVP's Study in the States pages.",
+    keywords: "i-983 i983 form i-983 training plan stem opt training plan sevp ice form 12 month evaluation final evaluation self evaluation material change modified plan new employer dso validation report",
+    updated: "2026-12-14",
+  },
+  i983Fill: {
+    path: "/forms/i-983/fill",
+    name: "Fill in Form I-983 online",
+    seoTitle: "Fill Out Form I-983 Online, Free: STEM OPT Training Plan",
+    description:
+      "Answer plain questions, invite your employer to add their part, and download the official Form I-983 filled in. Free, with help for each training plan box.",
+    og: "Plain questions in, the official Form I-983 filled in, with your employer's part.",
+    llms: "Free with an account. A STEM OPT student answers plain questions and downloads the official ICE Form I-983 (edition 7/16) with the answers typed in, ready to sign by hand. Each training plan box (Section 5) has a one-line hint, an example and a count of what fits; longer answers continue on attached pages. The student can fill in the employer's parts themselves or send their supervisor a link (by email, or copied) to complete Sections 3 to 6 without an account; the employer never sees the student's SEVIS ID, work permit or school details. Later, the 12-month and final self-evaluations are written on page 5, with optional email reminders a week before each is due, and the plan can be updated or started again for a new employer. Answers can be filled in from a saved I-20 and work permit, stay behind the person's Documents passcode and are kept until 90 days after the STEM OPT end date. It fills in the form only: no legal advice, and nothing is sent to the school or the government.",
+    keywords: "i-983 online fill out form i-983 i983 pdf filler stem opt training plan example sample goals and objectives employer oversight measures and assessments self evaluation employer link",
+    updated: "2026-12-14",
+  },
 } satisfies Record<string, PublicTool>;
 
 export const PUBLIC_TOOL_LIST: PublicTool[] = Object.values(PUBLIC_TOOLS);
