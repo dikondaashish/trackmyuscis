@@ -70,7 +70,12 @@ export function I983Employer() {
     );
   }
   if (view.kind === "finished") return <Thanks data={view.data} />;
-  return <EmployerFlow token={token} data={view.data} onFinished={() => setView({ kind: "finished", data: { ...view.data, status: "finished", finishedAt: new Date().toISOString() } })} />;
+  const finished = () => {
+    setView({ kind: "finished", data: { ...view.data, status: "finished", finishedAt: new Date().toISOString() } });
+    // The thank-you is short: bring it into view instead of leaving the page at the footer.
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  return <EmployerFlow token={token} data={view.data} onFinished={finished} />;
 }
 
 function Intro({ data }: { data: Loaded }) {
