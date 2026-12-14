@@ -123,7 +123,7 @@ export function TextAreaQ({
         spellCheck={false}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={`${appField} mt-1.5 h-auto py-2 leading-6 ${error ? "border-red" : ""}`}
+        className={`${appField} mt-1.5 h-auto py-2 leading-6 sm:h-auto ${error ? "border-red" : ""}`}
       />
       <Described id={id} hint={hint} error={error} />
     </div>
