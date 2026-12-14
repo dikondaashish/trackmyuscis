@@ -17,8 +17,9 @@ import { getAnswer } from "@/lib/answers";
 import { FORM_RELATED, FORMS, FORMS_UPDATED, getForm, getGuide, officialFormUrl, USCIS_FEE_SCHEDULE, type UscisForm } from "@/lib/content";
 import { FEE_SCHEDULE_EDITION, FORM_FACTS, FORM_FACTS_CHECKED, feeSentence } from "@/lib/form-facts";
 import { postsForForm } from "@/lib/related";
-import { container, focusRing, panel, section } from "@/lib/ui";
-import { ArrowRight, Banknote, CircleHelp, Clock, FileText, FolderOpen, Lightbulb, Link2, ListChecks, Users } from "lucide-react";
+import { btnPrimary, container, focusRing, panel, section, textLink } from "@/lib/ui";
+import { PUBLIC_TOOLS } from "@/lib/public-tools";
+import { ArrowRight, Banknote, CircleHelp, Clock, FilePen, FileText, FolderOpen, Lightbulb, Link2, ListChecks, Users } from "lucide-react";
 import Link from "next/link";
 import { getPtForm, ptShortAnswer, rangeText } from "@/lib/processing-times";
 
@@ -29,6 +30,15 @@ function relatedTitle(path: string) {
   const slug = path.split("/").pop() ?? "";
   return path.startsWith("/answers/") ? getAnswer(slug)?.question : getGuide(slug)?.title;
 }
+
+/** Forms we fill in: the form fill itself (signed in) and its public page. */
+const FORM_FILL: Record<string, { start: string; about: string; text: string }> = {
+  "i-765": {
+    start: "/dashboard/form-fill/i-765",
+    about: PUBLIC_TOOLS.formFill.path,
+    text: "For OPT, STEM OPT, a pending green card application (c)(9) and H-4 spouses (c)(26). Answer plain questions and download the official form with your answers typed in. Free with an account.",
+  },
+};
 
 /** Every known page is prerendered; unknown ones return a real 404, so navigation may wait on the server. */
 export const instant = false;
@@ -102,6 +112,7 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
   });
 
   const facts = FORM_FACTS[f.slug];
+  const fill = FORM_FILL[f.slug];
   const pt = getPtForm(f.slug);
   const questions = faq(f);
   const posts = postsForForm(f.slug);
@@ -170,6 +181,25 @@ export default async function FormPage({ params }: PageProps<"/forms/[slug]">) {
       <section className={section}>
         <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12`}>
           <div className="min-w-0">
+            {fill && (
+              <div className={`mb-14 ${panel} flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`}>
+                <div className="max-w-xl">
+                  <h2 className="flex items-center gap-2 text-title text-midnight">
+                    <FilePen aria-hidden className="size-5 text-blue" />
+                    Fill in Form {f.form} here
+                  </h2>
+                  <p className="mt-1 text-body text-slate">{fill.text}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
+                  <Link href={fill.start} className={btnPrimary}>
+                    Fill in Form {f.form}
+                  </Link>
+                  <Link href={fill.about} className={textLink}>
+                    How it works
+                  </Link>
+                </div>
+              </div>
+            )}
             <IconHeading id="know" icon={Lightbulb}>What to know</IconHeading>
             {facts && (
               <div className={`mt-6 ${panel} border-blue/15 bg-ice`}>

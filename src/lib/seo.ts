@@ -196,6 +196,23 @@ const planOffer = (id: PlanId) => ({
   url: abs("/pricing"),
 });
 
+/** A free tool that runs on the site after sign-in, such as the Form I-765 form fill. */
+export function toolAppSchema({ name, path, description, features }: { name: string; path: string; description: string; features: string[] }) {
+  return {
+    "@type": "WebApplication",
+    name,
+    url: abs(path),
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Web",
+    browserRequirements: "Requires a modern web browser",
+    description,
+    featureList: features,
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", url: abs(path) },
+    publisher: { "@id": ORG_ID },
+  };
+}
+
 export const webApplicationSchema = {
   "@type": "WebApplication",
   name: SITE_NAME,
@@ -209,6 +226,7 @@ export const webApplicationSchema = {
     "Status history with plain-English meanings",
     "USCIS's estimate of when a case like yours is usually decided",
     "A check of whether a case is past USCIS's normal processing time",
+    "Form I-765 filled in from plain questions, for OPT, STEM OPT, a pending green card (c)(9) and H-4 spouses (c)(26)",
     ...(PAID_PLANS_LIVE
       ? [
           "Decision-date estimates and charts from real decided cases, for kinds of case with enough data",

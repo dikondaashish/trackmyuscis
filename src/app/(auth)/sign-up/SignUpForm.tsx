@@ -3,9 +3,10 @@
 import { visitSource } from "@/lib/visit-source";
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Check, Circle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { authErrorMessage, AFTER_SIGN_IN, PASSWORD_RULES, passwordOk, POLICY_VERSION } from "@/lib/auth";
+import { authErrorMessage, PASSWORD_RULES, passwordOk, POLICY_VERSION, safeNext } from "@/lib/auth";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { PasswordField } from "@/components/auth/PasswordField";
@@ -27,6 +28,8 @@ async function recordConsent() {
 }
 
 export function SignUpForm({ googleClientId }: { googleClientId: string }) {
+  // Where to go after the account is made: back to the page that sent them here (checked by safeNext).
+  const next = safeNext(useSearchParams().get("next"));
   const ids = { first: useId(), last: useId(), email: useId(), rules: useId(), terms: useId(), code: useId() };
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -54,7 +57,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
     if (!agreed) return setError("Please agree to the Terms of Service and Privacy Policy to continue.");
     setBusy(true);
     const callback = new URL("/auth/callback", window.location.origin);
-    callback.searchParams.set("next", AFTER_SIGN_IN);
+    callback.searchParams.set("next", next);
     const { data, error } = await createClient().auth.signUp({
       email: email.trim(),
       password,
@@ -73,7 +76,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
       // Email confirmation is off: signed in already.
       await recordConsent();
       rememberSignInMethod("email");
-      return window.location.assign(AFTER_SIGN_IN);
+      return window.location.assign(next);
     }
     setStep("code");
     setWait(RESEND_AFTER);
@@ -91,7 +94,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
     }
     await recordConsent();
     rememberSignInMethod("email");
-    window.location.assign(AFTER_SIGN_IN);
+    window.location.assign(next);
   }
 
   async function resend() {
@@ -164,7 +167,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
   return (
     <>
       {error && <div className="mb-4"><FormMessage tone="error">{error}</FormMessage></div>}
-      <GoogleButton clientId={googleClientId} next={AFTER_SIGN_IN} context="signup" onError={setError} />
+      <GoogleButton clientId={googleClientId} next={next} context="signup" onError={setError} />
       <p className="mt-2 text-center text-caption text-slate">
         By continuing with Google you agree to our <Link href="/terms" className={inlineLink}>Terms</Link> and{" "}
         <Link href="/privacy" className={inlineLink}>Privacy Policy</Link>.

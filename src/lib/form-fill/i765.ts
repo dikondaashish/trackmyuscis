@@ -127,6 +127,26 @@ export function emptyI765(): I765Answers {
   };
 }
 
+/** Each category in plain words, shown on the first screen and on the public form fill page. */
+export const CATEGORY_INFO: Record<Category, { label: string; hint: string }> = {
+  c3b: {
+    label: "OPT after you finish your program",
+    hint: "Post-completion OPT, category (c)(3)(B). USCIS says to file up to 90 days before and no later than 60 days after your program end date, and within 30 days of your school's recommendation in SEVIS.",
+  },
+  c3c: {
+    label: "STEM OPT extension",
+    hint: "The 24-month extension, category (c)(3)(C). USCIS says to file up to 90 days before your current OPT ends, and within 60 days of your school's recommendation in SEVIS.",
+  },
+  c9: {
+    label: "Work permit while your green card application is pending",
+    hint: "Category (c)(9), with Form I-485 or after you filed it. Asylees and refugees who applied for a green card use (a)(5) or (a)(3) instead, which we don't fill yet.",
+  },
+  c26: {
+    label: "H-4 spouse of an H-1B worker",
+    hint: "Category (c)(26). Your spouse needs an approved Form I-140, or H-1B time beyond 6 years under AC21 sections 106(a) and (b).",
+  },
+};
+
 /** "Your status now" to start from for each category; the person can change it. */
 const STATUS_FOR: Record<Category, string> = { c3b: "F-1 student", c3c: "F-1 student", c9: "", c26: "H-4" };
 

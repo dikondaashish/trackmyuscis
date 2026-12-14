@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthSwitchLink } from "@/components/auth/AuthSwitchLink";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, webPageSchema } from "@/lib/seo";
 import { focusRing } from "@/lib/ui";
@@ -23,9 +24,9 @@ export default function SignInPage() {
         description={
           <>
             New here?{" "}
-            <Link href="/sign-up" className={`rounded font-semibold text-blue underline-offset-2 hover:underline ${focusRing}`}>
-              Create a free account
-            </Link>
+            <Suspense fallback={<Link href="/sign-up" className={`rounded font-semibold text-blue underline-offset-2 hover:underline ${focusRing}`}>Create a free account</Link>}>
+              <AuthSwitchLink href="/sign-up">Create a free account</AuthSwitchLink>
+            </Suspense>
           </>
         }
       >

@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthSwitchLink } from "@/components/auth/AuthSwitchLink";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, webPageSchema } from "@/lib/seo";
 import { focusRing } from "@/lib/ui";
@@ -24,13 +26,15 @@ export default function SignUpPage() {
         description={
           <>
             Already have one?{" "}
-            <Link href="/sign-in" className={`rounded font-semibold text-blue underline-offset-2 hover:underline ${focusRing}`}>
-              Sign in
-            </Link>
+            <Suspense fallback={<Link href="/sign-in" className={`rounded font-semibold text-blue underline-offset-2 hover:underline ${focusRing}`}>Sign in</Link>}>
+              <AuthSwitchLink href="/sign-in">Sign in</AuthSwitchLink>
+            </Suspense>
           </>
         }
       >
-        <SignUpForm googleClientId={googleClientId()} />
+        <Suspense>
+          <SignUpForm googleClientId={googleClientId()} />
+        </Suspense>
       </AuthShell>
     </>
   );

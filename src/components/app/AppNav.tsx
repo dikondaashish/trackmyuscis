@@ -16,6 +16,7 @@ import {
   ClipboardCheck,
   Clock,
   FileSearch,
+  FilePen,
   FileText,
   FolderLock,
   Gauge,
@@ -73,6 +74,7 @@ const TOOLS = [
   tool("family-category", "Family category", UsersRound, ["gc-holder", "other"]),
   tool("citizenship-date", "Citizenship date", CalendarCheck, ["gc-holder"]),
   tool("citizenship-test", "Citizenship test", ClipboardCheck, ["gc-holder"]),
+  tool("form-fill/i-765", "Fill in Form I-765", FilePen, ["f1", "f1-opt", "f1-stem-opt", "h4", "gc-pending"]),
   tool("fees", "Fee calculator", Receipt, ALL),
 ];
 

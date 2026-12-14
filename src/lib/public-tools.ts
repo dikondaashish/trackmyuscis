@@ -18,6 +18,8 @@ export type PublicTool = {
   llms: string;
   /** Extra words site search matches on. */
   keywords: string;
+  /** ISO date the page was last checked, when it isn't TOOLS_CHECKED. */
+  updated?: string;
 };
 
 export const PUBLIC_TOOLS = {
@@ -91,6 +93,17 @@ export const PUBLIC_TOOLS = {
     og: "Add up USCIS filing fees for the forms you're filing.",
     llms: "Pick forms (I-130, I-485, I-765, I-131, N-400, I-129, I-140, I-751, I-90) and how each is filed to get the total filing fee from the USCIS Fee Schedule (Form G-1055), including added fees such as the Asylum Program Fee where they apply.",
     keywords: "uscis fees fee calculator filing fee cost i-130 i-485 i-765 n-400 i-90 i-751 i-129 i-140 g-1055 how much",
+  },
+  formFill: {
+    path: "/forms/i-765/fill",
+    name: "Fill in Form I-765 online",
+    seoTitle: "Fill Out Form I-765 Online, Free: OPT, STEM OPT, H-4 EAD",
+    description:
+      "Answer plain questions and download the official Form I-765 filled in, ready to sign and mail. Free for OPT, STEM OPT, (c)(9) green card and H-4 EAD.",
+    og: "Plain questions in, the official Form I-765 filled in and ready to sign.",
+    llms: "Free with an account. Answer plain questions and download the official USCIS Form I-765 (edition 08/21/25) with the answers typed in, ready to print, sign by hand and mail, plus an answers sheet listing every answer by form item for people who file online and a list of what to send for their category. Covers four eligibility categories: (c)(3)(B) post-completion OPT, (c)(3)(C) STEM OPT extension, (c)(9) pending green card application (Form I-485) and (c)(26) H-4 spouse of an H-1B worker. Answers can be filled in from saved documents, stay behind the person's Documents passcode and are deleted after 90 days; the Social Security number is typed at download and never saved. It fills in the form only: no legal advice, and nothing is filed for the person.",
+    keywords: "i-765 online fill out form i-765 work permit ead application opt stem opt c3b c3c c9 c26 h-4 ead form filler prepare i-765 pdf",
+    updated: "2026-12-14",
   },
 } satisfies Record<string, PublicTool>;
 

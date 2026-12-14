@@ -115,7 +115,7 @@ Once the lawyer clears it, the options are a small per-form price (forms. charge
 | 0. Checks | PDF spike (done 2026-12-13, it works), Adobe Reader and print check, confirm the online-filing categories, lawyer review, decide free or paid | Adobe and the print look right, and the lawyer has replied |
 | 1. I-765 OPT and STEM OPT (built on branch `feat/i765-form-fill`, 2026-12-13: the table migration is not applied yet, and the Privacy Policy section is still to write) | Questions, prefill, PDF, answers sheet, checklist, `form_drafts` table, tests | A filled form passes the round-trip test and is checked line by line against USCIS's instructions |
 | 2. I-765 (c)(9) and (c)(26) (built 2026-12-13: the two categories, a category-specific "Before you file" list, and links from the H-4 EAD and renewal tools) | Add the two categories, plus entry points from the EAD reminder and `/dashboard/ead-renewal` | The same checks pass |
-| 3. Public page and launch | A "Fill Form I-765" section on `/forms/i-765` with JSON-LD and an llms.txt line, plus a short note to users | Live, and showing in Vercel Analytics |
+| 3. Public page and launch (built 2026-12-14: public page `/forms/i-765/fill` with WebApplication and FAQ schema, a "Fill in Form I-765 here" panel on `/forms/i-765`, llms.txt, sitemap and search entries, a sidebar link for F-1, H-4 and pending green card statuses, and sign-up that returns people to the form fill; the note to users is not sent yet) | A "Fill Form I-765" section on `/forms/i-765` with JSON-LD and an llms.txt line, plus a short note to users | Live, and showing in Vercel Analytics |
 | 4. Next form | I-131, if I-765 shows demand | Same as Phase 1 |
 
 ## What we measure
