@@ -32,6 +32,8 @@ export type ReviewProps<A, S extends string> = {
   onDeleted: () => void;
   /** Loads the saved answers again (after something outside the screens changed them). */
   onReload: () => void;
+  /** Saves changed answers from the review (an evaluation, a new plan), then opens `to` if given. False when it couldn't save. */
+  onSave: (next: A, to?: S | "review") => Promise<boolean>;
 };
 
 export type FormSpec<A, S extends string> = {
@@ -233,6 +235,12 @@ export function FormFlow<A, S extends string>({
     setPlace(to);
   };
 
+  async function saveAndGo(next: A, to?: Place) {
+    if (!(await save(next))) return false;
+    if (to) go(to);
+    return true;
+  }
+
   const oldEdition = draft.savedAt && draft.edition !== draft.currentEdition;
   const { Screen, Review } = spec;
 
@@ -300,7 +308,7 @@ export function FormFlow<A, S extends string>({
             </div>
           </form>
         ) : (
-          <Review a={a} headingRef={headingRef} onGo={go} onLocked={onLocked} onDeleted={onDeleted} onReload={onDeleted} />
+          <Review a={a} headingRef={headingRef} onGo={go} onLocked={onLocked} onDeleted={onDeleted} onReload={onDeleted} onSave={saveAndGo} />
         )}
       </div>
     </div>

@@ -7,7 +7,8 @@ import { FormMessage } from "@/components/auth/FormMessage";
 import { Spinner } from "@/components/ui/Spinner";
 import { checkStep, cleanI983, employerGaps, firstIncomplete, I983_EDITION, I983_STEPS, i983Sheet, type I983Answers, type StepId } from "@/lib/form-fill/i983";
 import { appBtnPrimary, appLink, appPanel } from "@/lib/ui";
-import { DeleteAnswers, FormFill, ReviewError, saveBlob, type FormSpec, type ReviewProps, type ShellStep } from "./FormFillShell";
+import { DeleteAnswers, FormFill, ReviewError, type FormSpec, type ReviewProps, type ShellStep } from "./FormFillShell";
+import { downloadI983, I983Changed, I983Evaluations, localToday } from "./I983After";
 import { I983Invite } from "./I983Invite";
 import { I983Screen } from "./I983Screens";
 
@@ -17,13 +18,14 @@ const STEPS: ShellStep<StepId>[] = I983_STEPS.map((s) => ({ id: s.id, title: s.t
 /**
  * Form I-983, the STEM OPT training plan. The student fills in Section 1 and drafts the
  * employer's parts (Phase 1 of docs/i983-plan.md), then downloads the official form for the
- * employer to check, complete and sign. The answers sit behind the Documents passcode.
+ * employer to check, complete and sign. Once STEM OPT has started, the review leads with the
+ * evaluations and "Something changed?" (phase 3). The answers sit behind the Documents passcode.
  */
 export function I983Fill() {
   return <FormFill spec={SPEC} />;
 }
 
-function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload }: ReviewProps<I983Answers, StepId>) {
+function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: ReviewProps<I983Answers, StepId>) {
   const rows = i983Sheet(a);
   const gaps = employerGaps(a);
   const employerStep = new Set(I983_STEPS.filter((s) => s.employer).map((s) => s.id));
@@ -31,30 +33,34 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload }: ReviewPr
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
+  // Once STEM OPT has started, the plan is in use: evaluations and changes come first.
+  const [started] = useState(() => !!a.periodFrom && a.periodFrom <= localToday());
+  const after = { a, onSave, onLocked, onGo };
+
   async function download() {
     setError(null);
     setBusy(true);
-    try {
-      const res = await fetch("/api/forms/i-983/pdf", { method: "POST", cache: "no-store" });
-      if (res.status === 423) return onLocked();
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string; step?: StepId };
-        if (data.step) return onGo(data.step);
-        return setError(data.error ?? "We couldn't make your form. Please try again.");
-      }
-      saveBlob(await res.blob(), "Form-I-983-filled.pdf");
-      setDone(true);
-    } catch {
-      setError("Check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
+    const result = await downloadI983("Form-I-983-filled.pdf");
+    setBusy(false);
+    if (result.ok) return setDone(true);
+    if (result.locked) return onLocked();
+    if (result.step) return onGo(result.step);
+    setError(result.error ?? "We couldn't make your form. Please try again.");
   }
 
   return (
     <div className="mt-4 flex flex-col gap-5">
+      {started && (
+        <>
+          <h2 ref={headingRef} tabIndex={-1} className="sr-only">
+            Your training plan
+          </h2>
+          <I983Evaluations {...after} />
+          <I983Changed {...after} />
+        </>
+      )}
       <section className={appPanel} aria-labelledby="review-title">
-        <h2 id="review-title" ref={headingRef} tabIndex={-1} className="text-body font-semibold text-midnight outline-none">
+        <h2 id="review-title" ref={started ? undefined : headingRef} tabIndex={-1} className="text-body font-semibold text-midnight outline-none">
           Check your answers
         </h2>
         <dl className="mt-3 divide-y divide-border">
@@ -108,24 +114,27 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload }: ReviewPr
         )}
       </section>
 
-      <section className={appPanel} aria-labelledby="next-title">
-        <h2 id="next-title" className="text-body font-semibold text-midnight">
-          Next steps
-        </h2>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-small text-midnight">
-          <li>Your employer checks it and fills in any blanks.</li>
-          <li>You sign page 1. Your employer signs pages 2 and 4. Ask your DSO if e-signatures are OK.</li>
-          <li>Give it to your DSO. They recommend you in SEVIS and send a new I-20.</li>
-          <li>
-            Within 60 days, file Form I-765.{" "}
-            <Link href="/dashboard/form-fill/i-765" className="font-medium text-blue underline underline-offset-2">
-              Fill it in here
-            </Link>
-          </li>
-          <li>Keep a copy for your 12-month evaluation.</li>
-        </ol>
-        <p className="mt-4 text-caption text-slate">We fill in the form. We don&apos;t give legal advice or file anything.</p>
-      </section>
+      {!started && (
+        <section className={appPanel} aria-labelledby="next-title">
+          <h2 id="next-title" className="text-body font-semibold text-midnight">
+            Next steps
+          </h2>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-small text-midnight">
+            <li>Your employer checks it and fills in any blanks.</li>
+            <li>You sign page 1. Your employer signs pages 2 and 4. Ask your DSO if e-signatures are OK.</li>
+            <li>Give it to your DSO. They recommend you in SEVIS and send a new I-20.</li>
+            <li>
+              Within 60 days, file Form I-765.{" "}
+              <Link href="/dashboard/form-fill/i-765" className="font-medium text-blue underline underline-offset-2">
+                Fill it in here
+              </Link>
+            </li>
+            <li>Keep a copy. Your evaluations go on page 5.</li>
+          </ol>
+          <p className="mt-4 text-caption text-slate">We fill in the form. We don&apos;t give legal advice or file anything.</p>
+        </section>
+      )}
+      {!started && <I983Evaluations {...after} />}
 
       <DeleteAnswers api="/api/forms/i-983" form="I-983" onLocked={onLocked} onDeleted={onDeleted} onError={setError} />
     </div>

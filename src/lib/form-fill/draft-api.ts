@@ -13,18 +13,28 @@ export type DraftForm = "i-765" | "i-983";
 const KEEP_DAYS = 90;
 const noStore = { headers: { "cache-control": "no-store" } };
 
-type Draft = { id: string; edition: string; answers: unknown; updated_at: string };
+type Draft = { id: string; edition: string; answers: unknown; updated_at: string; keep_until: string | null };
+
+/** Whether a draft is past the day it may be kept to: its own keep_until, or 90 days after its last change. */
+export const draftExpired = (d: { updated_at: string; keep_until: string | null }, now = Date.now()) =>
+  d.keep_until ? Date.parse(d.keep_until) < now : Date.parse(d.updated_at) < now - KEEP_DAYS * 86_400_000;
 
 export function draftRoutes<A>({
   form,
   edition,
   clean,
   prefill,
+  keepUntil,
+  afterSave,
 }: {
   form: DraftForm;
   edition: string;
   clean: (raw: unknown) => A;
   prefill: (docs: PrefillDoc[], profile: PrefillProfile) => { answers: A; from: string[] };
+  /** How long these answers may be kept, when longer than 90 days after the last change. */
+  keepUntil?: (answers: A, now: Date) => string;
+  /** Runs after each save, with the saved answers (the I-983 keeps its reminder dates in step). */
+  afterSave?: (userId: string, answers: A) => Promise<void>;
 }) {
   async function GET() {
     const signed = await requireUnlocked();
@@ -33,13 +43,13 @@ export function draftRoutes<A>({
 
     const { data: draft, error } = await supabase
       .from("form_drafts")
-      .select("id, edition, answers, updated_at")
+      .select("id, edition, answers, updated_at, keep_until")
       .eq("form", form)
       .maybeSingle<Draft>();
     if (error) return NextResponse.json({ error: "We couldn't load your answers. Please try again." }, { status: 500 });
 
     // The daily cleanup deletes old drafts; this covers the days in between.
-    if (draft && Date.parse(draft.updated_at) < Date.now() - KEEP_DAYS * 86_400_000) {
+    if (draft && draftExpired(draft)) {
       await supabase.from("form_drafts").delete().eq("id", draft.id);
     } else if (draft) {
       return NextResponse.json(
@@ -68,7 +78,7 @@ export function draftRoutes<A>({
     if (!sameOrigin(request)) return forbidden();
     const signed = await requireUnlocked();
     if (signed instanceof NextResponse) return signed;
-    const { supabase } = signed;
+    const { supabase, user } = signed;
 
     let body: { answers?: unknown };
     try {
@@ -77,13 +87,16 @@ export function draftRoutes<A>({
       return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 400 });
     }
     const answers = clean(body.answers);
-    const now = new Date().toISOString();
+    const date = new Date();
+    const now = date.toISOString();
+    const row = { answers, edition, updated_at: now, keep_until: keepUntil ? keepUntil(answers, date) : null };
 
     const { data: existing } = await supabase.from("form_drafts").select("id").eq("form", form).maybeSingle<{ id: string }>();
     const { error } = existing
-      ? await supabase.from("form_drafts").update({ answers, edition, updated_at: now }).eq("id", existing.id)
-      : await supabase.from("form_drafts").insert({ form, answers, edition, updated_at: now });
+      ? await supabase.from("form_drafts").update(row).eq("id", existing.id)
+      : await supabase.from("form_drafts").insert({ form, ...row });
     if (error) return NextResponse.json({ error: "We couldn't save your answers. Please try again." }, { status: 500 });
+    if (afterSave) await afterSave(user.id, answers).catch(() => undefined);
     return NextResponse.json({ savedAt: now }, noStore);
   }
 

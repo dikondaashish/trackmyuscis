@@ -7,7 +7,10 @@
  * student's and is required. The employer's parts (Sections 3 to 6, the training plan in
  * Section 5) are drafted by the student when they know the answers; anything left empty stays
  * blank on the form for the employer to complete before signing. Dates next to signatures and
- * the evaluation page are never filled: they are written when the form is signed.
+ * the evaluation page's signature dates are never filled: they are written when the form is signed.
+ *
+ * Phase 3: the 12-month and final self-evaluations on page 5, written by the student and signed
+ * by the student and the employer, and a new plan when the student changes employers.
  *
  * Field names were checked on a rendered 7/16 page. A new edition means: prepare the PDF
  * (scripts/prepare-uscis-form.py), check FIELDS again and run tests/form-fill.
@@ -15,7 +18,7 @@
  * No imports with "@/": the tests load this file directly.
  */
 
-import { checkDate, digits, fits, formDate, isEmail, need, tidy, US_STATES, type Problems, type YesNo } from "./common.ts";
+import { checkDate, digits, fits, formDate, isDate, isEmail, need, tidy, US_STATES, type Problems, type YesNo } from "./common.ts";
 
 export const I983_EDITION = "7/16";
 export const I983_TEMPLATE = "src/assets/forms/i-983-7-16.pdf";
@@ -84,6 +87,13 @@ export type I983Answers = {
   oversight: string;
   measures: string;
   remarks: string;
+  // Page 5, the self-evaluations (Phase 3). Dates left empty use the suggestion in evalPeriods.
+  midFrom: string;
+  midTo: string;
+  midText: string;
+  finalFrom: string;
+  finalTo: string;
+  finalText: string;
 };
 
 export const MAX_OTHER_COMP = 4;
@@ -138,7 +148,41 @@ export function emptyI983(): I983Answers {
     oversight: "",
     measures: "",
     remarks: "",
+    midFrom: "",
+    midTo: "",
+    midText: "",
+    finalFrom: "",
+    finalTo: "",
+    finalText: "",
   };
+}
+
+/** Section 1, the student's own answers: what a plan for a new employer keeps. */
+export const STUDENT_KEYS = [
+  "family",
+  "given",
+  "email",
+  "school",
+  "sameSchool",
+  "degreeSchool",
+  "schoolCode",
+  "dsoName",
+  "dsoEmail",
+  "dsoPhone",
+  "sevis",
+  "major",
+  "cip",
+  "degreeLevel",
+  "dateAwarded",
+  "priorDegree",
+  "eadNumber",
+  "periodFrom",
+  "periodTo",
+] as const satisfies readonly (keyof I983Answers)[];
+
+/** A fresh plan for a new employer: the student's own answers stay, everything about the old job goes. */
+export function newEmployerPlan(a: I983Answers): I983Answers {
+  return { ...emptyI983(), ...Object.fromEntries(STUDENT_KEYS.map((k) => [k, a[k]])) };
 }
 
 /** About how many characters fit in one Section 5 box at the size we print (measured on the 7/16 PDF). */
@@ -151,7 +195,11 @@ export const LIMITS = {
   email: 80,
   plan: 4000,
   remarks: 2000,
+  evaluation: 4000,
 } as const;
+
+/** About how many characters fit in an evaluation box on page 5 (measured on the 7/16 PDF). */
+export const EVAL_FITS = 2000;
 
 /**
  * Saved answers can come from an older version of this file or from anywhere: keep only known
@@ -188,6 +236,10 @@ export function cleanI983(raw: unknown): I983Answers {
       case "remarks":
         out.remarks = str(v, LIMITS.remarks);
         break;
+      case "midText":
+      case "finalText":
+        out[key] = str(v, LIMITS.evaluation);
+        break;
       default:
         out[key] = str(v, 200);
     }
@@ -205,13 +257,24 @@ export function dayAfter(iso: string) {
   return d.toISOString().slice(0, 10);
 }
 
+/** A date `days` later (or earlier, when negative). */
+export function addDays(iso: string, days: number) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (!iso || Number.isNaN(d.getTime())) return "";
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 /** The last day of a 24-month STEM OPT period that starts on `from` (24 months, less one day). */
-export function stemEnd(from: string) {
+export const stemEnd = (from: string) => monthsEnd(from, 24);
+
+/** The last day of a period of `months` months that starts on `from` (less one day). */
+export function monthsEnd(from: string, months: number) {
   const d = new Date(`${from}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return "";
+  if (!from || Number.isNaN(d.getTime())) return "";
   const day = d.getUTCDate();
   d.setUTCDate(1);
-  d.setUTCMonth(d.getUTCMonth() + 24);
+  d.setUTCMonth(d.getUTCMonth() + months);
   // Keep the same day of the month, or the month's last day when it is shorter.
   const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
   d.setUTCDate(Math.min(day, last));
@@ -371,6 +434,78 @@ export function employerGaps(a: I983Answers): StepId[] {
   return gaps;
 }
 
+// ── Evaluations (page 5) ─────────────────────────────────────────────────────────────────
+
+export const EVAL_KINDS = ["mid", "final"] as const;
+export type EvalKind = (typeof EVAL_KINDS)[number];
+export const EVAL_TITLES: Record<EvalKind, string> = { mid: "12-month evaluation", final: "Final evaluation" };
+/** Each evaluation goes to the DSO within this many days after the period it covers ends. */
+export const EVAL_DUE_DAYS = 10;
+export const EVAL_KEYS = {
+  mid: { from: "midFrom", to: "midTo", text: "midText" },
+  final: { from: "finalFrom", to: "finalTo", text: "finalText" },
+} as const satisfies Record<EvalKind, Record<"from" | "to" | "text", keyof I983Answers>>;
+
+type Range = { from: string; to: string };
+
+/**
+ * The dates each evaluation covers by default: the first 12 months of the STEM OPT period, then
+ * the rest of it. Empty while the period isn't known.
+ */
+export function evalPeriods(a: I983Answers): Record<EvalKind, Range> {
+  const year = monthsEnd(a.periodFrom, 12);
+  const midTo = year && a.periodTo && a.periodTo < year ? a.periodTo : year;
+  const finalFrom = midTo && a.periodTo > midTo ? dayAfter(midTo) : a.periodFrom;
+  return { mid: { from: a.periodFrom, to: midTo }, final: { from: finalFrom, to: a.periodTo } };
+}
+
+/** The dates an evaluation covers: the student's own, or the default. */
+export function evalRange(a: I983Answers, kind: EvalKind): Range {
+  const k = EVAL_KEYS[kind];
+  const d = evalPeriods(a)[kind];
+  return { from: a[k.from] || d.from, to: a[k.to] || d.to };
+}
+
+/** The last day to give an evaluation to the DSO. */
+export const evalDue = (to: string) => addDays(to, EVAL_DUE_DAYS);
+
+export function checkEvaluation(kind: EvalKind, a: I983Answers): Problems {
+  const p: Problems = {};
+  const k = EVAL_KEYS[kind];
+  checkDate(p, k.from, a[k.from], "Enter the first day it covers.");
+  checkDate(p, k.to, a[k.to], "Enter the last day it covers.");
+  if (!p[k.from] && !p[k.to] && a[k.to] <= a[k.from]) p[k.to] = "The last day must be after the first day.";
+  need(p, k.text, a[k.text], "Write your evaluation.");
+  fits(p, k.text, a[k.text], LIMITS.evaluation);
+  return p;
+}
+
+/** Reminder emails start this many days before an evaluation's period ends. */
+export const REMIND_BEFORE_DAYS = 7;
+
+/** For reminders: the last day each evaluation covers, or null once it's written or while it isn't known. */
+export function reminderEnds(a: I983Answers): Record<EvalKind, string | null> {
+  const end = (kind: EvalKind) => (a[EVAL_KEYS[kind].text].trim() ? null : evalRange(a, kind).to || null);
+  return { mid: end("mid"), final: end("final") };
+}
+
+/** Whether to email a reminder today: from a week before the period ends until the evaluation is due, once. */
+export function reminderDue(end: string | null, sentAt: string | null, today: string) {
+  return !!end && !sentAt && today >= addDays(end, -REMIND_BEFORE_DAYS) && today <= evalDue(end);
+}
+
+/**
+ * How long the saved I-983 answers are kept: the evaluations use the same form for the whole
+ * STEM OPT period, so until 90 days after it ends; never less than 90 days after the last
+ * change, and never more than 3 years.
+ */
+export function keepI983Until(a: I983Answers, now: Date) {
+  const day = 86_400_000;
+  const t = now.getTime();
+  const end = isDate(a.periodTo) ? Date.parse(`${a.periodTo}T00:00:00Z`) + 90 * day : 0;
+  return new Date(Math.min(Math.max(t + 90 * day, end), t + 3 * 365 * day)).toISOString();
+}
+
 // ── Writing the answers on the form ──────────────────────────────────────────────────────
 
 /** Every PDF field the fill writes, by section. Checked on a rendered 7/16 page. */
@@ -436,6 +571,23 @@ export const FIELDS = {
   remarks: "Additional Remarks (Optional) - Provide additional information pertinent to the Plan",
   // Section 6
   signer6: "Printed Name and Title of Employer Official with Signatory Authority (2)",
+  // Page 5, the evaluations
+  evaluations: {
+    mid: {
+      from: "Range of Evaluation Dates - From (mm-dd-yyyy)",
+      to: "Range of Evaluation Dates - To (mm-dd-yyyy)",
+      text: "Evaluation on Student Progress - Self Evaluation",
+      student: "Printed Name of Student (2)",
+      official: "Printed Name of Employer Official with Signatory Authority (3)",
+    },
+    final: {
+      from: "Range of Evaluation Dates - From (mm-dd-yyyy) (2)",
+      to: "Range of Evaluation Dates - To (mm-dd-yyyy) (2)",
+      text: "Final Evaluation on Student Progress - Self-Evaluation",
+      student: "Printed Name of Student (3)",
+      official: "Printed Name of Employer Official with Signatory Authority (4)",
+    },
+  },
 } as const;
 
 /** What each Section 5 box is called on a continuation page. */
@@ -446,6 +598,7 @@ export const PLAN_LABELS: Record<PlanKey, string> = {
   measures: "Section 5, Measures and Assessments",
   remarks: "Section 5, Additional Remarks",
 };
+const EVAL_LABELS: Record<EvalKind, string> = { mid: "Evaluation on Student Progress, Self-Evaluation", final: "Final Evaluation on Student Progress, Self-Evaluation" };
 
 export type I983Values = {
   /** Field name → text. */
@@ -473,6 +626,7 @@ export function signerLine(a: I983Answers) {
   const [name, title] = a.signerSame === "no" ? [a.signerName, a.signerTitle] : [a.officialName, a.officialTitle];
   return [name, title].map((s) => s.trim()).filter(Boolean).join(", ");
 }
+const signerName = (a: I983Answers) => (a.signerSame === "no" ? a.signerName : a.officialName).trim();
 
 /** Everything the PDF gets, by field name. Pure, so the tests can check it without a PDF. */
 export function i983Values(a: I983Answers): I983Values {
@@ -534,6 +688,20 @@ export function i983Values(a: I983Answers): I983Values {
 
   // Section 6
   t(FIELDS.signer6, signerLine(a));
+
+  // Page 5: only the evaluations written so far, with their printed names. The dates next to
+  // the signatures stay blank.
+  for (const kind of EVAL_KINDS) {
+    const body = a[EVAL_KEYS[kind].text].trim();
+    if (!body) continue;
+    const f = FIELDS.evaluations[kind];
+    const r = evalRange(a, kind);
+    t(f.from, formDate(r.from, "-"));
+    t(f.to, formDate(r.to, "-"));
+    t(f.student, printedName(a));
+    t(f.official, signerName(a));
+    long[f.text] = { label: EVAL_LABELS[kind], text: body };
+  }
 
   for (const k of Object.keys(text)) if (!text[k]) delete text[k];
   const sevis = digits(a.sevis) ? ` · SEVIS ID N${digits(a.sevis)}` : "";

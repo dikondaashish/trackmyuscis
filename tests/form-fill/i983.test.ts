@@ -3,9 +3,17 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { PDFDocument } from "pdf-lib";
 import {
+  checkEvaluation,
   checkStep,
   cleanI983,
   dayAfter,
+  evalDue,
+  evalPeriods,
+  evalRange,
+  keepI983Until,
+  newEmployerPlan,
+  reminderDue,
+  reminderEnds,
   emptyI983,
   employerGaps,
   FIELDS,
@@ -199,4 +207,75 @@ test("prefill reads the profile, the I-20 and the work permit", () => {
   // A work permit that isn't post-completion OPT gives no STEM OPT dates.
   const other = prefillI983([{ category: "ead_card", fields: { card_number: "SRC2690012345", category: "C09" }, expiry_date: "2027-06-30" }], { firstName: null, lastName: null, email: null });
   assert.equal(other.answers.periodFrom, "");
+});
+
+test("evaluations: the first 12 months, then the rest, each due 10 days after", () => {
+  const a = full();
+  assert.deepEqual(evalPeriods(a), { mid: { from: "2027-07-01", to: "2028-06-30" }, final: { from: "2028-07-01", to: "2029-06-30" } });
+  assert.equal(evalDue("2028-06-30"), "2028-07-10");
+  // A period shorter than a year has only the final evaluation's dates to go by.
+  assert.deepEqual(evalPeriods(full({ periodTo: "2028-01-31" })).final, { from: "2027-07-01", to: "2028-01-31" });
+  // The student's own dates win (leaving a job early).
+  assert.deepEqual(evalRange(full({ finalTo: "2028-12-15" }), "final"), { from: "2028-07-01", to: "2028-12-15" });
+});
+
+test("an evaluation needs its dates and some writing", () => {
+  assert.ok(checkEvaluation("mid", full()).midText);
+  assert.deepEqual(checkEvaluation("mid", full({ midFrom: "2027-07-01", midTo: "2028-06-30", midText: "Going well." })), {});
+  assert.ok(checkEvaluation("final", full({ finalFrom: "2029-01-01", finalTo: "2028-12-31", finalText: "Done." })).finalTo);
+});
+
+test("evaluations are printed on page 5 only once written", async () => {
+  const blank = i983Values(full());
+  assert.equal(blank.text[FIELDS.evaluations.mid.from], undefined);
+  assert.equal(blank.long[FIELDS.evaluations.mid.text], undefined);
+
+  const a = full({ midFrom: "2027-07-01", midTo: "2028-06-30", midText: "I met my first two goals." });
+  const v = i983Values(a);
+  assert.equal(v.text[FIELDS.evaluations.mid.from], "07-01-2027");
+  assert.equal(v.text[FIELDS.evaluations.mid.to], "06-30-2028");
+  assert.equal(v.text[FIELDS.evaluations.mid.student], "Sample Tester");
+  assert.equal(v.text[FIELDS.evaluations.mid.official], "Pat Signer");
+  assert.equal(v.text[FIELDS.evaluations.final.from], undefined);
+
+  const form = (await PDFDocument.load(await fillI983(template, v))).getForm();
+  assert.equal(form.getTextField(FIELDS.evaluations.mid.text).getText(), "I met my first two goals.");
+  // The signature dates stay blank.
+  assert.equal(form.getTextField("Date (mm-dd-yyyy) (4)").getText(), undefined);
+
+  // A long evaluation carries on to a continuation page.
+  const long = Array.from({ length: 40 }, (_, i) => `Goal ${i + 1}: I learned and applied one specific skill, reviewed with my manager each quarter.`).join(" ");
+  const doc = await PDFDocument.load(await fillI983(template, i983Values(full({ finalText: long }))));
+  assert.equal(doc.getPageCount(), 6);
+});
+
+test("reminders: dates for evaluations not yet written, a week before until due", () => {
+  assert.deepEqual(reminderEnds(full()), { mid: "2028-06-30", final: "2029-06-30" });
+  assert.deepEqual(reminderEnds(full({ midText: "Done." })), { mid: null, final: "2029-06-30" });
+  assert.equal(reminderDue("2028-06-30", null, "2028-06-22"), false);
+  assert.equal(reminderDue("2028-06-30", null, "2028-06-23"), true);
+  assert.equal(reminderDue("2028-06-30", null, "2028-07-10"), true);
+  assert.equal(reminderDue("2028-06-30", null, "2028-07-11"), false);
+  assert.equal(reminderDue("2028-06-30", "2028-06-23T14:00:00Z", "2028-06-24"), false);
+  assert.equal(reminderDue(null, null, "2028-06-24"), false);
+});
+
+test("I-983 answers are kept until 90 days after STEM OPT ends, within limits", () => {
+  const now = new Date("2026-12-14T00:00:00Z");
+  assert.equal(keepI983Until(full(), now), "2029-09-28T00:00:00.000Z");
+  // At least 90 days after the last change.
+  assert.equal(keepI983Until(full({ periodTo: "" }), now), "2027-03-14T00:00:00.000Z");
+  // At most 3 years.
+  assert.equal(keepI983Until(full({ periodTo: "2035-01-01" }), now), "2029-12-13T00:00:00.000Z");
+});
+
+test("a plan for a new employer keeps only the student's own answers", () => {
+  const a = newEmployerPlan(full({ midText: "Done.", finalTo: "2028-12-15" }));
+  assert.equal(a.sevis, "N0012345678");
+  assert.equal(a.periodTo, "2029-06-30");
+  assert.equal(a.employer, "");
+  assert.equal(a.goals, "");
+  assert.equal(a.midText, "");
+  assert.equal(a.finalTo, "");
+  assert.equal(firstIncomplete(a), null);
 });

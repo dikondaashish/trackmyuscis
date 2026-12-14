@@ -1,6 +1,6 @@
 # Form I-983 (STEM OPT training plan): plan
 
-Status: Phase 1 live 2026-12-14. Phase 2 (employer invite) built; it needs the `form_shares` migration (`20261214180000_form_shares.sql`). Written 2026-12-14.
+Status: Phases 1 and 2 live 2026-12-14. Phase 3 (evaluations, reminders, changes) built 2026-12-14; it needs the migration `20261214220000_form_i983_evaluations.sql`. Written 2026-12-14.
 
 ## The idea in one line
 
@@ -162,7 +162,7 @@ The UI follows the trackmyuscis-ui-system and trackmyuscis-brand skills: one sho
 | 0. Checks | PDF test (done 2026-12-14, it works), SEVP guidance read (done), lawyer review, DSO questions on e-signatures and continuation pages | Lawyer and DSOs have replied |
 | 1. Student fills it all (option A) (built 2026-12-14: 12 screens, training plan help with examples and a character count, prefill from profile, I-20 and work permit, continuation pages, review, download; no AI draft yet; the I-765 and I-983 now share one form fill shell and API) | Sections 1 to 6 by the student, training plan help, prefill, PDF with continuation pages, review, download, `form_drafts` for i-983 | A filled plan passes the round trip and reads well when printed |
 | 2. Employer invite (option B) (built 2026-12-14: `form_shares` reached only by server routes, link by email or copied, employer page at `/forms/i-983/employer#<token>`, finished email to the student, "Add their answers to your form"; online signing is still Phase 4) | `form_shares`, invite email, employer page, finished email, copying answers back | An employer can finish their part without an account, and can't see Section 1 |
-| 3. Evaluations and changes | 12-month and final evaluations, reminders, "something changed", "I changed employers" | Each evaluation can be filled, signed and downloaded |
+| 3. Evaluations and changes (built 2026-12-14: an "Evaluations" panel on the review with the dates each one covers and its due date, a writing box with an example and a "fits on the form" count, page 5 filled with the dates and printed names (signature dates left blank), continuation pages for long ones; opt-in emails a week before each is due (`form_reminders`, daily `/api/forms/reminders`); "Something changed?" to update the plan or start one for a new employer (keeps Section 1, cancels the old employer link); I-983 answers kept until 90 days after the STEM OPT end date (`form_drafts.keep_until`). Once STEM OPT has started, the review leads with these. The employer signs evaluations on paper; sending an evaluation to the employer online waits for Phase 4. 6-month validation report reminders not built.) | 12-month and final evaluations, reminders, "something changed", "I changed employers" | Each evaluation can be filled, signed and downloaded |
 | 4. Online signing | Typed and drawn signatures with an audit line, if the lawyer and DSOs agree | Cleared by the lawyer |
 | 5. Public page and launch | `/forms/i-983` and `/forms/i-983/fill`, schema, llms.txt, links from the STEM OPT tools and the I-765 form fill | Live, and showing in Vercel Analytics |
 

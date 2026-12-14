@@ -1,9 +1,10 @@
 import { COMPANY } from "@/lib/company";
 
 /**
- * Emails for the I-983 employer link (docs/i983-plan.md, phase 2). Short and plain, like a note
- * from a person: the employer never signed up with us, so the email says who asked for it, what
- * it is and that it's safe to ignore if unexpected. The student's name is never in the subject.
+ * Emails for Form I-983 (docs/i983-plan.md): the employer link (phase 2) and the evaluation
+ * reminders (phase 3). Short and plain, like a note from a person. The employer never signed up
+ * with us, so their email says who asked for it, what it is and that it's safe to ignore if
+ * unexpected. The student's name is never in a subject line.
  */
 
 const escape = (s: string) =>
@@ -54,4 +55,18 @@ export function employerFinishedEmail(input: { firstName: string | null; employe
   const after = [`Karthik, ${COMPANY.product}`];
   const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after, "", LEGAL].join("\n");
   return { subject, text, html: html(subject, `${input.employerName} finished their part of your training plan.`, [hi, ...paragraphs], { href: input.link, label }, after) };
+}
+
+/** To the student who turned on reminders, a week before an evaluation's period ends. */
+export function evaluationReminderEmail(input: { firstName: string | null; kind: "mid" | "final"; end: string; due: string; link: string }) {
+  const what = input.kind === "mid" ? "12-month evaluation" : "final evaluation";
+  const subject = `Your STEM OPT ${what} is due soon`;
+  const hi = input.firstName ? `Hi ${input.firstName},` : "Hi,";
+  const paragraphs = [
+    `Your ${what} on Form I-983 covers your training up to ${longDate(input.end)}. Write it, sign it with your employer, and give it to your DSO by ${longDate(input.due)}.`,
+  ];
+  const label = "Write your evaluation";
+  const after = [`Karthik, ${COMPANY.product}`, "You asked us for this reminder. To stop them, turn off reminders on your Form I-983 page."];
+  const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after.flatMap((t) => [t, ""]), LEGAL].join("\n");
+  return { subject, text, html: html(subject, `Give it to your DSO by ${longDate(input.due)}.`, [hi, ...paragraphs], { href: input.link, label }, after) };
 }

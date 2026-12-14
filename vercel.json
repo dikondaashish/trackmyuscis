@@ -6,6 +6,7 @@
     { "path": "/api/email/return-visits", "schedule": "0 15 * * *" },
     { "path": "/api/visa-bulletin/send", "schedule": "20 * * * *" },
     { "path": "/api/forms/cleanup", "schedule": "30 6 * * *" },
+    { "path": "/api/forms/reminders", "schedule": "10 14 * * *" },
     { "path": "/api/billing/stop-finished", "schedule": "0 9 * * *" }
   ]
 }
