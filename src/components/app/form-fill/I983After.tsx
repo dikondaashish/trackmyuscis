@@ -24,6 +24,7 @@ import {
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel } from "@/lib/ui";
 import { saveBlob, type ReviewProps } from "./FormFillShell";
 import { TextAreaQ, TextQ } from "./fields";
+import { EvalEmployer, useEvalShares } from "./I983Invite";
 import { EvalSign, type Signatures } from "./I983Sign";
 
 /**
@@ -63,6 +64,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props
   const [done, setDone] = useState<EvalKind | null>(null);
   const [reminders, setReminders] = useState<{ on: boolean; available: boolean } | null>(null);
   const [reminderError, setReminderError] = useState<string | null>(null);
+  const shares = useEvalShares(a, onLocked);
 
   useEffect(() => {
     // Loads whether reminders are on, once, when the review opens.
@@ -116,6 +118,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props
                     </p>
                   )}
                   {written && <EvalSign a={a} part={kind} signatures={signatures} />}
+                  {written && <EvalEmployer a={a} kind={kind} signatures={signatures} shares={shares} onLocked={onLocked} />}
                 </div>
                 {open !== kind && (
                   <button
@@ -146,7 +149,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props
               )}
               {done === kind && (
                 <div className="mt-3">
-                  <FormMessage tone="success">Downloaded. You and your employer sign page 5, then give it to your DSO.</FormMessage>
+                  <FormMessage tone="success">Downloaded. You and your employer sign page 5, by hand or online, then give it to your DSO.</FormMessage>
                 </div>
               )}
             </li>

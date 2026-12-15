@@ -5,7 +5,7 @@ import { CheckCircle2, Pencil, PenLine, ShieldCheck } from "lucide-react";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
-import { i983Sheet, I983_EDITION, type I983Answers, type StepId } from "@/lib/form-fill/i983";
+import { EVAL_TITLES, i983Sheet, I983_EDITION, type EvalKind, type I983Answers, type StepId } from "@/lib/form-fill/i983";
 import { asAnswers, checkEmployerStep, cleanEmployer, EMPLOYER_STEPS, firstEmployerIncomplete, type EmployerAnswers } from "@/lib/form-fill/i983-share";
 import { expectedSigner } from "@/lib/form-fill/i983-sign";
 import { appBtnPrimary, appBtnSecondary, appCard, appLink, appPanel } from "@/lib/ui";
@@ -13,8 +13,23 @@ import { FormFlow, ReviewError, type FormSpec, type Persist, type ReviewProps } 
 import { I983Audience, I983Screen } from "./I983Screens";
 import { SignDialog } from "./I983Sign";
 
-type Loaded = { studentName: string; employerName: string; status: "open" | "finished"; finishedAt: string | null; expiresAt: string; answers: EmployerAnswers; signedAt: string | null };
-type View = { kind: "loading" } | { kind: "error"; message: string } | { kind: "open"; data: Loaded } | { kind: "finished"; data: Loaded };
+type Loaded = { purpose: "plan"; studentName: string; employerName: string; status: "open" | "finished"; finishedAt: string | null; expiresAt: string; answers: EmployerAnswers; signedAt: string | null };
+type LoadedEval = {
+  purpose: EvalKind;
+  studentName: string;
+  employerName: string;
+  status: "open" | "finished";
+  expiresAt: string;
+  evaluation: { from: string; to: string; text: string };
+  signer: string;
+  signedAt: string | null;
+};
+type View =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "open"; data: Loaded }
+  | { kind: "finished"; data: Loaded }
+  | { kind: "evaluation"; data: LoadedEval };
 
 const TITLES: Partial<Record<StepId, string>> = {
   employer: "Your organization",
@@ -28,6 +43,8 @@ const TITLES: Partial<Record<StepId, string>> = {
 };
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+/** A form date (YYYY-MM-DD), shown as written, whatever the reader's time zone. */
+const formDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 async function call<T>(body: Record<string, unknown>): Promise<{ ok: boolean; status: number; data: T & { error?: string; step?: StepId } }> {
   const res = await fetch("/api/forms/i-983/employer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), cache: "no-store" });
@@ -38,7 +55,8 @@ async function call<T>(body: Record<string, unknown>): Promise<{ ok: boolean; st
 /**
  * The employer's side of a student's Form I-983 (docs/i983-plan.md, phase 2). No account: the
  * token after "#" in the link is the key, and it never reaches our server logs. The employer sees
- * the employer sections, the training plan and the student's name, never Section 1.
+ * the employer sections, the training plan and the student's name, never Section 1. An
+ * evaluation link shows only the student's name and that evaluation, to read and sign.
  */
 export function I983Employer() {
   const [token, setToken] = useState("");
@@ -50,9 +68,11 @@ export function I983Employer() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setToken(t);
     if (!t) return setView({ kind: "error", message: "This link is missing its code. Open the link from the email again, or ask the student to send a new one." });
-    void call<Loaded>({ token: t, action: "load" }).then((res) => {
-      if (!res.ok) return setView({ kind: "error", message: res.data.error ?? "We couldn't open this training plan. Please try again." });
-      setView({ kind: res.data.status === "finished" ? "finished" : "open", data: res.data });
+    void call<Loaded | LoadedEval>({ token: t, action: "load" }).then((res) => {
+      if (!res.ok) return setView({ kind: "error", message: res.data.error ?? "We couldn't open this link. Please try again." });
+      const data = res.data;
+      if (data.purpose === "mid" || data.purpose === "final") return setView({ kind: "evaluation", data });
+      setView({ kind: data.status === "finished" ? "finished" : "open", data: { ...data, purpose: "plan" } as Loaded });
     });
   }, []);
 
@@ -71,6 +91,7 @@ export function I983Employer() {
       </div>
     );
   }
+  if (view.kind === "evaluation") return <Evaluation data={view.data} token={token} />;
   if (view.kind === "finished") return <Thanks data={view.data} token={token} />;
   const finished = (answers: EmployerAnswers) => {
     setView({ kind: "finished", data: { ...view.data, answers, status: "finished", finishedAt: new Date().toISOString(), signedAt: null } });
@@ -202,8 +223,6 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
 }
 
 function Thanks({ data, token }: { data: Loaded; token: string }) {
-  const [open, setOpen] = useState(false);
-  const [signedAt, setSignedAt] = useState(data.signedAt);
   const expected = expectedSigner(asAnswers(data.answers), "employer");
   return (
     <>
@@ -213,43 +232,109 @@ function Thanks({ data, token }: { data: Loaded; token: string }) {
         <p className="mx-auto mt-1 max-w-md text-small text-slate">Need a change? Ask them for a new link.</p>
       </section>
       {expected && (
-        <section className={`${appPanel} mt-4`} aria-labelledby="sign-title">
-          <h2 id="sign-title" className="text-body font-semibold text-midnight">
-            Sign Sections 4 and 6
-          </h2>
-          {signedAt ? (
-            <p className="mt-1 flex items-center gap-1.5 text-small text-teal">
-              <CheckCircle2 aria-hidden className="size-4" />
-              Signed online {longDate(signedAt)}. {data.studentName} gets it on their form.
-            </p>
-          ) : (
-            <>
-              <p className="mt-0.5 text-small text-slate">
-                {expected} signs online here, or by hand when {data.studentName} brings the form.
-              </p>
-              <button type="button" onClick={() => setOpen(true)} className={`${appBtnSecondary} mt-4`}>
-                <PenLine aria-hidden className="size-4" />
-                Sign online
-              </button>
-            </>
-          )}
-          <SignDialog
-            open={open}
-            onClose={() => setOpen(false)}
-            title="Sign the training plan"
-            expected={expected}
-            who="employer"
-            studentName={data.studentName}
-            onSign={async (input) => {
-              const res = await call<{ signedAt: string }>({ token, action: "sign", ...input });
-              if (!res.ok) return { error: res.data.error ?? "We couldn't save the signature. Please try again.", field: (res.data as { field?: string }).field };
-              setSignedAt(res.data.signedAt);
-              setOpen(false);
-              return null;
-            }}
-          />
-        </section>
+        <EmployerSign token={token} expected={expected} studentName={data.studentName} signedAt={data.signedAt} heading="Sign Sections 4 and 6" dialogTitle="Sign the training plan" />
       )}
     </>
+  );
+}
+
+/** An evaluation link: the student's evaluation, read-only, then signing it. */
+function Evaluation({ data, token }: { data: LoadedEval; token: string }) {
+  const title = EVAL_TITLES[data.purpose].toLowerCase();
+  return (
+    <>
+      <section className={`${appPanel} enter mt-6`} aria-labelledby="intro-title">
+        <h2 id="intro-title" className="text-body font-semibold text-midnight">
+          {data.studentName} asked you to sign their {title}
+        </h2>
+        <p className="mt-1 text-small text-slate">Read it, then sign online or by hand.</p>
+        <p className="mt-2 flex gap-2 text-caption text-slate">
+          <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" />
+          TrackMyUSCIS isn&apos;t the government. You see only this evaluation.
+        </p>
+      </section>
+      <section className={`${appPanel} mt-4`} aria-labelledby="eval-title">
+        <h2 id="eval-title" className="text-body font-semibold text-midnight">
+          {EVAL_TITLES[data.purpose]}
+        </h2>
+        {data.evaluation.from && data.evaluation.to && (
+          <p className="mt-0.5 text-small text-slate tabular-nums">
+            {formDay(data.evaluation.from)} to {formDay(data.evaluation.to)}
+          </p>
+        )}
+        <p className="mt-3 text-small break-words whitespace-pre-line text-midnight">{data.evaluation.text}</p>
+      </section>
+      {data.signer && (
+        <EmployerSign
+          token={token}
+          expected={data.signer}
+          studentName={data.studentName}
+          signedAt={data.signedAt}
+          heading={`Sign the ${title}`}
+          dialogTitle={`Sign the ${title}`}
+          until={data.status === "open" ? data.expiresAt : null}
+        />
+      )}
+    </>
+  );
+}
+
+/** The employer official's signature: done, or "Sign online" with the signing dialog. */
+function EmployerSign({
+  token,
+  expected,
+  studentName,
+  signedAt: first,
+  heading,
+  dialogTitle,
+  until = null,
+}: {
+  token: string;
+  expected: string;
+  studentName: string;
+  signedAt: string | null;
+  heading: string;
+  dialogTitle: string;
+  until?: string | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const [signedAt, setSignedAt] = useState(first);
+  return (
+    <section className={`${appPanel} mt-4`} aria-labelledby="sign-title">
+      <h2 id="sign-title" className="text-body font-semibold text-midnight">
+        {heading}
+      </h2>
+      {signedAt ? (
+        <p className="mt-1 flex items-center gap-1.5 text-small text-teal">
+          <CheckCircle2 aria-hidden className="size-4" />
+          Signed online {longDate(signedAt)}. {studentName} gets it on their form.
+        </p>
+      ) : (
+        <>
+          <p className="mt-0.5 text-small text-slate">
+            {expected} signs online here{until ? ` by ${longDate(until)}` : ""}, or by hand when {studentName} brings the form.
+          </p>
+          <button type="button" onClick={() => setOpen(true)} className={`${appBtnSecondary} mt-4`}>
+            <PenLine aria-hidden className="size-4" />
+            Sign online
+          </button>
+        </>
+      )}
+      <SignDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={dialogTitle}
+        expected={expected}
+        who="employer"
+        studentName={studentName}
+        onSign={async (input) => {
+          const res = await call<{ signedAt: string }>({ token, action: "sign", ...input });
+          if (!res.ok) return { error: res.data.error ?? "We couldn't save the signature. Please try again.", field: (res.data as { field?: string }).field };
+          setSignedAt(res.data.signedAt);
+          setOpen(false);
+          return null;
+        }}
+      />
+    </section>
   );
 }

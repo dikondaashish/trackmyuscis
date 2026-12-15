@@ -1,8 +1,8 @@
 import { COMPANY } from "@/lib/company";
 
 /**
- * Emails for Form I-983 (docs/i983-plan.md): the employer link (phase 2) and the evaluation
- * reminders (phase 3). Short and plain, like a note from a person. The employer never signed up
+ * Emails for Form I-983 (docs/i983-plan.md): the employer link (phase 2), the evaluation
+ * reminders (phase 3) and the link to sign an evaluation (phase 4). Short and plain, like a note from a person. The employer never signed up
  * with us, so their email says who asked for it, what it is and that it's safe to ignore if
  * unexpected. The student's name is never in a subject line.
  */
@@ -55,6 +55,38 @@ export function employerFinishedEmail(input: { firstName: string | null; employe
   const after = [`Karthik, ${COMPANY.product}`];
   const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after, "", LEGAL].join("\n");
   return { subject, text, html: html(subject, `${input.employerName} finished their part of your training plan.`, [hi, ...paragraphs], { href: input.link, label }, after) };
+}
+
+const evalName = (kind: "mid" | "final") => (kind === "mid" ? "12-month evaluation" : "final evaluation");
+
+/** To the employer, sent only when the student asks: read and sign the student's evaluation. Replies go to the student. */
+export function evaluationSignEmail(input: { employerName: string; studentName: string; kind: "mid" | "final"; link: string; expiresAt: string }) {
+  const what = evalName(input.kind);
+  const subject = `A STEM OPT ${what} to sign (Form I-983)`;
+  const hi = `Hi ${input.employerName},`;
+  const paragraphs = [
+    `${input.studentName} wrote their ${what} on Form I-983, their STEM OPT training plan, and asked us to send it to you to review and sign.`,
+    "You'll see only their name and the evaluation. You can sign it online, or by hand when they bring you the form. You don't need an account.",
+  ];
+  const label = "Read and sign the evaluation";
+  const after = [
+    `The link works until ${longDate(input.expiresAt)}. Nothing is sent to the government.`,
+    `Questions? Reply to this email to reach ${input.studentName}. If you weren't expecting it, you can ignore it.`,
+  ];
+  const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after.flatMap((t) => [t, ""]), LEGAL].join("\n");
+  return { subject, text, html: html(subject, `${input.studentName} asked you to sign their ${what}.`, [hi, ...paragraphs], { href: input.link, label }, after) };
+}
+
+/** To the student, when their employer official signs an evaluation online. */
+export function evaluationSignedEmail(input: { firstName: string | null; signerName: string; kind: "mid" | "final"; link: string }) {
+  const what = evalName(input.kind);
+  const subject = `Your employer signed your ${what}`;
+  const hi = input.firstName ? `Hi ${input.firstName},` : "Hi,";
+  const paragraphs = [`${input.signerName} signed your ${what} on Form I-983 online.`, "Download your form, check page 5 and give it to your DSO."];
+  const label = "Open your Form I-983";
+  const after = [`Karthik, ${COMPANY.product}`];
+  const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after, "", LEGAL].join("\n");
+  return { subject, text, html: html(subject, `${input.signerName} signed your ${what}.`, [hi, ...paragraphs], { href: input.link, label }, after) };
 }
 
 /** To the student who turned on reminders, a week before an evaluation's period ends. */

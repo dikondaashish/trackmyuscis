@@ -7,6 +7,8 @@
  * - The student signs the plan (Section 2) and each evaluation (page 5).
  * - The employer signs the plan (Sections 4 and 6) through their link, after sending it back.
  *   The employer's signature covers only their part, which is all they ever see.
+ * - The employer signs each evaluation (page 5) through an evaluation link, which shows only
+ *   the student's name and that evaluation.
  *
  * Pure and safe in the browser. No imports with "@/": the tests load this file directly.
  */
@@ -90,10 +92,20 @@ export const SIGN_LINES: Record<Signer, Partial<Record<SignPart, { signature: st
       date: ["Date (mm-dd-yyyy) (2)", "Date (mm-dd-yyyy) (3)"],
       label: "Employer official, Sections 4 and 6",
     },
+    mid: {
+      signature: ["Signature of Employer Official with Signatory Authority (3)"],
+      date: ["Date (mm-dd-yyyy) (5)"],
+      label: "Employer official, 12-month evaluation (page 5)",
+    },
+    final: {
+      signature: ["Signature of Employer Official with Signatory Authority (4)"],
+      date: ["Date (mm-dd-yyyy) (7)"],
+      label: "Employer official, final evaluation (page 5)",
+    },
   },
 };
 
-/** What a signer can sign: the employer only the plan, for now (evaluations are signed by hand). */
+/** What a signer can sign: the plan and each evaluation, for both. */
 export const canSign = (signer: Signer, part: SignPart) => !!SIGN_LINES[signer][part];
 
 /** A signing date from the signer's own device: a real date within a day of the server's. */

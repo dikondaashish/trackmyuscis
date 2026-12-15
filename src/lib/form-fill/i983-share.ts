@@ -4,11 +4,14 @@
  * training plan, and the student's name. Never Section 1: the student's SEVIS ID, work permit
  * number, school and DSO stay with the student.
  *
+ * A link can also ask the employer official to sign one of the student's evaluations (purpose
+ * "mid" or "final"). That link holds only the student's name, the evaluation and who signs.
+ *
  * Pure and safe in the browser. No imports with "@/": the tests load this file directly.
  */
 
 import { need, type Problems } from "./common.ts";
-import { checkStep, cleanI983, emptyI983, I983_STEPS, type I983Answers, type StepId } from "./i983.ts";
+import { checkStep, cleanI983, emptyI983, EVAL_KEYS, evalRange, I983_STEPS, type EvalKind, type I983Answers, type StepId } from "./i983.ts";
 
 /** How long an employer link works. */
 export const SHARE_DAYS = 30;
@@ -131,3 +134,33 @@ export function firstEmployerIncomplete(a: I983Answers): StepId | null {
 
 /** "Sample Tester" from the draft, for the employer page and emails. */
 export const studentName = (a: I983Answers) => [a.given, a.family].map((s) => s.trim()).filter(Boolean).join(" ");
+
+// ── Evaluation links ──────────────────────────────────────────────────────────────────────
+
+/** What a link is for: the employer's part of the plan, or signing one evaluation. */
+export type SharePurpose = "plan" | EvalKind;
+export const SHARE_PURPOSES = ["plan", "mid", "final"] as const satisfies readonly SharePurpose[];
+export const isEvalPurpose = (p: SharePurpose): p is EvalKind => p !== "plan";
+
+/**
+ * What an evaluation link keeps: the student's name, that evaluation's dates (as printed) and
+ * text, and who signs for the employer. Exactly what the employer's signature covers, plus the
+ * names to check it against, so its fingerprint matches the student's saved answers.
+ */
+export function pickEvaluation(a: I983Answers, kind: EvalKind): Partial<I983Answers> {
+  const k = EVAL_KEYS[kind];
+  const r = evalRange(a, kind);
+  return {
+    family: a.family,
+    given: a.given,
+    [k.from]: r.from,
+    [k.to]: r.to,
+    [k.text]: a[k.text],
+    officialName: a.officialName,
+    signerSame: a.signerSame,
+    signerName: a.signerName,
+  };
+}
+
+/** An evaluation link's saved answers, cleaned, as a full set of answers (everything else empty). */
+export const cleanEvaluation = (raw: unknown, kind: EvalKind): I983Answers => ({ ...emptyI983(), ...pickEvaluation(cleanI983(raw), kind) });

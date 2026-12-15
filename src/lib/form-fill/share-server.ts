@@ -1,11 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { siteUrl } from "@/lib/email/unsubscribe";
+import type { SharePurpose } from "./i983-share";
 
 /**
  * Server-only helpers for the I-983 employer link (form_shares, docs/i983-plan.md phase 2).
  * The plain token is only ever in the link, after "#", so it never reaches a server log or a
- * Referer header; the table keeps its SHA-256 hash.
+ * Referer header; the table keeps its SHA-256 hash. Each link has a purpose: the employer's part
+ * of the plan, or signing the 12-month or final evaluation. A student has at most one live link
+ * per purpose.
  */
 
 export const newToken = () => randomBytes(32).toString("base64url");
@@ -16,6 +19,7 @@ export const STUDENT_PAGE = "/dashboard/form-fill/i-983";
 export type ShareRow = {
   id: string;
   user_id: string;
+  purpose: SharePurpose;
   student_name: string;
   employer_name: string;
   employer_email: string | null;
@@ -28,7 +32,7 @@ export type ShareRow = {
   created_at: string;
 };
 
-export const SHARE_COLUMNS = "id, user_id, student_name, employer_name, employer_email, answers, status, sent_at, finished_at, applied_at, expires_at, created_at";
+export const SHARE_COLUMNS = "id, user_id, purpose, student_name, employer_name, employer_email, answers, status, sent_at, finished_at, applied_at, expires_at, created_at";
 
 export const isExpired = (row: Pick<ShareRow, "expires_at">) => Date.parse(row.expires_at) < Date.now();
 
@@ -46,13 +50,14 @@ export function shareSummary(row: ShareRow | null) {
   };
 }
 
-/** The student's current link (open or finished), newest first. */
-export async function currentShare(admin: SupabaseClient, userId: string) {
+/** The student's current link for a purpose (open or finished), newest first. */
+export async function currentShare(admin: SupabaseClient, userId: string, purpose: SharePurpose = "plan") {
   const { data } = await admin
     .from("form_shares")
     .select(SHARE_COLUMNS)
     .eq("user_id", userId)
     .eq("form", "i-983")
+    .eq("purpose", purpose)
     .in("status", ["open", "finished"])
     .order("created_at", { ascending: false })
     .limit(1)

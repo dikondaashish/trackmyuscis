@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { PDFDocument } from "pdf-lib";
 import { emptyI983, I983_TEMPLATE, i983Values, type I983Answers } from "../../src/lib/form-fill/i983.ts";
 import { fillI983 } from "../../src/lib/form-fill/i983-pdf.ts";
-import { checkSignedOn, cleanStrokes, expectedSigner, sameName, SIGN_LINES, signedContent, type Stamp } from "../../src/lib/form-fill/i983-sign.ts";
+import { cleanEvaluation, pickEvaluation } from "../../src/lib/form-fill/i983-share.ts";
+import { canSign, checkSignedOn, cleanStrokes, expectedSigner, sameName, SIGN_LINES, signedContent, type Stamp } from "../../src/lib/form-fill/i983-sign.ts";
 
 const template = readFileSync(I983_TEMPLATE);
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -25,6 +26,8 @@ const a: I983Answers = {
   signerName: "Pat Signer",
   signerTitle: "HR Director",
   goals: "Learn distributed systems.",
+  midFrom: "2027-07-01",
+  midTo: "2028-06-30",
   midText: "Going well.",
 };
 
@@ -98,4 +101,53 @@ test("signatures are stamped on the form with their dates and a record page", as
   assert.equal(form.getTextField("Date (mm-dd-yyyy) (4)").getText(), undefined);
   // Without signatures, nothing changes.
   assert.equal((await PDFDocument.load(await fillI983(template, i983Values(a)))).getPageCount(), 5);
+});
+
+test("the employer signs each evaluation on its own page 5 lines", () => {
+  assert.ok(canSign("employer", "mid") && canSign("employer", "final") && canSign("employer", "plan"));
+  assert.deepEqual(SIGN_LINES.employer.mid, {
+    signature: ["Signature of Employer Official with Signatory Authority (3)"],
+    date: ["Date (mm-dd-yyyy) (5)"],
+    label: "Employer official, 12-month evaluation (page 5)",
+  });
+  assert.deepEqual(SIGN_LINES.employer.final?.signature, ["Signature of Employer Official with Signatory Authority (4)"]);
+  assert.deepEqual(SIGN_LINES.employer.final?.date, ["Date (mm-dd-yyyy) (7)"]);
+  // No line is used by two signatures.
+  const all = Object.values(SIGN_LINES).flatMap((parts) => Object.values(parts).flatMap((l) => [...l!.signature, ...l!.date]));
+  assert.equal(new Set(all).size, all.length);
+});
+
+test("an evaluation link keeps only the name, that evaluation and who signs, and its signature matches the saved answers", () => {
+  // As saved in form_shares and read back.
+  const stored = JSON.parse(JSON.stringify(pickEvaluation(a, "mid")));
+  assert.deepEqual(Object.keys(stored).sort(), ["family", "given", "midFrom", "midText", "midTo", "officialName", "signerName", "signerSame"]);
+  const snapshot = cleanEvaluation(stored, "mid");
+  // Never Section 1 or the plan.
+  assert.equal(snapshot.sevis, "");
+  assert.equal(snapshot.goals, "");
+  assert.equal(snapshot.employer, "");
+  // The fingerprint of the link's copy is the fingerprint of the student's saved answers.
+  assert.equal(hash(signedContent(snapshot, "mid", "employer")), hash(signedContent(a, "mid", "employer")));
+  assert.equal(expectedSigner(snapshot, "employer"), "Pat Signer");
+  // A change to the plan doesn't touch it; a change to the evaluation voids it.
+  assert.equal(hash(signedContent({ ...a, goals: "New goals." }, "mid", "employer")), hash(signedContent(snapshot, "mid", "employer")));
+  assert.notEqual(hash(signedContent({ ...a, midText: "Changed." }, "mid", "employer")), hash(signedContent(snapshot, "mid", "employer")));
+  // The other evaluation isn't in the link.
+  assert.equal(snapshot.finalText, "");
+});
+
+test("an evaluation link with default dates keeps the dates the form prints", () => {
+  const noDates = { ...a, midFrom: "", midTo: "" };
+  const snapshot = cleanEvaluation(JSON.parse(JSON.stringify(pickEvaluation(noDates, "mid"))), "mid");
+  assert.ok(snapshot.midFrom && snapshot.midTo);
+  assert.equal(hash(signedContent(snapshot, "mid", "employer")), hash(signedContent(noDates, "mid", "employer")));
+});
+
+test("an employer's evaluation signature is stamped on page 5", async () => {
+  const rec = { label: "Employer", name: "Pat Signer", signedAt: "2026-12-14T20:00:00.000Z", country: "US", fingerprint: "b".repeat(64), drawn: false };
+  const stamps: Stamp[] = [{ ...SIGN_LINES.employer.mid!, name: "Pat Signer", strokes: null, signedOn: "2026-12-14", record: rec }];
+  const form = (await PDFDocument.load(await fillI983(template, i983Values(a), stamps))).getForm();
+  assert.equal(form.getFieldMaybe("Signature of Employer Official with Signatory Authority (3)"), undefined);
+  assert.equal(form.getTextField("Date (mm-dd-yyyy) (5)").getText(), "12-14-2026");
+  assert.ok(form.getFieldMaybe("Signature of Employer Official with Signatory Authority (4)"));
 });
