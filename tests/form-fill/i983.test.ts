@@ -13,6 +13,8 @@ import {
   keepI983Until,
   newEmployerPlan,
   reminderDue,
+  reportDates,
+  reportToRemind,
   reminderEnds,
   emptyI983,
   employerGaps,
@@ -247,6 +249,32 @@ test("evaluations are printed on page 5 only once written", async () => {
   const long = Array.from({ length: 40 }, (_, i) => `Goal ${i + 1}: I learned and applied one specific skill, reviewed with my manager each quarter.`).join(" ");
   const doc = await PDFDocument.load(await fillI983(template, i983Values(full({ finalText: long }))));
   assert.equal(doc.getPageCount(), 6);
+});
+
+test("6-month reports: 6, 12, 18 and 24 months after the start, reminded once", () => {
+  const dates = reportDates("2027-07-01", "2029-06-30");
+  assert.deepEqual(
+    dates.map((r) => [r.months, r.end, r.date]),
+    [
+      [6, "2027-12-31", "2028-01-01"],
+      [12, "2028-06-30", "2028-07-01"],
+      [18, "2028-12-31", "2029-01-01"],
+      [24, "2029-06-30", "2029-07-01"],
+    ],
+  );
+  // Same window as the evaluations, so the 12-month report and evaluation go in one email.
+  assert.equal(dates[1].end, reminderEnds(full()).mid);
+  assert.deepEqual(reportDates("", ""), []);
+  assert.equal(reportDates("2027-07-01", "2028-12-31").length, 3);
+  // Month ends: Aug 31 start gives Feb 28 / Mar 1.
+  assert.equal(reportDates("2027-08-31", "")[0].date, "2028-02-29");
+  assert.equal(reportToRemind("2027-07-01", "2029-06-30", null, "2027-12-23"), null);
+  assert.equal(reportToRemind("2027-07-01", "2029-06-30", null, "2027-12-24")?.months, 6);
+  assert.equal(reportToRemind("2027-07-01", "2029-06-30", null, "2028-01-10")?.months, 6);
+  assert.equal(reportToRemind("2027-07-01", "2029-06-30", null, "2028-01-11"), null);
+  assert.equal(reportToRemind("2027-07-01", "2029-06-30", "2027-12-31", "2027-12-26"), null);
+  assert.equal(reportToRemind("2027-07-01", "2029-06-30", "2027-12-31", "2028-06-25")?.months, 12);
+  assert.equal(reportToRemind(null, null, null, "2028-06-25"), null);
 });
 
 test("reminders: dates for evaluations not yet written, a week before until due", () => {

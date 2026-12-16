@@ -66,7 +66,7 @@ export default function I983FillPage() {
               `Fills in the official ICE Form I-983, edition ${I983_EDITION}, from plain questions`,
               "A hint, an example and a fits-on-the-form count for each training plan box",
               "A link for the employer to complete Sections 3 to 6 without an account",
-              "The 12-month and final self-evaluations, with optional email reminders",
+              "The 12-month and final self-evaluations, with optional email reminders for them and the 6-month reports",
               "Optional online signing for the student and the employer official, with a signature record page",
               "Answers filled in from a saved I-20 and work permit",
             ],

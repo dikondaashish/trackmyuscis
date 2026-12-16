@@ -20,6 +20,7 @@ import {
   type EvalKind,
   type I983Answers,
   type StepId,
+  reportDates,
 } from "@/lib/form-fill/i983";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel } from "@/lib/ui";
 import { saveBlob, type ReviewProps } from "./FormFillShell";
@@ -65,6 +66,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props
   const [reminders, setReminders] = useState<{ on: boolean; available: boolean } | null>(null);
   const [reminderError, setReminderError] = useState<string | null>(null);
   const shares = useEvalShares(a, onLocked);
+  const reports = reportDates(a.periodFrom, a.periodTo);
 
   useEffect(() => {
     // Loads whether reminders are on, once, when the review opens.
@@ -91,7 +93,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props
   return (
     <section className={appPanel} aria-labelledby="eval-title">
       <h2 id="eval-title" className="text-body font-semibold text-midnight">
-        Evaluations
+        Evaluations and reports
       </h2>
       <p className="mt-0.5 text-small text-slate">Due to your DSO within 10 days after each period ends.</p>
 
@@ -155,6 +157,13 @@ export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props
             </li>
           );
         })}
+        {reports.length > 0 && (
+          <li className="py-3">
+            <p className="text-small font-medium text-midnight">6-month reports</p>
+            <p className="text-caption text-slate">Confirm your name, address, employer and job status with your DSO.</p>
+            <p className="text-caption text-slate tabular-nums">Due {reports.map((r) => shortDate(r.date)).join(" · ")}</p>
+          </li>
+        )}
       </ul>
 
       {reminders?.available && (

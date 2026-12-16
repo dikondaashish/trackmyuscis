@@ -89,16 +89,32 @@ export function evaluationSignedEmail(input: { firstName: string | null; signerN
   return { subject, text, html: html(subject, `${input.signerName} signed your ${what}.`, [hi, ...paragraphs], { href: input.link, label }, after) };
 }
 
-/** To the student who turned on reminders, a week before an evaluation's period ends. */
-export function evaluationReminderEmail(input: { firstName: string | null; kind: "mid" | "final"; end: string; due: string; link: string }) {
-  const what = input.kind === "mid" ? "12-month evaluation" : "final evaluation";
-  const subject = `Your STEM OPT ${what} is due soon`;
+/**
+ * To the student who turned on reminders, a week before an evaluation's period ends or a report is due: an evaluation, a 6-month report, or both in one email (the 12- and
+ * 24-month report falls in the same week as an evaluation).
+ */
+export function stemReminderEmail(input: {
+  firstName: string | null;
+  evaluation: { kind: "mid" | "final"; end: string; due: string } | null;
+  report: { months: number; date: string } | null;
+  link: string;
+}) {
+  const { evaluation, report } = input;
+  const what = evaluation ? (evaluation.kind === "mid" ? "12-month evaluation" : "final evaluation") : "";
+  const reportName = report ? `${report.months}-month report` : "";
+  const subject = what && reportName ? `Your STEM OPT ${what} and ${reportName} are due soon` : `Your STEM OPT ${what || reportName} is due soon`;
   const hi = input.firstName ? `Hi ${input.firstName},` : "Hi,";
   const paragraphs = [
-    `Your ${what} on Form I-983 covers your training up to ${longDate(input.end)}. Write it, sign it with your employer, and give it to your DSO by ${longDate(input.due)}.`,
+    ...(evaluation
+      ? [`Your ${what} on Form I-983 covers your training up to ${longDate(evaluation.end)}. Write it, sign it with your employer, and give it to your DSO by ${longDate(evaluation.due)}.`]
+      : []),
+    ...(report
+      ? [`Your ${reportName} to your DSO is due ${longDate(report.date)}. Confirm your name, address, employer and job status the way your school asks.`]
+      : []),
   ];
-  const label = "Write your evaluation";
+  const label = evaluation ? "Write your evaluation" : "See your STEM OPT dates";
+  const preheader = evaluation ? `Give it to your DSO by ${longDate(evaluation.due)}.` : `Confirm your details with your DSO by ${longDate(report!.date)}.`;
   const after = [`Karthik, ${COMPANY.product}`, "You asked us for this reminder. To stop them, turn off reminders on your Form I-983 page."];
   const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after.flatMap((t) => [t, ""]), LEGAL].join("\n");
-  return { subject, text, html: html(subject, `Give it to your DSO by ${longDate(input.due)}.`, [hi, ...paragraphs], { href: input.link, label }, after) };
+  return { subject, text, html: html(subject, preheader, [hi, ...paragraphs], { href: input.link, label }, after) };
 }

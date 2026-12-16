@@ -494,6 +494,33 @@ export function reminderDue(end: string | null, sentAt: string | null, today: st
   return !!end && !sentAt && today >= addDays(end, -REMIND_BEFORE_DAYS) && today <= evalDue(end);
 }
 
+// ── 6-month validation reports ───────────────────────────────────────────────────────────
+
+/**
+ * A STEM OPT student confirms their name, address, employer and job status with the DSO 6, 12,
+ * 18 and 24 months after the STEM OPT period starts (SEVP's SEVIS Help Hub, "F-1 STEM OPT
+ * Extension"). The school decides how; nothing here is sent to it.
+ */
+export const REPORT_MONTHS = [6, 12, 18, 24] as const;
+export type Report = { months: number; end: string; date: string };
+
+/** Each report: the last day of its six months (`end`) and the day it's due (`date`). Empty while the start isn't known. */
+export function reportDates(from: string, to: string): Report[] {
+  if (!isDate(from)) return [];
+  return REPORT_MONTHS.map((months) => {
+    const end = monthsEnd(from, months);
+    return { months, end, date: dayAfter(end) };
+  }).filter((r) => r.end && (!isDate(to) || r.end <= to));
+}
+
+/**
+ * The report to email about today, if any: in the same window as the evaluations (a week before
+ * its six months end until 10 days after), once. `sentEnd` is the `end` of the last one emailed.
+ */
+export function reportToRemind(from: string | null, to: string | null, sentEnd: string | null, today: string) {
+  return reportDates(from ?? "", to ?? "").find((r) => r.end !== sentEnd && reminderDue(r.end, null, today)) ?? null;
+}
+
 /**
  * How long the saved I-983 answers are kept: the evaluations use the same form for the whole
  * STEM OPT period, so until 90 days after it ends; never less than 90 days after the last
