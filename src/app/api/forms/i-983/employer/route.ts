@@ -1,19 +1,22 @@
 import { NextResponse } from "next/server";
 import { forbidden, sameOrigin } from "@/lib/documents/vault";
-import { EVAL_KEYS, evalRange, type EvalKind, type I983Answers } from "@/lib/form-fill/i983";
+import { EVAL_KEYS, evalRange, type EvalKind } from "@/lib/form-fill/i983";
 import { asAnswers, cleanEmployer, cleanEvaluation, firstEmployerIncomplete, isEvalPurpose } from "@/lib/form-fill/i983-share";
-import { canSign, checkSignedOn, cleanStrokes, expectedSigner, sameName, type SignPart } from "@/lib/form-fill/i983-sign";
-import { connectionCountry, fingerprint, saveSignature } from "@/lib/form-fill/sign-server";
+import { canSign, checkSignedOn, cleanStrokes, expectedSigner, sameName } from "@/lib/form-fill/i983-sign";
+import { connectionCountry, saveSignature } from "@/lib/form-fill/sign-server";
 import { employerFinishedEmail, evaluationSignedEmail } from "@/lib/email/form-share-emails";
 import { emailEnabled, sendEmail } from "@/lib/email/send";
 import { siteUrl } from "@/lib/email/unsubscribe";
 import { isExpired, shareByToken, STUDENT_PAGE, type ShareRow } from "@/lib/form-fill/share-server";
+import { shareForEmployer, signedAtFor } from "@/lib/form-fill/employer-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * The employer's side of the I-983 link: no account, the token is the key. Body:
- * { token, action: "load" | "save" | "finish" | "sign", answers? }. Returns only the employer's
+ * { token, action: "load" | "save" | "finish" | "sign", answers? }. From the employer page, a
+ * signed-in employer sends { shareId } instead of the token: it works only for links sent to
+ * their confirmed email. Returns only the employer's
  * part and the student's name; never Section 1. Nothing about the request is logged. After
  * sending it back, the official can sign their part online (phase 4): the signature covers the
  * answers as sent, and stops counting if the student changes them.
@@ -24,19 +27,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const noStore = { headers: { "cache-control": "no-store" } };
 const gone = () => NextResponse.json({ error: "This link doesn't work anymore. Ask the student to send you a new one." }, { status: 404 });
-
-/** When this link's part was signed by the employer, if the signature covers these answers. */
-async function signedAtFor(admin: SupabaseClient, share: ShareRow, part: SignPart, a: I983Answers) {
-  const { data: sig } = await admin
-    .from("form_signatures")
-    .select("signed_at, content_hash")
-    .eq("user_id", share.user_id)
-    .eq("form", "i-983")
-    .eq("signer", "employer")
-    .eq("part", part)
-    .maybeSingle<{ signed_at: string; content_hash: string }>();
-  return sig && sig.content_hash === fingerprint(a, part, "employer") ? sig.signed_at : null;
-}
 
 /** Tell the student. A failed email changes nothing: they also see it on their page. */
 async function emailStudent(admin: SupabaseClient, userId: string, make: (firstName: string | null, link: string) => { subject: string; text: string; html: string }) {
@@ -77,13 +67,14 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   if (!admin) return NextResponse.json({ error: "This isn't available right now. Please try again later." }, { status: 503 });
 
-  let body: { token?: unknown; action?: unknown; answers?: unknown; name?: unknown; strokes?: unknown; signedOn?: unknown; agree?: unknown; dso?: unknown };
+  let body: { token?: unknown; shareId?: unknown; action?: unknown; answers?: unknown; name?: unknown; strokes?: unknown; signedOn?: unknown; agree?: unknown; dso?: unknown };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 400 });
   }
-  const share = await shareByToken(admin, body.token);
+  // The link's token, or (from the employer page) the link's id and the employer's own sign-in.
+  const share = body.token !== undefined ? await shareByToken(admin, body.token) : await shareForEmployer(admin, body.shareId);
   if (!share || (share.status === "open" && isExpired(share))) return gone();
 
   const purpose = share.purpose ?? "plan";

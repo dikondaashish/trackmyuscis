@@ -1,4 +1,5 @@
 import { COMPANY } from "@/lib/company";
+import { siteUrl } from "@/lib/email/unsubscribe";
 
 /**
  * Emails for Form I-983 (docs/i983-plan.md): the employer link (phase 2), the evaluation
@@ -29,6 +30,9 @@ ${after.map((t) => p(escape(t))).join("\n")}
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+/** For employers with more than one student: the page that lists every form sent to this email. */
+const allInOnePlace = () => `More than one student? Sign in with this email at ${siteUrl()}/dashboard/employer to see all their forms in one place.`;
+
 /** To the employer, sent only when the student asks. Replies go to the student. */
 export function employerInviteEmail(input: { employerName: string; studentName: string; link: string; expiresAt: string }) {
   const subject = "Your part of a STEM OPT training plan (Form I-983)";
@@ -41,6 +45,7 @@ export function employerInviteEmail(input: { employerName: string; studentName: 
   const after = [
     `The link works until ${longDate(input.expiresAt)}. When you're done, ${input.studentName} prints the form and brings it to you to sign. Nothing is sent to the government.`,
     `Questions? Reply to this email to reach ${input.studentName}. If you weren't expecting it, you can ignore it.`,
+    allInOnePlace(),
   ];
   const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after.flatMap((t) => [t, ""]), LEGAL].join("\n");
   return { subject, text, html: html(subject, `${input.studentName} asked you to complete your part of their Form I-983.`, [hi, ...paragraphs], { href: input.link, label }, after) };
@@ -72,6 +77,7 @@ export function evaluationSignEmail(input: { employerName: string; studentName: 
   const after = [
     `The link works until ${longDate(input.expiresAt)}. Nothing is sent to the government.`,
     `Questions? Reply to this email to reach ${input.studentName}. If you weren't expecting it, you can ignore it.`,
+    allInOnePlace(),
   ];
   const text = [hi, "", ...paragraphs.flatMap((t) => [t, ""]), `${label}: ${input.link}`, "", ...after.flatMap((t) => [t, ""]), LEGAL].join("\n");
   return { subject, text, html: html(subject, `${input.studentName} asked you to sign their ${what}.`, [hi, ...paragraphs], { href: input.link, label }, after) };

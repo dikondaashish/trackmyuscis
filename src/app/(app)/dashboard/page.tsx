@@ -17,6 +17,9 @@ import { PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseHooks } from "@/lib/case-prediction";
 import { FormFillCallout } from "@/components/app/form-fill/FormFillCallout";
 import type { VisaStatus } from "@/lib/visa-status";
+import { employerEmail, sharesFor } from "@/lib/form-fill/employer-server";
+import { isExpired } from "@/lib/form-fill/share-server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata = pageMetadata({
   title: "Your cases",
@@ -101,6 +104,9 @@ async function Cases() {
         </>
       )}
       <FormPrompt status={account.visaStatus} />
+      <Suspense>
+        <EmployerPrompt />
+      </Suspense>
     </AddCaseProvider>
   );
 }
@@ -134,6 +140,24 @@ const FORM_PROMPTS: Partial<Record<VisaStatus, { title: string; text: string; hr
   h4: { title: "Applying for an H-4 EAD?", text: "Answer plain questions and download Form I-765 filled in.", href: "/dashboard/form-fill/i-765", cta: "Fill in Form I-765" },
   "gc-pending": { title: "Need a work permit?", text: "Answer plain questions and download Form I-765 filled in.", href: "/dashboard/form-fill/i-765", cta: "Fill in Form I-765" },
 };
+
+/** For an employer whose students sent I-983s to this sign-in email: the page that lists them. */
+async function EmployerPrompt() {
+  const email = await employerEmail();
+  const admin = email ? createAdminClient() : null;
+  const shares = admin && email ? await sharesFor(admin, email) : [];
+  if (!shares.length) return null;
+  const waiting = shares.filter((s) => s.status === "open" && !isExpired(s)).length;
+  return (
+    <FormFillCallout
+      title="Your students' Form I-983s"
+      text={waiting ? `${waiting} waiting for you. Every form students sent you, in one place.` : "Every form students sent you, in one place."}
+      href="/dashboard/employer"
+      cta="Open"
+      className="enter enter-delay mt-5"
+    />
+  );
+}
 
 function FormPrompt({ status }: { status: VisaStatus | null }) {
   const prompt = status ? FORM_PROMPTS[status] : undefined;

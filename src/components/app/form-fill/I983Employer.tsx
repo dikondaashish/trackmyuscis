@@ -25,6 +25,9 @@ type LoadedEval = {
   signer: string;
   signedAt: string | null;
 };
+/** How the employer reaches the form: the link's token, or their own sign-in and the link's id. */
+type Access = { token: string } | { shareId: string };
+
 type View =
   | { kind: "loading" }
   | { kind: "error"; message: string }
@@ -59,23 +62,24 @@ async function call<T>(body: Record<string, unknown>): Promise<{ ok: boolean; st
  * the employer sections, the training plan and the student's name, never Section 1. An
  * evaluation link shows only the student's name and that evaluation, to read and sign.
  */
-export function I983Employer() {
-  const [token, setToken] = useState("");
+export function I983Employer({ shareId }: { shareId?: string } = {}) {
+  const [access, setAccess] = useState<Access>({ token: "" });
   const [view, setView] = useState<View>({ kind: "loading" });
 
   useEffect(() => {
-    const t = window.location.hash.slice(1);
-    // The token is read from the address once, in the browser only.
+    // From the employer page: the signed-in employer opens one of their students' forms by id.
+    // From a link: the token is read from the address once, in the browser only.
+    const a: Access = shareId ? { shareId } : { token: window.location.hash.slice(1) };
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setToken(t);
-    if (!t) return setView({ kind: "error", message: "This link is missing its code. Open the link from the email again, or ask the student to send a new one." });
-    void call<Loaded | LoadedEval>({ token: t, action: "load" }).then((res) => {
+    setAccess(a);
+    if ("token" in a && !a.token) return setView({ kind: "error", message: "This link is missing its code. Open the link from the email again, or ask the student to send a new one." });
+    void call<Loaded | LoadedEval>({ ...a, action: "load" }).then((res) => {
       if (!res.ok) return setView({ kind: "error", message: res.data.error ?? "We couldn't open this link. Please try again." });
       const data = res.data;
       if (data.purpose === "mid" || data.purpose === "final") return setView({ kind: "evaluation", data });
       setView({ kind: data.status === "finished" ? "finished" : "open", data: { ...data, purpose: "plan" } as Loaded });
     });
-  }, []);
+  }, [shareId]);
 
   if (view.kind === "loading") {
     return (
@@ -92,14 +96,14 @@ export function I983Employer() {
       </div>
     );
   }
-  if (view.kind === "evaluation") return <Evaluation data={view.data} token={token} />;
-  if (view.kind === "finished") return <Thanks data={view.data} token={token} />;
+  if (view.kind === "evaluation") return <Evaluation data={view.data} access={access} />;
+  if (view.kind === "finished") return <Thanks data={view.data} access={access} />;
   const finished = (answers: EmployerAnswers) => {
     setView({ kind: "finished", data: { ...view.data, answers, status: "finished", finishedAt: new Date().toISOString(), signedAt: null } });
     // The thank-you is short: bring it into view instead of leaving the page at the footer.
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  return <EmployerFlow token={token} data={view.data} onFinished={finished} />;
+  return <EmployerFlow access={access} data={view.data} onFinished={finished} />;
 }
 
 function Intro({ data }: { data: Loaded }) {
@@ -117,10 +121,10 @@ function Intro({ data }: { data: Loaded }) {
   );
 }
 
-function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded; onFinished: (answers: EmployerAnswers) => void }) {
+function EmployerFlow({ access, data, onFinished }: { access: Access; data: Loaded; onFinished: (answers: EmployerAnswers) => void }) {
   const spec = useMemo<FormSpec<I983Answers, StepId>>(() => {
     function Review(props: ReviewProps<I983Answers, StepId>) {
-      return <SendBack {...props} token={token} studentName={data.studentName} onFinished={onFinished} />;
+      return <SendBack {...props} access={access} studentName={data.studentName} onFinished={onFinished} />;
     }
     return {
       api: "",
@@ -139,10 +143,10 @@ function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded
       Screen: I983Screen,
       Review,
     };
-  }, [token, data.studentName, onFinished]);
+  }, [access, data.studentName, onFinished]);
 
   const persist: Persist<I983Answers> = async (answers) => {
-    const res = await call<{ savedAt: string }>({ token, action: "save", answers });
+    const res = await call<{ savedAt: string }>({ ...access, action: "save", answers });
     if (!res.ok) return { ok: false, error: res.data.error ?? "We couldn't save your answers. Please try again." };
     return { ok: true, savedAt: res.data.savedAt };
   };
@@ -163,7 +167,7 @@ function EmployerFlow({ token, data, onFinished }: { token: string; data: Loaded
   );
 }
 
-function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: ReviewProps<I983Answers, StepId> & { token: string; studentName: string; onFinished: (answers: EmployerAnswers) => void }) {
+function SendBack({ a, headingRef, onGo, access, studentName, onFinished }: ReviewProps<I983Answers, StepId> & { access: Access; studentName: string; onFinished: (answers: EmployerAnswers) => void }) {
   const rows = i983Sheet(a).filter((r) => r.item !== "Section 1");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -171,7 +175,7 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
   async function finish() {
     setError(null);
     setBusy(true);
-    const res = await call({ token, action: "finish" });
+    const res = await call({ ...access, action: "finish" });
     setBusy(false);
     if (res.data.step) return onGo(res.data.step);
     if (!res.ok) return setError(res.data.error ?? "We couldn't send it back. Please try again.");
@@ -224,7 +228,7 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
   );
 }
 
-function Thanks({ data, token }: { data: Loaded; token: string }) {
+function Thanks({ data, access }: { data: Loaded; access: Access }) {
   const expected = expectedSigner(asAnswers(data.answers), "employer");
   return (
     <>
@@ -234,14 +238,14 @@ function Thanks({ data, token }: { data: Loaded; token: string }) {
         <p className="mx-auto mt-1 max-w-md text-small text-slate">Need a change? Ask them for a new link.</p>
       </section>
       {expected && (
-        <EmployerSign part="plan" token={token} expected={expected} studentName={data.studentName} signedAt={data.signedAt} heading="Sign Sections 4 and 6" dialogTitle="Sign the training plan" />
+        <EmployerSign part="plan" access={access} expected={expected} studentName={data.studentName} signedAt={data.signedAt} heading="Sign Sections 4 and 6" dialogTitle="Sign the training plan" />
       )}
     </>
   );
 }
 
 /** An evaluation link: the student's evaluation, read-only, then signing it. */
-function Evaluation({ data, token }: { data: LoadedEval; token: string }) {
+function Evaluation({ data, access }: { data: LoadedEval; access: Access }) {
   const title = EVAL_TITLES[data.purpose].toLowerCase();
   return (
     <>
@@ -269,7 +273,7 @@ function Evaluation({ data, token }: { data: LoadedEval; token: string }) {
       {data.signer && (
         <EmployerSign
           part={data.purpose}
-          token={token}
+          access={access}
           expected={data.signer}
           studentName={data.studentName}
           signedAt={data.signedAt}
@@ -284,7 +288,7 @@ function Evaluation({ data, token }: { data: LoadedEval; token: string }) {
 
 /** The employer official's signature: done, or "Sign online" with the signing dialog. */
 function EmployerSign({
-  token,
+  access,
   expected,
   studentName,
   signedAt: first,
@@ -294,7 +298,7 @@ function EmployerSign({
   part,
 }: {
   part: FormPart;
-  token: string;
+  access: Access;
   expected: string;
   studentName: string;
   signedAt: string | null;
@@ -333,7 +337,7 @@ function EmployerSign({
         who="employer"
         studentName={studentName}
         onSign={async (input) => {
-          const res = await call<{ signedAt: string }>({ token, action: "sign", ...input });
+          const res = await call<{ signedAt: string }>({ ...access, action: "sign", ...input });
           if (!res.ok) return { error: res.data.error ?? "We couldn't save the signature. Please try again.", field: (res.data as { field?: string }).field };
           formEvent({ name: "Signed online", signer: "employer", part });
           setSignedAt(res.data.signedAt);
