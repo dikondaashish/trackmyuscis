@@ -171,3 +171,7 @@ The UI follows the trackmyuscis-ui-system and trackmyuscis-brand skills: one sho
 1. Free, like the I-765, or does a part of it (employer invite, evaluation reminders) belong to a plan? My recommendation is free until the lawyer replies, the same as the I-765.
 2. Offer the AI first draft for Section 5 in Phase 1, or wait for the lawyer?
 3. Which DSOs to ask, and who asks them?
+
+## 2026-12-16: the student no longer fills in the employer's part
+
+SEVP's "Employers and the Form I-983" page says students may not fill out Sections 3 to 6 themselves. So the student flow now has only the Section 1 screens (`STUDENT_STEPS`, `firstStudentIncomplete`); the review shows the employer's answers read-only, "Same job, new details" opens the invite to send the employer a new link, and the PDF route checks only the student's screens. The employer completes their part through the link (or by hand). Drafts saved before this keep whatever employer answers they had; the employer sees and certifies them through the link.

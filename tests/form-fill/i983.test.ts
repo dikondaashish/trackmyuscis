@@ -20,6 +20,8 @@ import {
   employerGaps,
   FIELDS,
   firstIncomplete,
+  firstStudentIncomplete,
+  STUDENT_STEPS,
   I983_TEMPLATE,
   i983Sheet,
   i983Values,
@@ -306,4 +308,14 @@ test("a plan for a new employer keeps only the student's own answers", () => {
   assert.equal(a.midText, "");
   assert.equal(a.finalTo, "");
   assert.equal(firstIncomplete(a), null);
+});
+
+test("the student fills in only Section 1; the employer's screens are never theirs", () => {
+  assert.deepEqual(
+    STUDENT_STEPS.map((s) => s.id),
+    ["student", "school", "degree", "period"],
+  );
+  // A student with Section 1 done is ready, whatever the employer's part says.
+  assert.equal(firstStudentIncomplete(student()), null);
+  assert.equal(firstStudentIncomplete(student({ family: "" })), "student");
 });

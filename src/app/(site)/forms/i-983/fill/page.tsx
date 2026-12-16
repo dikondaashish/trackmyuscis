@@ -24,13 +24,13 @@ const START = "/dashboard/form-fill/i-983";
 export const metadata: Metadata = pageMetadata({ title: tool.seoTitle, description: tool.description, path: tool.path });
 
 const ways = [
-  { title: "You fill it all", text: "Add what you know about the job. Your employer checks it, fills any blanks and signs." },
-  { title: "Invite your employer", text: "Send your supervisor a link. They add their part and can sign online, no account needed. They see only your name and their sections." },
+  { title: "Your employer, online", text: "Send your supervisor a link. They fill in Sections 3 to 6 and can sign online, no account needed. They see only your name and their part." },
+  { title: "Your employer, on paper", text: "Download the form with your part filled in. Your employer fills in Sections 3 to 6 by hand and signs." },
 ];
 
 const steps = [
   { title: "Answer plain questions", text: "One short screen at a time. Some answers fill in from your I-20 and work permit." },
-  { title: "Write the training plan", text: "Each box has a one-line hint, an example and a count of what fits." },
+  { title: "Your employer adds their part", text: "Sections 3 to 6, with the training plan you agree together. Each box has a hint and an example." },
   { title: "Sign and download", text: "Sign by hand, or online if your DSO accepts it. Give it to your DSO." },
   { title: "Write your evaluations", text: "At 12 months and at the end. We can email you a week before each is due." },
 ];
@@ -46,7 +46,8 @@ const questions = [
   { q: "Is the Form I-983 form fill free?", a: "Yes, with a free account. Your employer doesn't need one." },
   { q: "Do you send the form to my DSO?", a: "No. We fill in the official form. You and your employer sign it, and you give it to your DSO." },
   { q: "What does my employer see?", a: "Your name, their sections and the training plan. Never your SEVIS ID, work permit number or school details." },
-  { q: "Will you write my training plan?", a: "No. Each box has a short example. The words are yours and your employer's." },
+  { q: "Can I fill in my employer's part?", a: "No. SEVP says students can't complete Sections 3 to 6. Your employer does, online with your link or by hand." },
+  { q: "Will you write the training plan?", a: "No. Your employer writes it, with you. Each box has a short example." },
   { q: "Can we sign online?", a: "Yes, if your DSO accepts e-signatures. You and your employer type your names, and can draw a signature too. Signing by hand works as well." },
   { q: "Which edition of Form I-983 do you fill in?", a: `ICE's ${I983_EDITION} edition, the current one.` },
   { q: "Is this legal advice?", a: "No. Only a licensed attorney or a DOJ-accredited representative can give immigration legal advice." },

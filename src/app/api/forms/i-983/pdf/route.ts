@@ -3,7 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { forbidden, sameOrigin } from "@/lib/documents/vault";
 import { savedAnswers } from "@/lib/form-fill/draft-api";
-import { cleanI983, firstIncomplete, I983_TEMPLATE, i983Values } from "@/lib/form-fill/i983";
+import { cleanI983, firstStudentIncomplete, I983_TEMPLATE, i983Values } from "@/lib/form-fill/i983";
 import { fillI983 } from "@/lib/form-fill/i983-pdf";
 import { signatureRows, stampsFor } from "@/lib/form-fill/sign-server";
 import { requireUnlocked } from "@/lib/documents/vault";
@@ -17,7 +17,8 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return forbidden();
   const { answers, response } = await savedAnswers("i-983", cleanI983);
   if (!answers) return response;
-  const missing = firstIncomplete(answers);
+  // Only the student's own screens: the employer's sections may still be blank for them to fill in.
+  const missing = firstStudentIncomplete(answers);
   if (missing) return NextResponse.json({ error: "Some answers are missing.", step: missing }, { status: 422 });
 
   try {

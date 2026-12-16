@@ -25,7 +25,7 @@ import {
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel } from "@/lib/ui";
 import { saveBlob, type ReviewProps } from "./FormFillShell";
 import { TextAreaQ, TextQ } from "./fields";
-import { EvalEmployer, useEvalShares } from "./I983Invite";
+import { EvalEmployer, NEW_EMPLOYER_LINK, useEvalShares } from "./I983Invite";
 import { EvalSign, type Signatures } from "./I983Sign";
 import { formEvent } from "@/lib/form-events";
 
@@ -265,8 +265,13 @@ function EvalEditor({ kind, a, onSave, onLocked, onGo, onClose }: Props & { kind
 }
 
 /** "Something changed?": update this plan, or start one for a new employer. */
-export function I983Changed({ a, onSave, onLocked, onGo }: Props) {
+export function I983Changed({ a, onSave, onLocked }: Props) {
   const [confirm, setConfirm] = useState(false);
+
+  /** The employer's sections are theirs to change: open "Your employer's part" to send a new link. */
+  function askEmployer() {
+    window.dispatchEvent(new Event(NEW_EMPLOYER_LINK));
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -281,7 +286,7 @@ export function I983Changed({ a, onSave, onLocked, onGo }: Props) {
     }
     // Signatures were for the old plan.
     await api("/api/forms/i-983/sign", { method: "DELETE", body: { all: true } });
-    const ok = await onSave(newEmployerPlan(a), "employer");
+    const ok = await onSave(newEmployerPlan(a), "review");
     setBusy(false);
     if (!ok) return setError("We couldn't start a new plan. Please try again.");
     setConfirm(false);
@@ -297,10 +302,10 @@ export function I983Changed({ a, onSave, onLocked, onGo }: Props) {
         <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
           <div className="min-w-0">
             <p className="text-small font-medium text-midnight">Same job, new details</p>
-            <p className="text-caption text-slate">New EIN, lower pay, fewer hours or new goals.</p>
+            <p className="text-caption text-slate">New EIN, lower pay, fewer hours or new goals. Your employer updates their part.</p>
           </div>
-          <button type="button" onClick={() => onGo("employer")} className={appBtnSecondary}>
-            Update my plan
+          <button type="button" onClick={askEmployer} className={appBtnSecondary}>
+            Ask my employer
           </button>
         </li>
         <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
@@ -313,7 +318,7 @@ export function I983Changed({ a, onSave, onLocked, onGo }: Props) {
           </button>
         </li>
       </ul>
-      <Dialog open={confirm} onClose={() => setConfirm(false)} title="Start a plan for your new job?" description="This clears your old job, training plan and evaluations. Download your current form first.">
+      <Dialog open={confirm} onClose={() => setConfirm(false)} title="Start a plan for your new job?" description="This clears your old job, training plan and evaluations. Download your current form first. Then invite your new employer.">
         {error && (
           <div className="mb-4">
             <FormMessage tone="error">{error}</FormMessage>

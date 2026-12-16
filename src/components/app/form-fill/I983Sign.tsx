@@ -6,7 +6,7 @@ import { Dialog } from "@/components/app/Dialog";
 import { api } from "@/components/app/documents/shared";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Spinner } from "@/components/ui/Spinner";
-import { employerGaps, type I983Answers, type StepId } from "@/lib/form-fill/i983";
+import { employerGaps, type I983Answers } from "@/lib/form-fill/i983";
 import { expectedSigner, PAD, type SignPart, type Signer, type Strokes } from "@/lib/form-fill/i983-sign";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel } from "@/lib/ui";
 import { ChoiceQ, TextQ } from "./fields";
@@ -80,7 +80,7 @@ export function SignatureState({ info, theirs = false }: { info: SignatureInfo |
 }
 
 /** "Sign it" on the student's review: their own signature, and where their employer's stands. */
-export function I983Signatures({ a, signatures, onGo }: { a: I983Answers; signatures: Signatures; onGo: (to: StepId) => void }) {
+export function I983Signatures({ a, signatures }: { a: I983Answers; signatures: Signatures }) {
   const [open, setOpen] = useState(false);
   const mine = signatures.find("student", "plan");
   const theirs = signatures.find("employer", "plan");
@@ -99,14 +99,10 @@ export function I983Signatures({ a, signatures, onGo }: { a: I983Answers; signat
           <div className="min-w-0">
             <p className="text-small font-medium text-midnight">You · Section 2</p>
             <p className="text-caption">
-              {gaps.length && !mine ? <span className="text-slate">Fill in your employer&apos;s part first.</span> : <SignatureState info={mine} />}
+              {gaps.length && !mine ? <span className="text-slate">After your employer fills in their part.</span> : <SignatureState info={mine} />}
             </p>
           </div>
-          {gaps.length ? (
-            <button type="button" onClick={() => onGo(gaps[0])} className={appBtnSecondary}>
-              Finish the form
-            </button>
-          ) : mine?.valid ? (
+          {gaps.length ? null : mine?.valid ? (
             <button type="button" onClick={() => void signatures.remove("plan")} className={`${appLink} text-slate`}>
               Remove my signature
             </button>
