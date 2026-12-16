@@ -422,18 +422,6 @@ export function firstIncomplete(a: I983Answers): StepId | null {
   return null;
 }
 
-/**
- * The student's own screens: Section 1 only. SEVP says students may not fill out Sections 3 to 6
- * themselves, so the employer completes those through their link (or by hand).
- */
-export const STUDENT_STEPS = I983_STEPS.filter((s) => !s.employer);
-
-/** The first of the student's own screens with a problem, if any. */
-export function firstStudentIncomplete(a: I983Answers): StepId | null {
-  for (const s of STUDENT_STEPS) if (Object.keys(checkStep(s.id, a)).length) return s.id;
-  return null;
-}
-
 /** Screens with employer answers still empty, for the review and the "before you hand it in" list. */
 export function employerGaps(a: I983Answers): StepId[] {
   const gaps: StepId[] = [];

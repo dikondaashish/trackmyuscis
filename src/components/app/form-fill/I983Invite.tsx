@@ -23,9 +23,6 @@ type Share = {
   expiresAt: string;
 } | null;
 
-/** Sent by "Something changed?": open the form to send the employer a new link, and bring it into view. */
-export const NEW_EMPLOYER_LINK = "i983:new-employer-link";
-
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 /**
@@ -60,15 +57,6 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
-
-  useEffect(() => {
-    const open = () => {
-      setEditing(true);
-      document.getElementById("employer-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-    window.addEventListener(NEW_EMPLOYER_LINK, open);
-    return () => window.removeEventListener(NEW_EMPLOYER_LINK, open);
-  }, []);
 
   async function invite(send: boolean) {
     setError(null);
@@ -186,8 +174,8 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
       {showForm && (
         <div className="mt-2">
           <p className="text-small text-slate">
-            {share?.status === "expired" ? "Your last link expired. " : ""}Your employer fills in Sections 3 to 6 online. They see only your name and
-            their sections.
+            {share?.status === "expired" ? "Your last link expired. " : ""}Your supervisor fills in their part online. They see only your name and their
+            sections.
           </p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <TextQ id="inviteName" label="Their name" value={name} onChange={setName} error={problems.inviteName} maxLength={120} />
@@ -204,7 +192,7 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
               {busy === "copy" ? <Spinner /> : <Copy aria-hidden className="size-4" />}
               {canEmail ? "Copy a link" : "Make a link"}
             </button>
-            {editing && share && share.status !== "expired" && (
+            {editing && (
               <button type="button" onClick={() => setEditing(false)} className={`${appLink} text-slate`}>
                 Keep the current link
               </button>

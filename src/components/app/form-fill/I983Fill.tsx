@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Download, Pencil } from "lucide-react";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { Spinner } from "@/components/ui/Spinner";
-import { checkStep, cleanI983, employerGaps, firstStudentIncomplete, I983_EDITION, I983_STEPS, i983Sheet, STUDENT_STEPS, type I983Answers, type StepId } from "@/lib/form-fill/i983";
+import { checkStep, cleanI983, employerGaps, firstIncomplete, I983_EDITION, I983_STEPS, i983Sheet, type I983Answers, type StepId } from "@/lib/form-fill/i983";
 import { appBtnPrimary, appLink, appPanel } from "@/lib/ui";
 import { DeleteAnswers, FormFill, ReviewError, type FormSpec, type ReviewProps, type ShellStep } from "./FormFillShell";
 import { downloadI983, I983Changed, I983Evaluations, localToday } from "./I983After";
@@ -14,12 +14,13 @@ import { I983Signatures, useSignatures } from "./I983Sign";
 import { I983Screen } from "./I983Screens";
 import { formEvent } from "@/lib/form-events";
 
-const STEPS: ShellStep<StepId>[] = STUDENT_STEPS.map((s) => ({ id: s.id, title: s.title }));
+const EMPLOYER_NOTE = "Leave blank what you don't know. Your employer fills it in.";
+const STEPS: ShellStep<StepId>[] = I983_STEPS.map((s) => ({ id: s.id, title: s.title, note: s.employer ? EMPLOYER_NOTE : undefined }));
 
 /**
- * Form I-983, the STEM OPT training plan. The student fills in Section 1 only: SEVP says students
- * may not fill out Sections 3 to 6, so the employer completes them through their link (or by
- * hand) and the student adds their answers to the form. Once STEM OPT has started, the review leads with the
+ * Form I-983, the STEM OPT training plan. The student fills in Section 1 and drafts the
+ * employer's parts (Phase 1 of docs/i983-plan.md), then downloads the official form for the
+ * employer to check, complete and sign. Once STEM OPT has started, the review leads with the
  * evaluations and "Something changed?" (phase 3). The answers sit behind the Documents passcode.
  */
 export function I983Fill() {
@@ -76,15 +77,13 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: 
                 <span className="block text-small font-medium text-midnight sm:mt-0.5">{r.label}</span>
               </dt>
               <dd className="line-clamp-4 text-small break-words whitespace-pre-line text-midnight sm:pt-[1.125rem]">
-                {r.value || <span className="text-slate">{employerStep.has(r.step) ? "Your employer fills this in" : "Not answered"}</span>}
+                {r.value || <span className="text-slate">{employerStep.has(r.step) ? "Left for your employer" : "Not answered"}</span>}
               </dd>
               <dd className="sm:pt-4">
-                {!employerStep.has(r.step) && (
-                  <button type="button" onClick={() => onGo(r.step)} className={appLink}>
-                    <Pencil aria-hidden className="size-3" />
-                    Change<span className="sr-only"> {r.label}</span>
-                  </button>
-                )}
+                <button type="button" onClick={() => onGo(r.step)} className={appLink}>
+                  <Pencil aria-hidden className="size-3" />
+                  Change<span className="sr-only"> {r.label}</span>
+                </button>
               </dd>
             </div>
           ))}
@@ -93,13 +92,13 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: 
 
       <I983Invite a={a} onLocked={onLocked} onReload={onReload} />
 
-      <I983Signatures a={a} signatures={signatures} />
+      <I983Signatures a={a} signatures={signatures} onGo={onGo} />
 
       <section className={appPanel} aria-labelledby="download-title">
         <h2 id="download-title" className="text-body font-semibold text-midnight">
           Download your filled form
         </h2>
-        {gaps.length > 0 && <p className="mt-0.5 text-small text-slate">Your employer&apos;s sections stay blank until they fill them in, online or by hand.</p>}
+        {gaps.length > 0 && <p className="mt-0.5 text-small text-slate">Blank answers stay blank for your employer to fill in.</p>}
         <ReviewError message={error} />
         <div className="mt-5">
           <button type="button" onClick={() => void download()} disabled={busy} className={appBtnPrimary}>
@@ -129,7 +128,7 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: 
             Next steps
           </h2>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-small text-midnight">
-            <li>Your employer fills in Sections 3 to 6, online with your link or by hand.</li>
+            <li>Your employer checks it and fills in any blanks.</li>
             <li>You sign page 1. Your employer signs pages 2 and 4, by hand or online.</li>
             <li>Give it to your DSO. They recommend you in SEVIS and send a new I-20.</li>
             <li>
@@ -157,7 +156,7 @@ const SPEC: FormSpec<I983Answers, StepId> = {
   firstStep: "student",
   steps: () => STEPS,
   check: checkStep,
-  firstIncomplete: firstStudentIncomplete,
+  firstIncomplete,
   clean: cleanI983,
   Screen: I983Screen,
   Review,
