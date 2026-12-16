@@ -27,6 +27,7 @@ import { saveBlob, type ReviewProps } from "./FormFillShell";
 import { TextAreaQ, TextQ } from "./fields";
 import { EvalEmployer, useEvalShares } from "./I983Invite";
 import { EvalSign, type Signatures } from "./I983Sign";
+import { formEvent } from "@/lib/form-events";
 
 /**
  * What a student does with their I-983 once STEM OPT is under way (docs/i983-plan.md, phase 3):
@@ -87,7 +88,7 @@ export function I983Evaluations({ a, onSave, onLocked, onGo, signatures }: Props
     if (!res.ok) {
       setReminders((r) => (r ? { ...r, on: !on } : r));
       setReminderError(res.data.error ?? "We couldn't change your reminders. Please try again.");
-    }
+    } else if (on) formEvent({ name: "Reminders turned on", form: "i-983" });
   }
 
   return (
@@ -209,7 +210,10 @@ function EvalEditor({ kind, a, onSave, onLocked, onGo, onClose }: Props & { kind
     }
     const result = await downloadI983(kind === "mid" ? "Form-I-983-12-month-evaluation.pdf" : "Form-I-983-final-evaluation.pdf");
     setBusy(false);
-    if (result.ok) return onClose(true);
+    if (result.ok) {
+      formEvent({ name: "Form downloaded", form: "i-983", part: kind });
+      return onClose(true);
+    }
     if (result.locked) return onLocked();
     if (result.step) return onGo(result.step);
     setError(result.error ?? "We couldn't make your form. Please try again.");

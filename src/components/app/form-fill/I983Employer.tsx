@@ -12,6 +12,7 @@ import { appBtnPrimary, appBtnSecondary, appCard, appLink, appPanel } from "@/li
 import { FormFlow, ReviewError, type FormSpec, type Persist, type ReviewProps } from "./FormFillShell";
 import { I983Audience, I983Screen } from "./I983Screens";
 import { SignDialog } from "./I983Sign";
+import { formEvent, type FormPart } from "@/lib/form-events";
 
 type Loaded = { purpose: "plan"; studentName: string; employerName: string; status: "open" | "finished"; finishedAt: string | null; expiresAt: string; answers: EmployerAnswers; signedAt: string | null };
 type LoadedEval = {
@@ -174,6 +175,7 @@ function SendBack({ a, headingRef, onGo, token, studentName, onFinished }: Revie
     setBusy(false);
     if (res.data.step) return onGo(res.data.step);
     if (!res.ok) return setError(res.data.error ?? "We couldn't send it back. Please try again.");
+    formEvent({ name: "Employer part sent back" });
     onFinished(cleanEmployer(a));
   }
 
@@ -232,7 +234,7 @@ function Thanks({ data, token }: { data: Loaded; token: string }) {
         <p className="mx-auto mt-1 max-w-md text-small text-slate">Need a change? Ask them for a new link.</p>
       </section>
       {expected && (
-        <EmployerSign token={token} expected={expected} studentName={data.studentName} signedAt={data.signedAt} heading="Sign Sections 4 and 6" dialogTitle="Sign the training plan" />
+        <EmployerSign part="plan" token={token} expected={expected} studentName={data.studentName} signedAt={data.signedAt} heading="Sign Sections 4 and 6" dialogTitle="Sign the training plan" />
       )}
     </>
   );
@@ -266,6 +268,7 @@ function Evaluation({ data, token }: { data: LoadedEval; token: string }) {
       </section>
       {data.signer && (
         <EmployerSign
+          part={data.purpose}
           token={token}
           expected={data.signer}
           studentName={data.studentName}
@@ -288,7 +291,9 @@ function EmployerSign({
   heading,
   dialogTitle,
   until = null,
+  part,
 }: {
+  part: FormPart;
   token: string;
   expected: string;
   studentName: string;
@@ -330,6 +335,7 @@ function EmployerSign({
         onSign={async (input) => {
           const res = await call<{ signedAt: string }>({ token, action: "sign", ...input });
           if (!res.ok) return { error: res.data.error ?? "We couldn't save the signature. Please try again.", field: (res.data as { field?: string }).field };
+          formEvent({ name: "Signed online", signer: "employer", part });
           setSignedAt(res.data.signedAt);
           setOpen(false);
           return null;

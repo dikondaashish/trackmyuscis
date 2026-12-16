@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import type { Problems } from "@/lib/form-fill/common";
 import { appBtnDanger, appBtnPrimary, appBtnSecondary, appCard, appLink, appPanel, focusRing } from "@/lib/ui";
 import type { SetAnswer } from "./fields";
+import { formEvent } from "@/lib/form-events";
 
 /**
  * The frame every form fill shares: the Documents passcode gate, one screen of questions at a
@@ -200,6 +201,7 @@ export function FormFlow<A, S extends string>({
       else setError(result.error);
       return false;
     }
+    if (!savedAt && !persist && (spec.api === "/api/forms/i-765" || spec.api === "/api/forms/i-983")) formEvent({ name: "Form started", form: spec.api === "/api/forms/i-765" ? "i-765" : "i-983" });
     setSavedAt(result.savedAt);
     return true;
   }

@@ -11,6 +11,7 @@ import { expectedSigner } from "@/lib/form-fill/i983-sign";
 import { appBtnPrimary, appBtnSecondary, appField, appLink, appPanel } from "@/lib/ui";
 import { TextQ } from "./fields";
 import { SignatureState, type Signatures } from "./I983Sign";
+import { formEvent } from "@/lib/form-events";
 
 type Share = {
   employerName: string;
@@ -73,6 +74,7 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
       if (res.data.field) return setProblems({ [res.data.field]: res.data.error });
       return setError(res.data.error ?? "We couldn't make the link. Please try again.");
     }
+    formEvent({ name: "Employer link made", part: "plan", how: send ? "email" : "copy" });
     setShare(res.data.share ?? null);
     setEditing(false);
     if (send && !res.data.emailError) setSentTo(email.trim());
@@ -357,6 +359,7 @@ function EvalInviteForm({
       if (res.data.field) return setProblems({ [res.data.field]: res.data.error });
       return setError(res.data.error ?? "We couldn't make the link. Please try again.");
     }
+    formEvent({ name: "Employer link made", part: kind, how: send ? "email" : "copy" });
     onShare(res.data.share ?? null);
     if (send && !res.data.emailError) setSentTo(email.trim());
     else {

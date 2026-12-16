@@ -11,6 +11,7 @@ import { appBtnPrimary, appBtnSecondary, appLink, appPanel } from "@/lib/ui";
 import { TextQ } from "./fields";
 import { DeleteAnswers, FormFill, ReviewError, saveBlob, type FormSpec, type ReviewProps } from "./FormFillShell";
 import { I765Screen } from "./I765Screens";
+import { formEvent } from "@/lib/form-events";
 
 const FILING_ADDRESSES = "https://www.uscis.gov/i-765-addresses";
 
@@ -52,6 +53,7 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted }: ReviewProps<I765An
         return setError(data.error ?? "We couldn't make your form. Please try again.");
       }
       saveBlob(await res.blob(), "Form-I-765-filled.pdf");
+      formEvent({ name: "Form downloaded", form: "i-765" });
       // Forget the SSN in the page as soon as the file is made.
       setSsn("");
       setDone(true);

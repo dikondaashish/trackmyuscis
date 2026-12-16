@@ -12,6 +12,7 @@ import { downloadI983, I983Changed, I983Evaluations, localToday } from "./I983Af
 import { I983Invite } from "./I983Invite";
 import { I983Signatures, useSignatures } from "./I983Sign";
 import { I983Screen } from "./I983Screens";
+import { formEvent } from "@/lib/form-events";
 
 const EMPLOYER_NOTE = "Leave blank what you don't know. Your employer fills it in.";
 const STEPS: ShellStep<StepId>[] = I983_STEPS.map((s) => ({ id: s.id, title: s.title, note: s.employer ? EMPLOYER_NOTE : undefined }));
@@ -44,7 +45,10 @@ function Review({ a, headingRef, onGo, onLocked, onDeleted, onReload, onSave }: 
     setBusy(true);
     const result = await downloadI983("Form-I-983-filled.pdf");
     setBusy(false);
-    if (result.ok) return setDone(true);
+    if (result.ok) {
+      formEvent({ name: "Form downloaded", form: "i-983", part: "plan" });
+      return setDone(true);
+    }
     if (result.locked) return onLocked();
     if (result.step) return onGo(result.step);
     setError(result.error ?? "We couldn't make your form. Please try again.");

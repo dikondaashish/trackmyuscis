@@ -10,6 +10,7 @@ import { employerGaps, type I983Answers, type StepId } from "@/lib/form-fill/i98
 import { expectedSigner, PAD, type SignPart, type Signer, type Strokes } from "@/lib/form-fill/i983-sign";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel } from "@/lib/ui";
 import { ChoiceQ, TextQ } from "./fields";
+import { formEvent } from "@/lib/form-events";
 
 /**
  * Signing Form I-983 online (docs/i983-plan.md, phase 4). Optional: printing and signing by hand
@@ -50,6 +51,7 @@ export function useSignatures(a: I983Answers, onLocked: () => void) {
       return null;
     }
     if (!res.ok) return { error: res.data.error ?? "We couldn't save your signature. Please try again.", field: res.data.field };
+    formEvent({ name: "Signed online", signer: "student", part });
     if (res.data.signatures) setList(res.data.signatures);
     return null;
   }
