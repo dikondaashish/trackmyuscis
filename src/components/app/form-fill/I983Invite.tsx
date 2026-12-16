@@ -204,7 +204,7 @@ export function I983Invite({ a, onLocked, onReload }: { a: I983Answers; onLocked
               {busy === "copy" ? <Spinner /> : <Copy aria-hidden className="size-4" />}
               {canEmail ? "Copy a link" : "Make a link"}
             </button>
-            {editing && (
+            {editing && share && share.status !== "expired" && (
               <button type="button" onClick={() => setEditing(false)} className={`${appLink} text-slate`}>
                 Keep the current link
               </button>
