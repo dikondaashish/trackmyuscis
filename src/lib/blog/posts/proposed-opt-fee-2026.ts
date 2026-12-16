@@ -140,6 +140,7 @@ export const proposedOptFee2026: BlogPost = {
     },
   ],
   sources: [OPT_SRC.feeProposal, OPT_SRC.fees, OPT_SRC.i765, OPT_SRC.fixedAdmissionRule, OPT_SRC.premiumFeeAlert],
+  fill: "i-765",
   links: [
     { href: "/blog/opt-processing-time-2026", label: "OPT processing time in 2026" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026" },

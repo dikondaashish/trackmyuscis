@@ -55,6 +55,11 @@ export type BlogPost = {
   sections: BlogSection[];
   faq: { q: string; a: string }[];
   sources: { label: string; href: string }[];
+  /**
+   * The form a reader of this post is about to file, when our form fill does it: shows a short
+   * "fill it in here" box after the post. Only for posts about filing (not waiting on a case).
+   */
+  fill?: "i-765" | "i-983";
   /** Other pages on this site worth reading next (forms, answers, tools). */
   links: { href: string; label: string }[];
 };

@@ -307,6 +307,7 @@ export const eadAutomaticExtension: BlogPost = {
     OPT_SRC.expedite,
     OPT_SRC.times,
   ],
+  fill: "i-765",
   links: [
     { href: "/processing-times/i-765", label: "Form I-765 processing time by category" },
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },

@@ -176,6 +176,7 @@ export const optProcessingTime2026: BlogPost = {
     },
   ],
   sources: [{ label: "USCIS: Direct filing addresses for Form I-765", href: "https://www.uscis.gov/i-765-addresses" }, OPT_SRC.times, OPT_SRC.opt, OPT_SRC.i765, OPT_SRC.fees, OPT_SRC.premium, OPT_SRC.premiumFeeAlert, OPT_SRC.sevpOpt, OPT_SRC.fixedAdmissionRule, OPT_SRC.feeProposal],
+  fill: "i-765",
   links: [
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026: eligibility and the 180-day rule" },

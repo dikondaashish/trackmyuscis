@@ -139,6 +139,7 @@ export const stemDegreeEligibleCipCode: BlogPost = {
     },
   ],
   sources: [OPT_SRC.stemCip, OPT_SRC.stemList, OPT_SRC.stemUpdate2024, OPT_SRC.stemUpdate2023, OPT_SRC.stem],
+  fill: "i-983",
   links: [
     { href: "/stem-opt-cip-code-checker", label: "STEM OPT CIP code checker" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026" },

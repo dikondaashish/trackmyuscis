@@ -149,6 +149,7 @@ export const optPremiumProcessing2026: BlogPost = {
     },
   ],
   sources: [OPT_SRC.premium, OPT_SRC.premiumFeeAlert, OPT_SRC.fees, OPT_SRC.times, OPT_SRC.i765],
+  fill: "i-765",
   links: [
     { href: "/answers/what-is-uscis-premium-processing", label: "What is USCIS premium processing?" },
     { href: "/blog/opt-processing-time-2026", label: "OPT processing time in 2026" },

@@ -176,6 +176,7 @@ export const stemOptExtension2026: BlogPost = {
     },
   ],
   sources: [{ label: "USCIS: Direct filing addresses for Form I-765", href: "https://www.uscis.gov/i-765-addresses" }, OPT_SRC.stem, OPT_SRC.opt, OPT_SRC.times, OPT_SRC.fees, OPT_SRC.unemploymentCounter, OPT_SRC.eadRule, OPT_SRC.feeProposal],
+  fill: "i-983",
   links: [
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/forms/i-983", label: "Form I-983: the STEM OPT training plan" },

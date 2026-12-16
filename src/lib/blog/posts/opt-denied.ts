@@ -340,6 +340,7 @@ export const optDenied: BlogPost = {
     SRC.cfr274a,
     SRC.cfr103,
   ],
+  fill: "i-765",
   links: [
     { href: "/status-explained/case-was-denied", label: "What “Case Was Denied” means" },
     { href: "/blog/f1-grace-period-60-days", label: "The F-1 60-day grace period" },

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Calendar, CalendarCheck, Clock, FileText, GraduationCap, ListChecks, Scale } from "lucide-react";
+import { ArrowUpRight, BookOpen, Calendar, CalendarCheck, Clock, FilePen, FileText, GraduationCap, ListChecks, Scale } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { FORMS } from "@/lib/content";
 import { STATUS_DETAIL_PAGES } from "@/lib/statuses";
@@ -9,7 +9,8 @@ import { OPT_RULES } from "@/lib/opt-dates";
 import { EARLY_DAYS, PATHS } from "@/lib/naturalization";
 import { cutoffAt, cutoffText, getLine, lineName, monthName, VB_LATEST } from "@/lib/visa-bulletin";
 import { longDate } from "@/lib/seo";
-import { cardArrow, cardLift } from "@/lib/ui";
+import { btnSecondary, card, cardArrow, cardLift } from "@/lib/ui";
+import { PUBLIC_TOOLS } from "@/lib/public-tools";
 import { CountUp, InView } from "@/components/home/motion";
 import { delay } from "@/components/home/delay";
 
@@ -213,24 +214,52 @@ const TOOLS: Tool[] = [
 
 export function ToolGrid() {
   return (
-    <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {TOOLS.map((t) => (
-        <InView as="li" key={t.href}>
-          <Link href={t.href} className={`flex h-full flex-col p-5 sm:p-6 ${cardLift}`}>
-            <div className="flex items-start justify-between gap-4">
-              <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-ice text-blue transition-[background-color,color,rotate] duration-300 group-hover:-rotate-6 group-hover:bg-blue group-hover:text-white">
-                <t.icon className="size-5" />
-              </span>
-              <span aria-hidden className={cardArrow}>
-                <ArrowUpRight className="size-4" />
-              </span>
-            </div>
-            <h3 className="mt-5 text-title text-midnight transition-colors duration-200 group-hover:text-blue">{t.title}</h3>
-            <p className="mt-1.5 text-small text-slate">{t.line}</p>
-            <div className="mt-auto pt-5">{t.picture}</div>
-          </Link>
-        </InView>
-      ))}
-    </ul>
+    <>
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {TOOLS.map((t) => (
+          <InView as="li" key={t.href}>
+            <Link href={t.href} className={`flex h-full flex-col p-5 sm:p-6 ${cardLift}`}>
+              <div className="flex items-start justify-between gap-4">
+                <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-ice text-blue transition-[background-color,color,rotate] duration-300 group-hover:-rotate-6 group-hover:bg-blue group-hover:text-white">
+                  <t.icon className="size-5" />
+                </span>
+                <span aria-hidden className={cardArrow}>
+                  <ArrowUpRight className="size-4" />
+                </span>
+              </div>
+              <h3 className="mt-5 text-title text-midnight transition-colors duration-200 group-hover:text-blue">{t.title}</h3>
+              <p className="mt-1.5 text-small text-slate">{t.line}</p>
+              <div className="mt-auto pt-5">{t.picture}</div>
+            </Link>
+          </InView>
+        ))}
+      </ul>
+      <FormFillBand />
+    </>
+  );
+}
+
+/** The form fill, under the grid: it needs an account, unlike the tools above, and covers two forms. */
+function FormFillBand() {
+  return (
+    <InView className={`${card} mt-4 flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between`}>
+      <div className="flex items-start gap-4">
+        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
+          <FilePen className="size-5" />
+        </span>
+        <div>
+          <h3 className="text-title text-midnight">Fill in your form online</h3>
+          <p className="mt-1.5 text-small text-slate">Answer plain questions and download the official form filled in. Free with an account.</p>
+        </div>
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+        <Link href={PUBLIC_TOOLS.formFill.path} className={btnSecondary}>
+          Form I-765 (work permit)
+        </Link>
+        <Link href={PUBLIC_TOOLS.i983Fill.path} className={btnSecondary}>
+          Form I-983 (STEM OPT)
+        </Link>
+      </div>
+    </InView>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Info, Link2, ListChecks, ShieldCheck, Zap } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, FilePen, Info, Link2, ListChecks, ShieldCheck, Zap } from "lucide-react";
 import { BlogBlocks } from "@/components/blog/BlogBlocks";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BulletinSignup } from "@/components/blog/BulletinSignup";
@@ -16,7 +16,8 @@ import { ShareLinks } from "@/components/ui/ShareLinks";
 import { AUTHORS, BLOG_POSTS, getPost, readingMinutes, relatedPosts } from "@/lib/blog";
 import { FILED_TITLE, filedText, PLAN_LINE, trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
 import { abs, blogPostingSchema, breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
-import { cardArrow, cardLift, container, docContainer, focusRing, textLink } from "@/lib/ui";
+import { btnSecondary, card, cardArrow, cardLift, container, docContainer, focusRing, textLink } from "@/lib/ui";
+import { PUBLIC_TOOLS } from "@/lib/public-tools";
 
 /** Every post is prerendered; unknown slugs return a real 404. */
 export const instant = false;
@@ -214,6 +215,8 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 ))}
               </div>
 
+              {p.fill && <FillCard form={p.fill} />}
+
               <TrackCard
                 id={TRACK_ID}
                 title={prompt.question}
@@ -353,5 +356,43 @@ function TrackJump({ prompt }: { prompt: TrackPrompt }) {
         <ArrowDown aria-hidden className="size-4 transition-[translate] duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />
       </span>
     </a>
+  );
+}
+
+/** For a post about filing a form our form fill does: fill it in here. */
+const FILL = {
+  "i-765": {
+    title: "Filing Form I-765?",
+    text: "For OPT, STEM OPT, H-4 or a pending green card. Answer plain questions and download the official form filled in. Free.",
+    href: PUBLIC_TOOLS.formFill.path,
+    label: "Fill in Form I-765",
+  },
+  "i-983": {
+    title: "Need your Form I-983?",
+    text: "Answer plain questions, invite your employer for their part and download the official training plan filled in. Free.",
+    href: PUBLIC_TOOLS.i983Fill.path,
+    label: "Fill in Form I-983",
+  },
+} as const;
+
+function FillCard({ form }: { form: keyof typeof FILL }) {
+  const f = FILL[form];
+  return (
+    <section aria-labelledby="fill-title" className={`${card} reveal mt-14 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7`}>
+      <div className="flex items-start gap-4">
+        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ice text-blue">
+          <FilePen className="size-5" />
+        </span>
+        <div>
+          <h2 id="fill-title" className="text-title text-midnight">
+            {f.title}
+          </h2>
+          <p className="mt-1 text-small text-slate">{f.text}</p>
+        </div>
+      </div>
+      <Link href={f.href} className={`${btnSecondary} shrink-0`}>
+        {f.label}
+      </Link>
+    </section>
   );
 }

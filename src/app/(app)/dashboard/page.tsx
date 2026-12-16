@@ -15,6 +15,8 @@ import { appCard, appLink, appPage, appTitle, focusRing } from "@/lib/ui";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseHooks } from "@/lib/case-prediction";
+import { FormFillCallout } from "@/components/app/form-fill/FormFillCallout";
+import type { VisaStatus } from "@/lib/visa-status";
 
 export const metadata = pageMetadata({
   title: "Your cases",
@@ -98,6 +100,7 @@ async function Cases() {
           <CaseTable cases={cases} hooks={hooks} />
         </>
       )}
+      <FormPrompt status={account.visaStatus} />
     </AddCaseProvider>
   );
 }
@@ -121,6 +124,21 @@ function EmptyState() {
       </Link>
     </div>
   );
+}
+
+/** The form our form fill does that fits the person's status, if any. */
+const FORM_PROMPTS: Partial<Record<VisaStatus, { title: string; text: string; href: string; cta: string }>> = {
+  f1: { title: "Applying for OPT?", text: "Answer plain questions and download Form I-765 filled in.", href: "/dashboard/form-fill/i-765", cta: "Fill in Form I-765" },
+  "f1-opt": { title: "Moving to STEM OPT?", text: "Your Form I-983 training plan comes first. Your employer can add their part.", href: "/dashboard/form-fill/i-983", cta: "Fill in Form I-983" },
+  "f1-stem-opt": { title: "Your STEM OPT training plan", text: "Evaluations, changes and your report dates, on your Form I-983.", href: "/dashboard/form-fill/i-983", cta: "Open Form I-983" },
+  h4: { title: "Applying for an H-4 EAD?", text: "Answer plain questions and download Form I-765 filled in.", href: "/dashboard/form-fill/i-765", cta: "Fill in Form I-765" },
+  "gc-pending": { title: "Need a work permit?", text: "Answer plain questions and download Form I-765 filled in.", href: "/dashboard/form-fill/i-765", cta: "Fill in Form I-765" },
+};
+
+function FormPrompt({ status }: { status: VisaStatus | null }) {
+  const prompt = status ? FORM_PROMPTS[status] : undefined;
+  if (!prompt) return null;
+  return <FormFillCallout {...prompt} className="enter enter-delay mt-5" />;
 }
 
 const GUIDES = [
