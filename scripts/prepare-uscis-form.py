@@ -7,7 +7,8 @@ Reader shows the XFA layer instead of our answers, and the scripts can reset fie
 edition, this writes a copy that is:
   - decrypted (nothing else on the page changes),
   - without the XFA layer,
-  - without document, page and field JavaScript.
+  - without document, page and field JavaScript,
+  - without Adobe's usage-rights signature (/Perms), which a filled copy would break.
 
 Run it with pikepdf installed (pip install pikepdf), on the PDF downloaded from uscis.gov:
     python3 scripts/prepare-uscis-form.py i-765.pdf src/assets/forms/i-765-08-21-25.pdf
@@ -37,7 +38,8 @@ def main(src, dst):
     if "/XFA" in acro:
         del acro["/XFA"]
     acro.NeedAppearances = False
-    for key in ("/OpenAction", "/AA"):
+    # Adobe's "extended features" signature stops matching once the form is filled.
+    for key in ("/OpenAction", "/AA", "/Perms"):
         if key in pdf.Root:
             del pdf.Root[key]
     if "/Names" in pdf.Root and "/JavaScript" in pdf.Root.Names:

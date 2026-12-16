@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import type { FormValues } from "./i765.ts";
+import { finishForAdobe } from "./pdf-finish.ts";
 
 /**
  * Writes the answers into the prepared official PDF (see scripts/prepare-uscis-form.py) and
@@ -15,6 +16,8 @@ export async function fillPdf(template: Uint8Array, values: FormValues): Promise
   for (const [name, value] of Object.entries(values.text)) form.getTextField(name).setText(value);
   for (const name of values.checks) form.getCheckBox(name).check();
   for (const [name, value] of Object.entries(values.dropdowns)) form.getDropdown(name).select(value);
-  form.updateFieldAppearances(await doc.embedFont(StandardFonts.Helvetica));
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  form.updateFieldAppearances(font);
+  finishForAdobe(doc, font);
   return doc.save();
 }

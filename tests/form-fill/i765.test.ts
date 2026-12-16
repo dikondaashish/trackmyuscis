@@ -227,3 +227,18 @@ test("saved answers lose stray spaces and trailing commas", () => {
   assert.equal(a.mailing.city, "San Francisco");
   assert.equal(a.birthCity, "Pune");
 });
+
+test("the filled file is ready for Adobe Reader: no stale usage rights, every field font listed", async () => {
+  const { PDFDict, PDFName } = await import("pdf-lib");
+  const doc = await PDFDocument.load(await fillPdf(template, i765Values(sample(), null)));
+  assert.equal(doc.catalog.get(PDFName.of("Perms")), undefined, "Adobe's extended-features signature is removed");
+  const acro = doc.getForm().acroForm.dict;
+  assert.equal(acro.get(PDFName.of("SigFlags")), undefined);
+  const fonts = acro.lookup(PDFName.of("DR"), PDFDict).lookup(PDFName.of("Font"), PDFDict);
+  assert.ok(fonts.get(PDFName.of("Helvetica")), "the font pdf-lib writes is in the form's resources");
+  for (const f of doc.getForm().getFields()) {
+    for (const d of [f.acroField.dict, ...f.acroField.getWidgets().map((w) => w.dict)]) {
+      assert.ok(!String(d.get(PDFName.of("DA")) ?? "").includes("dummy__noop"), f.getName());
+    }
+  }
+});

@@ -2,6 +2,7 @@ import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFForm, type PDFPa
 import { formDate } from "./common.ts";
 import { I983_EDITION, type I983Values } from "./i983.ts";
 import type { Stamp } from "./i983-sign.ts";
+import { finishForAdobe } from "./pdf-finish.ts";
 
 /**
  * Writes the answers into the prepared ICE Form I-983 (see scripts/prepare-uscis-form.py) and
@@ -252,5 +253,6 @@ export async function fillI983(template: Uint8Array, values: I983Values, stamps:
   form.updateFieldAppearances(font);
   if (rest.length) addContinuation(doc, printable(font, values.header), rest, font, bold);
   if (stamps.length) addRecord(doc, printable(font, values.header), stamps, font, bold);
+  finishForAdobe(doc, font);
   return doc.save();
 }
