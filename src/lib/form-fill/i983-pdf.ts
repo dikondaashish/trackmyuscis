@@ -159,14 +159,8 @@ function stamp(doc: PDFDocument, form: PDFForm, s: Stamp, font: PDFFont, italic:
     form.removeField(field);
     if (!page) continue;
 
-    // The note goes right after the signature, on the same line, so it reads as part of it.
-    const note = `Signed electronically on ${formDate(s.signedOn, "-")} via TrackMyUSCIS`;
-    const noteSize = Math.max(5.5, Math.min(7, r.height * 0.45));
-    const gap = 8;
-    const noteW = font.widthOfTextAtSize(note, noteSize);
-    const area = { x: r.x + 3, y: r.y + 1.5, w: r.width - noteW - gap - 6, h: r.height - 3 };
-    let drawnW: number;
-    let baseline: number;
+    // Only the signature goes on the line; who signed and when is on the signature record page.
+    const area = { x: r.x + 3, y: r.y + 1.5, w: Math.min(r.width - 6, 300), h: r.height - 3 };
     if (s.strokes?.length) {
       const xs = s.strokes.flatMap((st) => st.filter((_, i) => i % 2 === 0));
       const ys = s.strokes.flatMap((st) => st.filter((_, i) => i % 2 === 1));
@@ -181,17 +175,12 @@ function stamp(doc: PDFDocument, form: PDFForm, s: Stamp, font: PDFFont, italic:
         })
         .join(" ");
       page.drawSvgPath(path, { x: area.x - minX * scale, y: top + minY * scale, scale, borderColor: INK, borderWidth: 1.1 / scale });
-      drawnW = (maxX - minX) * scale;
-      baseline = r.y + 2.5;
     } else {
       const text = printable(italic, s.name);
       let size = Math.min(area.h * 0.8, 14);
       while (size > 6 && italic.widthOfTextAtSize(text, size) > area.w) size -= 0.5;
-      baseline = area.y + (area.h - size * 0.72) / 2;
-      page.drawText(text, { x: area.x, y: baseline, size, font: italic, color: INK });
-      drawnW = italic.widthOfTextAtSize(text, size);
+      page.drawText(text, { x: area.x, y: area.y + (area.h - size * 0.72) / 2, size, font: italic, color: INK });
     }
-    page.drawText(note, { x: area.x + drawnW + gap, y: baseline, size: noteSize, font, color: GREY });
   }
 }
 
