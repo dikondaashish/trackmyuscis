@@ -56,6 +56,9 @@ import { uscisExpediteRequest } from "./posts/uscis-expedite-request";
 import { newCardIsBeingProduced } from "./posts/new-card-is-being-produced";
 import { stemOptPending180Days } from "./posts/stem-opt-pending-180-days";
 import { stemOptExtension2026 } from "./posts/stem-opt-extension-2026";
+import { formI983ForStudents } from "./posts/form-i-983-for-students";
+import { formI983ForEmployers } from "./posts/form-i-983-for-employers";
+import { formI983ForSchools } from "./posts/form-i-983-for-schools";
 import { optPremiumProcessing2026 } from "./posts/opt-premium-processing-2026";
 import { optUnemployment90Days } from "./posts/opt-unemployment-90-days";
 import { proposedOptFee2026 } from "./posts/proposed-opt-fee-2026";
@@ -75,6 +78,9 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  formI983ForStudents,
+  formI983ForEmployers,
+  formI983ForSchools,
   travelBanCountriesList2026,
   h1b60DayGracePeriodProposal,
   uscisNewFilingAddressesDecember2026,
