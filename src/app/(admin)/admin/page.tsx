@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Acquisition } from "@/components/admin/Acquisition";
 import { AdminOnly } from "@/components/admin/AdminOnly";
 import { TestWelcomeEmail } from "@/components/admin/TestWelcomeEmail";
 import { LAWYER_STATUS_LABEL, recheckCutoff, type LawyerStatus } from "@/lib/admin";
@@ -274,6 +275,9 @@ async function Overview() {
         ))}
       </section>
 
+      <Suspense fallback={<div className="skeleton h-48 rounded-xl" />}>
+        <Acquisition />
+      </Suspense>
       <Suspense fallback={<div className="skeleton h-48 rounded-xl" />}>
         <RemovedCases />
       </Suspense>

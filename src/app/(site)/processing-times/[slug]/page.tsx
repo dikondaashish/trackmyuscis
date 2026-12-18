@@ -25,6 +25,9 @@ import {
   getPtForm,
   noteText,
   officeHref,
+  officePages,
+  officeHistory,
+  officeTrend,
   ptDescription,
   ptShortAnswer,
   officeLabel,
@@ -137,6 +140,11 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
   if (!p) notFound();
   const f = p.form;
   const path = `/processing-times/${f.slug}`;
+  const localOffices = officePages(p);
+  const movements = localOffices.flatMap((o) => {
+    const trend = officeTrend(officeHistory(f.form, o.category.code, o.office.code));
+    return trend && trend.change ? [{ o, ...trend }] : [];
+  }).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
   const { single, multi } = splitCategories(p);
   const singleOffices = new Set(single.map((c) => c.offices[0].name));
   const answer = ptShortAnswer(p);
@@ -244,6 +252,30 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
               The time is how long it took USCIS to finish 80% of those cases. The case inquiry date is USCIS&apos;s own cutoff:
               if your receipt date is before it, you can ask USCIS about your case.
             </p>
+
+            {localOffices.length > 0 && (
+              <div className="mt-5 max-w-2xl text-small text-slate">
+                <p>
+                  {localOffices.length} field offices · {localOffices[0].category.name}. Checked {longDate(PT_CHECKED)} against the{" "}
+                  <a className="text-blue underline" href={USCIS_PROCESSING_TIMES}>USCIS processing time tool</a>.
+                </p>
+                {movements.length > 0 ? (
+                  <>
+                    <p className="mt-3 font-semibold text-midnight">Largest changes between available USCIS publications</p>
+                    <ul>
+                      {movements.slice(0, 5).map(({ o, latest, previous }) => (
+                        <li key={o.slug}>
+                          <Link href={`${path}/${o.slug}`} className="inline-flex min-h-11 items-center text-blue underline">{o.name}</Link>
+                          {" "}from {formatTime(previous)} to {formatTime(latest)} since {shortDate(previous.checked)}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="mt-2">There is no change to report across distinct USCIS publications in our records yet. Inquiry dates can still move between checks.</p>
+                )}
+              </div>
+            )}
 
             {single.length > 0 && (
               <div className="mt-6">

@@ -71,6 +71,7 @@ export function TimeCheck({
   checked,
   link = "office",
   trackBeside = false,
+  showTracker = false,
   inApp = false,
 }: {
   forms: TimeCheckForm[];
@@ -79,6 +80,8 @@ export function TimeCheck({
   link?: "form" | "office" | "none";
   /** The page already shows the receipt check beside this on desktop, so ours is for phones only. */
   trackBeside?: boolean;
+  /** On selected offices the date is optional even before the first result. */
+  showTracker?: boolean;
   /** Inside the dashboard: no receipt check (cases are saved there already) and links stay in the dashboard. */
   inApp?: boolean;
 }) {
@@ -231,7 +234,7 @@ export function TimeCheck({
               {verdict.past === true &&
                 `USCIS received your case before its case inquiry date (${inquiry}), so you can ask USCIS about it.`}
               {verdict.past === false &&
-                `USCIS takes questions about cases received before ${inquiry}. Yours came in after that, so it is still inside the normal time.`}
+                `USCIS takes questions about cases received before ${inquiry}. Yours came in on or after that date, so it is still inside the normal time.`}
               {verdict.past === null && "USCIS lists no case inquiry date for this line."}{" "}
               Counting the posted time from your date gives about {verdict.by}. That is the 80% mark, not a promise.
             </p>
@@ -245,12 +248,11 @@ export function TimeCheck({
         )}
 
         {/* Not keyed with the answer above, so a typed receipt number survives a changed date. */}
-        {verdict?.kind === "ok" && !inApp && (
+        {(showTracker || verdict?.kind === "ok") && !inApp && (
           <section aria-label="Track this case" className={`no-print mt-3 rounded-xl bg-white p-4 sm:p-5 ${trackBeside ? "lg:hidden" : ""}`}>
-            <p className="text-body font-semibold text-midnight">Track this case</p>
+            <p className="text-body font-semibold text-midnight">Track my {form.code} case for free</p>
             <p className="mt-1 mb-4 text-small text-slate">
-              Save its receipt number and we check the status with USCIS about once a day. You see each change and when a
-              decision is likely.
+              The date stays in your browser. Check your receipt number below, then save it in a free account for daily status checks.
             </p>
             <ReceiptForm stacked />
           </section>

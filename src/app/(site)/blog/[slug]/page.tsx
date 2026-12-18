@@ -17,6 +17,7 @@ import { AUTHORS, BLOG_POSTS, getPost, readingMinutes, relatedPosts } from "@/li
 import { FILED_TITLE, filedText, PLAN_LINE, trackPrompt, type TrackPrompt } from "@/lib/blog/track-prompt";
 import { abs, blogPostingSchema, breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { btnSecondary, card, cardArrow, cardLift, container, docContainer, focusRing, textLink } from "@/lib/ui";
+import { PAID_PLANS_LIVE, PREMIUM_CASE, premiumCasePrice } from "@/lib/billing/plans";
 import { PUBLIC_TOOLS } from "@/lib/public-tools";
 
 /** Every post is prerendered; unknown slugs return a real 404. */
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
  * on a phone and never reach the end, so the first receipt check sits inside the first two
  * screens; a short prompt beside the article on desktop jumps to the second one. A month's
  * Visa Bulletin post also points to the priority date checker from that first card and has
- * the email sign-up under the key takeaways (src/lib/bulletin).
+ * the email sign-up next to the release status (src/lib/bulletin).
  * Desktop keeps "On this page" beside the article; a bar at the top shows reading progress.
  */
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
@@ -55,6 +56,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   const more = relatedPosts(p).map(toBlogCard);
   const author = AUTHORS[p.author];
   const prompt = trackPrompt(p.topic);
+  const workPermit = ["opt-biometrics", "ead-status-check", "opt-premium-processing-2026", "stem-opt-pending-180-days"].includes(p.slug);
 
   return (
     <>
@@ -94,7 +96,20 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               <span className="rounded-full bg-ice px-2.5 py-1 text-caption font-semibold text-blue">{p.topic}</span>
             </nav>
             <h1 className="mt-3 max-w-3xl text-h1 text-midnight">{p.title}</h1>
-            <p className="mt-4 max-w-2xl text-lead text-slate">{p.description}</p>
+            {p.bulletin ? (
+              <div className="mt-4 max-w-2xl">
+                <p id="short-answer" className="text-body text-midnight">{p.answer}</p>
+                <div className="mt-1 flex flex-wrap gap-x-5 text-small">
+                  <Link href="/visa-bulletin#check" className={textLink}>Check my priority date</Link>
+                  <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" className={textLink}>
+                    State Department bulletins
+                  </a>
+                </div>
+                <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-3" />
+              </div>
+            ) : (
+              <p className="mt-4 max-w-2xl text-lead text-slate">{p.description}</p>
+            )}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span
@@ -125,7 +140,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 src={p.cover.src}
                 alt={p.cover.alt}
                 fill
-                preload
+                preload={!p.bulletin}
                 placeholder="blur"
                 sizes="(min-width: 1088px) 1024px, 100vw"
                 className="object-cover"
@@ -137,27 +152,32 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
         <div className="bg-cloud">
           <div className={`${docContainer} grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_13.5rem] lg:gap-14`}>
             <div className="min-w-0">
-              <div id="short-answer" className="rounded-2xl border border-blue/15 bg-ice p-5 sm:p-7">
-                <p className="flex items-center gap-2 text-small font-semibold text-blue">
-                  <Zap aria-hidden className="size-4" />
-                  The short answer
-                </p>
-                <p className="mt-2 text-lead text-midnight">{p.answer}</p>
-              </div>
+              {!p.bulletin && (
+                <div id="short-answer" className="rounded-2xl border border-blue/15 bg-ice p-5 sm:p-7">
+                  <p className="flex items-center gap-2 text-small font-semibold text-blue">
+                    <Zap aria-hidden className="size-4" />
+                    The short answer
+                  </p>
+                  <p className="mt-2 text-lead text-midnight">{p.answer}</p>
+                </div>
+              )}
 
               <TrackCard
-                title={FILED_TITLE}
-                text={filedText(p.topic)}
+                title={workPermit ? "Track my pending I-765 for free" : FILED_TITLE}
+                text={workPermit ? "Check your I-765 receipt number here. Save it in a free account to follow your status and see the official processing time." : filedText(p.topic)}
                 stacked={false}
                 note={
-                  p.bulletin && (
-                    <p className="flex flex-wrap items-center gap-x-2 text-small text-slate">
-                      Not filed yet?
-                      <Link href="/visa-bulletin" className={textLink}>
-                        Check your priority date
-                        <ArrowRight aria-hidden className="size-4" />
-                      </Link>
-                    </p>
+                  workPermit && (
+                    <div className="text-small text-slate">
+                      {p.slug === "opt-premium-processing-2026" && PAID_PLANS_LIVE && (
+                        <p>Our optional {premiumCasePrice} Case Pass tracks one premium-processing I-765 until a decision, up to {PREMIUM_CASE.months} months. It does not pay a USCIS fee or speed up your application.</p>
+                      )}
+                      <div className="flex flex-wrap gap-x-4">
+                        {p.slug !== "ead-status-check" && <Link href="/blog/ead-status-check" className={textLink}>Check EAD status</Link>}
+                        {p.slug !== "opt-premium-processing-2026" && <Link href="/blog/opt-premium-processing-2026" className={textLink}>OPT premium processing</Link>}
+                        {p.slug !== "stem-opt-pending-180-days" && <Link href="/blog/stem-opt-pending-180-days" className={textLink}>STEM OPT pending after 180 days</Link>}
+                      </div>
+                    </div>
                   )
                 }
                 className="mt-6"
@@ -183,7 +203,6 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               </div>
 
               {/* A Visa Bulletin reader comes back each month for the dates, so that post offers the email. */}
-              {p.bulletin && <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-6" />}
 
               {/* Phones and tablets: the contents list folds away above the sections it lists. */}
               <details className="group mt-6 rounded-xl border border-border bg-white lg:hidden">

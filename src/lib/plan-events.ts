@@ -17,6 +17,9 @@ import { track } from "@vercel/analytics";
 export type PlanPlace = "after_adding" | "popup" | "panel";
 
 export type PlanEvent =
+  | { name: "Checkout started"; place: "billing"; plan: "monthly" | "pass" | "family" }
+  | { name: "Plan selected"; place: "pricing"; plan: "monthly" | "pass" | "family" }
+  | { name: "Plans shown"; place: "billing"; prediction: boolean }
   /** The plans came up: after adding a case, or in the pop-up from an Unlock button or an email link. */
   | { name: "Plans shown"; place: Exclude<PlanPlace, "panel">; from?: "unlock" | "link"; part?: string; welcome: boolean; prediction?: boolean }
   /** The person left the plans without choosing: "See my case first", or closing the pop-up. */

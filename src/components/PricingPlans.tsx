@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { planEvent } from "@/lib/plan-events";
 import { Check } from "lucide-react";
-import { PASS_MONTHS, PLANS, PREMIUM_CASE_NOTE, planPrice } from "@/lib/billing/plans";
+import { PASS_MONTHS, PLANS, PREMIUM_CASE_NOTE, billingPath, planPrice } from "@/lib/billing/plans";
 import { btnPrimary, btnSecondary, card, focusRing } from "@/lib/ui";
 
 type Billing = "pass" | "monthly";
@@ -16,7 +17,7 @@ const TABS: { id: Billing; label: string }[] = [
 const INCLUDED = [
   "Our predicted decision date and your chance of a decision soon, where we have enough real cases like yours",
   "The most recent decisions on cases like yours, with how long each took and the outcome",
-  "An email as soon as USCIS changes the case's status, with what the new status means",
+  "We check about once a day and email you when we detect a change, with what the new status means",
   "If your case runs late: the steps that usually help, in order, with letters to copy",
   "Everything in Free",
 ];
@@ -65,7 +66,7 @@ export function PricingPlans() {
               </li>
             ))}
           </ul>
-          <Link href="/dashboard" className={`mt-8 ${btnPrimary}`}>
+          <Link href={billingPath(billing)} onClick={() => planEvent({ name: "Plan selected", place: "pricing", plan: billing })} className={`mt-8 ${btnPrimary}`}>
             {pass ? `Get a ${PLANS.pass.name}` : "Start Monthly"}
           </Link>
         </div>
@@ -88,7 +89,7 @@ export function PricingPlans() {
                 </li>
               ))}
             </ul>
-            <Link href="/dashboard" className={`mt-8 ${btnSecondary}`}>
+            <Link href={billingPath("family")} onClick={() => planEvent({ name: "Plan selected", place: "pricing", plan: "family" })} className={`mt-8 ${btnSecondary}`}>
               Get a {PLANS.family.name}
             </Link>
           </div>

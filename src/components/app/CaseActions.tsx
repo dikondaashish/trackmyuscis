@@ -61,7 +61,7 @@ const AddCaseContext = createContext<(() => void) | null>(null);
  * the same dialog then asks what it's for (skippable; the case page asks later). Last, when
  * paid plans are on and the case has no plan, it offers email alerts (also skippable).
  */
-export function AddCaseProvider({ children }: { children: React.ReactNode }) {
+export function AddCaseProvider({ children, onAdded }: { children: React.ReactNode; onAdded?: (caseId: string) => void }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [next, setNext] = useState<AfterAdd | null>(null);
@@ -110,11 +110,20 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
     }
   }
   // After the work-permit question comes the plan offer, when there is one.
-  const skipPurpose = () => (next?.kind === "purpose" && next.alerts ? setNext({ kind: "alerts", ...next.alerts }) : close());
+  // Billing already has a selected plan. Return there instead of opening a second upsell.
+  const advance = (step: AfterAdd) => {
+    if (onAdded && step.kind === "alerts") {
+      setOpen(false);
+      onAdded(step.caseId);
+      router.refresh();
+    } else setNext(step);
+  };
+  const skipPurpose = () => (next?.kind === "purpose" && next.alerts ? advance({ kind: "alerts", ...next.alerts }) : close());
   // The answer changes which decided cases are "like yours", so ask again whether a prediction is ready.
   const afterPurpose = async () => {
     if (next?.kind !== "purpose" || !next.alerts) return close();
     const { caseId } = next;
+    if (onAdded) return advance({ kind: "alerts", ...next.alerts });
     const fresh = await alertOfferFor(caseId).catch(() => null);
     setNext({ kind: "alerts", ...(fresh ? { caseId, ...fresh } : next.alerts) });
   };
@@ -163,7 +172,7 @@ export function AddCaseProvider({ children }: { children: React.ReactNode }) {
             }}
           />
         ) : (
-          <CaseForm key={retry?.receipt ?? "new"} initial={retry ?? undefined} onDone={close} onCancel={close} onNext={setNext} />
+          <CaseForm key={retry?.receipt ?? "new"} initial={retry ?? undefined} onDone={close} onCancel={close} onNext={advance} />
         )}
       </Dialog>
     </AddCaseContext.Provider>

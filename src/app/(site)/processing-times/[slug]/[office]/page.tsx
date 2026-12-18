@@ -20,6 +20,7 @@ import {
   timeCheckForm,
   leadLabel,
   officeHistory,
+  recentOfficeChecks,
   officeName,
   officeSlug,
   officeStanding,
@@ -40,6 +41,7 @@ import {
   USCIS_FIELD_OFFICES,
   type OfficeFacts,
 } from "@/lib/office-facts";
+import { isPilotOffice, officePageUpdated } from "@/lib/office-pilot";
 import { officeQuarter, type OfficeQuarter } from "@/lib/field-office";
 import { breadcrumbSchema, faqSchema, longDate, pageMetadata, webPageSchema } from "@/lib/seo";
 import { card, container, focusRing, rowPad, rows, section } from "@/lib/ui";
@@ -212,7 +214,10 @@ export async function generateMetadata({ params }: PageProps<"/processing-times/
           ` It approved ${q.here.denied === 0 ? "every decision" : `${pct(q.here.approved, decided)}% of decisions`} in ${q.label}.`,
         ]
       : [];
-  const tails = [...decisions, " See the case inquiry date, how this office compares and what to do if you're past it.", " See the case inquiry date and how this office compares.", " See the inquiry date and how it compares.", ""];
+  const pilotCopy = isPilotOffice(slug, o.slug) && o.office.inquiry
+    ? [` Check your receipt date against the ${shortDate(o.office.inquiry)} inquiry cutoff.`, " Check your receipt date against the inquiry cutoff."]
+    : [];
+  const tails = [...pilotCopy, ...decisions, " See the case inquiry date, how this office compares and what to do if you're past it.", " See the case inquiry date and how this office compares.", " See the inquiry date and how it compares.", ""];
   return pageMetadata({
     title: titles.find((t) => t.length <= 60) ?? titles[1],
     description: base + (tails.find((t) => (base + t).length <= 160) ?? ""),
@@ -237,6 +242,9 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
   const nameNote = facts ? officeNameNote(facts, o.name) : undefined;
   const history = officeHistory(o.p.form.form, o.category.code, o.office.code);
   const trend = officeTrend(history);
+  const pilot = isPilotOffice(f.slug, o.slug);
+  const checks = pilot ? recentOfficeChecks(o) : [];
+  const samePublication = checks.length === 2 && checks[0].published && checks[0].published === checks[1].published;
   const TrendIcon = !trend || trend.change === 0 ? Minus : trend.change > 0 ? ArrowUp : ArrowDown;
   const quarter = officeQuarter(f.form, o.office.code);
   const questions = faq(o, facts, trend ? { t: trend, checks: history.length } : undefined, quarter);
@@ -259,7 +267,7 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
     <>
       <JsonLd
         data={[
-          webPageSchema({ name: `Form ${f.form} processing time in ${o.name}`, description: answer, path, speakable: ["#short-answer"], dateModified: PT_CHECKED }),
+          webPageSchema({ name: `Form ${f.form} processing time in ${o.name}`, description: answer, path, speakable: ["#short-answer"], dateModified: officePageUpdated(f.slug, o.slug, PT_CHECKED) }),
           faqSchema(questions),
           breadcrumbSchema([
             { name: "Processing times", path: "/processing-times" },
@@ -325,9 +333,29 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                 forms={[timeCheckForm(o.p, { category: o.category.code, office: o.office.code })]}
                 checked={longDate(PT_CHECKED)}
                 link="none"
+                showTracker={pilot}
                 trackBeside
               />
             </div>
+
+            {samePublication && (
+              <section className="mt-10">
+                <h2 className="text-h2 text-midnight">What changed at {o.name}?</h2>
+                <p className="mt-3 max-w-2xl text-body text-slate">
+                  Both checks use the same USCIS publication from {checks[0].published}. The inquiry date can move
+                  even when the processing time stays the same. Use the latest cutoff when checking your case.
+                </p>
+                <div className="mt-5">
+                  <OfficeTimes
+                    caption={`Form ${f.form} · ${o.category.name} · ${o.name}`}
+                    head={["Checked", "80% done within", "Inquiry cutoff"]}
+                    rows={checks.map(({ checked, office }) => ({
+                      key: checked, label: shortDate(checked), cells: [formatTime(office), shortDate(office.inquiry)],
+                    }))}
+                  />
+                </div>
+              </section>
+            )}
 
             <h2 className="mt-14 text-h2 text-midnight">Form {f.form} times at this office</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">
@@ -521,9 +549,12 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
             </p>
           </div>
 
-          <aside className="lg:pt-1">
+          <aside className={pilot ? "hidden lg:block lg:pt-1" : "lg:pt-1"}>
             <div className="lg:sticky lg:top-28">
-              <TrackCard title={`Waiting on Form ${f.form}?`} />
+              <TrackCard
+                title={pilot ? `Track my ${f.form} case for free` : `Waiting on Form ${f.form}?`}
+                text={pilot ? "Check your receipt number, then save it for daily status checks. Your inquiry date stays in this browser." : undefined}
+              />
             </div>
           </aside>
         </div>

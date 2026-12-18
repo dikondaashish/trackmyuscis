@@ -1,13 +1,16 @@
 import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
-import { caseTitle } from "@/lib/cases";
+import { caseTitle, MAX_CASES } from "@/lib/cases";
 import { caseFinished } from "@/lib/case-finished";
 import { createClient } from "@/lib/supabase/server";
 import { billingEnabled } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, covers, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { pageMetadata } from "@/lib/seo";
 import { SettingsSkeleton } from "@/components/app/Skeletons";
-import { PRICE_COLUMNS, premiumPriced, type PricedCase } from "@/lib/billing/premium-price";
+import { billingPath, BILLING_PATH, isPlanId } from "@/lib/billing/plans";
+import { PREDICTION_COLUMNS, predictionFor, type PredictionCase } from "@/lib/case-prediction";
+import { welcomePriceUntil } from "@/lib/billing/welcome";
+import { premiumPriced } from "@/lib/billing/premium-price";
 import { FreePanel, PlanPanels, describe, type CaseName, type PlanChanges } from "./PlanPanels";
 
 export const metadata = pageMetadata({
@@ -17,7 +20,7 @@ export const metadata = pageMetadata({
   noindex: true,
 });
 
-type Search = Promise<{ changed?: string }>;
+type Search = Promise<{ changed?: string; plan?: string | string[]; case?: string | string[] }>;
 
 export default function SubscriptionPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -28,20 +31,26 @@ export default function SubscriptionPage({ searchParams }: { searchParams: Searc
 }
 
 async function Subscription({ searchParams }: { searchParams: Search }) {
-  const account = await getAccount("/dashboard/settings/subscription");
+  const query = await searchParams;
+  const selected = isPlanId(query.plan) ? query.plan : null;
+  const preferred = typeof query.case === "string" ? query.case : null;
+  const account = await getAccount(selected ? billingPath(selected, preferred) : BILLING_PATH);
 
   // Before paid plans are on, there is nothing to list.
   if (!billingEnabled()) return <FreePanel className="stagger" note="You're on the Free plan. There's nothing to pay and no card on file." />;
 
   // The person's own rows only (row-level security).
   const supabase = await createClient();
-  const [{ data: plans }, { data: cases }] = await Promise.all([
+  const [{ data: plans, error: planError }, { data: cases, error: caseError }] = await Promise.all([
     supabase.from("alert_plans").select(PLAN_COLUMNS).order("created_at", { ascending: false }).returns<AlertPlanRow[]>(),
     supabase
       .from("cases")
-      .select(`id, label, filing_category, uscis_not_found, checks_stopped, ${PRICE_COLUMNS}`)
-      .returns<(CaseName & PricedCase & { uscis_not_found: boolean; checks_stopped: boolean })[]>(),
+      .select(`id, label, ${PREDICTION_COLUMNS}`)
+      .returns<(CaseName & PredictionCase)[]>(),
   ]);
+  if (planError || caseError) {
+    return <p role="alert" className="text-body text-slate">We couldn’t load your plans and cases. Reload this page before choosing a plan.</p>;
+  }
   const byId = new Map((cases ?? []).map((c) => [c.id, c]));
   const rows = (plans ?? []).map((p) => describe(p, byId)).sort((a, b) => Number(b.live) - Number(a.live));
 
@@ -60,13 +69,24 @@ async function Subscription({ searchParams }: { searchParams: Search }) {
       .map((c) => ({ caseId: c.id, title: caseTitle(c), premiumPrice: premiumPriced(c) })),
   };
 
+  // Only disclose availability and sample size, never the underlying cases or prediction.
+  const open = await Promise.all(changes.open.map(async (item) => {
+    const prediction = await predictionFor(byId.get(item.caseId)!);
+    return { ...item, sample: prediction?.cases ?? null };
+  }));
+  const initialCase = open.find((item) => item.caseId === preferred)?.caseId;
+
   return (
     <PlanPanels
+      selected={selected}
+      welcomeUntil={welcomePriceUntil(account.createdAt, plans ?? [])}
+      initialCase={initialCase}
+      full={(cases?.length ?? 0) >= MAX_CASES}
       rows={rows}
       hasPayments={(plans ?? []).some((p) => p.stripe_customer_id)}
       premium={account.plan === "premium"}
-      changes={changes}
-      justChanged={(await searchParams).changed === "1"}
+      changes={{ ...changes, open }}
+      justChanged={query.changed === "1"}
     />
   );
 }

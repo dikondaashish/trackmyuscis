@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Lock } from "lucide-react";
-import { PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, type PlanId } from "@/lib/billing/plans";
+import { displayedQuote, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { appBtnPrimary } from "@/lib/ui";
 import { planEvent } from "@/lib/plan-events";
@@ -203,7 +203,7 @@ function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => v
         disabled={busy}
         onClick={() => {
           planEvent({ name: "Payment opened", place: "popup", plan, welcome: Boolean(welcomeUntil) });
-          send({ caseId, plan });
+          send({ caseId, plan, quote: displayedQuote(plan, premiumPrice, welcomeUntil) });
         }}
         className={`${appBtnPrimary} mt-4 w-full`}
       >

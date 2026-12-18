@@ -11,7 +11,7 @@ import { paidPlansShown } from "@/lib/billing/stripe";
 export const metadata = pageMetadata(
   PAID_PLANS_LIVE
     ? {
-        title: "Pricing: Free USCIS Case Tracker, Decision Estimates",
+        title: "USCIS Case Tracker Pricing | Case Pass & Monthly Alerts",
         description: `Tracking your USCIS case is free. A plan adds decision estimates from real cases, email alerts and late-case steps: ${planPrice("pass")} once per case, or ${planPrice("monthly")} a month.`,
         path: "/pricing",
       }
@@ -38,9 +38,14 @@ export default function PricingPage() {
   return (
     <>
       <JsonLd data={[webPageSchema({ name: "Pricing", description: summary, path: "/pricing" }), breadcrumbSchema([{ name: "Pricing", path: "/pricing" }])]} />
-      <PageIntro title="Pricing" description={paid ? "Tracking your case is free. A plan shows when a decision is likely, from real cases like yours, and emails you when USCIS changes your case." : "Everything on TrackMyUSCIS is free."} width={readContainer} />
+      <PageIntro title="Pricing" description={paid ? "Track your status for free. Plans add email alerts and, when matching data is available, a decision estimate. Choose a one-time pass or pay monthly." : "Everything on TrackMyUSCIS is free."} width={readContainer} />
       <section className={section}>
         <div className={readContainer}>
+          {paid && (
+            <a className="mb-3 inline-flex min-h-11 items-center text-small font-semibold text-blue underline sm:hidden" href="#plans">
+              Compare passes and monthly pricing
+            </a>
+          )}
           <div className={`${card} grid overflow-hidden sm:grid-cols-[1fr_1.4fr]`}>
             <div className="flex flex-col p-5 sm:p-6">
               <h2 className="text-title text-midnight">Free</h2>
@@ -64,7 +69,7 @@ export default function PricingPage() {
           </div>
           {paid ? (
             <>
-              <h2 className="mt-12 text-center text-h2 text-midnight">A plan for your case</h2>
+              <h2 id="plans" className="mt-12 scroll-mt-20 text-center text-h2 text-midnight">A plan for your case</h2>
               <p className="mx-auto mt-3 max-w-xl text-center text-lead text-slate">
                 Know when to expect a decision. Where we have enough real cases like yours, we show when they were decided and our predicted date for yours.
               </p>

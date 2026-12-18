@@ -6,7 +6,6 @@ import Link from "next/link";
 import { BellRing, ChevronRight, ChevronUp, CircleHelp, LogOut, Settings } from "lucide-react";
 import type { Account } from "@/lib/account";
 import { focusRing } from "@/lib/ui";
-import { planPrice } from "@/lib/billing/plans";
 
 export function Avatar({
   initials,
@@ -137,8 +136,8 @@ export function AccountCard({ account, onNavigate }: { account: Account; onNavig
             <BellRing className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-small font-semibold text-white">Email alerts</span>
-            <span className="block truncate text-caption text-ice/70">From {planPrice("monthly")} a month</span>
+            <span className="block truncate text-small font-semibold text-white">Plans and billing</span>
+            <span className="block truncate text-caption text-ice/70">Passes and monthly alerts</span>
           </span>
           <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue text-white transition-transform duration-200 group-hover/up:translate-x-0.5">
             <ChevronRight className="size-4" />

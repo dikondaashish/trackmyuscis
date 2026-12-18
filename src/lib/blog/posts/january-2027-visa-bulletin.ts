@@ -1,6 +1,6 @@
 /**
  * Published before the January 2027 bulletin so the page can rank while people wait for it.
- * Rechecked 2026-12-07 in Chrome: the State Department index lists December 2026 as current and shows
+ * Rechecked 2026-12-18: the State Department index lists December 2026 as current and shows
  * "Coming Soon" for the next bulletin. USCIS's filing-charts page (updated 11/27/2026, read 2026-12-01)
  * names Dates for Filing for December. The comparison dates below are December's.
  *
@@ -77,23 +77,23 @@ const SRC = {
 
 export const januaryVisaBulletin2027: BlogPost = {
   slug: "january-2027-visa-bulletin",
-  title: "January 2027 Visa Bulletin predictions: what past Januaries show, and the release date",
-  seoTitle: "January 2027 Visa Bulletin Predictions and Release Date",
+  title: "January 2027 Visa Bulletin predictions and release status",
+  seoTitle: "January 2027 Visa Bulletin Predictions & Release Status",
   description:
-    "January 2027 Visa Bulletin predictions from past bulletins: where EB-2, EB-3 and family dates land if January moves as before, and when it's expected.",
+    "Check the January 2027 Visa Bulletin release status and compare EB-2, EB-3 and family priority dates with the last three January bulletins.",
   topic: "Visa Bulletin",
   bulletin: { month: "January 2027" },
   published: "2026-11-24",
   author: "surya",
-  updated: "2026-12-07",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A couple by a snowy window study a chart of date blocks on a laptop as a wall calendar page turns",
   },
   answer:
-    "The January 2027 Visa Bulletin hasn't been published yet. On December 7, 2026 the State Department still listed it as “coming soon”. The last three January bulletins were online by December 9 to 18. There are no official predictions, so this page shows what the last three Januaries would give: EB-2 India moved two months each time, which would take it from November 1, 2013 to January 1, 2014. Until the bulletin appears, December's are the latest official dates. We'll add every January date here the day it's out.",
+    "As of December 18, the State Department still listed December 2026 as current. It has not announced a January release date. The comparisons below use past bulletins and cannot tell you when to file.",
   takeaways: [
-    "Not out yet: on December 7, 2026, the newest bulletin was December's and the next one was listed as “Coming soon”.",
+    "Not out yet: on December 18, 2026, the newest bulletin was December's and the next one was listed as “Coming soon”.",
     "The January 2024, 2025 and 2026 bulletins were online by December 16, December 9 and December 18.",
     "Last January, employment dates moved forward in most lines, EB-2 India by two months, while family dates for most countries held. That's history, not a forecast.",
     "USCIS names the chart to use within about a week of each bulletin. It chose Dates for Filing in January 2026 and in October, November and December 2026.",
@@ -106,7 +106,7 @@ export const januaryVisaBulletin2027: BlogPost = {
       id: "status",
       heading: "Is the January 2027 Visa Bulletin out?",
       blocks: [
-        "Not yet. We checked the State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) on December 7, 2026. It lists December 2026 as the current bulletin and shows “Coming soon” for the next one. Every December date is on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin).",
+        "Not yet. We checked the State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) on December 18, 2026. It lists December 2026 as the current bulletin and shows “Coming soon” for the next one. Every December date is on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin).",
         {
           kind: "callout",
           tone: "info",
@@ -172,7 +172,7 @@ export const januaryVisaBulletin2027: BlogPost = {
             ["January 2024", "Dec 16, 2023", "16"],
             ["January 2025", "Dec 9, 2024", "23"],
             ["January 2026", "Dec 18, 2025", "14"],
-            ["January 2027", "Not out on Dec 7, 2026", "Not known yet"],
+            ["January 2027", "Not out on Dec 18, 2026", "Not known yet"],
           ],
           note: "From the earliest copy in the Internet Archive's Wayback Machine. A bulletin can go online a little before the first saved copy, so these dates are the latest it could have appeared.",
         },
@@ -302,7 +302,7 @@ export const januaryVisaBulletin2027: BlogPost = {
   faq: [
     {
       q: "Is the January 2027 Visa Bulletin out?",
-      a: "Not yet. On December 7, 2026 the newest bulletin was December 2026, and the State Department listed the next one as “Coming soon”. We'll update this page the day January's is out.",
+      a: "Not yet. On December 18, 2026 the newest bulletin was December 2026, and the State Department listed the next one as “Coming soon”. We'll update this page the day January's is out.",
     },
     {
       q: "When is the January 2027 Visa Bulletin coming out?",

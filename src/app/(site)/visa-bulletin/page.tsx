@@ -174,6 +174,7 @@ export default function VisaBulletinPage() {
             <div className="mt-6">
               <PriorityDateCheck trackBeside />
             </div>
+            <BulletinSignup month={latest} out from={path} className="mt-6" />
 
             <h2 id="dates" className={`mt-14 ${heading}`}>{latest} dates</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">
@@ -223,10 +224,6 @@ export default function VisaBulletinPage() {
                 </li>
               ))}
             </ul>
-
-            <div className="mt-10">
-              <BulletinSignup month={latest} out from={path} />
-            </div>
 
             <h2 id="faq" className={`mt-14 ${heading}`}>Common questions</h2>
             <Questions className="mt-6" items={questions} />

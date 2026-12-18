@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
-import { PASS_MONTHS, PLANS, PREMIUM_CASE, planPrice, premiumCasePrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
+import { displayedQuote, PASS_MONTHS, PLANS, PREMIUM_CASE, planPrice, premiumCasePrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
 import { planEvent } from "@/lib/plan-events";
 import { WelcomePriceNote } from "./WelcomePriceNote";
@@ -225,7 +225,7 @@ export function CaseAlerts({
               </label>
             ))}
           </fieldset>
-          <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan })} className={`${appBtnPrimary} mt-3 w-full`}>
+          <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan, quote: displayedQuote(plan, premiumPrice, welcomeUntil) })} className={`${appBtnPrimary} mt-3 w-full`}>
             {busy && <Spinner />}
             {busy ? "Opening payment…" : `${list ? "Unlock this case" : "Turn on alerts"} · ${plan !== "pass" ? planPrice(plan) : premiumPrice ? premiumCasePrice : welcomeUntil ? welcomePrice : planPrice(plan)}`}
           </button>

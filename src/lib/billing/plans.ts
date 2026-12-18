@@ -49,7 +49,22 @@ export const premiumCasePrice = `$${(PREMIUM_CASE.cents / 100).toFixed(2)}`;
 export const PREMIUM_CASE_NOTE = `For a work permit (Form I-765) case that is on premium processing, a ${PLANS.pass.name} is ${premiumCasePrice} and covers the case until USCIS decides it, for up to ${PREMIUM_CASE.months} months.`;
 
 export type PlanId = keyof typeof PLANS;
-export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && v in PLANS;
+export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && Object.hasOwn(PLANS, v);
+
+/** The client may ask for a price check, but cannot grant itself a discount. */
+export function displayedQuote(plan: PlanId, premium: boolean, welcomeUntil: string | null) {
+  if (plan !== "pass") return "standard";
+  return premium ? "premium" : welcomeUntil ? "welcome" : "standard";
+}
+
+export const BILLING_PATH = "/dashboard/settings/subscription";
+
+/** A selection only. Ownership, eligibility and amounts are resolved again at checkout. */
+export function billingPath(plan: PlanId, caseId?: string | null): string {
+  const query = new URLSearchParams({ plan });
+  if (caseId && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(caseId)) query.set("case", caseId);
+  return `${BILLING_PATH}?${query}`;
+}
 
 /** "$14.99". */
 export const planPrice = (id: PlanId) => `$${(PLANS[id].cents / 100).toFixed(2)}`;
@@ -62,7 +77,7 @@ export const planPrice = (id: PlanId) => `$${(PLANS[id].cents / 100).toFixed(2)}
 export const PLAN_ADDS = [
   "Our estimate of when a decision is likely, from real decided cases like yours, where we have enough of them",
   "The most recent decisions for cases like yours, with days and outcome",
-  "An email as soon as USCIS changes the status",
+  "An email when our daily check detects a status change",
   "If the case runs late: the steps that usually help, with letters to copy",
 ] as const;
 

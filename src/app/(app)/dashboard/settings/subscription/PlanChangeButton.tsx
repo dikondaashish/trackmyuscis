@@ -2,16 +2,20 @@
 
 import { useState } from "react";
 import { appBtnPrimary, appBtnSecondary } from "@/lib/ui";
+import { planEvent } from "@/lib/plan-events";
+import { isPlanId } from "@/lib/billing/plans";
 import { Spinner } from "@/components/ui/Spinner";
 
 /** Starts a plan change: asks the server for a Stripe payment page and goes there. */
 export function PlanChangeButton({
   body,
+  quote,
   primary = false,
   full = false,
   children,
 }: {
   body: Record<string, string>;
+  quote?: "standard" | "welcome" | "premium";
   /** The one change we suggest first gets the blue button. */
   primary?: boolean;
   /** Fills its card instead of sitting at the right of a row. */
@@ -25,9 +29,12 @@ export function PlanChangeButton({
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch("/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, quote, fromBilling: true }) });
       const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (data.url) return window.location.assign(data.url);
+      if (data.url) {
+        if (isPlanId(body.plan)) planEvent({ name: "Checkout started", place: "billing", plan: body.plan });
+        return window.location.assign(data.url);
+      }
       setError(data.error ?? "Something went wrong. Please try again.");
     } catch {
       setError("We couldn't reach the server. Please try again.");

@@ -20,7 +20,7 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label="TrackMyUSCIS home"
-          className={`flex min-h-11 shrink-0 items-center justify-self-start rounded-md ${focusRing}`}
+          className={`flex min-h-11 min-w-0 items-center justify-self-start rounded-md ${focusRing}`}
         >
           <Image
             src="/brand/logo-primary.svg"
@@ -28,14 +28,14 @@ export function SiteHeader() {
             width={1180}
             height={196}
             preload
-            className="h-8 w-auto min-[390px]:h-9 sm:h-10"
+            className="h-auto w-48 max-w-full min-[390px]:w-[217px] sm:w-[241px]"
           />
         </Link>
 
         <PrimaryNav entries={HEADER_NAV} />
 
         <SiteAccountProvider>
-          <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
             <QuickSearch />
             <SignInLink
               className={`hidden min-h-10 items-center whitespace-nowrap rounded-lg border border-border bg-white px-3.5 text-small font-semibold text-midnight transition-[border-color,scale] duration-200 hover:border-blue active:scale-[0.98] lg:inline-flex ${focusRing}`}

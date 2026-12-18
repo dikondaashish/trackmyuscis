@@ -116,6 +116,15 @@ export function officeHistory(form: string, categoryCode: string, officeCode: st
   });
 }
 
+/** The inquiry cutoff can move between reads of the same USCIS publication.
+ * Keep both checks for this comparison, never for the processing-time trend. */
+export function recentOfficeChecks(o: PtOfficePage) {
+  return SNAPSHOTS.slice(0, 2).flatMap((snap) => {
+    const office = snap.forms[o.p.form.form]?.find((c) => c.code === o.category.code)?.offices.find((x) => x.code === o.office.code);
+    return office ? [{ checked: snap.checked, published: snap.published, office }] : [];
+  });
+}
+
 /** Change in months between two times, to one decimal; positive means the newer time is longer. */
 export const changeInMonths = (newer: { value: number; unit: string }, older: { value: number; unit: string }) =>
   Math.round((inMonths(newer) - inMonths(older)) * 10) / 10;

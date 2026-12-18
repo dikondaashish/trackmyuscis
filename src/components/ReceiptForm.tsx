@@ -96,7 +96,7 @@ export function ReceiptForm({
             </p>
             <div className="mt-3 ml-6 flex flex-wrap items-center gap-x-6 gap-y-1">
               <Link href="/sign-up" onClick={() => savePendingReceipt(result.receipt)} className={btnPrimary}>
-                Track this case
+                Save my case for free
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
               <Link href="/status-explained" className={nextLink}>

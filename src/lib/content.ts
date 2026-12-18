@@ -687,8 +687,8 @@ export const TEXT_PAGES: Record<string, TextPage> = {
         heading: "How many cases it takes",
         body: [
           [
-            "Nothing is estimated or charted until at least 30 matching cases were approved in the last 12 months.",
-            "The estimate stops at the point where fewer than 15 cases are left to compare with yours.",
+            "The approval chart requires at least 30 matching approvals in the last 12 months. The separate prediction from recent decisions can use a smaller sample.",
+            "The chart stops when fewer than 15 cases are left to compare with yours.",
             "The page always shows how many cases are behind a number.",
           ],
           "When there are too few cases of your exact kind, we count it together with the kinds USCIS itself handles on one clock: for example the petitions for a spouse, parent or child of a U.S. citizen, which share one posted processing time, or every kind of Form I-129 on premium processing, which share one deadline. The page names the group and says why. Kinds that only share a form are never mixed.",
@@ -698,7 +698,7 @@ export const TEXT_PAGES: Record<string, TextPage> = {
       {
         heading: "Recent decisions",
         body: [
-          "The page also lists the ten most recent decided cases that match yours, with the day each was received, the day it was decided, the days it took and the outcome. This list never widens to other kinds of case.",
+          "We show up to ten recent matching decisions. For eligible pending cases on regular processing, we add the median wait from these decisions, rounded to whole days, plus three days to your receipt date. Even one match can produce a prediction. Check the sample size before relying on it. This calculation is separate from the approval chart.",
         ],
       },
       {

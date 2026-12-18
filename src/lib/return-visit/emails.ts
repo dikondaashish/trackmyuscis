@@ -106,7 +106,7 @@ export function predictionNote(input: NoteInput & { cases: number; dated: boolea
       `We worked it out from ${from}.`,
     ],
     link: "See it here",
-    after: ["It comes with a plan for the case, which also emails you as soon as USCIS changes the status."],
+    after: ["It comes with a plan for the case, which also emails you when our daily check detects a status change."],
     fine: "Our prediction is an estimate, not a promise about your case.",
   });
 }
@@ -144,8 +144,8 @@ export function welcomeEndingNote(input: NoteInput & { until: string; prediction
   const receipt = maskReceipt(input.receiptNumber);
   const lastDay = welcomeLastDay(input.until);
   const adds = input.predictionReady
-    ? "It emails you as soon as USCIS changes the status, and it opens our prediction for the case, which is ready."
-    : "It emails you as soon as USCIS changes the status, and shows when a decision is likely where we have enough decided cases like yours.";
+    ? "It emails you when our daily check detects a status change, and it opens our prediction for the case, which is ready."
+    : "It emails you when our daily check detects a status change, and shows when a decision is likely where we have enough decided cases like yours.";
   return note(input, {
     // "December 13", without the weekday.
     subject: `Your welcome price ends on ${lastDay.replace(/^[^,]+, /, "")}`,

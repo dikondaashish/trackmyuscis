@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, isPlanId, type PlanId } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, billingPath, isPlanId, type PlanId } from "@/lib/billing/plans";
 import { PRICE_COLUMNS, premiumPriced, type PricedCase } from "@/lib/billing/premium-price";
 import { billingEnabled, stripe } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, assignFamilyCase, covers, planForCase, type AlertPlanRow } from "@/lib/billing/entitlement";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return fail("Please sign in again.", 401);
 
-  const body = (await request.json().catch(() => null)) as { caseId?: unknown; plan?: unknown; useFamilyCase?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { caseId?: unknown; plan?: unknown; quote?: unknown; fromBilling?: unknown; useFamilyCase?: unknown } | null;
   const upgrade = body?.plan === FAMILY_UPGRADE.id;
   const plan: PlanId | null = upgrade ? "family" : isPlanId(body?.plan) ? body.plan : null;
   const useFamilyCase = body?.useFamilyCase === true;
@@ -73,7 +73,8 @@ export async function POST(request: Request) {
   }
   if (!plan) return fail("Choose a plan first.", 400);
 
-  const { data: mine } = await admin.from("alert_plans").select(PLAN_COLUMNS).eq("user_id", user.id).order("created_at", { ascending: false }).returns<AlertPlanRow[]>();
+  const { data: mine, error: plansError } = await admin.from("alert_plans").select(PLAN_COLUMNS).eq("user_id", user.id).order("created_at", { ascending: false }).returns<AlertPlanRow[]>();
+  if (plansError) return fail("We couldn’t check your current plans. Please try again.", 503);
   // An upgrade builds on a Case Pass still running, and is bought once: a refund of it ends
   // the added cases, which makes the pass upgradable again.
   if (upgrade) {
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
     metadata,
     success_url: c ? `${back}?alerts=on` : `${billing}?changed=1`,
     custom_text: { submit: { message: terms } },
-    cancel_url: back,
+    cancel_url: body?.fromBilling === true ? `${siteUrl()}${billingPath(plan, c?.id)}` : back,
     // Shows "Add promotion code" on Stripe's page. Codes are made in the Stripe dashboard.
     allow_promotion_codes: true,
     line_items: [
@@ -145,6 +146,11 @@ export async function POST(request: Request) {
   // Not on the premium-case price, which is already lower than the welcome price.
   const welcome = plan === "pass" && !upgrade && !premium && welcomePriceUntil(user.created_at, mine ?? []) ? await welcomePromotion() : null;
 
+  // Never silently replace the price displayed in billing with a higher price.
+  const changedPrice = () => fail("We couldn't confirm the displayed price. Refresh the page and review the price before continuing.", 409);
+  if (body?.quote === "welcome" && !welcome && !premium) return changedPrice();
+  if (body?.quote === "premium" && !premium) return changedPrice();
+
   try {
     let session: Stripe.Checkout.Session;
     try {
@@ -154,6 +160,7 @@ export async function POST(request: Request) {
       );
     } catch (error) {
       if (!welcome) throw error;
+      if (body?.quote === "welcome") return changedPrice();
       // Stripe can refuse it (say, the customer has paid before): charge the normal price.
       console.error("Welcome price refused:", error instanceof Error ? error.message : "unknown error");
       session = await stripe().checkout.sessions.create(params);

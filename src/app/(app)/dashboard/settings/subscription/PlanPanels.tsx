@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BellOff, BellRing, Check, CircleArrowUp, CreditCard, Repeat, Ticket, type LucideIcon } from "lucide-react";
 import { MAX_CASES, caseTitle, shortDate } from "@/lib/cases";
-import { FAMILY_UPGRADE, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, upgradePrice } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PLANS, type PlanId, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, upgradePrice } from "@/lib/billing/plans";
 import { covers, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { appBtnSecondary, appLink, appPanel, appSectionTitle, appTitle, focusRing } from "@/lib/ui";
 import { BillingPortalButton } from "./BillingPortalButton";
@@ -10,7 +10,7 @@ import { PlanChangeButton } from "./PlanChangeButton";
 import { PlanCards } from "./PlanCards";
 
 /** A case a plan can go on. `premiumPrice`: a premium-processing work permit case, whose Case Pass has the lower price. */
-export type PlanCase = { caseId: string; title: string; premiumPrice?: boolean };
+export type PlanCase = { caseId: string; title: string; premiumPrice?: boolean; sample?: number | null };
 
 /** The plan changes this person can make today. */
 export type PlanChanges = {
@@ -104,12 +104,17 @@ export function PlanPanels({
   hasPayments,
   premium,
   changes,
+  selected, initialCase, full, welcomeUntil,
   justChanged = false,
 }: {
   rows: ReturnType<typeof describe>[];
   hasPayments: boolean;
   premium: boolean;
   changes: PlanChanges;
+  selected: PlanId | null;
+  initialCase?: string;
+  full: boolean;
+  welcomeUntil: string | null;
   /** Back from Stripe after a plan change; the new plan can take a few seconds to show. */
   justChanged?: boolean;
 }) {
@@ -136,17 +141,26 @@ export function PlanPanels({
     else if (nextRenewal) stats.push(["Next renewal", on(nextRenewal)!]);
   }
 
+  const upgradeRequested = selected === "family" && changes.upgrade;
+  const showFirst = selected !== null && !upgradeRequested && !unused.length;
   const plans = (
     <section aria-labelledby="plans-title" className={appPanel}>
       <h2 id="plans-title" className={appSectionTitle}>
-        {livePaid.length ? "Add alerts to another case" : "Get email alerts"}
+        {showFirst ? `Review your ${PLANS[selected].name} selection` : livePaid.length ? "Add alerts to another case" : "Choose a plan"}
       </h2>
       <p className="mt-0.5 text-small text-slate">
-        {livePaid.length
-          ? "One plan covers one case. You pay on Stripe's secure page."
-          : "We check USCIS for you and email you when a case's status changes. You pay on Stripe's secure page."}
+        We check about once a day and email you when we detect a change. Review the total on Stripe before paying.
       </p>
-      <PlanCards cases={changes.open} recommend={livePaid.length ? null : changes.open.length ? "pass" : "family"} family={!changes.upgrade} />
+      <PlanCards
+        key={`${selected}:${initialCase}`}
+        welcomeUntil={welcomeUntil}
+        selected={selected}
+        initialCase={initialCase}
+        full={full}
+        cases={changes.open}
+        recommend={livePaid.length ? null : changes.open.length ? "pass" : "family"}
+        family={!changes.upgrade}
+      />
       <p className="mt-3 text-caption text-slate">
         {PLANS.family.name} cases are used one at a time, from each case page.{" "}
         <Link href="/pricing" className={`rounded text-blue underline-offset-2 hover:underline ${focusRing}`}>
@@ -159,6 +173,13 @@ export function PlanPanels({
   return (
     <div className="stagger flex flex-col gap-4">
       {justChanged && <ChangedNotice />}
+      {showFirst && plans}
+      {upgradeRequested && (
+        <a className={appLink} href="#change-title">Upgrade your existing Case Pass to a Family Pass for {upgradePrice}</a>
+      )}
+      {selected && unused.length > 0 && (
+        <Link className={appLink} href="/dashboard">You have unused coverage. Choose a case to apply it before buying another plan.</Link>
+      )}
 
       <section aria-labelledby="plan-name" className={appPanel}>
         <div className="flex items-start justify-between gap-3">
@@ -224,7 +245,7 @@ export function PlanPanels({
         )}
       </section>
 
-      {!livePaid.length && plans}
+      {!showFirst && !livePaid.length && plans}
 
       {(listed.length > 0 || unused.length > 0) && (
         <section aria-labelledby="cases-title" className={appPanel}>
@@ -329,7 +350,7 @@ export function PlanPanels({
         </section>
       )}
 
-      {livePaid.length > 0 && plans}
+      {!showFirst && livePaid.length > 0 && plans}
 
       {hasPayments && (
         <section aria-labelledby="billing-title" className={appPanel}>
