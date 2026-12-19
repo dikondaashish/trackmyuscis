@@ -6,6 +6,10 @@ import { marchVisaBulletin2027 } from "./posts/march-2027-visa-bulletin";
 import { petitionApproved, workPermitApproved } from "./posts/pending-adjustment";
 import type { Block, BlogPost, BlogTopic } from "./types";
 import { travelBanCountriesList2026 } from "./posts/travel-ban-countries-list-2026";
+import { premiumProcessingProposedRule } from "./posts/premium-processing-proposed-rule";
+import { newN400FormSocialMedia } from "./posts/new-n-400-form-social-media";
+import { uscisProcessingTimesDecember2026 } from "./posts/uscis-processing-times-december-2026";
+import { uscisFy2026Numbers } from "./posts/uscis-fy2026-numbers";
 import { h1b60DayGracePeriodProposal } from "./posts/h1b-60-day-grace-period-proposal";
 import { uscisNewFilingAddressesDecember2026 } from "./posts/uscis-new-filing-addresses-december-2026";
 import { advanceParoleTravelDelcarmenLara } from "./posts/advance-parole-travel-delcarmen-lara";
@@ -80,6 +84,10 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  newN400FormSocialMedia,
+  premiumProcessingProposedRule,
+  uscisProcessingTimesDecember2026,
+  uscisFy2026Numbers,
   petitionApproved,
   workPermitApproved,
   marchVisaBulletin2027,

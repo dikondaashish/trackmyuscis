@@ -158,6 +158,7 @@ export const n400CaseStatus: BlogPost = {
   sources: [STATUS_SRC.n400, STATUS_SRC.tenSteps, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
     { href: "/forms/n-400", label: "Form N-400: apply for citizenship" },
+    { href: "/blog/new-n-400-form-social-media", label: "The new N-400 form (edition 01/30/26)" },
     { href: "/processing-times/n-400", label: "Form N-400 processing time by office" },
     { href: "/guides/what-happens-after-biometrics", label: "What happens after biometrics" },
     { href: "/answers/why-has-my-uscis-case-status-not-changed", label: "Why hasn't my case status changed?" },
