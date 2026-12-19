@@ -15,6 +15,9 @@
  *   $300 for small employers or self-petitioners, $0 nonprofits; I-907 for EB-1 (E11) $2,965.
  * - USCIS "How do I request premium processing?" (updated 11/10/2026): E11 15 business days, E13 and E21 NIW 45;
  *   what counts as action; the clock resets after an RFE or NOID; a self-petitioner may sign Form I-907.
+ *   Rechecked 2026-12-19: still 15 business days for E11. DHS's proposed rule 91 FR 82691 (December 15, 2026)
+ *   would make E11 and E12 30 business days; not final (comments to February 16, 2027), so the post keeps 15
+ *   and labels 30 as proposed. Change to 30 only when a final rule takes effect.
  * - USCIS concurrent filing page (updated 06/20/2024): I-485 with or after the I-140 when a visa number is
  *   immediately available; not for consular cases.
  * - USCIS adjustment filing charts page (updated 12/04/2026): Dates for Filing for employment-based cases in
@@ -55,7 +58,7 @@ export const eb1aCriteria: BlogPost = {
     alt: "A researcher at a desk sorts papers into blue folders, with framed certificates and a glass award beside a laptop",
   },
   answer:
-    "EB-1A is the green card category for people with extraordinary ability. You must show a major one-time international award or meet at least 3 of USCIS's 10 criteria, and then pass a second “final merits” review showing you're among the small percentage at the very top of your field. With premium processing ($2,965) USCIS must act on the I-140 within 15 business days; after approval, people born in most countries can file for the green card right away, while India and China wait on the Visa Bulletin.",
+    "EB-1A is the green card category for people with extraordinary ability. You must show a major one-time international award or meet at least 3 of USCIS's 10 criteria, and then pass a second “final merits” review showing you're among the small percentage at the very top of your field. With premium processing ($2,965) USCIS must act on the I-140 within 15 business days (DHS has proposed 30, not final); after approval, people born in most countries can file for the green card right away, while India and China wait on the Visa Bulletin.",
   takeaways: [
     "No job offer and no PERM labor certification. You can file the I-140 for yourself.",
     "Meeting 3 of the 10 criteria is only step one. The officer then weighs everything together to decide if you're at the very top of your field.",
@@ -225,15 +228,15 @@ export const eb1aCriteria: BlogPost = {
             [
               "Premium processing",
               "15 business days",
-              "USCIS must approve, deny, send a request for evidence (RFE) or notice of intent to deny, or open a fraud investigation within this time, or refund the fee.",
+              "USCIS must approve, deny, send a request for evidence (RFE) or notice of intent to deny, or open a fraud investigation within this time, or refund the fee. DHS has proposed 30 business days; that isn't final, so 15 still applies.",
             ],
             [
               "Regular processing",
               "36 months",
-              "80% of EB-1A petitions got a first decision within this time, measured over May to October 2026.",
+              "80% of EB-1A petitions got a first decision within this time, measured over June to November 2026.",
             ],
           ],
-          note: "Sources: USCIS premium processing page (updated November 10, 2026) and USCIS processing times published December 15, 2026. See [I-140 processing times](/processing-times/i-140) for the latest numbers.",
+          note: "Sources: USCIS premium processing page (updated November 10, 2026), USCIS processing times published December 15, 2026, and DHS's proposed rule of December 15, 2026 (91 FR 82691, comments until February 16, 2027). See [the premium processing proposal](/blog/premium-processing-proposed-rule) and [I-140 processing times](/processing-times/i-140).",
         },
         "Premium processing doesn't change the standard. It only buys a faster answer. If USCIS sends an RFE, the 15-day clock stops and starts again when it receives your response. A self-petitioner can sign and file Form I-907; in other cases only the petitioner or its attorney can.",
         "USCIS also says it prioritizes I-140s when the Visa Bulletin shows a visa is available, and that this doesn't affect premium cases.",
@@ -250,7 +253,7 @@ export const eb1aCriteria: BlogPost = {
             },
             {
               title: "Get a decision",
-              text: "Within 15 business days of the I-907 with premium processing, or the regular time without it. An RFE adds your response time.",
+              text: "Within 15 business days of the I-907 with premium processing (30 under a DHS proposal that isn't final), or the regular time without it. An RFE adds your response time.",
             },
             {
               title: "Wait for your date, if needed",
@@ -326,7 +329,7 @@ export const eb1aCriteria: BlogPost = {
               "Advanced degree or exceptional ability, plus three prongs: an endeavor of substantial merit and national importance, being well positioned to advance it, and a benefit to waiving the job offer",
             ],
             ["Self-petition", "Yes", "Yes"],
-            ["Premium processing", "15 business days", "45 business days"],
+            ["Premium processing", "15 business days (30 proposed, not final)", "45 business days"],
             ["Regular processing (80% of cases)", "36 months", "32.5 months"],
             [
               "Final action date, India (Dec 2026)",
@@ -381,7 +384,7 @@ export const eb1aCriteria: BlogPost = {
     },
     {
       q: "How long does EB-1A take in 2026?",
-      a: "With premium processing, USCIS must act on the I-140 within 15 business days. Without it, USCIS's processing times published December 15, 2026 show 36 months for 80% of EB-1A petitions. After approval, people born in India or China also wait for their Visa Bulletin date.",
+      a: "With premium processing, USCIS must act on the I-140 within 15 business days today. A DHS proposal from December 15, 2026 would make it 30 business days, but it isn't final. Without premium, USCIS's processing times published December 15, 2026 show 36 months for 80% of EB-1A petitions. After approval, people born in India or China also wait for their Visa Bulletin date.",
     },
     {
       q: "How much is EB-1A premium processing?",
