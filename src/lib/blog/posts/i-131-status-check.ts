@@ -14,20 +14,19 @@ import { STATUS_SRC, checkSteps } from "./status-sources";
 
 export const i131StatusCheck: BlogPost = {
   slug: "i-131-status-check",
-  title: "I-131 status: how to check your advance parole or travel document, and when it's safe to travel",
-  seoTitle: "I-131 Status Check: Advance Parole Processing Time",
+  title: "I-131 status check for advance parole and travel documents",
+  seoTitle: "I-131 Status Check | Track Your Travel Document",
   description:
     "Check your I-131 status with your receipt number, see USCIS's processing time for advance parole and reentry permits, and learn the travel risks first.",
   topic: "Green card",
   published: "2026-12-01",
   author: "kiran",
-  updated: "2026-12-11",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A woman sits on a sofa beside a packed suitcase checking a tracker on her phone, with a travel booklet on the table and a plane in the sky",
   },
-  answer:
-    "To check your I-131 status, enter the 13-character receipt number from your receipt notice in USCIS Case Status Online, or sign in to your USCIS online account. USCIS's posted time was 16 months for advance parole and 16.5 months for a reentry permit or refugee travel document when we checked on November 24, 2026. If your green card application is pending, don't leave the U.S. before the document is approved: USCIS says it will deny the application in most cases.",
+  answer: "Use the receipt number from your I-131 notice to follow your travel document. If you also have a pending green card application, check your documents and get individual advice before traveling. A receipt alone does not establish permission to travel.",
   takeaways: [
     "Your receipt number is three letters and 10 numbers, printed on the I-797C notice for your I-131.",
     "Advance parole: **16 months**. Reentry permit or refugee travel document: **16.5 months** (80% of cases, checked November 24, 2026).",

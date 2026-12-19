@@ -20,20 +20,18 @@ import { OPT_SRC } from "./opt-sources";
 
 export const stemOptPending180Days: BlogPost = {
   slug: "stem-opt-pending-180-days",
-  title: "STEM OPT still pending near 180 days: what happens next and what to do",
-  seoTitle: "STEM OPT Pending After 180 Days: What to Do",
-  description:
-    "Your STEM OPT extension is still pending and the 180 days are almost over. When you must stop working, what's known about unemployment days, and what to do now.",
+  title: "STEM OPT pending — calculate day 180 and plan your next steps",
+  seoTitle: "STEM OPT 180-Day Calculator | Pending Extension",
+  description: "Count 180 calendar days from your current OPT EAD expiration date. See when the automatic extension may end and what to check if your I-765 is still pending.",
   topic: "Students & OPT",
   published: "2026-11-28",
   author: "surya",
-  updated: "2026-11-28",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A woman at her laptop looks up at a wall calendar with most days crossed off and one day circled in amber, beside a work permit card and an hourglass, under a progress bar that is almost full",
   },
-  answer:
-    "If you filed your STEM OPT extension on time, you can keep working for up to 180 days after your OPT card expires. If USCIS still hasn't decided when those 180 days end, you must stop working until it approves the case. The pending application itself stays alive. The official rules don't say whether the days after that count as unemployment, so ask your DSO in writing, and add premium processing before you get close to the limit.",
+  answer: "A timely STEM OPT extension filing can extend work authorization for up to 180 days after your OPT card expires while the case is pending. Use your EAD expiration date to find day 180. Confirm your situation with your school before relying on the extension.",
   takeaways: [
     "The 180 days count from the **Card Expires** date on your OPT card, not from the day you filed.",
     "The extension ends at a USCIS decision or at 180 days, whichever comes first. After 180 days with no decision, you stop working.",
@@ -250,6 +248,7 @@ export const stemOptPending180Days: BlogPost = {
     OPT_SRC.times,
   ],
   links: [
+    { href: "/blog/opt-premium-processing-2026#calculator", label: "OPT premium processing calculator" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026" },
     { href: "/blog/opt-premium-processing-2026", label: "OPT premium processing in 2026" },
     { href: "/blog/opt-unemployment-90-days", label: "The OPT unemployment rule: 90 and 150 days" },

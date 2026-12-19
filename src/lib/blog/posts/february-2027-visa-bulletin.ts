@@ -97,15 +97,15 @@ export const februaryVisaBulletin2027: BlogPost = {
   bulletin: { month: "February 2027" },
   published: "2026-12-10",
   author: "surya",
-  updated: "2026-12-10",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A woman at a desk by a frosted window studies a bar chart on her laptop beside a small desk calendar",
   },
   answer:
-    "The February 2027 Visa Bulletin isn't out yet: the January 2027 bulletin comes first, and on December 10, 2026 it was still listed as “coming soon”. The last four February bulletins were all online by January 12 or 13, so expect February's around mid-January 2027. February is usually a quiet month: in February 2023 to 2026, most lines we watch held, and the ones that moved went forward one month or less, except F2A's three-month move in 2024.",
+    "The February 2027 Visa Bulletin isn't out yet: the January 2027 bulletin comes first, and on December 18, 2026 it was still listed as “coming soon”. The last four February bulletins were all online by January 12 or 13, so expect February's around mid-January 2027. February is usually a quiet month: in February 2023 to 2026, most lines we watch held, and the ones that moved went forward one month or less, except F2A's three-month move in 2024.",
   takeaways: [
-    "Not out yet. The January 2027 bulletin comes first and was still “coming soon” on December 10, 2026.",
+    "Not out yet. The January 2027 bulletin comes first and was still “coming soon” on December 18, 2026.",
     "The February 2023, 2024, 2025 and 2026 bulletins were online by January 13, 13, 13 and 12. Expect February 2027's around mid-January.",
     `February is quiet. ${HELD} held their final action dates in all four of the last Februaries.`,
     "The biggest February move we watch was F2A for most countries: three months in February 2024. EB-3 for most countries moved one month in 2024 and 2026.",
@@ -117,7 +117,7 @@ export const februaryVisaBulletin2027: BlogPost = {
       id: "status",
       heading: "Is the February 2027 Visa Bulletin out?",
       blocks: [
-        "No. Bulletins come out about a month ahead, so January 2027's comes first. We checked the State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) on December 10, 2026: it lists December 2026 as current and the next one as “Coming soon”.",
+        "No. Bulletins come out about a month ahead, so January 2027's comes first. We checked the State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) on December 18, 2026: it lists December 2026 as current and the next one as “Coming soon”.",
         "While you wait, the latest dates are on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin), and January's will be on our [January 2027 page](/blog/january-2027-visa-bulletin) the day it's out.",
         {
           kind: "callout",
@@ -242,7 +242,7 @@ export const februaryVisaBulletin2027: BlogPost = {
   faq: [
     {
       q: "Is the February 2027 Visa Bulletin out?",
-      a: "Not yet. The January 2027 bulletin comes first, and on December 10, 2026 the State Department still listed it as “coming soon”. We'll add every February date here the day it's out.",
+      a: "Not yet. The January 2027 bulletin comes first, and on December 18, 2026 the State Department still listed it as “coming soon”. We'll add every February date here the day it's out.",
     },
     {
       q: "When is the February 2027 Visa Bulletin coming out?",
@@ -263,6 +263,7 @@ export const februaryVisaBulletin2027: BlogPost = {
   ],
   sources: [SRC.index, SRC.december, SRC.feb2026, SRC.feb2025, SRC.feb2024, SRC.feb2023, SRC.charts, SRC.archive],
   links: [
+    { href: "/blog/march-2027-visa-bulletin", label: "March 2027 release status and historical movement" },
     { href: "/visa-bulletin", label: "Visa Bulletin priority date checker" },
     { href: "/blog/january-2027-visa-bulletin", label: "January 2027 Visa Bulletin: release date and what past Januaries show" },
     { href: "/blog/december-2026-visa-bulletin", label: "December 2026 Visa Bulletin: every date and what moved" },

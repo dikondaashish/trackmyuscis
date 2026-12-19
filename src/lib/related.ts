@@ -5,10 +5,10 @@
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
 
 const FIRST: Record<string, string[]> = {
-  "i-765": ["ead-delays-2026", "opt-processing-time-2026", "h4-ead-2026", "stem-opt-extension-2026", "start-work-before-ead", "opt-premium-processing-2026"],
+  "i-765": ["ead-status-check", "opt-premium-processing-2026", "stem-opt-pending-180-days", "opt-biometrics", "opt-processing-time-2026", "i-765-approved-i-485-still-pending"],
   "i-140": ["i-140-status-check", "december-2026-visa-bulletin", "january-2027-visa-bulletin"],
-  "i-485": ["december-2026-visa-bulletin", "january-2027-visa-bulletin", "i-140-status-check"],
-  "i-130": ["december-2026-visa-bulletin", "january-2027-visa-bulletin"],
+  "i-485": ["i-485-status-check", "i-130-approved-i-485-still-pending", "i-765-approved-i-485-still-pending", "i-140-status-check"],
+  "i-130": ["i-130-case-status", "i-130-approved-i-485-still-pending", "january-2027-visa-bulletin", "february-2027-visa-bulletin"],
 };
 
 export function postsForForm(formSlug: string, max = 4): BlogPost[] {

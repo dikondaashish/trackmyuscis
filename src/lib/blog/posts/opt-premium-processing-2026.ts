@@ -8,35 +8,42 @@ import { OPT_SRC } from "./opt-sources";
 
 export const optPremiumProcessing2026: BlogPost = {
   slug: "opt-premium-processing-2026",
-  title: "OPT premium processing in 2026: the $1,780 fee, the 30-day clock and when it's worth it",
-  seoTitle: "OPT Premium Processing 2026: $1,780 Fee and Timeline",
-  description:
-    "OPT and STEM OPT premium processing costs $1,780 in 2026 for action within 30 business days. How to request it, when the clock starts and whether it's worth it.",
+  title: "OPT premium processing calculator and the $1,780 fee",
+  seoTitle: "OPT Premium Processing Calculator | 30 Business Days",
+  description: "Calculate an estimated 30th business day for OPT or STEM OPT. See the 2026 I-907 fee, federal holidays and what happens when USCIS requests evidence.",
   topic: "Students & OPT",
   published: "2026-11-20",
   author: "kiran",
-  updated: "2026-11-24",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "An application envelope speeds along a blue express lane past slower envelopes, beside a stopwatch, while a student checks his phone",
   },
-  answer:
-    "Premium processing for OPT and STEM OPT costs $1,780 in 2026, on top of the regular filing fee. USCIS must take action on your application within 30 business days of receiving your premium request, or refund the $1,780. You can request it when you file Form I-765 or any time after, online or by mail. Without it, USCIS's processing time for these applications is 6 months for 80% of cases (checked November 24, 2026).",
+  answer: "USCIS charges $1,780 for eligible OPT and STEM OPT premium requests in 2026, in addition to the I-765 fee. Estimate when USCIS should act. An evidence request can also count as action.",
   takeaways: [
     "The fee is $1,780, up from $1,685 on March 1, 2026. It's paid separately from the $470 or $520 filing fee.",
     "USCIS must take action within 30 business days, or refund the premium fee.",
-    "“Action” can be an approval, a denial or a request for evidence. A request for evidence stops the clock, and a new 30 days start when USCIS gets your reply.",
+    "“Action” can be an approval, a denial or a request for evidence. A request for evidence stops the clock, and a new 30 business days start when USCIS gets your reply.",
     "You can add premium processing to an OPT or STEM OPT application that's already pending.",
-    "It doesn't make approval more likely. It only makes the decision faster.",
+    "Premium processing sets a time for USCIS to act. It does not guarantee approval or a card delivery date.",
   ],
   sections: [
+    {
+      id: "counting",
+      heading: "How to count the 30 business days",
+      blocks: [
+        "Start with the premium processing date USCIS gives you. If you upgraded an existing I-765, your original filing date may be much earlier. Confirm that USCIS has everything it requires to start the clock.",
+        "For example, if your clock starts Friday, November 20, 2026, Monday the 23rd is the first business day in this estimate. Thursday the 26th is Thanksgiving. Friday the 27th counts as day four.",
+        "If USCIS asks for evidence or issues a notice of intent to deny, set aside the original estimate. Check your response receipt and confirm when a new period begins before using the calculator again.",
+      ],
+    },
     {
       id: "what-you-get",
       heading: "What premium processing gets you",
       blocks: [
         "Premium processing is an optional, paid service. For OPT and STEM OPT applications, USCIS guarantees it will take “adjudicative action” within 30 business days. If it doesn't, it refunds the premium fee.",
         "Because OPT can use premium processing, USCIS says ordinary expedite requests generally aren't available for it. Premium processing is the official way to go faster.",
-        "Adjudicative action means a decision or a request: approval, denial, a request for evidence (RFE) or a notice of intent to deny. If USCIS asks for more evidence, the 30 business days stop, and a new 30-day period starts when USCIS receives your response.",
+        "Adjudicative action means a decision or a request: approval, denial, a request for evidence (RFE) or a notice of intent to deny. If USCIS asks for more evidence, the 30 business days stop, and a new 30-business-day period starts when USCIS receives your response.",
         "After approval, USCIS says your card is usually produced within two weeks and then mailed. Premium processing doesn't speed up the card printing or the mail.",
       ],
     },
@@ -129,7 +136,7 @@ export const optPremiumProcessing2026: BlogPost = {
     },
     {
       q: "How long does OPT premium processing take?",
-      a: "USCIS must take action within 30 business days of receiving your premium request. If it sends a request for evidence, a new 30-day period starts when it gets your response.",
+      a: "USCIS must take action within 30 business days of receiving your premium request. If it sends a request for evidence, a new 30-business-day period starts when it gets your response.",
     },
     {
       q: "Can I add premium processing after filing OPT?",

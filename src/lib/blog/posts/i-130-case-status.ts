@@ -18,7 +18,7 @@ export const i130CaseStatus: BlogPost = {
   topic: "Green card",
   published: "2026-11-28",
   author: "kiran",
-  updated: "2026-11-28",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A man on a video call with his mother and sister on a tablet, beside a laptop showing a case timeline and a framed family photo on the desk",
@@ -147,6 +147,7 @@ export const i130CaseStatus: BlogPost = {
   ],
   sources: [STATUS_SRC.i130, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
+    { href: "/blog/i-130-approved-i-485-still-pending", label: "I-130 approved but I-485 still pending" },
     { href: "/forms/i-130", label: "Form I-130: petition for a relative" },
     { href: "/processing-times/i-130", label: "Form I-130 processing time" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },

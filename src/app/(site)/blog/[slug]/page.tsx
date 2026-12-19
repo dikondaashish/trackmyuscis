@@ -3,6 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, FilePen, Info, Link2, ListChecks, ShieldCheck, Zap } from "lucide-react";
+import { OptCalendar } from "@/components/blog/OptCalendar";
+import { OptMilestones } from "@/components/blog/OptMilestones";
+import { ContactHours } from "@/components/blog/ContactHours";
 import { BlogBlocks } from "@/components/blog/BlogBlocks";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BulletinSignup } from "@/components/blog/BulletinSignup";
@@ -56,7 +59,16 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   const more = relatedPosts(p).map(toBlogCard);
   const author = AUTHORS[p.author];
   const prompt = trackPrompt(p.topic);
-  const workPermit = ["opt-biometrics", "ead-status-check", "opt-premium-processing-2026", "stem-opt-pending-180-days"].includes(p.slug);
+  const workPermit = ["opt-biometrics", "opt-processing-time-2026", "ead-status-check", "opt-premium-processing-2026", "stem-opt-pending-180-days"].includes(p.slug);
+
+  const pendingAdjustment = p.slug.endsWith("-approved-i-485-still-pending");
+  const form = pendingAdjustment || p.slug === "i-485-status-check" ? "I-485"
+    : p.slug === "i-130-case-status" ? "I-130"
+    : p.slug === "i-131-status-check" ? "I-131"
+    : p.slug === "i-140-status-check" ? "I-140"
+    : p.slug === "ead-status-check" ? "I-765" : null;
+  const calendar = p.slug === "opt-premium-processing-2026" ? "premium" : p.slug === "stem-opt-pending-180-days" ? "stem" : null;
+  const shortFirst = form || calendar || p.slug === "opt-biometrics" || p.slug === "uscis-phone-number-live-person";
 
   return (
     <>
@@ -101,6 +113,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 <p id="short-answer" className="text-body text-midnight">{p.answer}</p>
                 <div className="mt-1 flex flex-wrap gap-x-5 text-small">
                   <Link href="/visa-bulletin#check" className={textLink}>Check my priority date</Link>
+                  <Link href="/visa-bulletin#india" className={textLink}>Compare EB-2 and EB-3 India</Link>
                   <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" className={textLink}>
                     State Department bulletins
                   </a>
@@ -108,7 +121,24 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 <BulletinSignup month={p.bulletin.month} out={p.bulletin.out !== undefined} from={path} className="mt-3" />
               </div>
             ) : (
-              <p className="mt-4 max-w-2xl text-lead text-slate">{p.description}</p>
+              <p id={shortFirst ? "short-answer" : undefined} className="mt-4 max-w-2xl text-body text-slate">{shortFirst ? p.answer : p.description}</p>
+            )}
+            {calendar && <OptCalendar kind={calendar} />}
+            {p.slug === "opt-biometrics" && <OptMilestones />}
+            {p.slug === "uscis-phone-number-live-person" && <ContactHours />}
+            {form && (
+              <TrackCard
+                id="track-receipt"
+                title={pendingAdjustment ? "Check my pending I-485" : `Check my ${form} status`}
+                text={`Enter the receipt number on your ${form} notice. Check for free, then save the case to follow its history.`}
+                stacked={false}
+                className="mt-5 max-w-3xl scroll-mt-28"
+                note={<div className="flex flex-wrap gap-x-5 text-small">
+                  <a className={textLink} href="https://egov.uscis.gov/">Check directly with USCIS</a>
+                  <Link href={`/processing-times/${form.toLowerCase()}#check`} className={textLink}>Check my inquiry date</Link>
+                  {PAID_PLANS_LIVE && <Link href="/pricing" className={textLink}>Optional paid email alerts</Link>}
+                </div>}
+              />
             )}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -152,7 +182,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
         <div className="bg-cloud">
           <div className={`${docContainer} grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_13.5rem] lg:gap-14`}>
             <div className="min-w-0">
-              {!p.bulletin && (
+              {!p.bulletin && !shortFirst && (
                 <div id="short-answer" className="rounded-2xl border border-blue/15 bg-ice p-5 sm:p-7">
                   <p className="flex items-center gap-2 text-small font-semibold text-blue">
                     <Zap aria-hidden className="size-4" />
@@ -162,26 +192,29 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 </div>
               )}
 
-              <TrackCard
-                title={workPermit ? "Track my pending I-765 for free" : FILED_TITLE}
-                text={workPermit ? "Check your I-765 receipt number here. Save it in a free account to follow your status and see the official processing time." : filedText(p.topic)}
-                stacked={false}
-                note={
-                  workPermit && (
-                    <div className="text-small text-slate">
-                      {p.slug === "opt-premium-processing-2026" && PAID_PLANS_LIVE && (
-                        <p>Our optional {premiumCasePrice} Case Pass tracks one premium-processing I-765 until a decision, up to {PREMIUM_CASE.months} months. It does not pay a USCIS fee or speed up your application.</p>
-                      )}
-                      <div className="flex flex-wrap gap-x-4">
-                        {p.slug !== "ead-status-check" && <Link href="/blog/ead-status-check" className={textLink}>Check EAD status</Link>}
-                        {p.slug !== "opt-premium-processing-2026" && <Link href="/blog/opt-premium-processing-2026" className={textLink}>OPT premium processing</Link>}
-                        {p.slug !== "stem-opt-pending-180-days" && <Link href="/blog/stem-opt-pending-180-days" className={textLink}>STEM OPT pending after 180 days</Link>}
+              {!form && (
+                <TrackCard
+                  id="track-receipt"
+                  title={workPermit ? "Track my pending I-765 for free" : FILED_TITLE}
+                  text={workPermit ? "Check your I-765 receipt number here. Save it in a free account to follow your status and see the official processing time." : filedText(p.topic)}
+                  stacked={false}
+                  note={
+                    workPermit && (
+                      <div className="text-small text-slate">
+                        {p.slug === "opt-premium-processing-2026" && PAID_PLANS_LIVE && (
+                          <p>Our optional {premiumCasePrice} Case Pass tracks one premium-processing I-765 until a decision, up to {PREMIUM_CASE.months} months. It does not pay a USCIS fee or speed up your application.</p>
+                        )}
+                        <div className="flex flex-wrap gap-x-4">
+                          {p.slug !== "ead-status-check" && <Link href="/blog/ead-status-check" className={textLink}>Check EAD status</Link>}
+                          {p.slug !== "opt-premium-processing-2026" && <Link href="/blog/opt-premium-processing-2026" className={textLink}>OPT premium processing</Link>}
+                          {p.slug !== "stem-opt-pending-180-days" && <Link href="/blog/stem-opt-pending-180-days" className={textLink}>STEM OPT pending after 180 days</Link>}
+                        </div>
                       </div>
-                    </div>
-                  )
-                }
-                className="mt-6"
-              />
+                    )
+                  }
+                  className="mt-6 scroll-mt-28"
+                />
+              )}
 
               <div className="mt-6 rounded-2xl border border-border bg-white p-5 sm:p-7">
                 <h2 className="flex items-center gap-3 text-title text-midnight">

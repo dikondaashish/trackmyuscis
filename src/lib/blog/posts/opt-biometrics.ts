@@ -99,13 +99,12 @@ export const optBiometrics: BlogPost = {
   topic: "Students & OPT",
   published: "2026-12-10",
   author: "kiran",
-  updated: "2026-12-10",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A graduate student waits in a quiet, bright waiting room, holding a plain envelope on her lap",
   },
-  answer:
-    "Not every OPT applicant gets a biometrics appointment. For Form I-765, including post-completion OPT and the STEM OPT extension, USCIS says it \"may require\" fingerprints, a photo and a signature, and sends an appointment notice (Form I-797C) only when it decides one is needed. If you get a notice, go on that date or reschedule through your USCIS online account before it, because a missed appointment can get your application denied.",
+  answer: "Check your USCIS notice to see whether you have an appointment or your fingerprints will be reused. If you already attended, count the days since your appointment below and check your I-765 for updates.",
   takeaways: [
     "USCIS doesn't publish a rule that every OPT or STEM OPT application gets a biometrics appointment. You get one only if USCIS sends a notice.",
     "USCIS publishes a reuse rule only for photos: a photo taken at a biometrics appointment can be reused if it's no more than 3 years old when you file. It publishes no fingerprint reuse rule for OPT.",
@@ -332,6 +331,7 @@ export const optBiometrics: BlogPost = {
     OPT_SRC.iceTravel,
   ],
   links: [
+    { href: "/blog/opt-premium-processing-2026#calculator", label: "OPT premium processing calculator" },
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/answers/uscis-biometrics-appointment", label: "What happens at a USCIS biometrics appointment?" },
     { href: "/guides/what-happens-after-biometrics", label: "What happens after biometrics" },

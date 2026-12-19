@@ -64,3 +64,12 @@ test("a tagged campaign and a purchase before case selection stay separate", () 
   assert.equal(result.rows[0].converted, 0);
   assert.equal(result.rows[1].channel, "Unknown");
 });
+
+test("weekly report restricts landing pages to public labels and separates signup weeks", () => {
+  const report = acquisition([signup("a"),signup("b",7),{...signup("c"),signup_landing_path:"/blog/private-identifier"}],
+    [event("a",1)],[event("a",4)],start+24*DAY,true);
+  assert.deepEqual(report.rows.map(r=>[r.landing,r.buyers]), [
+    ["2026-11-23 · N-400 Columbus",1],["2026-11-30 · N-400 Columbus",0],
+  ]);
+  assert.ok(!JSON.stringify(report).includes("private-identifier"));
+});

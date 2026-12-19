@@ -18,7 +18,8 @@ async function loadAcquisition() {
   if ([signups, cases, checkouts].some((r) => r.error || !r.data || r.count !== r.data.length)) {
     return null;
   }
-  return acquisition(signups.data!, cases.data!, checkouts.data!, now);
+  const args = [signups.data!, cases.data!, checkouts.data!, now] as const;
+  return { ...acquisition(...args), weekly: acquisition(...args, true).rows };
 }
 
 export async function Acquisition() {
@@ -49,6 +50,22 @@ export async function Acquisition() {
           </table>
         </div>
       )}
+      <details className="mt-4">
+        <summary className="cursor-pointer text-small font-semibold text-blue">Selected landing pages by signup week</summary>
+        <p className="mt-2 text-caption text-slate">Weeks start Monday UTC. Only accounts aged 14 to 42 days appear, so the first and last weeks can be partial. A checkout is counted once per account.</p>
+        {report.weekly.length === 0 ? <p className="mt-2 text-small">No eligible signups from these pages yet.</p> : (
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full text-left text-small whitespace-nowrap tabular-nums">
+              <thead><tr>{["Week and page", "Source", "Signups", "Saved a case", "Checked out"].map(h =>
+                <th key={h} scope="col" className="border-b border-border py-2 pr-4">{h}</th>)}</tr></thead>
+              <tbody>{report.weekly.sort((a,b) => b.landing.localeCompare(a.landing)).map(r =>
+                <tr key={r.channel + r.landing} className="border-b border-border">
+                  <td className="py-2 pr-4">{r.landing}</td><td>{r.channel}</td><td>{r.accounts}</td><td>{r.saved}</td><td>{r.buyers}</td>
+                </tr>)}</tbody>
+            </table>
+          </div>
+        )}
+      </details>
       <p className="mt-3 text-caption text-slate">
         Removed cases are excluded. Completed Stripe checkouts include discounted and later refunded plans.
         A Google referral may include untagged ads. Unknown means no source was recorded.

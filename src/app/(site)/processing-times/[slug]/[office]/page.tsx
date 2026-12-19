@@ -338,6 +338,21 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
               />
             </div>
 
+            {f.slug === "n-400" && ["columbus-oh", "raleigh-nc"].includes(o.slug) && (
+              <section className="mt-10">
+                <h2 className="text-h2 text-midnight">After biometrics, when will {o.name} schedule my N-400 interview?</h2>
+                <p className="mt-3 text-body text-slate">
+                  The {formatTime(o.office)} figure for {o.name} measures time from filing to a decision. It cannot tell you the time from fingerprints to interview. USCIS schedules the interview after its preliminary checks.
+                </p>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-body text-slate">
+                  <li>Reuse notice received? Keep the notice and follow any later appointment instructions.</li>
+                  <li>Appointment completed? Use your N-400 receipt date in the inquiry tool above, even if you gave fingerprints later.</li>
+                  <li>Interview scheduled? Follow the location and date on your notice and review <Link href="/blog/naturalization-interview-and-oath" className="text-blue underline">what to bring to the interview</Link>.</li>
+                </ul>
+                <a href="https://www.uscis.gov/citizenship/learn-about-citizenship/10-steps-to-naturalization" className="mt-3 inline-flex min-h-11 items-center text-small text-blue underline">USCIS steps to naturalization</a>
+              </section>
+            )}
+
             {samePublication && (
               <section className="mt-10">
                 <h2 className="text-h2 text-midnight">What changed at {o.name}?</h2>

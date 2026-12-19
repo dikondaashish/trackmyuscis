@@ -36,7 +36,36 @@ function firstByUser(events: Activity[]) {
   return first;
 }
 
-export function acquisition(signups: Signup[], cases: Activity[], checkouts: Activity[], now: number) {
+// Only labels defined here can appear in the weekly breakdown, never an arbitrary landing URL.
+const topics = new Map([
+  ["/blog/i-130-approved-i-485-still-pending", "I-130 approved"],
+  ["/blog/i-765-approved-i-485-still-pending", "I-765 approved"],
+  ["/blog/opt-premium-processing-2026", "OPT premium"],
+  ["/blog/stem-opt-pending-180-days", "STEM countdown"],
+  ["/blog/opt-biometrics", "OPT biometrics"],
+  ["/blog/opt-processing-time-2026", "OPT timing"],
+  ["/blog/i-140-status-check", "I-140 status"],
+  ["/blog/i-131-status-check", "I-131 status"],
+  ["/blog/ead-status-check", "EAD status"],
+  ["/blog/uscis-phone-number-live-person", "Contact hours"],
+  ["/blog/january-2027-visa-bulletin", "January bulletin"],
+  ["/blog/february-2027-visa-bulletin", "February bulletin"],
+  ["/blog/march-2027-visa-bulletin", "March bulletin"],
+  ["/visa-bulletin", "Bulletin checker"],
+  ["/processing-times/n-400/columbus-oh", "N-400 Columbus"],
+  ["/processing-times/n-400/raleigh-nc", "N-400 Raleigh"],
+  ["/processing-times/i-130", "I-130 times"],
+  ["/processing-times/i-485", "I-485 times"],
+  ["/processing-times/i-765", "I-765 times"],
+]);
+
+function weekOf(ms: number) {
+  const date = new Date(ms);
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+  return date.toISOString().slice(0, 10);
+}
+
+export function acquisition(signups: Signup[], cases: Activity[], checkouts: Activity[], now: number, weekly = false) {
   const saved = firstByUser(cases);
   const purchased = firstByUser(checkouts);
   const rows = new Map<string, { channel: string; landing: string; accounts: number; saved: number; buyers: number; converted: number }>();
@@ -45,7 +74,9 @@ export function acquisition(signups: Signup[], cases: Activity[], checkouts: Act
     const created = Date.parse(signup.created_at);
     const until = created + 14 * DAY;
     if (until > now) { pending++; continue; }
-    const group = landing(signup.signup_landing_path);
+    const topic = topics.get(signup.signup_landing_path ?? "");
+    if (weekly && !topic) continue;
+    const group = weekly ? weekOf(created) + " · " + topic : landing(signup.signup_landing_path);
     const channel = source(signup);
     const key = channel + "/" + group;
     const row = rows.get(key) ?? { channel, landing: group, accounts: 0, saved: 0, buyers: 0, converted: 0 };

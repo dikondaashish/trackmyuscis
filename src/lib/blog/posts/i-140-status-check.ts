@@ -10,17 +10,15 @@ import type { BlogPost } from "../types";
 
 export const i140Status: BlogPost = {
   slug: "i-140-status-check",
-  title: "I-140 status: how to check it, what it costs and what comes next",
-  seoTitle: "I-140 Status Check, Fees and Premium Processing (2026)",
-  description:
-    "Check your I-140 status with your receipt number, see the 2026 filing and premium processing fees, and learn what an approved I-140 does and doesn't do.",
+  title: "I-140 status check by receipt number",
+  seoTitle: "I-140 Status Check by Receipt Number",
+  description: "Check your I-140 receipt, understand the latest USCIS update and follow your petition. Find the next step for an unrecognized receipt or a long wait.",
   topic: "Employment-based",
   published: "2026-11-17",
   author: "charlie",
-  updated: "2026-11-24",
+  updated: "2026-12-18",
   cover: { src: cover, alt: "An engineer checks a three-step case tracker on her laptop, two steps done, with an approval envelope beside the keyboard" },
-  answer:
-    "To check your I-140 status, enter the 13-character receipt number from your I-797C notice in USCIS Case Status Online, or sign in to your USCIS online account. In 2026 the I-140 costs $715 on paper or $665 online, plus an Asylum Program Fee, and premium processing costs $2,965 for a decision in 15 or 45 business days.",
+  answer: "Use the 13-character receipt from your I-140 notice to see the latest USCIS update. If an employer filed for you, ask the petitioner or their lawyer for the receipt number. You do not need to enter your name or your A-Number here.",
   takeaways: [
     "Your receipt number is 3 letters and 10 digits. LIN means Nebraska Service Center, SRC means Texas Service Center, IOE means it was filed online.",
     "Premium processing went up to $2,965 on March 1, 2026. It promises action in 15 business days, or 45 for EB-1C managers and EB-2 NIW.",
@@ -28,6 +26,14 @@ export const i140Status: BlogPost = {
     "After 180 days of approval, the I-140 generally stays valid even if your employer withdraws it.",
   ],
   sections: [
+    {
+      id: "receipt-help",
+      heading: "Why is my I-140 receipt number not recognized?",
+      blocks: [
+        "Compare the three letters and ten digits with your receipt notice. Remove spaces and dashes. If you filed more than one form, check that the notice says I-140. An A-Number, labor certification number or online access code won’t work here.",
+        "Try the same number at [USCIS Case Status Online](https://egov.uscis.gov/). If neither lookup recognizes it, confirm the receipt with the petitioner. For a recognized receipt that has stayed the same for months, [check the inquiry date](/processing-times/i-140#check) for your petition category.",
+      ],
+    },
     {
       id: "check-status",
       heading: "How to check your I-140 status",

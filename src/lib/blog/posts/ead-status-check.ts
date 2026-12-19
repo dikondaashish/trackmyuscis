@@ -23,7 +23,7 @@ export const eadStatusCheck: BlogPost = {
   topic: "Case status",
   published: "2026-12-01",
   author: "karthik",
-  updated: "2026-12-01",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A woman at a desk checks a progress tracker on her phone beside an opened envelope and a plain ID card, with a laptop showing a delivery truck on a timeline",
@@ -162,6 +162,8 @@ export const eadStatusCheck: BlogPost = {
   ],
   sources: [STATUS_SRC.i765, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.eRequest, OPT_SRC.autoExtension, OPT_SRC.eadRule, STATUS_SRC.fees],
   links: [
+    { href: "/blog/i-765-approved-i-485-still-pending", label: "I-765 approved but I-485 still pending" },
+    { href: "/blog/opt-biometrics#milestones", label: "Count days since OPT biometrics" },
     { href: "/blog/uscis-new-filing-addresses-december-2026", label: "New USCIS mailing addresses from December 1, 2026" },
     { href: "/processing-times/i-765", label: "Form I-765 processing time by category" },
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },

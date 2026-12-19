@@ -247,6 +247,19 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
               <TimeCheck forms={[timeCheckForm(p)]} checked={longDate(PT_CHECKED)} trackBeside />
             </div>
 
+            {["i-130", "i-485", "i-765", "i-140"].includes(f.slug) && (
+              <div className="mt-4 flex flex-col items-start text-small font-semibold text-blue">
+                {f.slug === "i-130" && <Link className="py-3 underline" href="/blog/i-130-case-status#track-receipt">Check my I-130 receipt</Link>}
+                {(f.slug === "i-130" || f.slug === "i-485") && <Link className="py-3 underline" href="/blog/i-130-approved-i-485-still-pending">I-130 approved but I-485 still pending?</Link>}
+                {(f.slug === "i-765" || f.slug === "i-485") && <Link className="py-3 underline" href="/blog/i-765-approved-i-485-still-pending">Work permit approved while waiting for a green card?</Link>}
+                {f.slug === "i-765" && <>
+                  <Link className="py-3 underline" href="/blog/opt-premium-processing-2026#calculator">Calculate my OPT premium processing date</Link>
+                  <Link className="py-3 underline" href="/blog/stem-opt-pending-180-days#calculator">Count my STEM OPT extension days</Link>
+                </>}
+                {f.slug === "i-140" && <Link className="py-3 underline" href="/blog/i-140-status-check#track-receipt">Check my I-140 receipt</Link>}
+              </div>
+            )}
+
             <h2 id="times" className={`mt-14 ${heading}`}>{timesLabel}</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">
               The time is how long it took USCIS to finish 80% of those cases. The case inquiry date is USCIS&apos;s own cutoff:

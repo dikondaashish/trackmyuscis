@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
 import { BulletinSignup } from "@/components/blog/BulletinSignup";
 import { JsonLd } from "@/components/JsonLd";
+import { IndiaBulletinComparison } from "@/components/IndiaBulletinComparison";
 import { PriorityDateCheck } from "@/components/PriorityDateCheck";
 import { TrackCard } from "@/components/TrackCard";
 import { BulletinChart, BULLETIN_SOURCES } from "@/components/VisaBulletinTables";
@@ -81,6 +82,7 @@ const questions = [
 const tabs = [
   { id: "check", label: "Check your date" },
   { id: "dates", label: `${latest} dates` },
+  { id: "india", label: "EB-2 vs EB-3 India" },
   { id: "lines", label: "By category" },
   { id: "meaning", label: "How to read it" },
   { id: "faq", label: "Questions" },
@@ -174,7 +176,7 @@ export default function VisaBulletinPage() {
             <div className="mt-6">
               <PriorityDateCheck trackBeside />
             </div>
-            <BulletinSignup month={latest} out from={path} className="mt-6" />
+            <div id="bulletin-alert" className="scroll-mt-36"><BulletinSignup month={latest} out from={path} className="mt-6" /></div>
 
             <h2 id="dates" className={`mt-14 ${heading}`}>{latest} dates</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">
@@ -187,6 +189,10 @@ export default function VisaBulletinPage() {
               <BulletinChart family chart="final" />
               <BulletinChart family chart="filing" />
             </div>
+
+            <h2 id="india" className={`mt-14 ${heading}`}>EB-2 vs EB-3 India by month</h2>
+            <p className="mt-3 text-body text-slate">Compare both cut-offs side by side from {first} through {latest}. Pick a month to see how far each date moved.</p>
+            <IndiaBulletinComparison />
 
             <h2 id="lines" className={`mt-14 ${heading}`}>Every bulletin since {first}, by category</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">

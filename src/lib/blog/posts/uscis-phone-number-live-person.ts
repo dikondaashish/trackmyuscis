@@ -18,14 +18,14 @@ const SRC = {
 
 export const uscisPhoneNumberLivePerson: BlogPost = {
   slug: "uscis-phone-number-live-person",
-  title: "USCIS phone number: how to reach a live person about your case",
-  seoTitle: "USCIS Phone Number: Reach a Live Person (2026)",
+  title: "USCIS phone number and live agent hours in your time zone",
+  seoTitle: "USCIS Phone Number and Hours | When to Call",
   description:
     "The USCIS Contact Center number is 800-375-5283. Hours, the number from outside the U.S., how live help works, Emma chat and when to ask for an appointment.",
   topic: "Case status",
   published: "2026-11-28",
   author: "charlie",
-  updated: "2026-11-28",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A man holds a phone to his ear while reading a notice at his kitchen table, with a laptop showing a case timeline and a chat bubble beside him",

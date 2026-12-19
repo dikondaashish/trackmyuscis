@@ -196,6 +196,9 @@ export default async function VisaBulletinLinePage({ params }: PageProps<"/visa-
               <PriorityDateCheck category={l.category.id} country={l.country.id} trackBeside />
             </div>
 
+            {(l.slug === "eb2-india" || l.slug === "eb3-india") && (
+              <Link href="/visa-bulletin#india" className="mt-5 inline-flex min-h-11 items-center font-semibold text-blue underline">Compare EB-2 and EB-3 India by month</Link>
+            )}
             <h2 id="history" className={`mt-14 ${heading}`}>Every bulletin since {first}</h2>
             <p className="mt-3 max-w-2xl text-body text-slate">
               The cut-offs for {name} in each bulletin, newest first, with how far each one moved from the month before.

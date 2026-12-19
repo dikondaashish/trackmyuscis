@@ -2,6 +2,8 @@
  * The blog: every post, newest first, plus reading time and related posts. Facts in each
  * post are checked against the official sources listed on it; `updated` moves when they are.
  */
+import { marchVisaBulletin2027 } from "./posts/march-2027-visa-bulletin";
+import { petitionApproved, workPermitApproved } from "./posts/pending-adjustment";
 import type { Block, BlogPost, BlogTopic } from "./types";
 import { travelBanCountriesList2026 } from "./posts/travel-ban-countries-list-2026";
 import { h1b60DayGracePeriodProposal } from "./posts/h1b-60-day-grace-period-proposal";
@@ -78,6 +80,9 @@ export { AUTHORS, type AuthorId } from "./authors";
 
 /** Newest first; posts published the same day keep this list's order (the first is featured). */
 export const BLOG_POSTS: BlogPost[] = [
+  petitionApproved,
+  workPermitApproved,
+  marchVisaBulletin2027,
   formI983ForStudents,
   formI983ForEmployers,
   formI983ForSchools,

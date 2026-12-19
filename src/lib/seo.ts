@@ -288,7 +288,7 @@ export function blogPostingSchema({
     ...(wordCount ? { wordCount } : {}),
     inLanguage: "en-US",
     isPartOf: { "@id": `${SITE_URL}/blog#blog` },
-    author: { "@type": "Person", name: author },
+    author: author === COMPANY.product ? { "@id": ORG_ID } : { "@type": "Person", name: author },
     publisher: { "@id": ORG_ID },
   };
 }

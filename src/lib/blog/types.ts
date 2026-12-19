@@ -48,7 +48,7 @@ export type BlogPost = {
   /** Byline, from authors.ts. */
   author: AuthorId;
   updated: string;
-  cover: { src: StaticImageData; alt: string };
+  cover: { src: StaticImageData; alt: string; ogSlug?: string };
   /** The direct answer, two or three sentences. Shown first; AI assistants quote it. */
   answer: string;
   takeaways: string[];

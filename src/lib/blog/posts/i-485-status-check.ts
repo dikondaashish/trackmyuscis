@@ -21,7 +21,7 @@ export const i485StatusCheck: BlogPost = {
   topic: "Green card",
   published: "2026-12-01",
   author: "kiran",
-  updated: "2026-12-01",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A man and a woman at a round dining table look at a progress tracker on a laptop, with an envelope, a folder of papers and a small photo beside it",
@@ -166,6 +166,8 @@ export const i485StatusCheck: BlogPost = {
   ],
   sources: [STATUS_SRC.i485, STATUS_SRC.adjustment, STATUS_SRC.filingCharts, STATUS_SRC.caseStatus, STATUS_SRC.times, STATUS_SRC.fees],
   links: [
+    { href: "/blog/i-130-approved-i-485-still-pending", label: "I-130 approved but I-485 still pending" },
+    { href: "/blog/i-765-approved-i-485-still-pending", label: "I-765 approved but I-485 still pending" },
     { href: "/blog/uscis-new-filing-addresses-december-2026", label: "New USCIS mailing addresses from December 1, 2026" },
     { href: "/processing-times/i-485", label: "Form I-485 processing time by office" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },

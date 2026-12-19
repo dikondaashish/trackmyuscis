@@ -15,7 +15,7 @@ export const optProcessingTime2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-22",
   author: "karthik",
-  updated: "2026-12-11",
+  updated: "2026-12-18",
   cover: {
     src: cover,
     alt: "A graduate in a gown holds a blank work permit card beside an hourglass, a calendar of months and a laptop progress bar",
@@ -178,6 +178,8 @@ export const optProcessingTime2026: BlogPost = {
   sources: [{ label: "USCIS: Direct filing addresses for Form I-765", href: "https://www.uscis.gov/i-765-addresses" }, OPT_SRC.times, OPT_SRC.opt, OPT_SRC.i765, OPT_SRC.fees, OPT_SRC.premium, OPT_SRC.premiumFeeAlert, OPT_SRC.sevpOpt, OPT_SRC.fixedAdmissionRule, OPT_SRC.feeProposal],
   fill: "i-765",
   links: [
+    { href: "/blog/opt-biometrics#milestones", label: "Count days since OPT biometrics" },
+    { href: "/blog/opt-premium-processing-2026#calculator", label: "OPT premium processing calculator" },
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026: eligibility and the 180-day rule" },
     { href: "/blog/opt-premium-processing-2026", label: "OPT premium processing: the $1,780 fee and timeline" },

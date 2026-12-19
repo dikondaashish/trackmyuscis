@@ -4,6 +4,7 @@
  * takes questions about, the premium-processing deadline, and where it is in the usual steps.
  * Nothing here is a promise; every number is USCIS's own, applied to this case's dates.
  */
+import { addBusinessDays, businessDaysBetween } from "@/lib/filing-calendar";
 import type { CaseRow } from "@/lib/cases";
 import { FORM_PURPOSES } from "@/lib/filing-category";
 import type { EngineCohort } from "@/lib/case-engine/client";
@@ -235,26 +236,6 @@ export function premiumStart(c: Dated): number | null {
   const said = /premium[- ]processing clock started on ([A-Z][a-z]+ \d{1,2}, \d{4})/i.exec(c.status_description ?? "");
   const t = said ? Date.parse(`${said[1]} UTC`) : NaN;
   return Number.isFinite(t) ? t : null;
-}
-
-/** Counts weekdays forward. Federal holidays are not skipped, so the real date can be a day or two later. */
-function addBusinessDays(from: number, days: number) {
-  let t = from;
-  for (let left = days; left > 0;) {
-    t += DAY;
-    const weekday = new Date(t).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) left--;
-  }
-  return t;
-}
-
-function businessDaysBetween(from: number, to: number) {
-  let n = 0;
-  for (let t = from + DAY; t <= to; t += DAY) {
-    const weekday = new Date(t).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) n++;
-  }
-  return n;
 }
 
 export type OutlookOffice = {

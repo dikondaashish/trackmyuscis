@@ -79,7 +79,7 @@ export function CaseOutlook({ outlook, uscisOnly = false, teaser = false }: { ou
               {premium.daysLeft >= 0
                 ? `${premium.daysLeft} of ${premium.days} business days left, counted from ${on(premium.startedOn)}, when the clock started. `
                 : `The clock started ${on(premium.startedOn)}. `}
-              In that time USCIS has to approve, deny or ask for more evidence. It is not a promise of approval. A request for evidence pauses the clock.
+              In that time USCIS has to approve, deny or ask for more evidence. It is not a promise of approval. This estimate skips weekends and observed federal holidays. A request for evidence stops the clock. Check your latest notice for any restart.
             </p>
           </div>
         </div>

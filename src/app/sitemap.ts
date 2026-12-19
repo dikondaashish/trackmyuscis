@@ -28,11 +28,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/processing-times", priority: 0.9, freq: "weekly", updated: PT_CHECKED },
     ...PT_FORMS.map((p) => ({
       path: `/processing-times/${p.form.slug}`, priority: 0.9, freq: "monthly" as const,
-      updated: ["n-400", "i-485"].includes(p.form.slug) && PT_CHECKED < "2026-12-18" ? "2026-12-18" : PT_CHECKED,
+      updated: ["n-400", "i-485", "i-130", "i-765", "i-140"].includes(p.form.slug) && PT_CHECKED < "2026-12-18" ? "2026-12-18" : PT_CHECKED,
     })),
     ...PT_OFFICE_PAGES.map((o) => ({ path: `/processing-times/${o.p.form.slug}/${o.slug}`, priority: 0.6, freq: "monthly" as const, updated: officePageUpdated(o.p.form.slug, o.slug, PT_CHECKED) })),
     { path: "/visa-bulletin", priority: 0.9, freq: "monthly", updated: VB_CHECKED > "2026-12-18" ? VB_CHECKED : "2026-12-18" },
-    ...VB_LINES.map((l) => ({ path: `/visa-bulletin/${l.slug}`, priority: 0.7, freq: "monthly" as const, updated: VB_CHECKED })),
+    ...VB_LINES.map((l) => ({ path: `/visa-bulletin/${l.slug}`, priority: 0.7, freq: "monthly" as const, updated: ["eb2-india", "eb3-india"].includes(l.slug) && VB_CHECKED < "2026-12-18" ? "2026-12-18" : VB_CHECKED })),
     { path: "/citizenship-test", priority: 0.9, freq: "monthly", updated: CIVICS_CHECKED },
     { path: "/citizenship-date-calculator", priority: 0.9, freq: "monthly", updated: NATURALIZATION_CHECKED },
     { path: "/opt-date-calculator", priority: 0.9, freq: "monthly", updated: OPT_CHECKED },
