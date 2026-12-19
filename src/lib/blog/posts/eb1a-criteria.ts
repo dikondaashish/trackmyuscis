@@ -21,13 +21,14 @@
  *   December 2026; next month "Coming soon".
  * - USCIS Policy Manual, Volume 6, Part F, Chapter 5 (current as of December 9, 2026): NIW needs EB-2 eligibility
  *   plus the three national interest prongs; self-petition allowed.
- * - USCIS data file "Form I-140 by Fiscal Year, Quarter and Case Status", FY2026 Q3 (i140_fy2026_q3_v1.xlsx,
- *   queried by USCIS 07/2026), downloaded and read today: the E11 and NIW rows quoted below.
+ * - USCIS data file "Form I-140 by Fiscal Year, Quarter and Case Status", FY2026 Q4 (i140_fy2026_q4_v1.xlsx,
+ *   queried by USCIS 10/2026), read 2026-12-19 into src/lib/uscis-detail-data.json: the E11 and NIW rows quoted below
+ *   (all four quarters from that file, which revised the earlier quarters slightly).
  * From the site's stored data:
  * - Visa Bulletin for December 2026 (src/lib/visa-bulletin-data.json, read from the State Department 2026-12-02):
  *   EB-1 and EB-2 final action dates and dates for filing.
- * - USCIS processing times published November 20, 2026, saved 2026-12-08 (src/lib/processing-times-data):
- *   E11 36 months, NIW 32 months at Service Center Operations; note on prioritizing I-140s with a visa available.
+ * - USCIS processing times published December 15, 2026, saved 2026-12-19 (src/lib/processing-times-data):
+ *   E11 36 months, NIW 32.5 months at Service Center Operations; note on prioritizing I-140s with a visa available.
  * Not quoted: approval rates (none published; we give USCIS's counts only) and any guess at when India or China
  * EB-1 dates move. When the January 2027 bulletin is out, update the Visa Bulletin table and FAQ 5.
  * Demand: "eb1a" and "eb1a criteria" 1K–10K a month each; also "eb1a processing time", "eb1a premium processing",
@@ -48,7 +49,7 @@ export const eb1aCriteria: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-10",
   author: "charlie",
-  updated: "2026-12-10",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A researcher at a desk sorts papers into blue folders, with framed certificates and a glass award beside a laptop",
@@ -58,10 +59,10 @@ export const eb1aCriteria: BlogPost = {
   takeaways: [
     "No job offer and no PERM labor certification. You can file the I-140 for yourself.",
     "Meeting 3 of the 10 criteria is only step one. The officer then weighs everything together to decide if you're at the very top of your field.",
-    "Premium processing costs $2,965 and gets action in 15 business days. Without it, USCIS's figures published November 20, 2026 show 36 months for 80% of EB-1A petitions.",
+    "Premium processing costs $2,965 and gets action in 15 business days. Without it, USCIS's figures published December 15, 2026 show 36 months for 80% of EB-1A petitions.",
     "A self-petitioner pays $715 on paper (or $665 online) plus a $300 Asylum Program Fee.",
     "In the December 2026 Visa Bulletin, EB-1 is current for every country except India (February 1, 2023) and China (August 1, 2023).",
-    "From October 2025 to June 2026, USCIS denied 7,620 EB-1A petitions and approved 5,232.",
+    "From October 2025 to September 2026, USCIS denied 10,769 EB-1A petitions and approved 6,434.",
   ],
   sections: [
     {
@@ -232,7 +233,7 @@ export const eb1aCriteria: BlogPost = {
               "80% of EB-1A petitions got a first decision within this time, measured over May to October 2026.",
             ],
           ],
-          note: "Sources: USCIS premium processing page (updated November 10, 2026) and USCIS processing times published November 20, 2026. See [I-140 processing times](/processing-times/i-140) for the latest numbers.",
+          note: "Sources: USCIS premium processing page (updated November 10, 2026) and USCIS processing times published December 15, 2026. See [I-140 processing times](/processing-times/i-140) for the latest numbers.",
         },
         "Premium processing doesn't change the standard. It only buys a faster answer. If USCIS sends an RFE, the 15-day clock stops and starts again when it receives your response. A self-petitioner can sign and file Form I-907; in other cases only the petitioner or its attorney can.",
         "USCIS also says it prioritizes I-140s when the Visa Bulletin shows a visa is available, and that this doesn't affect premium cases.",
@@ -292,20 +293,21 @@ export const eb1aCriteria: BlogPost = {
       id: "uscis-numbers",
       heading: "How many EB-1A petitions USCIS approves and denies",
       blocks: [
-        "USCIS publishes counts, not approval rates. These are its numbers for EB-1A (E11) petitions in fiscal year 2026 so far.",
+        "USCIS publishes counts, not approval rates. These are its numbers for EB-1A (E11) petitions in fiscal year 2026 (October 2025 to September 2026).",
         {
           kind: "table",
           caption: "EB-1A (E11) I-140 petitions, fiscal year 2026",
           head: ["Quarter", "Received", "Approved", "Denied", "Pending at end"],
           rows: [
-            ["Oct–Dec 2025", "7,814", "2,164", "2,394", "24,785"],
-            ["Jan–Mar 2026", "6,646", "1,720", "2,394", "27,126"],
-            ["Apr–Jun 2026", "6,036", "1,348", "2,832", "28,874"],
-            ["Total so far", "20,496", "5,232", "7,620", "28,874"],
+            ["Oct–Dec 2025", "7,813", "2,161", "2,387", "24,830"],
+            ["Jan–Mar 2026", "6,645", "1,716", "2,384", "27,164"],
+            ["Apr–Jun 2026", "6,042", "1,340", "2,815", "28,903"],
+            ["Jul–Sep 2026", "5,411", "1,217", "3,183", "29,770"],
+            ["Full year", "25,911", "6,434", "10,769", "29,770"],
           ],
-          note: "Source: USCIS, Form I-140 by Fiscal Year, Quarter and Case Status, FY2026 Q3 (data queried July 2026). Counts are petitions, not people, and a decision in a quarter may be on a petition filed earlier.",
+          note: "Source: USCIS, Form I-140 by Fiscal Year, Quarter and Case Status, FY2026 Q4 (data queried October 2026). Counts are petitions, not people, and a decision in a quarter may be on a petition filed earlier.",
         },
-        "In each of these three quarters USCIS denied more EB-1A petitions than it approved, and the number waiting grew. That's why the two-step review matters: the evidence has to show the top of the field, not just three criteria.",
+        "In each of these four quarters USCIS denied more EB-1A petitions than it approved, and the number waiting grew. That's why the two-step review matters: the evidence has to show the top of the field, not just three criteria.",
       ],
     },
     {
@@ -325,7 +327,7 @@ export const eb1aCriteria: BlogPost = {
             ],
             ["Self-petition", "Yes", "Yes"],
             ["Premium processing", "15 business days", "45 business days"],
-            ["Regular processing (80% of cases)", "36 months", "32 months"],
+            ["Regular processing (80% of cases)", "36 months", "32.5 months"],
             [
               "Final action date, India (Dec 2026)",
               "February 1, 2023",
@@ -342,12 +344,12 @@ export const eb1aCriteria: BlogPost = {
               "April 1, 2025",
             ],
             [
-              "Decisions, Oct 2025–Jun 2026",
-              "5,232 approved, 7,620 denied",
-              "9,238 approved, 9,585 denied",
+              "Decisions, Oct 2025–Sep 2026",
+              "6,434 approved, 10,769 denied",
+              "12,919 approved, 14,309 denied",
             ],
           ],
-          note: "Sources: USCIS Policy Manual Volume 6, Part F, Chapters 2 and 5; USCIS premium processing page; USCIS processing times published November 20, 2026; Visa Bulletin for December 2026; USCIS I-140 data for FY2026 Q3.",
+          note: "Sources: USCIS Policy Manual Volume 6, Part F, Chapters 2 and 5; USCIS premium processing page; USCIS processing times published December 15, 2026; Visa Bulletin for December 2026; USCIS I-140 data for FY2026 Q4.",
         },
         "The biggest practical difference is the line. In December 2026, EB-1 is current for most countries and years ahead of EB-2 for India. Which fits your record is a question for a licensed immigration attorney. [Find an immigration lawyer](/lawyers).",
       ],
@@ -379,7 +381,7 @@ export const eb1aCriteria: BlogPost = {
     },
     {
       q: "How long does EB-1A take in 2026?",
-      a: "With premium processing, USCIS must act on the I-140 within 15 business days. Without it, USCIS's processing times published November 20, 2026 show 36 months for 80% of EB-1A petitions. After approval, people born in India or China also wait for their Visa Bulletin date.",
+      a: "With premium processing, USCIS must act on the I-140 within 15 business days. Without it, USCIS's processing times published December 15, 2026 show 36 months for 80% of EB-1A petitions. After approval, people born in India or China also wait for their Visa Bulletin date.",
     },
     {
       q: "How much is EB-1A premium processing?",

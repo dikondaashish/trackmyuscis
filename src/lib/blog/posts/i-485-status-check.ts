@@ -3,9 +3,9 @@
  * filing-location change with a grace period to January 4, 2027; edition 09/18/26; the fee isn't on
  * the page, it points to the fee schedule), USCIS "Adjustment of status" steps page, and the
  * filing-charts page (updated 11/27/2026: Dates for Filing for December 2026).
- * Processing times: saved USCIS data published November 20, 2026, checked November 24 (employment-based
- * 10.5 months at all field offices, 47 months at Service Center Operations for EB-4 and EB-5 only;
- * family-based 9.5 to 38.5 months across 90 field offices; asylum 36; refugee 31.5).
+ * Processing times: saved USCIS data published December 15, 2026, checked December 19 (employment-based
+ * 11 months at all field offices, 47.5 months at Service Center Operations for EB-4 and EB-5 only;
+ * family-based 10 to 35.5 months across 90 field offices; asylum 36.5; refugee 31.5).
  * Demand: "i485 processing time" 10K–100K a month; "green card status" 10K–100K.
  */
 import cover from "@/assets/blog/i-485-status-check.jpg";
@@ -21,17 +21,17 @@ export const i485StatusCheck: BlogPost = {
   topic: "Green card",
   published: "2026-12-01",
   author: "kiran",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A man and a woman at a round dining table look at a progress tracker on a laptop, with an envelope, a folder of papers and a small photo beside it",
   },
   answer:
-    "To check your I-485 status, enter the 13-character receipt number from your receipt notice in USCIS Case Status Online, or sign in to your USCIS online account. USCIS's posted time for employment-based I-485s was 10.5 months at field offices, and family-based cases ranged from 9.5 to 38.5 months depending on the office, when we checked on November 24, 2026. In preference categories your case also can't be approved until your priority date is current in the Visa Bulletin.",
+    "To check your I-485 status, enter the 13-character receipt number from your receipt notice in USCIS Case Status Online, or sign in to your USCIS online account. USCIS's posted time for employment-based I-485s was 11 months at field offices, and family-based cases ranged from 10 to 35.5 months depending on the office, when we checked on December 19, 2026. In preference categories your case also can't be approved until your priority date is current in the Visa Bulletin.",
   takeaways: [
     "Your receipt number is three letters and 10 numbers, printed on your I-797C receipt notice.",
-    "Employment-based I-485: **10.5 months** at all field offices (80% of cases), in USCIS data checked November 24, 2026.",
-    "Family-based I-485: **9.5 to 38.5 months**, depending on your field office.",
+    "Employment-based I-485: **11 months** at all field offices (80% of cases), in USCIS data checked December 19, 2026.",
+    "Family-based I-485: **10 to 35.5 months**, depending on your field office.",
     "A quiet status doesn't always mean a slow office. If your priority date isn't current, USCIS can't approve the case yet.",
     "USCIS changed where paper I-485s are mailed on December 1, 2026. Forms sent to the old address are accepted if postmarked by January 4, 2027.",
   ],
@@ -54,13 +54,13 @@ export const i485StatusCheck: BlogPost = {
           caption: "Form I-485 processing times",
           head: ["Type of application", "Office", "80% of cases finished within"],
           rows: [
-            ["Employment-based (EB-1, EB-2, EB-3)", "All field offices", "10.5 months"],
-            ["Employment-based (EB-4 and EB-5 only)", "Service Center Operations", "47 months"],
-            ["Family-based", "Your field office", "9.5 to 38.5 months"],
-            ["Based on asylum granted more than 1 year ago", "All field offices", "36 months"],
+            ["Employment-based (EB-1, EB-2, EB-3)", "All field offices", "11 months"],
+            ["Employment-based (EB-4 and EB-5 only)", "Service Center Operations", "47.5 months"],
+            ["Family-based", "Your field office", "10 to 35.5 months"],
+            ["Based on asylum granted more than 1 year ago", "All field offices", "36.5 months"],
             ["Based on refugee admission more than 1 year ago", "All field offices", "31.5 months"],
           ],
-          note: "USCIS data published November 20, 2026, checked November 24. Find your own office on our [I-485 processing time page](/processing-times/i-485) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
+          note: "USCIS data published December 15, 2026, checked December 19. Find your own office on our [I-485 processing time page](/processing-times/i-485) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
         },
         "Each number shows how long 80% of recently finished cases took. Some finish sooner and one in five takes longer. Once your case is older than the posted time, you can ask USCIS about it. See [what to do about a delayed case](/answers/contact-uscis-about-delayed-case).",
         {
@@ -145,7 +145,7 @@ export const i485StatusCheck: BlogPost = {
     },
     {
       q: "How long does the I-485 take in 2026?",
-      a: "It depends on the type of case and the office. In USCIS data checked November 24, 2026, employment-based cases took 10.5 months at field offices and family-based cases took 9.5 to 38.5 months depending on the field office, for 80% of cases.",
+      a: "It depends on the type of case and the office. In USCIS data checked December 19, 2026, employment-based cases took 11 months at field offices and family-based cases took 10 to 35.5 months depending on the field office, for 80% of cases.",
     },
     {
       q: "Why hasn't my I-485 status changed in months?",

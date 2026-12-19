@@ -1,7 +1,7 @@
 /**
  * Official sources shared by the student and OPT posts. All checked 2026-11-24; the rule alert and eCFR link 2026-12-03.
  * Facts behind them (keep in sync when they change):
- * - USCIS processing times: I-765, category (c)(3), Service Center Operations: 80% within 6 months.
+ * - USCIS processing times: I-765, category (c)(3), Service Center Operations: 80% within 6.5 months (rechecked 2026-12-19).
  * - Fee calculator: I-765 $520 paper / $470 online; I-907 for OPT and STEM OPT $1,780.
  * - Premium fee alert: I-765 OPT premium went from $1,685 to $1,780 on March 1, 2026.
  * - I-765 page: a Nov 16, 2026 court order vacated the fixed-admission-period rule (it had been postponed

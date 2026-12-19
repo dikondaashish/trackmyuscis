@@ -35,8 +35,8 @@
  *   H.R. 1 limits.
  * - USCIS Expedite Requests page (updated 09/08/2026); premium processing page (updated 11/10/2026: I-765
  *   premium only for (c)(3)(A), (B), (C)).
- * Processing times: src/lib/processing-times-data/2026-12-08.json (USCIS data published November 20, 2026,
- * checked December 8, 2026).
+ * Processing times: src/lib/processing-times-data/2026-12-19.json (USCIS data published December 15, 2026,
+ * checked December 19, 2026).
  * Left out: the eCFR blocks curl and govinfo's newest Title 8 edition (2025) predates the rule, so the
  * regulation is quoted from the rule texts. No court challenge to the rule appeared on the official pages
  * read, so none is mentioned. No E-spouse (A17) row in the processing-time data, so no number for it.
@@ -97,7 +97,7 @@ export const eadAutomaticExtension: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-10",
   author: "karthik",
-  updated: "2026-12-10",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A worried woman at a home desk holds up a blank card while checking a calendar on her laptop",
@@ -238,18 +238,18 @@ export const eadAutomaticExtension: BlogPost = {
           caption: "Form I-765 processing times for categories that often renew",
           head: ["Category", "Who it's for", "80% of cases finished within"],
           rows: [
-            ["(c)(9)", "Pending green card application (I-485)", "12.5 to 16 months"],
-            ["(c)(26), filed with the H-4 extension", "H-4 spouses of H-1B workers", "7 months"],
+            ["(c)(9)", "Pending green card application (I-485)", "11.5 to 16 months"],
+            ["(c)(26), filed with the H-4 extension", "H-4 spouses of H-1B workers", "7.5 months"],
             ["(c)(26), filed alone", "H-4 spouses of H-1B workers", "18.5 months"],
             ["(a)(18)", "L-2 spouses of L-1 workers", "18 months"],
-            ["(c)(8), renewal", "Pending asylum application", "19 months"],
-            ["(c)(10)", "Suspension of deportation, cancellation of removal, NACARA", "13 months"],
-            ["(c)(11)", "Parole", "16.5 months"],
-            ["(a)(5)", "People granted asylum", "2 months"],
-            ["TPS El Salvador, (a)(12) or (c)(19)", "TPS", "19 months"],
-            ["All other categories", "Everything not listed separately", "10.5 to 18.5 months"],
+            ["(c)(8), renewal", "Pending asylum application", "18.5 months"],
+            ["(c)(10)", "Suspension of deportation, cancellation of removal, NACARA", "14.5 months"],
+            ["(c)(11)", "Parole", "17.5 months"],
+            ["(a)(5)", "People granted asylum", "2.5 months"],
+            ["TPS El Salvador, (a)(12) or (c)(19)", "TPS", "19.5 months"],
+            ["All other categories", "Everything not listed separately", "9.5 to 19 months"],
           ],
-          note: "USCIS data published November 20, 2026, checked December 8, 2026. Where two numbers are shown, they come from the two USCIS offices that handle the category. See the current numbers on our [I-765 processing time page](/processing-times/i-765).",
+          note: "USCIS data published December 15, 2026, checked December 19, 2026. Where two numbers are shown, they come from the two USCIS offices that handle the category. See the current numbers on our [I-765 processing time page](/processing-times/i-765).",
         },
         "Each number is how long 80% of recently finished cases took. Your case can be faster or slower. For the full path from filing to the card in your mailbox, see [EAD status check](/blog/ead-status-check).",
       ],

@@ -1,6 +1,6 @@
 /**
  * Facts checked 2026-11-24: USCIS H-4 EAD page, processing times tool (I-765 (c)(26) standalone,
- * Service Center Operations: 18.5 months), fee calculator, the archived automatic-extension page and
+ * Service Center Operations: 18.5 months, rechecked 2026-12-19), fee calculator, the archived automatic-extension page and
  * the October 14, 2026 final rule (see opt-sources.ts).
  */
 import cover from "@/assets/blog/h4-ead-2026.jpg";
@@ -16,16 +16,16 @@ export const h4Ead2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-14",
   author: "charlie",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman in work clothes holds a blank work permit card beside her husband with a laptop bag, a calendar and hourglass on the shelf",
   },
   answer:
-    "An H-4 spouse can get a work permit (H-4 EAD) if the H-1B spouse has an approved I-140 or has been extended beyond six years under AC21. USCIS's processing time for a standalone H-4 EAD application, category (c)(26), is 18.5 months for 80% of cases (checked November 24, 2026). Renewals filed on or after October 30, 2025 no longer get an automatic extension, so file your renewal as early as USCIS allows: 180 days before your card expires.",
+    "An H-4 spouse can get a work permit (H-4 EAD) if the H-1B spouse has an approved I-140 or has been extended beyond six years under AC21. USCIS's processing time for a standalone H-4 EAD application, category (c)(26), is 18.5 months for 80% of cases (checked December 19, 2026). Renewals filed on or after October 30, 2025 no longer get an automatic extension, so file your renewal as early as USCIS allows: 180 days before your card expires.",
   takeaways: [
     "Eligibility depends on your H-1B spouse: an approved I-140, or H-1B time extended under AC21 sections 106(a) and (b).",
-    "USCIS shows 18.5 months for 80% of standalone H-4 EAD applications (category (c)(26), checked November 24, 2026).",
+    "USCIS shows 18.5 months for 80% of standalone H-4 EAD applications (category (c)(26), checked December 19, 2026).",
     "Renewals filed on or after October 30, 2025 don't get the old automatic extension. A final rule confirmed this on October 14, 2026.",
     "You can file a renewal up to 180 days before your current card expires, and not earlier.",
     "The fee is $470 online or $520 on paper. Premium processing isn't available for H-4 EAD.",
@@ -52,7 +52,7 @@ export const h4Ead2026: BlogPost = {
           caption: "Official processing time, H-4 EAD",
           head: ["How you file", "80% of cases finished within"],
           rows: [["Standalone Form I-765, category (c)(26)", "18.5 months"]],
-          note: "From USCIS's [processing times tool](https://egov.uscis.gov/processing-times/), Service Center Operations, checked November 24, 2026.",
+          note: "From USCIS's [processing times tool](https://egov.uscis.gov/processing-times/), Service Center Operations, checked December 19, 2026.",
         },
         "If you file your I-765 together with Form I-539 (to extend H-4 status), USCIS won't decide the work permit until it has decided the I-539. USCIS shows that combination as a separate line in its tool.",
         {
@@ -107,7 +107,7 @@ export const h4Ead2026: BlogPost = {
   faq: [
     {
       q: "How long does the H-4 EAD take in 2026?",
-      a: "USCIS shows 18.5 months for 80% of standalone H-4 EAD applications, category (c)(26), as of November 24, 2026.",
+      a: "USCIS shows 18.5 months for 80% of standalone H-4 EAD applications, category (c)(26), as of December 19, 2026.",
     },
     {
       q: "Is there an automatic extension for H-4 EAD renewals?",

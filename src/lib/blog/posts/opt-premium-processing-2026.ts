@@ -14,7 +14,7 @@ export const optPremiumProcessing2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-20",
   author: "kiran",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "An application envelope speeds along a blue express lane past slower envelopes, beside a stopwatch, while a student checks his phone",
@@ -113,11 +113,11 @@ export const optPremiumProcessing2026: BlogPost = {
           caption: "Standard versus premium for OPT",
           head: ["", "Standard", "Premium"],
           rows: [
-            ["Decision time", "6 months for 80% of cases", "Action within 30 business days"],
+            ["Decision time", "6.5 months for 80% of cases", "Action within 30 business days"],
             ["Extra cost", "$0", "$1,780"],
             ["Approval chances", "Same", "Same"],
           ],
-          note: "Standard time from USCIS's [processing times tool](https://egov.uscis.gov/processing-times/), category (c)(3), checked November 24, 2026.",
+          note: "Standard time from USCIS's [processing times tool](https://egov.uscis.gov/processing-times/), category (c)(3), checked December 19, 2026.",
         },
         "It's most often worth it when waiting would cost more than the fee:",
         [

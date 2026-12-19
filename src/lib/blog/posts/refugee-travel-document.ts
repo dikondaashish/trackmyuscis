@@ -22,9 +22,9 @@
  * - USCIS Policy Manual Vol. 7 Part M Ch. 2 and Part L Ch. 2 (current as of December 9, 2026): time
  *   abroad doesn't count toward the 1 year of physical presence for an asylee or refugee green card.
  * - USCIS Checking your case status online: 13-character receipt number, account shows last five actions.
- * Processing time: saved USCIS data published November 20, 2026, checked December 8, 2026
- * (src/lib/processing-times-data/2026-12-08.json): "Re-entry permit or refugee travel document",
- * Service Center Operations, 16.5 months; receipt date for a case inquiry March 10, 2025.
+ * Processing time: saved USCIS data published December 15, 2026, checked December 19, 2026
+ * (src/lib/processing-times-data/2026-12-19.json): "Re-entry permit or refugee travel document",
+ * Service Center Operations, 16.5 months; receipt date for a case inquiry March 28, 2025.
  * NOT confirmed, so left out: a document name or number for the booklet, which countries accept it,
  * whether a national passport affects status, and any exception for short trips home.
  * Demand: "refugee travel document" 1K–10K a month; the site ranked about 55 with no dedicated page.
@@ -42,19 +42,19 @@ export const refugeeTravelDocument: BlogPost = {
   topic: "Green card",
   published: "2026-12-10",
   author: "kiran",
-  updated: "2026-12-10",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A person stands at a large airport window holding a closed travel booklet, watching a plane on the runway",
   },
   answer:
-    "A refugee travel document lets people with refugee or asylee status travel abroad and return to the United States. You apply on paper with Form I-131 while you're in the U.S., go to any biometrics appointment before you leave, and the document is valid for 1 year. USCIS's posted processing time was 16.5 months when we checked on December 8, 2026, so apply long before you plan to travel.",
+    "A refugee travel document lets people with refugee or asylee status travel abroad and return to the United States. You apply on paper with Form I-131 while you're in the U.S., go to any biometrics appointment before you leave, and the document is valid for 1 year. USCIS's posted processing time was 16.5 months when we checked on December 19, 2026, so apply long before you plan to travel.",
   takeaways: [
     "If you have refugee or asylee status and no green card, you need a refugee travel document (or a valid advance parole document) to come back.",
     "It's valid for **1 year**, or until your refugee or asylee status ends if that's sooner. It can't be extended.",
     "Fee: **$0** for refugees. **$165** for asylees 16 or older, **$135** under 16 (Fee Schedule edition 11/30/26).",
     "Paper filing only. From December 21, 2026, USCIS accepts only the 04/22/26 edition of Form I-131.",
-    "Processing time: **16.5 months** for 80% of cases (USCIS data published November 20, 2026, checked December 8).",
+    "Processing time: **16.5 months** for 80% of cases (USCIS data published December 15, 2026, checked December 19).",
     "A trip back to the country you fled can put asylum status at risk. Get legal advice before you go.",
   ],
   sections: [
@@ -165,9 +165,9 @@ export const refugeeTravelDocument: BlogPost = {
           caption: "Form I-131 processing time for a refugee travel document",
           head: ["USCIS category", "Office", "80% of cases finished within"],
           rows: [["Re-entry permit or refugee travel document", "Service Center Operations", "16.5 months"]],
-          note: "USCIS data published November 20, 2026, checked December 8, 2026. USCIS reports reentry permits and refugee travel documents as one category. See the current number on our [I-131 processing time page](/processing-times/i-131).",
+          note: "USCIS data published December 15, 2026, checked December 19, 2026. USCIS reports reentry permits and refugee travel documents as one category. See the current number on our [I-131 processing time page](/processing-times/i-131).",
         },
-        "The same data lists March 10, 2025 as the receipt date for a case inquiry: if USCIS received your I-131 before that date, you can ask USCIS about it.",
+        "The same data lists March 28, 2025 as the receipt date for a case inquiry: if USCIS received your I-131 before that date, you can ask USCIS about it.",
         "Once your biometrics are done, the regulation says leaving the U.S. before a decision doesn't affect the application. If you asked for pick-up abroad when you filed, the document can wait for you at a U.S. embassy or consulate. If you have an urgent reason to travel sooner, see [how a USCIS expedite request works](/blog/uscis-expedite-request).",
       ],
     },
@@ -224,7 +224,7 @@ export const refugeeTravelDocument: BlogPost = {
     },
     {
       q: "How long does a refugee travel document take?",
-      a: "USCIS's posted time was 16.5 months for 80% of cases at Service Center Operations, in data published November 20, 2026 and checked December 8. Apply well before you plan to travel.",
+      a: "USCIS's posted time was 16.5 months for 80% of cases at Service Center Operations, in data published December 15, 2026 and checked December 19. Apply well before you plan to travel.",
     },
     {
       q: "Can I apply for a refugee travel document if I already left the U.S.?",

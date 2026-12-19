@@ -46,7 +46,7 @@ export const i693MedicalExam: BlogPost = {
   topic: "Green card",
   published: "2026-12-03",
   author: "surya",
-  updated: "2026-12-03",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A smiling doctor in a clinic hands a sealed envelope across the desk to a young man, with a vaccination record card on the desk",
@@ -157,7 +157,7 @@ export const i693MedicalExam: BlogPost = {
       heading: "After you file",
       blocks: [
         "USCIS reviews the I-693 with the rest of your I-485. Your next step is usually a [biometrics appointment](/answers/uscis-biometrics-appointment). If something is missing, such as a vaccine or a test, USCIS can send a request for evidence. Answer it by the deadline on the notice.",
-        "Family-based I-485s took from 9.5 to 38.5 months at field offices in USCIS's November 2026 numbers. [Save your I-485 receipt number](/sign-up) and we check it with USCIS about once a day, so you see an RFE or an interview notice as soon as the status changes.",
+        "Family-based I-485s took from 10 to 35.5 months at field offices in USCIS's December 2026 numbers. [Save your I-485 receipt number](/sign-up) and we check it with USCIS about once a day, so you see an RFE or an interview notice as soon as the status changes.",
       ],
     },
   ],

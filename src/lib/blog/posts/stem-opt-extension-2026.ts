@@ -15,13 +15,13 @@ export const stemOptExtension2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-21",
   author: "kiran",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "An engineer in a lab coat works beside a robot arm and code on a monitor, under a timeline ribbon with an extended teal section",
   },
   answer:
-    "The STEM OPT extension adds 24 months to post-completion OPT for graduates whose degree is on the government's STEM list and who work for an employer enrolled in E-Verify. File Form I-765 up to 90 days before your OPT ends, and within 60 days of your school's recommendation. If you file on time, you can keep working for up to 180 days after your OPT card expires while USCIS decides. USCIS's processing time for these applications is 6 months for 80% of cases (checked November 24, 2026).",
+    "The STEM OPT extension adds 24 months to post-completion OPT for graduates whose degree is on the government's STEM list and who work for an employer enrolled in E-Verify. File Form I-765 up to 90 days before your OPT ends, and within 60 days of your school's recommendation. If you file on time, you can keep working for up to 180 days after your OPT card expires while USCIS decides. USCIS's processing time for these applications is 6.5 months for 80% of cases (checked December 19, 2026).",
   takeaways: [
     "The extension is 24 months, on top of 12 months of post-completion OPT.",
     "You need a STEM degree on the official list, an E-Verify employer, and a signed training plan (Form I-983).",
@@ -100,14 +100,14 @@ export const stemOptExtension2026: BlogPost = {
           title: "Did the October 2026 rule change this?",
           text: "No. The final rule of October 14, 2026 ended automatic extensions for certain renewal work permits under a different regulation, and it doesn't mention STEM OPT. USCIS's STEM OPT page still describes the 180-day extension (checked November 24, 2026).",
         },
-        "With USCIS's official processing time at 6 months, a case can come close to the 180-day limit. Filing early in the 90-day window, or adding premium processing, keeps more margin.",
+        "With USCIS's official processing time at 6.5 months, a case can run past the 180-day limit. Filing early in the 90-day window, or adding premium processing, keeps more margin.",
       ],
     },
     {
       id: "processing-time",
       heading: "How long STEM OPT takes",
       blocks: [
-        "USCIS publishes one processing time for all F-1 student work permits, category (c)(3), including STEM OPT: **80% of cases finished within 6 months**, checked November 24, 2026. Premium processing costs $1,780 and gets action (an approval, denial or request for evidence) within 30 business days. See our [OPT processing time guide](/blog/opt-processing-time-2026) for more.",
+        "USCIS publishes one processing time for all F-1 student work permits, category (c)(3), including STEM OPT: **80% of cases finished within 6.5 months**, checked December 19, 2026. Premium processing costs $1,780 and gets action (an approval, denial or request for evidence) within 30 business days. See our [OPT processing time guide](/blog/opt-processing-time-2026) for more.",
       ],
     },
     {
@@ -160,7 +160,7 @@ export const stemOptExtension2026: BlogPost = {
     },
     {
       q: "How long does STEM OPT processing take?",
-      a: "USCIS shows 6 months for 80% of F-1 student work permits (category (c)(3)), checked November 24, 2026. Premium processing gets action (an approval, denial or request for evidence) within 30 business days for $1,780.",
+      a: "USCIS shows 6.5 months for 80% of F-1 student work permits (category (c)(3)), checked December 19, 2026. Premium processing gets action (an approval, denial or request for evidence) within 30 business days for $1,780.",
     },
     {
       q: "How many unemployment days do I get on STEM OPT?",

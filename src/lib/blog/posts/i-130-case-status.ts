@@ -18,7 +18,7 @@ export const i130CaseStatus: BlogPost = {
   topic: "Green card",
   published: "2026-11-28",
   author: "kiran",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A man on a video call with his mother and sister on a tablet, beside a laptop showing a case timeline and a framed family photo on the desk",
@@ -64,20 +64,20 @@ export const i130CaseStatus: BlogPost = {
       id: "how-long",
       heading: "How long the I-130 takes",
       blocks: [
-        "It depends on who is filing and for whom. USCIS's posted times, from data published November 20, 2026:",
+        "It depends on who is filing and for whom. USCIS's posted times, from data published December 15, 2026:",
         {
           kind: "table",
           caption: "Form I-130 processing time at field offices, 80% of cases finished within",
           head: ["Petition", "Months"],
           rows: [
-            ["U.S. citizen filing for a spouse, parent or child under 21", "29.5"],
-            ["Permanent resident filing for a spouse or child under 21", "36"],
-            ["Permanent resident filing for an unmarried son or daughter 21 or older", "61"],
-            ["U.S. citizen filing for an unmarried son or daughter 21 or older", "75"],
-            ["U.S. citizen filing for a married son or daughter", "119"],
-            ["U.S. citizen filing for a brother or sister", "164"],
+            ["U.S. citizen filing for a spouse, parent or child under 21", "27.5"],
+            ["Permanent resident filing for a spouse or child under 21", "39.5"],
+            ["Permanent resident filing for an unmarried son or daughter 21 or older", "61.5"],
+            ["U.S. citizen filing for an unmarried son or daughter 21 or older", "77"],
+            ["U.S. citizen filing for a married son or daughter", "138.5"],
+            ["U.S. citizen filing for a brother or sister", "181"],
           ],
-          note: "Checked November 24, 2026. See every office on our [I-130 processing time page](/processing-times/i-130).",
+          note: "Checked December 19, 2026. See every office on our [I-130 processing time page](/processing-times/i-130).",
         },
         {
           kind: "callout",
@@ -134,7 +134,7 @@ export const i130CaseStatus: BlogPost = {
     },
     {
       q: "How long does an I-130 take for a spouse of a U.S. citizen?",
-      a: "USCIS's posted time at field offices was 29.5 months for 80% of cases for a U.S. citizen filing for a spouse, parent or child under 21, in data published November 20, 2026.",
+      a: "USCIS's posted time at field offices was 27.5 months for 80% of cases for a U.S. citizen filing for a spouse, parent or child under 21, in data published December 15, 2026.",
     },
     {
       q: "What happens after my I-130 is approved?",

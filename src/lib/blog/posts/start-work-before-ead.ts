@@ -16,7 +16,7 @@ export const startWorkBeforeEad: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-10",
   author: "kiran",
-  updated: "2026-11-24",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A young man in office clothes waits on a bench outside an office door, checking his phone as an envelope with a card approaches",
@@ -70,7 +70,7 @@ export const startWorkBeforeEad: BlogPost = {
       heading: "How to time your start date",
       blocks: [
         [
-          "**File early.** USCIS's processing time for OPT is 6 months for 80% of cases (checked November 24, 2026). See [OPT processing time in 2026](/blog/opt-processing-time-2026).",
+          "**File early.** USCIS's processing time for OPT is 6.5 months for 80% of cases (checked December 19, 2026). See [OPT processing time in 2026](/blog/opt-processing-time-2026).",
           "**Choose a realistic start date.** For post-completion OPT it must be within 60 days after your program end date. If your card arrives after it, that's lost time, and SEVIS counts unemployment from the start date.",
           "**Consider premium processing** if a job offer has a fixed start date. It costs $1,780 and USCIS must act within 30 business days. See [OPT premium processing](/blog/opt-premium-processing-2026).",
           "**Tell your employer** the earliest realistic date, and that onboarding has to wait for the card.",
