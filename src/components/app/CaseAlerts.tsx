@@ -1,16 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
 import { displayedQuote, PASS_MONTHS, PLANS, PREMIUM_CASE, planPrice, premiumCasePrice, type CaseAlertState, type PlanId } from "@/lib/billing/plans";
 import { welcomePrice } from "@/lib/billing/welcome";
-import { planEvent } from "@/lib/plan-events";
+import { planEvent, renewalReasons } from "@/lib/plan-events";
 import { WelcomePriceNote } from "./WelcomePriceNote";
 import type { UpgradePitch } from "./Upgrade";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel, focusRing } from "@/lib/ui";
 import { Spinner } from "@/components/ui/Spinner";
+
+const subscribe = () => () => {};
+const canAsk = () => !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+
+/** Only after renewal is off. Never required for cancellation or account access. */
+function RenewalFeedback() {
+  const enabled = useSyncExternalStore(subscribe, canAsk, () => false);
+  const [done, setDone] = useState(false);
+  if (!enabled) return null;
+  if (done) return <p role="status" className="mt-3 text-small text-slate">Thank you for the feedback.</p>;
+  return (
+    <details className="mt-3 border-t border-border pt-3 text-small">
+      <summary className={`cursor-pointer rounded font-medium text-midnight ${focusRing}`}>Why did you turn off renewal? (Optional)</summary>
+      <p className="mt-2 text-slate">Choose one answer to share feedback. This won’t change your plan.</p>
+      <div className="mt-1 flex flex-col items-start">
+        {renewalReasons.map(reason => (
+          <button key={reason} type="button" className={`min-h-11 rounded text-left ${appLink} ${focusRing}`}
+            onClick={() => { planEvent({ name: "Renewal feedback", reason }); setDone(true); }}>
+            {reason}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 const on = (iso: string | null) => (iso ? day.format(new Date(iso)) : null);
@@ -142,6 +167,7 @@ export function CaseAlerts({
             {state.endsOn ? "Manage plan" : "Cancel or manage plan"}
           </button>
         )}
+        {state.plan === "monthly" && state.endsOn && !finished && <RenewalFeedback />}
         {state.plan !== "launch" && (
           <Link href="/dashboard/settings/subscription" className={`${appLink} mt-2`}>
             Change plan or see receipts

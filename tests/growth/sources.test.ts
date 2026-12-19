@@ -21,3 +21,13 @@ test("reports signup dates in Eastern time with allowlisted source and page labe
   assert.ok(!JSON.stringify(report).includes("private"));
   assert.equal(dailySignups([{...row,signup_utm_medium:null,signup_utm_source:null}])[0].channel,"No referrer");
 });
+
+test("identifies known tagged sources without leaking arbitrary tags or treating them as ads", () => {
+  const signup = { user_id:"test", created_at:"2026-12-12T12:00:00Z", signup_referrer:"direct", signup_utm_medium:null, signup_landing_path:"/" };
+  const channel = (signup_utm_source: string, signup_referrer = "direct") =>
+    dailySignups([{ ...signup, signup_utm_source, signup_referrer }])[0].channel;
+  assert.equal(channel("ChatGPT.com"), "Tagged · ChatGPT");
+  assert.equal(channel("google"), "Tagged · Google");
+  assert.equal(channel("chatgpt.com.example"), "Tagged campaign");
+  assert.equal(channel("private", "www.reddit.com"), "Tagged via Reddit");
+});

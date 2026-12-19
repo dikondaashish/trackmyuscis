@@ -9,14 +9,24 @@ import { track } from "@vercel/analytics";
  * Global Privacy Control, and the page address goes with any ID removed.
  *
  * What an event may carry is only what is listed here: where on the site it happened, which
- * locked part was asked for (its title), which plan was chosen, and whether the welcome price or
+ * locked part was asked for (its title), which plan was chosen, an optional fixed feedback choice, and whether the welcome price or
  * a prediction was on offer. Never a case, an account, a receipt number or anything the person
  * typed. The Privacy Policy and the Cookie Policy (src/lib/legal.ts) describe exactly this, so
  * change them together.
  */
 export type PlanPlace = "after_adding" | "popup" | "panel";
 
+export const renewalReasons = [
+  "I only wanted one month",
+  "I prefer a one-time pass",
+  "The price was too high",
+  "I expected a different estimate",
+  "I didn’t get the alerts I expected",
+  "Another reason",
+] as const;
+
 export type PlanEvent =
+  | { name: "Renewal feedback"; reason: typeof renewalReasons[number] }
   | { name: "Checkout started"; place: "billing"; plan: "monthly" | "pass" | "family" }
   | { name: "Plan selected"; place: "pricing"; plan: "monthly" | "pass" | "family" }
   | { name: "Plans shown"; place: "billing"; prediction: boolean }

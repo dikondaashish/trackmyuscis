@@ -10,27 +10,45 @@ export type Signup = Activity & {
 export const DAY = 86_400_000;
 
 // Never display raw tags or referring hosts. Share tags describe the button used,
- // not necessarily the app where the recipient ultimately opened the link.
+// not necessarily the app where the recipient ultimately opened the link.
 const channels = new Map([
   ["whatsapp", "WhatsApp"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"],
   ["x", "X"], ["email", "Email"], ["copy", "Copied link"], ["native", "Device share"],
   ["reddit", "Reddit"], ["telegram", "Telegram"], ["youtube", "YouTube"], ["instagram", "Instagram"],
 ]);
 
-function source(s: Signup) {
-  const medium = s.signup_utm_medium?.toLowerCase();
-  const tag = s.signup_utm_source?.toLowerCase();
-  if (tag || (medium && medium !== "organic")) {
-    const name = tag && channels.get(tag);
-    return name ? (medium === "share" ? "Share · " : "Campaign · ") + name : "Tagged campaign";
-  }
-  if (!s.signup_referrer) return "Unknown";
-  if (s.signup_referrer === "direct") return "No referrer";
-  const host = s.signup_referrer.toLowerCase();
-  for (const [domain, label] of [["reddit.com","Reddit"],["facebook.com","Facebook"],["chatgpt.com","ChatGPT"],["youtube.com","YouTube"],["instagram.com","Instagram"]]) {
+const platforms = new Map([
+  ["chatgpt.com", "ChatGPT"], ["chat.openai.com", "ChatGPT"], ["perplexity.ai", "Perplexity"],
+  ["claude.ai", "Claude"], ["gemini.google.com", "Gemini"], ["copilot.microsoft.com", "Copilot"],
+  ["google.com", "Google"], ["bing.com", "Bing"], ["reddit.com", "Reddit"], ["facebook.com", "Facebook"],
+  ["youtube.com", "YouTube"], ["instagram.com", "Instagram"], ["linkedin.com", "LinkedIn"],
+  ["x.com", "X"], ["t.co", "X"], ["whatsapp.com", "WhatsApp"], ["t.me", "Telegram"],
+]);
+
+function platform(host: string) {
+  for (const [domain, label] of platforms) {
     if (host === domain || host.endsWith("." + domain)) return label;
   }
-  return /^(www[.])?google[.](com|[a-z]{2}|co[.][a-z]{2}|com[.][a-z]{2})$/i.test(s.signup_referrer)
+  return null;
+}
+
+function source(s: Signup) {
+  const medium = s.signup_utm_medium?.toLowerCase();
+  const tag = s.signup_utm_source?.trim().toLowerCase();
+  const host = s.signup_referrer?.toLowerCase() ?? "";
+  if (tag || (medium && medium !== "organic")) {
+    const label = tag && (channels.get(tag) ?? platform(tag) ?? platforms.get(tag + ".com") ?? platforms.get(tag + ".ai"));
+    if (label) return (medium === "share" ? "Share · " : "Tagged · ") + label;
+    if (!tag) return "Tagged campaign";
+    // A known referrer doesn't prove who created the tag.
+    const ref = platform(host);
+    return ref ? "Tagged via " + ref : "Tagged campaign";
+  }
+  if (!host) return "Unknown";
+  if (host === "direct") return "No referrer";
+  const ref = platform(host);
+  if (ref && ref !== "Google") return ref;
+  return /^(www[.])?google[.](com|[a-z]{2}|co[.][a-z]{2}|com[.][a-z]{2})$/.test(host)
     ? "Google referral" : "Other referral";
 }
 

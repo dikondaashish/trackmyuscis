@@ -17,3 +17,9 @@ test("an event becomes a name and flat values, with nothing undefined", () => {
   });
   assert.deepEqual(planEventData({ name: "Plans put aside", place: "after_adding" }), { name: "Plans put aside", data: { place: "after_adding" } });
 });
+
+test("optional renewal feedback sends just the fixed choice", () => {
+  assert.deepEqual(planEventData({name:"Renewal feedback", reason:"I only wanted one month"}), {
+    name:"Renewal feedback", data:{reason:"I only wanted one month"},
+  });
+});

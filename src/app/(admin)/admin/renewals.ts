@@ -17,7 +17,7 @@ export async function checkRenewals() {
     .select("id,case_id,stripe_subscription_id,cancel_at_period_end,current_period_end,cases(current_status)", { count: "exact" })
     .eq("kind","monthly").eq("status","active").limit(100);
   if (error || !data || count !== data.length) return "Check incomplete. Verify the database connection and the 100-plan limit.";
-  let updated = 0, ending = 0, renewing = 0, failed = 0, feedback = 0, finished = 0;
+  let updated = 0, ending = 0, renewing = 0, failed = 0, feedback = 0, finished = 0, overlap = 0;
   for (const row of data) {
     try {
       if (!row.stripe_subscription_id) { failed++; continue; }
@@ -40,10 +40,13 @@ export async function checkRenewals() {
         ending++;
         if (sub.cancellation_details?.feedback) feedback++;
         const linked = Array.isArray(row.cases) ? row.cases[0] : row.cases;
-        if (!row.case_id || caseFinished(linked?.current_status)) finished++;
+        if (!row.case_id || caseFinished(linked?.current_status)) {
+          finished++;
+          if (sub.cancellation_details?.feedback) overlap++;
+        }
       } else renewing++;
     } catch { failed++; }
   }
   await audit(me.userId, "billing.renewals_checked", { type: "account", id: me.userId }, { updated, ending, renewing, failed });
-  return `${renewing} renewing, ${ending} ending. Among ending plans, ${feedback} have Stripe feedback and ${finished} have a finished or removed case. Updated ${updated} local records. ${failed} need review.`;
+  return `${renewing} renewing, ${ending} ending. Ending plans with feedback (${feedback}), finished or removed cases (${finished}), both (${overlap}). Local records updated (${updated}). Plans needing review (${failed}).`;
 }
