@@ -2,7 +2,6 @@ import { officeData } from "@/lib/office-data";
 import { USCIS_PROCESSING_TIMES } from "@/lib/content";
 import { COMPANY } from "@/lib/company";
 
-export const dynamic = "force-static";
 
 export function GET() {
   const rows = officeData.map(({ page, current, prior, days, path }) => [
