@@ -1,10 +1,12 @@
 /**
- * Facts read 2026-12-01: U.S. Department of Labor, flag.dol.gov/processingtimes.
- * - PERM processing times as of 10/31/2026, analyst review queue, average calendar days for
+ * Facts read 2026-12-01, reread 2026-12-19: U.S. Department of Labor, flag.dol.gov/processingtimes.
+ * - PERM processing times as of 11/30/2026 (10/31/2026 had the same averages), analyst review queue, average calendar days for
  *   determinations in the last 30 days (300), 90 days (315) and 180 days (360). Audit and supervised
  *   recruitment queues aren't presented.
- * - Prevailing wage determinations as of 10/31/2026: PERM requests filed in August 2026 (OEWS) and
- *   July 2026 (non-OEWS) were being processed; remaining PERM requests by receipt month.
+ * - Prevailing wage determinations as of 11/30/2026: PERM requests filed in August 2026 (OEWS) and
+ *   July 2026 (non-OEWS) were being processed; PERM redeterminations September 2026, Center Director
+ *   reviews September 2026; remaining PERM requests by receipt month: August 5,090, September 14,365,
+ *   October 13,123, November 11,199.
  * - Update schedule: end of the first work week of each month.
  * The six-year H-1B link comes from the USCIS H-1B page (see h1b-extension-6-year-limit).
  * PERM_AS_OF and the numbers change monthly: reread the page and update them together.
@@ -14,7 +16,7 @@ import cover from "@/assets/blog/perm-processing-time.jpg";
 import type { BlogPost } from "../types";
 import { STATUS_SRC } from "./status-sources";
 
-const PERM_AS_OF = "October 31, 2026";
+const PERM_AS_OF = "November 30, 2026";
 
 export const permProcessingTime: BlogPost = {
   slug: "perm-processing-time",
@@ -25,7 +27,7 @@ export const permProcessingTime: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "charlie",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman at an office desk studies a monitor showing a bar chart and a step timeline, with a wall calendar and a stack of folders nearby",
@@ -76,12 +78,12 @@ export const permProcessingTime: BlogPost = {
           rows: [
             ["Standard wage data (OEWS)", "August 2026"],
             ["Other wage sources (non-OEWS)", "July 2026"],
-            ["Redeterminations", "August 2026"],
+            ["Redeterminations", "September 2026"],
             ["Center Director reviews", "September 2026"],
           ],
           note: "Source: U.S. Department of Labor, Processing times. The department notes it may still be finishing some requests filed before the month shown.",
         },
-        "At the end of October the department still had 14,925 PERM wage requests from August, 14,400 from September and 13,179 from October waiting. A request filed in August that is being worked on at the end of October has waited two to three months.",
+        "At the end of November the department still had 5,090 PERM wage requests from August, 14,365 from September, 13,123 from October and 11,199 from November waiting. A request filed in August that is being worked on at the end of November has waited three to four months.",
       ],
     },
     {
