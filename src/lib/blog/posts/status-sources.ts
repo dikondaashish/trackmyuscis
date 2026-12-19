@@ -2,7 +2,8 @@
  * Official sources shared by the status-check posts (I-751, N-400, I-130, H-1B, appointments) and, from
  * 2026-12-01, the I-485, EAD, H-1B layoff and citizenship test posts (each post's header lists what
  * was read that day). The first group was read on 2026-11-28. Processing times come from our saved copy of USCIS's tool
- * (src/lib/processing-times-data/2026-11-24.json: published November 20, 2026, checked November 24).
+ * (src/lib/processing-times-data/2026-11-24.json: published November 20, 2026, checked November 24; posts
+ * with processing times were updated to 2026-12-19.json, published December 15, 2026, on December 19).
  * Fees for I-751, I-130 and I-129 were NOT on the form pages (they point to the fee schedule), so the
  * posts link to the schedule instead of quoting a number. The N-400 fee is on its page.
  */

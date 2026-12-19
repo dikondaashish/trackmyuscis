@@ -6,7 +6,7 @@
  * employer) and its alerts about the $100,000 payment. USCIS premium processing page (15 business
  * days for most I-129 classifications, H-1B listed). Form I-129 page (December 1, 2026 filing-location
  * change; the fee isn't on the page).
- * Processing times: saved USCIS data published November 20, 2026, checked November 24.
+ * Processing times: saved USCIS data published December 15, 2026, checked December 19.
  * "Transfer" is the everyday word; USCIS calls it changing employers, or portability.
  * Demand: "h1b transfer" 1K–10K a month.
  */
@@ -23,7 +23,7 @@ export const h1bTransfer: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "karthik",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman holding a folder shakes hands with a manager in a bright office, with a box of belongings on a chair and a laptop on the desk",
@@ -74,12 +74,12 @@ export const h1bTransfer: BlogPost = {
           caption: "H-1B petition processing times (Form I-129)",
           head: ["Type of H-1B petition", "80% of cases finished within"],
           rows: [
-            ["Extension of stay in the U.S.", "11.5 months"],
-            ["Change of status in the U.S.", "5 months"],
-            ["Visa to be issued abroad", "15 months"],
+            ["Extension of stay in the U.S.", "12 months"],
+            ["Change of status in the U.S.", "6 months"],
+            ["Visa to be issued abroad", "16 months"],
             ["With premium processing", "Action within 15 business days"],
           ],
-          note: "USCIS data published November 20, 2026, checked November 24, at Service Center Operations. Ask the employer's attorney which type your petition is. See our [I-129 processing time page](/processing-times/i-129).",
+          note: "USCIS data published December 15, 2026, checked December 19, at Service Center Operations. Ask the employer's attorney which type your petition is. See our [I-129 processing time page](/processing-times/i-129).",
         },
         "Premium processing is requested by the employer with Form I-907. USCIS lists H-1B among the classifications that get action within 15 business days. The fee is on USCIS's [fee schedule](https://www.uscis.gov/g-1055). More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
       ],
@@ -141,7 +141,7 @@ export const h1bTransfer: BlogPost = {
     },
     {
       q: "How long does an H-1B transfer take?",
-      a: "USCIS's posted time for H-1B extension-of-stay petitions was 11.5 months for 80% of cases in data checked November 24, 2026. With premium processing USCIS takes action within 15 business days.",
+      a: "USCIS's posted time for H-1B extension-of-stay petitions was 12 months for 80% of cases in data checked December 19, 2026. With premium processing USCIS takes action within 15 business days.",
     },
     {
       q: "What happens if my H-1B transfer is denied?",

@@ -6,9 +6,9 @@
  * (married less than 2 years on the day status is granted means a 2-year card; file Form I-751 in the
  * 90 days before it expires), Form I-864 page (legally binding contract; new 08/24/26 edition;
  * December 1, 2026 filing-location change), USCIS "Consular processing".
- * Processing times: saved USCIS data published November 20, 2026, checked November 24 (I-130 for a
- * U.S. citizen's spouse 29.5 months and for a permanent resident's spouse 36 months at field offices;
- * family-based I-485 9.5 to 38.5 months by field office; I-751 35 months).
+ * Processing times: saved USCIS data published December 15, 2026, checked December 19 (I-130 for a
+ * U.S. citizen's spouse 27.5 months and for a permanent resident's spouse 39.5 months at field offices;
+ * family-based I-485 10 to 35.5 months by field office; I-751 35 months).
  * F2A dates: December 2026 Visa Bulletin (see december-2026-visa-bulletin).
  * Fees aren't on these pages, so the post links to the fee schedule.
  * Demand: "marriage green card" 1K–10K a month; "green card through marriage" similar.
@@ -26,18 +26,18 @@ export const marriageGreenCard: BlogPost = {
   topic: "Green card",
   published: "2026-12-01",
   author: "kiran",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A married couple smile as they fill in forms at a kitchen table, with a framed wedding photo, a folder and two mugs between them",
   },
   answer:
-    "A marriage green card starts with Form I-130, filed by the U.S. citizen or permanent resident spouse. If the foreign spouse is in the United States after being inspected and admitted or paroled, and is married to a U.S. citizen, they can file Form I-485 at the same time. If they're abroad, the case goes through the National Visa Center and a consulate. USCIS's posted time for a U.S. citizen's I-130 for a spouse was 29.5 months at field offices when we checked on November 24, 2026.",
+    "A marriage green card starts with Form I-130, filed by the U.S. citizen or permanent resident spouse. If the foreign spouse is in the United States after being inspected and admitted or paroled, and is married to a U.S. citizen, they can file Form I-485 at the same time. If they're abroad, the case goes through the National Visa Center and a consulate. USCIS's posted time for a U.S. citizen's I-130 for a spouse was 27.5 months at field offices when we checked on December 19, 2026.",
   takeaways: [
     "Spouses of U.S. citizens are immediate relatives. USCIS says a visa is always available for them, so there's no Visa Bulletin wait.",
     "Inside the U.S.: Form I-130 and Form I-485 can be filed together.",
     "Outside the U.S.: Form I-130 first, then the National Visa Center and a consular interview.",
-    "Posted times on November 24, 2026: I-130 for a citizen's spouse **29.5 months**; family-based I-485 **9.5 to 38.5 months** by office.",
+    "Posted times on December 19, 2026: I-130 for a citizen's spouse **27.5 months**; family-based I-485 **10 to 35.5 months** by office.",
     "Married less than 2 years on the day the green card is granted: the card lasts 2 years and you must file Form I-751 to keep your status.",
   ],
   sections: [
@@ -125,14 +125,14 @@ export const marriageGreenCard: BlogPost = {
           caption: "Posted processing times for the forms in a marriage case",
           head: ["Form", "Office", "80% of cases finished within"],
           rows: [
-            ["I-130, U.S. citizen filing for a spouse", "All field offices", "29.5 months"],
-            ["I-130, permanent resident filing for a spouse", "All field offices", "36 months"],
-            ["I-485, family-based", "Your field office", "9.5 to 38.5 months"],
-            ["I-765, work permit based on a pending I-485", "National Benefits Center / Service Center Operations", "16 months / 12.5 months"],
+            ["I-130, U.S. citizen filing for a spouse", "All field offices", "27.5 months"],
+            ["I-130, permanent resident filing for a spouse", "All field offices", "39.5 months"],
+            ["I-485, family-based", "Your field office", "10 to 35.5 months"],
+            ["I-765, work permit based on a pending I-485", "National Benefits Center / Service Center Operations", "16 months / 11.5 months"],
             ["I-131, advance parole", "Service Center Operations", "16 months"],
             ["I-751, removing conditions later", "All field offices", "35 months"],
           ],
-          note: "USCIS data published November 20, 2026, checked November 24. These forms are processed at the same time, so don't add the numbers together. Find your office on our [processing times](/processing-times) pages.",
+          note: "USCIS data published December 15, 2026, checked December 19. These forms are processed at the same time, so don't add the numbers together. Find your office on our [processing times](/processing-times) pages.",
         },
         "Times vary a lot between field offices, so look up your own. If the foreign spouse is abroad, the National Visa Center and the consulate add their own steps after the I-130 is approved. See [NVC case status](/blog/nvc-case-status).",
       ],
@@ -174,7 +174,7 @@ export const marriageGreenCard: BlogPost = {
   faq: [
     {
       q: "How long does a marriage green card take in 2026?",
-      a: "It depends on the office. In USCIS data checked November 24, 2026, the I-130 for a U.S. citizen's spouse took 29.5 months at field offices and family-based I-485s took 9.5 to 38.5 months depending on the field office, for 80% of cases.",
+      a: "It depends on the office. In USCIS data checked December 19, 2026, the I-130 for a U.S. citizen's spouse took 27.5 months at field offices and family-based I-485s took 10 to 35.5 months depending on the field office, for 80% of cases.",
     },
     {
       q: "Can I file the I-130 and I-485 together?",

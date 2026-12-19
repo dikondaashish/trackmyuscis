@@ -1,6 +1,6 @@
 /**
- * Facts checked 2026-11-24: USCIS I-765 page, processing times tool ((c)(3) 6 months, (c)(26) 18.5
- * months), premium processing page, archived automatic-extension page (see opt-sources.ts).
+ * Facts checked 2026-11-24: USCIS I-765 page, processing times tool (rechecked 2026-12-19: (c)(3) 6.5
+ * months, (c)(26) 18.5 months), premium processing page, archived automatic-extension page (see opt-sources.ts).
  */
 import cover from "@/assets/blog/ead-delays-2026.jpg";
 import type { BlogPost } from "../types";
@@ -15,13 +15,13 @@ export const eadDelays2026: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-13",
   author: "karthik",
-  updated: "2026-11-24",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman at a home desk looks at a stalled case timeline on her laptop, with a phone showing a message icon beside her",
   },
   answer:
-    "First compare your wait with USCIS's official processing time for your exact category, because it varies a lot: 6 months for OPT and 18.5 months for standalone H-4 EADs (checked November 24, 2026). If your case is past that time, submit an online case inquiry. If USCIS approved it but the card hasn't come, allow 30 days from approval, then use e-Request. For OPT and STEM OPT, premium processing is the fastest way out.",
+    "First compare your wait with USCIS's official processing time for your exact category, because it varies a lot: 6.5 months for OPT and 18.5 months for standalone H-4 EADs (checked December 19, 2026). If your case is past that time, submit an online case inquiry. If USCIS approved it but the card hasn't come, allow 30 days from approval, then use e-Request. For OPT and STEM OPT, premium processing is the fastest way out.",
   takeaways: [
     "Check the processing time for your category, not the I-765 in general. They range from months to well over a year.",
     "You can ask USCIS about a case once it's outside the posted processing time.",
@@ -40,10 +40,10 @@ export const eadDelays2026: BlogPost = {
           caption: "Two examples from USCIS's processing times tool",
           head: ["Category", "Who it's for", "80% of cases finished within"],
           rows: [
-            ["(c)(3)", "F-1 students: OPT and STEM OPT", "6 months"],
+            ["(c)(3)", "F-1 students: OPT and STEM OPT", "6.5 months"],
             ["(c)(26), standalone", "H-4 spouses of H-1B workers", "18.5 months"],
           ],
-          note: "Service Center Operations, checked November 24, 2026. Times change, so check yours on the day you look.",
+          note: "Service Center Operations, checked December 19, 2026. Times change, so check yours on the day you look.",
         },
         "Because these numbers show how long 80% of cases took, being a few weeks past them isn't unusual. But once you're outside the posted time, USCIS lets you ask about your case.",
       ],
@@ -106,7 +106,7 @@ export const eadDelays2026: BlogPost = {
   faq: [
     {
       q: "How long does an EAD take in 2026?",
-      a: "It depends on the category. USCIS shows 6 months for OPT and STEM OPT, and 18.5 months for standalone H-4 EADs, as of November 24, 2026.",
+      a: "It depends on the category. USCIS shows 6.5 months for OPT and STEM OPT, and 18.5 months for standalone H-4 EADs, as of December 19, 2026.",
     },
     {
       q: "When can I contact USCIS about my EAD?",

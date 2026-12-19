@@ -133,6 +133,23 @@ def main(folder):
             if i == len(quarters) - 1:
                 entry["initial"], entry["renewal"] = row["initial"], row["renewal"]
 
+    # Until FY2026 Q3 some I-765 codes carried a footnote digit (A185 is A18, note 5; C086 is C08,
+    # note 6). From FY2026 Q4 USCIS dropped it. Keep one history per category, under the current code:
+    # join an old code into the new one when the new code plus one digit is the old code and the two
+    # never hold the same quarter. Real sub-codes such as C031 are kept, as they still appear.
+    for new in [c for c in i765 if re.fullmatch(r"[AC]\d\d", c)]:
+        olds = [c for c in i765 if len(c) == len(new) + 1 and c.startswith(new) and c[-1].isdigit()]
+        if len(olds) != 1:
+            continue
+        old = i765[olds[0]]
+        if any(a is not None and b is not None for a, b in zip(old["q"], i765[new]["q"])):
+            continue
+        i765[new]["q"] = [b if b is not None else a for a, b in zip(old["q"], i765[new]["q"])]
+        for k in ("initial", "renewal"):
+            if k not in i765[new] and k in old:
+                i765[new][k] = old[k]
+        del i765[olds[0]]
+
     data = {
         "source": "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data",
         "quarters": meta,

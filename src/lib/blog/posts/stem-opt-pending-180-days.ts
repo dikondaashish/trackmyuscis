@@ -12,7 +12,7 @@
  * - Premium processing page (updated 11/10/2026): I-907 can be added to a pending STEM OPT I-765, online
  *   or at the Chicago Lockbox, 30 business days. Fee $1,780 (fee calculator, checked 2026-11-24).
  * - Expedite page (updated 09/08/2026): no expedite requests where premium processing is available.
- * - Processing time for (c)(3) was last read on 2026-11-24 (6 months); the tool needs a human check.
+ * - Processing time for (c)(3) was last read on 2026-12-19 (6.5 months), in the user's Chrome.
  */
 import cover from "@/assets/blog/stem-opt-pending-180-days.jpg";
 import type { BlogPost } from "../types";
@@ -26,7 +26,7 @@ export const stemOptPending180Days: BlogPost = {
   topic: "Students & OPT",
   published: "2026-11-28",
   author: "surya",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman at her laptop looks up at a wall calendar with most days crossed off and one day circled in amber, beside a work permit card and an hourglass, under a progress bar that is almost full",
@@ -68,7 +68,7 @@ export const stemOptPending180Days: BlogPost = {
       id: "why-so-close",
       heading: "Why so many cases come close to the limit",
       blocks: [
-        "USCIS's posted processing time for F-1 student work permits, category (c)(3), was **6 months for 80% of cases** when we last read it on November 24, 2026. Six months is about the same length as the 180-day extension, and one case in five takes longer than the posted time.",
+        "USCIS's posted processing time for F-1 student work permits, category (c)(3), was **6.5 months for 80% of cases** when we last read it on December 19, 2026. That's already a little longer than the 180-day extension (about 6 months), and one case in five takes longer than the posted time.",
         "How much room you have depends on when you filed. You can file up to 90 days before your OPT ends. If you filed that early, USCIS had about three months with your case before the 180 days even started. If you filed in the last week, the 180 days are nearly all the time USCIS gets.",
         {
           kind: "callout",

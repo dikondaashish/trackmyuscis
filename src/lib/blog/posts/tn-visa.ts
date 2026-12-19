@@ -44,10 +44,10 @@
  * - USCIS Form I-129 page (edition 09/09/26; filing location changed December 1, 2026, grace period to
  *   January 4, 2027) and Forms Available to File Online (updated 12/07/2026): TN petitions (all
  *   categories) can be filed online, and I-907 can be filed online for a pending TN petition.
- * Processing time: saved USCIS data published November 20, 2026, checked December 8, 2026
- * (src/lib/processing-times-data/2026-12-08.json): "TN - United States-Mexico-Canada Agreement
- * (USMCA, formerly NAFTA) professional", Service Center Operations, 5 months; case inquiry date
- * May 10, 2026. The snapshot has no Form I-539 rows, so no TD time is quoted.
+ * Processing time: saved USCIS data published December 15, 2026, checked December 19, 2026
+ * (src/lib/processing-times-data/2026-12-19.json): "TN - United States-Mexico-Canada Agreement
+ * (USMCA, formerly NAFTA) professional", Service Center Operations, 5.5 months; case inquiry date
+ * April 21, 2026. The snapshot has no Form I-539 rows, so no TD time is quoted.
  * NOT confirmed, so left out: travel.state.gov (not read), so no consular steps, visa fee or
  * appointment waits for Mexican applicants; the CBP fee amount Canadians pay at the border; how long
  * CBP takes; the term "dual intent" (no official page read today uses it), and how a green card
@@ -68,13 +68,13 @@ export const tnVisa: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-11",
   author: "charlie",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A traveler with a briefcase hands a plain folder to an officer at a border inspection point, with mountains in the distance",
   },
   answer:
-    "TN status lets citizens of Canada and Mexico work in the U.S. in a profession on the USMCA list, for a U.S. employer, for up to 3 years at a time with no limit on renewals. Canadians usually apply to a CBP officer at a port of entry or preclearance station, and Mexicans first get a TN visa at a U.S. embassy or consulate. Extensions and changes of employer inside the U.S. go to USCIS on Form I-129, which took 5 months for 80% of TN cases in USCIS data we checked on December 8, 2026.",
+    "TN status lets citizens of Canada and Mexico work in the U.S. in a profession on the USMCA list, for a U.S. employer, for up to 3 years at a time with no limit on renewals. Canadians usually apply to a CBP officer at a port of entry or preclearance station, and Mexicans first get a TN visa at a U.S. embassy or consulate. Extensions and changes of employer inside the U.S. go to USCIS on Form I-129, which took 5.5 months for 80% of TN cases in USCIS data we checked on December 19, 2026.",
   takeaways: [
     "You must be a **citizen** of Canada or Mexico. CBP says permanent residents of those countries can't get TN.",
     "Your job must be on the USMCA profession list, the U.S. role must need that professional, and you must have the listed degree or credential.",
@@ -254,10 +254,10 @@ export const tnVisa: BlogPost = {
           caption: "Form I-129 TN processing time",
           head: ["Form I-129 type", "80% of cases finished within"],
           rows: [
-            ["TN (USMCA professional), Service Center Operations", "5 months"],
+            ["TN (USMCA professional), Service Center Operations", "5.5 months"],
             ["With premium processing", "Action within 15 business days"],
           ],
-          note: "USCIS data published November 20, 2026, checked December 8, 2026. The same data lists May 10, 2026 as the receipt date for a case inquiry: if USCIS received the TN petition before that date, you can ask USCIS about it. See our [I-129 processing time page](/processing-times/i-129).",
+          note: "USCIS data published December 15, 2026, checked December 19, 2026. The same data lists April 21, 2026 as the receipt date for a case inquiry: if USCIS received the TN petition before that date, you can ask USCIS about it. See our [I-129 processing time page](/processing-times/i-129).",
         },
         "Premium processing is available for both TN-1 (Canada) and TN-2 (Mexico). The employer requests it with Form I-907. Within 15 business days USCIS approves, denies, or issues a request for evidence or a notice of intent to deny. More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
         "There's no USCIS processing time for a border or consulate application, because USCIS isn't involved.",
@@ -302,7 +302,7 @@ export const tnVisa: BlogPost = {
     },
     {
       q: "How long does TN processing take?",
-      a: "At USCIS, 80% of TN petitions were finished within 5 months in data published November 20, 2026 and checked December 8. Premium processing gets action within 15 business days. Border and consulate applications aren't USCIS cases.",
+      a: "At USCIS, 80% of TN petitions were finished within 5.5 months in data published December 15, 2026 and checked December 19. Premium processing gets action within 15 business days. Border and consulate applications aren't USCIS cases.",
     },
     {
       q: "Can I change employers on TN?",

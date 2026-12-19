@@ -4,7 +4,7 @@
  * ceremonies, Form N-445, judicial and administrative ceremonies, returning the green card, missing
  * a ceremony, the certificate, passport, voter registration, Social Security) and "The
  * naturalization interview and test" (updated 10/31/2025: the tests, two attempts, retest in 60 to
- * 90 days). Processing times: saved USCIS data checked 2026-11-24 (11 to 20 months by field office).
+ * 90 days). Processing times: saved USCIS data checked 2026-12-19 (12 to 20.5 months by field office).
  * Demand: "naturalization interview" and "oath ceremony" 1K–10K a month each.
  */
 import cover from "@/assets/blog/naturalization-interview-and-oath.jpg";
@@ -20,7 +20,7 @@ export const naturalizationInterviewAndOath: BlogPost = {
   topic: "Citizenship",
   published: "2026-12-01",
   author: "surya",
-  updated: "2026-12-02",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "Five adults of different ages stand in a bright hall, several with right hands raised, the woman in front holding a rolled certificate",
@@ -45,7 +45,7 @@ export const naturalizationInterviewAndOath: BlogPost = {
           "**English.** Your speaking is judged during the interview itself. You also read aloud one of three sentences and write one of three sentences correctly.",
           "**Civics.** An oral test. Which version you take depends on when you filed. See [citizenship test questions](/blog/citizenship-test-questions) for both versions, the pass marks and the exceptions, and [practice the civics test](/citizenship-test) with every official question.",
         ],
-        "Waiting for the interview notice is the longest part. USCIS's posted N-400 times ranged from 11 to 20 months depending on the field office when we checked on November 24, 2026. Find yours on the [N-400 processing time page](/processing-times/n-400).",
+        "Waiting for the interview notice is the longest part. USCIS's posted N-400 times ranged from 12 to 20.5 months depending on the field office when we checked on December 19, 2026. Find yours on the [N-400 processing time page](/processing-times/n-400).",
       ],
     },
     {

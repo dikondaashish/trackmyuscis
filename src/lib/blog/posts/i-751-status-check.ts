@@ -2,7 +2,7 @@
  * Facts read 2026-11-28: USCIS Form I-751 page (updated 06/16/2026) and conditional permanent residence
  * page (updated 04/24/2025). Neither page states how long the receipt notice extends the card, the fee
  * or biometrics/interview details, so the post doesn't state them. Processing time: saved USCIS data
- * checked 2026-11-24 (35 months, all field offices). Demand: "i 751 status" 100–1K a month; Search
+ * checked 2026-12-19 (35 months, all field offices). Demand: "i 751 status" 100–1K a month; Search
  * Console shows "i751 tracker" at position 15 and "i 751 processing time" at 38.
  */
 import cover from "@/assets/blog/i-751-status-check.jpg";
@@ -18,16 +18,16 @@ export const i751StatusCheck: BlogPost = {
   topic: "Green card",
   published: "2026-11-28",
   author: "surya",
-  updated: "2026-11-28",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A married couple sit together on a sofa looking at a case timeline on a laptop, with a two-year card and a folder of shared papers on the table",
   },
   answer:
-    "To check your I-751 status, enter the 13-character receipt number from your receipt notice in USCIS Case Status Online, or sign in to your USCIS online account. USCIS's posted processing time for Form I-751 was 35 months for 80% of cases when we checked on November 24, 2026, so a status that doesn't change for many months is normal. Keep your receipt notice with your expired card while you wait.",
+    "To check your I-751 status, enter the 13-character receipt number from your receipt notice in USCIS Case Status Online, or sign in to your USCIS online account. USCIS's posted processing time for Form I-751 was 35 months for 80% of cases when we checked on December 19, 2026, so a status that doesn't change for many months is normal. Keep your receipt notice with your expired card while you wait.",
   takeaways: [
     "Your receipt number is three letters and 10 numbers, printed on your I-797C receipt notice.",
-    "USCIS's posted time for the I-751 was **35 months** (80% of cases, all field offices) on November 24, 2026.",
+    "USCIS's posted time for the I-751 was **35 months** (80% of cases, all field offices) on December 19, 2026.",
     "Joint petitions must be filed in the 90 days right before the 2-year card expires. Earlier filings may be rejected.",
     "You can't renew a conditional green card. The I-751 is the only way to keep your status.",
     "If conditions aren't removed, USCIS says you lose permanent resident status and become removable.",
@@ -47,7 +47,7 @@ export const i751StatusCheck: BlogPost = {
           caption: "Form I-751 processing time",
           head: ["Form", "Office", "80% of cases finished within"],
           rows: [["I-751, removal of conditions (spouses)", "All field offices", "35 months"]],
-          note: "USCIS data published November 20, 2026, checked November 24. See the current number on our [I-751 processing time page](/processing-times/i-751) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
+          note: "USCIS data published December 15, 2026, checked December 19. See the current number on our [I-751 processing time page](/processing-times/i-751) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
         },
         "The number shows how long 80% of recently finished cases took. Some finish sooner and one in five takes longer. Once your case is older than the posted time, you can ask USCIS about it. See [what to do about a delayed case](/answers/contact-uscis-about-delayed-case).",
       ],
@@ -111,7 +111,7 @@ export const i751StatusCheck: BlogPost = {
     },
     {
       q: "How long does the I-751 take in 2026?",
-      a: "USCIS's posted processing time was 35 months for 80% of cases at all field offices, in data published November 20, 2026 and checked November 24.",
+      a: "USCIS's posted processing time was 35 months for 80% of cases at all field offices, in data published December 15, 2026 and checked December 19.",
     },
     {
       q: "My I-751 status hasn't changed in months. Is something wrong?",

@@ -19,17 +19,17 @@ export const h1bCaseStatus: BlogPost = {
   topic: "Employment-based",
   published: "2026-11-28",
   author: "karthik",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A software engineer at a standing desk checks a petition timeline on a monitor, with an employee badge on a lanyard and a notice envelope beside the keyboard",
   },
   answer:
-    "Your employer files the H-1B petition (Form I-129) and receives the receipt notice, so ask your employer or its attorney for the 13-character receipt number. Enter it in USCIS Case Status Online to see the last action on the petition. USCIS's posted times for H-1B petitions ranged from 5 to 15 months by type when we checked on November 24, 2026, and premium processing brings that down to action within 15 business days.",
+    "Your employer files the H-1B petition (Form I-129) and receives the receipt notice, so ask your employer or its attorney for the 13-character receipt number. Enter it in USCIS Case Status Online to see the last action on the petition. USCIS's posted times for H-1B petitions ranged from 6 to 16 months by type when we checked on December 19, 2026, and premium processing brings that down to action within 15 business days.",
   takeaways: [
     "The employer is the petitioner. The receipt number comes from your employer or its attorney.",
     "Lottery registrations show their own statuses in the employer's account: Submitted, Selected, Not Selected, Denied or Invalidated.",
-    "Posted times on November 24, 2026: **5 months** for a change of status, **11.5 months** for an extension, **15 months** when the visa is issued abroad.",
+    "Posted times on December 19, 2026: **6 months** for a change of status, **12 months** for an extension, **16 months** when the visa is issued abroad.",
     "Premium processing gives action within 15 business days, and only the employer can request it.",
     "An approval notice is not a visa. A worker abroad still needs a visa to enter.",
   ],
@@ -104,11 +104,11 @@ export const h1bCaseStatus: BlogPost = {
           caption: "Form I-129 H-1B processing time, 80% of cases finished within",
           head: ["Petition type", "Months"],
           rows: [
-            ["Change of status in the U.S.", "5"],
-            ["Extension of stay in the U.S.", "11.5"],
-            ["Visa to be issued abroad", "15"],
+            ["Change of status in the U.S.", "6"],
+            ["Extension of stay in the U.S.", "12"],
+            ["Visa to be issued abroad", "16"],
           ],
-          note: "Service Center Operations. USCIS data published November 20, 2026, checked November 24. See the current numbers on our [I-129 processing time page](/processing-times/i-129).",
+          note: "Service Center Operations. USCIS data published December 15, 2026, checked December 19. See the current numbers on our [I-129 processing time page](/processing-times/i-129).",
         },
         "USCIS counts the time from the received date to the first decision, which may include the days spent answering a request for evidence.",
       ],
@@ -157,7 +157,7 @@ export const h1bCaseStatus: BlogPost = {
     },
     {
       q: "How long does H-1B processing take in 2026?",
-      a: "USCIS's posted times were 5 months for a change of status, 11.5 months for an extension and 15 months when the visa is issued abroad, in data published November 20, 2026. Premium processing gives action within 15 business days.",
+      a: "USCIS's posted times were 6 months for a change of status, 12 months for an extension and 16 months when the visa is issued abroad, in data published December 15, 2026. Premium processing gives action within 15 business days.",
     },
     {
       q: "Can I request premium processing for my own H-1B?",

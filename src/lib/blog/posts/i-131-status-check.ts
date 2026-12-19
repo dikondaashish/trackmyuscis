@@ -4,7 +4,7 @@
  * August 13, 2026 BIA decision Matter of Delcarmen-Lara on leaving with advance parole) and USCIS
  * "Travel documents" (updated 08/21/2026). The body of the travel documents page still describes the
  * older Matter of Arrabally rule that the alert says was overruled, so the post follows the alert.
- * Processing times: saved USCIS data published November 20, 2026, checked November 24 (advance parole
+ * Processing times: saved USCIS data published December 15, 2026, checked December 19 (advance parole
  * 16 months, reentry permit or refugee travel document 16.5 months, Service Center Operations).
  * Demand: "advance parole processing time" 1K–10K a month and rising.
  */
@@ -21,7 +21,7 @@ export const i131StatusCheck: BlogPost = {
   topic: "Green card",
   published: "2026-12-01",
   author: "kiran",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman sits on a sofa beside a packed suitcase checking a tracker on her phone, with a travel booklet on the table and a plane in the sky",
@@ -29,7 +29,7 @@ export const i131StatusCheck: BlogPost = {
   answer: "Use the receipt number from your I-131 notice to follow your travel document. If you also have a pending green card application, check your documents and get individual advice before traveling. A receipt alone does not establish permission to travel.",
   takeaways: [
     "Your receipt number is three letters and 10 numbers, printed on the I-797C notice for your I-131.",
-    "Advance parole: **16 months**. Reentry permit or refugee travel document: **16.5 months** (80% of cases, checked November 24, 2026).",
+    "Advance parole: **16 months**. Reentry permit or refugee travel document: **16.5 months** (80% of cases, checked December 19, 2026).",
     "Leaving while your I-485 is pending without advance parole usually means USCIS denies the I-485.",
     "An approved document doesn't guarantee reentry. A CBP officer decides at the airport or border.",
     "From December 21, 2026, USCIS accepts only the 04/22/26 edition of Form I-131.",
@@ -55,7 +55,7 @@ export const i131StatusCheck: BlogPost = {
             ["Advance parole", "Service Center Operations", "16 months"],
             ["Reentry permit or refugee travel document", "Service Center Operations", "16.5 months"],
           ],
-          note: "USCIS data published November 20, 2026, checked November 24. See the current number on our [I-131 processing time page](/processing-times/i-131) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
+          note: "USCIS data published December 15, 2026, checked December 19. See the current number on our [I-131 processing time page](/processing-times/i-131) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
         },
         "USCIS says you generally need to apply for and get a travel document before you leave, and asks you to consider its processing times before planning a trip. With times this long, apply well before you expect to travel.",
         {
@@ -143,7 +143,7 @@ export const i131StatusCheck: BlogPost = {
     },
     {
       q: "How long does advance parole take in 2026?",
-      a: "USCIS's posted time was 16 months for 80% of cases at Service Center Operations, in data published November 20, 2026 and checked November 24.",
+      a: "USCIS's posted time was 16 months for 80% of cases at Service Center Operations, in data published December 15, 2026 and checked December 19.",
     },
     {
       q: "Can I travel while my I-131 is pending?",

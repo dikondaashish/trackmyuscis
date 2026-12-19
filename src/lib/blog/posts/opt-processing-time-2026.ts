@@ -11,19 +11,19 @@ export const optProcessingTime2026: BlogPost = {
   title: "OPT processing time in 2026: how long the EAD takes and how to plan for it",
   seoTitle: "OPT Processing Time 2026: How Long the EAD Takes",
   description:
-    "USCIS says 80% of OPT work permit applications finish within 6 months. See when to file, the $1,780 premium option, card delivery and what to do while you wait.",
+    "USCIS says 80% of OPT work permit applications finish within 6.5 months. See when to file, the $1,780 premium option, card delivery and what to do while you wait.",
   topic: "Students & OPT",
   published: "2026-11-22",
   author: "karthik",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A graduate in a gown holds a blank work permit card beside an hourglass, a calendar of months and a laptop progress bar",
   },
   answer:
-    "USCIS's official processing time for OPT work permits (Form I-765, category (c)(3)) is 6 months. That's how long it took USCIS to finish 80% of these cases over the past six months, as shown on November 24, 2026. If you can't wait, premium processing costs $1,780 and gets action (an approval, denial or request for evidence) within 30 business days. After approval, USCIS says the card is usually produced within two weeks and then mailed.",
+    "USCIS's official processing time for OPT work permits (Form I-765, category (c)(3)) is 6.5 months. That's how long it took USCIS to finish 80% of these cases over the past six months, as shown on December 19, 2026. If you can't wait, premium processing costs $1,780 and gets action (an approval, denial or request for evidence) within 30 business days. After approval, USCIS says the card is usually produced within two weeks and then mailed.",
   takeaways: [
-    "USCIS's processing time for F-1 student work permits, category (c)(3), is 6 months for 80% of cases (checked November 24, 2026).",
+    "USCIS's processing time for F-1 student work permits, category (c)(3), is 6.5 months for 80% of cases (checked December 19, 2026).",
     "For post-completion OPT you can file up to 90 days before your program end date, and no later than 60 days after it. You must also file within 30 days of your school's recommendation.",
     "You can't start working until USCIS approves your application, you have the card, and its start date has arrived.",
     "Premium processing costs $1,780 (up from $1,685 on March 1, 2026) and gets action (an approval, denial or request for evidence) within 30 business days. You can add it after filing.",
@@ -39,8 +39,8 @@ export const optProcessingTime2026: BlogPost = {
           kind: "table",
           caption: "Official processing time, Form I-765 for F-1 students",
           head: ["Category", "What it covers", "80% of cases finished within"],
-          rows: [["(c)(3)", "Pre-completion OPT, post-completion OPT and STEM OPT", "6 months"]],
-          note: "From USCIS's [processing times tool](https://egov.uscis.gov/processing-times/), Service Center Operations, checked November 24, 2026.",
+          rows: [["(c)(3)", "Pre-completion OPT, post-completion OPT and STEM OPT", "6.5 months"]],
+          note: "From USCIS's [processing times tool](https://egov.uscis.gov/processing-times/), Service Center Operations, checked December 19, 2026.",
         },
         "The number isn't a promise. USCIS works out how long it took to finish 80% of decided cases over the past six months, so 1 in 5 cases took longer. USCIS says it generally handles cases in the order it receives them.",
         {
@@ -98,7 +98,7 @@ export const optProcessingTime2026: BlogPost = {
           ],
           note: "Source: USCIS, [Optional Practical Training for F-1 students](https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/optional-practical-training-opt-for-f-1-students).",
         },
-        "Here's the math to plan around: if you file the full 90 days before your program ends and your case takes the official 6 months, you'd get a decision about 3 months after graduation. Choosing a start date that leaves room for that wait means fewer unemployment days later. Our [OPT date calculator](/opt-date-calculator) shows your own filing window, start-date range and end date.",
+        "Here's the math to plan around: if you file the full 90 days before your program ends and your case takes the official 6.5 months, you'd get a decision about 3.5 months after graduation. Choosing a start date that leaves room for that wait means fewer unemployment days later. Our [OPT date calculator](/opt-date-calculator) shows your own filing window, start-date range and end date.",
       ],
     },
     {
@@ -148,7 +148,7 @@ export const optProcessingTime2026: BlogPost = {
   faq: [
     {
       q: "How long does OPT take in 2026?",
-      a: "USCIS's processing time for F-1 student work permits, category (c)(3), is 6 months for 80% of cases, as shown on November 24, 2026. Premium processing gets action (an approval, denial or request for evidence) within 30 business days.",
+      a: "USCIS's processing time for F-1 student work permits, category (c)(3), is 6.5 months for 80% of cases, as shown on December 19, 2026. Premium processing gets action (an approval, denial or request for evidence) within 30 business days.",
     },
     {
       q: "Is the processing time the same for STEM OPT?",
@@ -167,7 +167,7 @@ export const optProcessingTime2026: BlogPost = {
       a: "USCIS says the card is usually produced within two weeks of approval and mailed by USPS. It asks you to allow 30 days from approval before contacting it.",
     },
     {
-      q: "My OPT is taking longer than 6 months. What can I do?",
+      q: "My OPT is taking longer than 6.5 months. What can I do?",
       a: "Once your case is outside the official processing time, you can submit an online case inquiry. You can also add premium processing to a pending OPT application.",
     },
     {

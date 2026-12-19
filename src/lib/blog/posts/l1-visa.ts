@@ -48,8 +48,8 @@
  * - USCIS Form I-129 page (updated 12/01/2026): edition 09/09/26, fee alert, blanket L extensions and changes of status
  *   need Form I-129S, a packaged I-539 and I-765 for an L-2 are reviewed after the I-129.
  * From the site's stored data:
- * - USCIS processing times published November 20, 2026, saved 2026-12-08 (src/lib/processing-times-data): I-129
- *   "Intracompany transferees and blanket L" 5.5 months, I-765 (a)(18) 18 months, I-140 E13 29.5 months, all at
+ * - USCIS processing times published December 15, 2026, saved 2026-12-19 (src/lib/processing-times-data): I-129
+ *   "Intracompany transferees and blanket L" 5 months, I-765 (a)(18) 18 months, I-140 E13 30 months, all at
  *   Service Center Operations. There is no I-539 row in the snapshot, so no L-2 extension time is quoted.
  * - Visa Bulletin for December 2026 (src/lib/visa-bulletin-data.json, checked 2026-12-02): EB-1 final action dates.
  * Left out: the 30-day decision language in 8 CFR 214.2(l)(7) and the Policy Manual (it doesn't match posted times);
@@ -76,7 +76,7 @@ export const l1Visa: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-11",
   author: "karthik",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A man in a navy blazer with a rolling suitcase shakes hands with a smiling colleague in a blue dress in a bright office corridor with glass meeting rooms and blue armchairs",
@@ -234,7 +234,7 @@ export const l1Visa: BlogPost = {
           note: "Source: USCIS [L-1A page](https://www.uscis.gov/working-in-the-united-states/temporary-workers/l-1a-intracompany-transferee-executive-or-manager) and Policy Manual, Volume 2, Part L, Chapter 2.",
         },
         "Because the right to work comes with L-2 status, not with the card, an expired L-2 EAD doesn't end it. Your I-94 marked L-2S can be shown as proof instead. Our post on [the EAD auto-extension rule](/blog/ead-automatic-extension) covers this, and [how to get your I-94](/blog/how-to-get-your-i-94) shows where to download it.",
-        "USCIS's posted time for an L-2 spouse's EAD (category (a)(18)) was 18 months for 80% of cases, in data published November 20, 2026.",
+        "USCIS's posted time for an L-2 spouse's EAD (category (a)(18)) was 18 months for 80% of cases, in data published December 15, 2026.",
       ],
     },
     {
@@ -274,13 +274,13 @@ export const l1Visa: BlogPost = {
           caption: "L-1 and related processing times",
           head: ["Case", "80% of cases finished within"],
           rows: [
-            ["Form I-129, intracompany transferees and blanket L", "5.5 months"],
+            ["Form I-129, intracompany transferees and blanket L", "5 months"],
             ["Form I-129 L-1A, L-1B or blanket L with premium processing", "Action within 15 business days"],
             ["Form I-765, L-2 spouse (a)(18)", "18 months"],
-            ["Form I-140, multinational executive or manager (E13)", "29.5 months"],
+            ["Form I-140, multinational executive or manager (E13)", "30 months"],
             ["Form I-140 E13 with premium processing", "Action within 45 business days"],
           ],
-          note: "USCIS data published November 20, 2026, checked December 8, at Service Center Operations. USCIS doesn't split the L-1 row into L-1A, L-1B, new or extension. See our [I-129 processing time page](/processing-times/i-129).",
+          note: "USCIS data published December 15, 2026, checked December 19, at Service Center Operations. USCIS doesn't split the L-1 row into L-1A, L-1B, new or extension. See our [I-129 processing time page](/processing-times/i-129).",
         },
         "With premium processing, action means an approval, a denial, a request for evidence, a notice of intent to deny, or a fraud investigation. If USCIS asks for more evidence, the 15 days start again when it gets the response. More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
         "The employer can't file more than 6 months before your start date.",
@@ -319,7 +319,7 @@ export const l1Visa: BlogPost = {
     },
     {
       q: "How long does an L-1 petition take?",
-      a: "USCIS's posted time for L-1 and blanket L petitions was 5.5 months for 80% of cases in data published November 20, 2026. With premium processing ($2,965), USCIS takes action within 15 business days.",
+      a: "USCIS's posted time for L-1 and blanket L petitions was 5 months for 80% of cases in data published December 15, 2026. With premium processing ($2,965), USCIS takes action within 15 business days.",
     },
     {
       q: "Can I get a green card on an L-1A?",

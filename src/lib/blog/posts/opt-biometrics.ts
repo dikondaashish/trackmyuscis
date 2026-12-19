@@ -40,9 +40,9 @@
  * - ICE "Travel" for F and M students (updated 07/08/2025): re-entry while OPT is pending is allowed with
  *   caution; RFEs and the EAD go to the U.S. address; EAD in hand to re-enter once approved. It doesn't
  *   mention biometrics.
- * Processing time: saved USCIS data published November 20, 2026, checked December 8, 2026
- * (src/lib/processing-times-data/2026-12-08.json): I-765 (c)(3), Service Center Operations, 6 months;
- * receipt date for a case inquiry May 23, 2026.
+ * Processing time: saved USCIS data published December 15, 2026, checked December 19, 2026
+ * (src/lib/processing-times-data/2026-12-19.json): I-765 (c)(3), Service Center Operations, 6.5 months;
+ * receipt date for a case inquiry May 18, 2026.
  * Status names are the ones in src/lib/statuses.ts.
  * NOT confirmed, so left out: how often (c)(3) cases get an appointment versus none; any USCIS rule on reusing
  * FINGERPRINTS for OPT or STEM OPT (USCIS publishes only the photo rule; a 2020 reuse program for EAD
@@ -99,7 +99,7 @@ export const optBiometrics: BlogPost = {
   topic: "Students & OPT",
   published: "2026-12-10",
   author: "kiran",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A graduate student waits in a quiet, bright waiting room, holding a plain envelope on her lap",
@@ -111,7 +111,7 @@ export const optBiometrics: BlogPost = {
     "Bring your I-797C appointment notice and a valid photo ID, such as your passport.",
     "Reschedule through your USCIS online account, before the appointment and at least 12 hours ahead, and give a good reason.",
     "There's no separate biometrics fee for OPT. The I-765 fee is $470 online or $520 on paper.",
-    "USCIS's processing time for OPT work permits, category (c)(3), was 6 months for 80% of cases (data published November 20, 2026, checked December 8).",
+    "USCIS's processing time for OPT work permits, category (c)(3), was 6.5 months for 80% of cases (data published December 15, 2026, checked December 19).",
   ],
   sections: [
     {
@@ -254,12 +254,12 @@ export const optBiometrics: BlogPost = {
           caption: "Form I-765 for F-1 students, category (c)(3)",
           head: ["What", "Number"],
           rows: [
-            ["80% of cases finished within", "6 months"],
-            ["Receipt date for a case inquiry", "May 23, 2026. If your receipt date is earlier, you can ask USCIS about your case."],
+            ["80% of cases finished within", "6.5 months"],
+            ["Receipt date for a case inquiry", "May 18, 2026. If your receipt date is earlier, you can ask USCIS about your case."],
             ["Premium processing", "$1,780 extra; USCIS takes action within 30 business days. You can add it to a pending case."],
             ["Card after approval", "Usually produced within two weeks, then mailed. USCIS asks you to allow 30 days from approval before contacting it."],
           ],
-          note: "Service Center Operations. USCIS data published November 20, 2026, checked December 8, 2026. Category (c)(3) covers pre-completion OPT, post-completion OPT and STEM OPT. See the current number on our [I-765 processing time page](/processing-times/i-765).",
+          note: "Service Center Operations. USCIS data published December 15, 2026, checked December 19, 2026. Category (c)(3) covers pre-completion OPT, post-completion OPT and STEM OPT. See the current number on our [I-765 processing time page](/processing-times/i-765).",
         },
         "If your case is past the inquiry date, see [what to do about a delayed case](/answers/contact-uscis-about-delayed-case). Our [OPT processing time guide](/blog/opt-processing-time-2026) and [OPT premium processing guide](/blog/opt-premium-processing-2026) go into the wait in more detail.",
       ],
@@ -301,7 +301,7 @@ export const optBiometrics: BlogPost = {
     },
     {
       q: "How long after biometrics is OPT approved?",
-      a: "USCIS doesn't publish a time from biometrics to decision. Its processing time for category (c)(3) was 6 months for 80% of cases, counted from the day it received the application (data published November 20, 2026, checked December 8).",
+      a: "USCIS doesn't publish a time from biometrics to decision. Its processing time for category (c)(3) was 6.5 months for 80% of cases, counted from the day it received the application (data published December 15, 2026, checked December 19).",
     },
     {
       q: "How do I reschedule my OPT biometrics appointment?",

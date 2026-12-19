@@ -50,7 +50,7 @@ export const i864AffidavitOfSupport: BlogPost = {
   topic: "Green card",
   published: "2026-12-03",
   author: "kiran",
-  updated: "2026-12-03",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A couple at a kitchen table go over household finances together, with a laptop showing a bar chart, tax papers, pay stubs and a calculator",
@@ -236,7 +236,7 @@ export const i864AffidavitOfSupport: BlogPost = {
       heading: "After you file",
       blocks: [
         "For a green card filed from inside the U.S., the affidavit goes in with the Form I-485 and is reviewed as part of that case. If USCIS needs more about your income, it can send a request for evidence: answer it by the deadline on the notice. For a visa through a consulate, the National Visa Center reviews it before the interview is scheduled. See [NVC case status](/blog/nvc-case-status).",
-        "The green card case itself is where the wait is: family-based I-485s took from 9.5 to 38.5 months at field offices in USCIS's November 2026 numbers. [Track the I-485 receipt number](/sign-up) to see each status change and how long cases like yours usually take.",
+        "The green card case itself is where the wait is: family-based I-485s took from 10 to 35.5 months at field offices in USCIS's December 2026 numbers. [Track the I-485 receipt number](/sign-up) to see each status change and how long cases like yours usually take.",
       ],
     },
   ],

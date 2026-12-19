@@ -5,7 +5,7 @@
  * allow 30 days from approval before asking; renewal recommended up to 180 days before expiry;
  * (c)(9) filed with the I-485 or with a copy of its receipt; the fee isn't on the page).
  * Automatic extensions: see opt-sources.ts (ended for renewals filed on or after October 30, 2025).
- * Processing times: saved USCIS data published November 20, 2026, checked November 24.
+ * Processing times: saved USCIS data published December 15, 2026, checked December 19.
  * Demand: "ead status check" 1K–10K a month; the sister topic "EAD pending" is proven. This post is
  * the how-to-check page; ead-delays-2026 covers what to do when the case is late.
  */
@@ -23,13 +23,13 @@ export const eadStatusCheck: BlogPost = {
   topic: "Case status",
   published: "2026-12-01",
   author: "karthik",
-  updated: "2026-12-18",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman at a desk checks a progress tracker on her phone beside an opened envelope and a plain ID card, with a laptop showing a delivery truck on a timeline",
   },
   answer:
-    "To check your EAD status, enter the 13-character receipt number from your Form I-765 receipt notice in USCIS Case Status Online, or sign in to your USCIS online account. How long it takes depends on your category: USCIS's posted times ran from 1 month to 19 months when we checked on November 24, 2026. After approval, USCIS says the card should be produced within 2 weeks and mailed by USPS Priority Mail.",
+    "To check your EAD status, enter the 13-character receipt number from your Form I-765 receipt notice in USCIS Case Status Online, or sign in to your USCIS online account. How long it takes depends on your category: USCIS's posted times ran from 1 week to 19.5 months when we checked on December 19, 2026. After approval, USCIS says the card should be produced within 2 weeks and mailed by USPS Priority Mail.",
   takeaways: [
     "Your receipt number is three letters and 10 numbers, printed on the I-797C notice for your I-765.",
     "Processing time depends on the category code on your notice, such as (c)(9), (c)(3) or (c)(26).",
@@ -56,17 +56,17 @@ export const eadStatusCheck: BlogPost = {
           caption: "Form I-765 processing times for common categories",
           head: ["Category", "Who it's for", "80% of cases finished within"],
           rows: [
-            ["(c)(9)", "Pending green card application (I-485)", "12.5 to 16 months"],
-            ["(c)(3)", "F-1 students: OPT and STEM OPT", "6 months"],
-            ["(c)(26), filed with the H-4 extension", "H-4 spouses of H-1B workers", "7 months"],
+            ["(c)(9)", "Pending green card application (I-485)", "11.5 to 16 months"],
+            ["(c)(3)", "F-1 students: OPT and STEM OPT", "6.5 months"],
+            ["(c)(26), filed with the H-4 extension", "H-4 spouses of H-1B workers", "7.5 months"],
             ["(c)(26), filed alone", "H-4 spouses of H-1B workers", "18.5 months"],
-            ["(a)(5)", "People granted asylum", "2 months"],
+            ["(a)(5)", "People granted asylum", "2.5 months"],
             ["(c)(8), first application", "Pending asylum application", "1 month"],
-            ["(c)(8), renewal", "Pending asylum application", "19 months"],
-            ["(c)(11)", "Parole", "16.5 months"],
-            ["All other categories", "Everything not listed separately", "10.5 to 18.5 months"],
+            ["(c)(8), renewal", "Pending asylum application", "18.5 months"],
+            ["(c)(11)", "Parole", "17.5 months"],
+            ["All other categories", "Everything not listed separately", "9.5 to 19 months"],
           ],
-          note: "USCIS data published November 20, 2026, checked November 24. Where two numbers are shown, they are the two USCIS offices that handle the category (the National Benefits Center and Service Center Operations). See the current numbers on our [I-765 processing time page](/processing-times/i-765) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
+          note: "USCIS data published December 15, 2026, checked December 19. Where two numbers are shown, they are the two USCIS offices that handle the category (the National Benefits Center and Service Center Operations). See the current numbers on our [I-765 processing time page](/processing-times/i-765) or in USCIS's [tool](https://egov.uscis.gov/processing-times/).",
         },
         "Each number shows how long 80% of recently finished cases took. Once your case is older than the posted time for your category, you can ask USCIS about it. See [what to do when an EAD takes too long](/blog/ead-delays-2026).",
       ],
@@ -141,7 +141,7 @@ export const eadStatusCheck: BlogPost = {
     },
     {
       q: "How long does an EAD take in 2026?",
-      a: "It depends on your category. In USCIS data checked November 24, 2026, posted times ran from 1 month for a first asylum-based application to 19 months for an asylum-based renewal, with 6 months for OPT and 12.5 to 16 months for green card applicants.",
+      a: "It depends on your category. In USCIS data checked December 19, 2026, posted times ran from 1 week for refugees to 19.5 months for TPS El Salvador, with 6.5 months for OPT and 11.5 to 16 months for green card applicants.",
     },
     {
       q: "My EAD was approved. When will the card arrive?",

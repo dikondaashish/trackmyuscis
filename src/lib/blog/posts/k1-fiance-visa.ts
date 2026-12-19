@@ -21,7 +21,7 @@ export const k1FianceVisa: BlogPost = {
   topic: "Green card",
   published: "2026-12-01",
   author: "surya",
-  updated: "2026-12-01",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A couple embrace in an airport arrivals hall, she pulling a suitcase and he holding a small bunch of flowers, with a plane outside the windows",
@@ -102,7 +102,7 @@ export const k1FianceVisa: BlogPost = {
       heading: "How long it takes",
       blocks: [
         "USCIS says each case is different, the length of the process varies, and it handles fiancé(e) petitions in the order it receives them. It publishes a current time for Form I-129F in its [processing times tool](https://egov.uscis.gov/processing-times/): choose Form I-129F and your service center.",
-        "That number covers only step 1. The embassy interview, travel, the wedding and the green card application come after it. The green card stage has its own posted times: family-based I-485s ranged from 9.5 to 38.5 months depending on the field office when we checked on November 24, 2026. See the [I-485 processing time page](/processing-times/i-485).",
+        "That number covers only step 1. The embassy interview, travel, the wedding and the green card application come after it. The green card stage has its own posted times: family-based I-485s ranged from 10 to 35.5 months depending on the field office when we checked on December 19, 2026. See the [I-485 processing time page](/processing-times/i-485).",
       ],
     },
     {

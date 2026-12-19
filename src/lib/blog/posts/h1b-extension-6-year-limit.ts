@@ -7,8 +7,8 @@
  * 8 CFR 274a.12(b)(20), read in the most recent CFR edition on govinfo.gov: up to 240 days of work
  * with the same employer after status expires while a timely extension is pending, ending on denial.
  * USCIS premium processing page (15 business days; H-1B listed).
- * Processing times: saved USCIS data published November 20, 2026, checked November 24 (H-1B extension
- * of stay 11.5 months at Service Center Operations).
+ * Processing times: saved USCIS data published December 15, 2026, checked December 19 (H-1B extension
+ * of stay 12 months at Service Center Operations).
  * Demand: "h1b extension" 1K–10K a month.
  */
 import cover from "@/assets/blog/h1b-extension-6-year-limit.jpg";
@@ -24,7 +24,7 @@ export const h1bExtension: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-01",
   author: "charlie",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A man at an office desk looks at a monitor showing a timeline of four filled blocks and three empty ones, with a desk calendar and a folder beside him",
@@ -36,7 +36,7 @@ export const h1bExtension: BlogPost = {
     "Past year 6 with an approved I-140 and no visa available: extensions of up to 3 years at a time.",
     "Past year 6 when 365 days have passed since PERM or the I-140 was filed: extensions of up to 1 year at a time.",
     "With a timely filed extension, you can keep working for the same employer for up to 240 days after your status expires.",
-    "USCIS's posted time for H-1B extensions was **11.5 months** on November 24, 2026, which is longer than 240 days.",
+    "USCIS's posted time for H-1B extensions was **12 months** on December 19, 2026, which is longer than 240 days.",
   ],
   sections: [
     {
@@ -98,8 +98,8 @@ export const h1bExtension: BlogPost = {
         {
           kind: "callout",
           tone: "info",
-          title: "240 days is about 8 months. The posted time is 11.5.",
-          text: "USCIS's posted processing time for H-1B extension-of-stay petitions was 11.5 months for 80% of cases when we checked on November 24, 2026. That is longer than 240 days, so a case filed close to your expiry date can outlast the rule. Filing early and premium processing are the two ways employers avoid that gap.",
+          title: "240 days is about 8 months. The posted time is 12.",
+          text: "USCIS's posted processing time for H-1B extension-of-stay petitions was 12 months for 80% of cases when we checked on December 19, 2026. That is longer than 240 days, so a case filed close to your expiry date can outlast the rule. Filing early and premium processing are the two ways employers avoid that gap.",
         },
       ],
     },
@@ -112,10 +112,10 @@ export const h1bExtension: BlogPost = {
           caption: "H-1B extension processing time (Form I-129)",
           head: ["Route", "Time"],
           rows: [
-            ["Regular processing, extension of stay in the U.S.", "11.5 months (80% of cases)"],
+            ["Regular processing, extension of stay in the U.S.", "12 months (80% of cases)"],
             ["Premium processing", "Action within 15 business days"],
           ],
-          note: "USCIS data published November 20, 2026, checked November 24, at Service Center Operations. See our [I-129 processing time page](/processing-times/i-129).",
+          note: "USCIS data published December 15, 2026, checked December 19, at Service Center Operations. See our [I-129 processing time page](/processing-times/i-129).",
         },
         "The employer requests premium processing with Form I-907. If USCIS misses the deadline, it refunds the premium fee. The fees are on USCIS's [fee schedule](https://www.uscis.gov/g-1055). A covered employer (50 or more U.S. employees, more than half of them in H-1B or L-1 status) pays the $4,000 9-11 Biometric Fee, listed on the fee schedule as the Public Law 114-113 fee. Since September 9, 2026, that includes every extension with the same employer; only an amended petition that doesn't extend the worker's stay skips it. More on [how premium processing works](/answers/what-is-uscis-premium-processing).",
       ],
@@ -145,7 +145,7 @@ export const h1bExtension: BlogPost = {
             },
             {
               title: "Ask your employer to file early",
-              text: "With regular processing at 11.5 months, an extension filed late is the one that runs past 240 days.",
+              text: "With regular processing at 12 months, an extension filed late is the one that runs past 240 days.",
             },
             {
               title: "Decide on premium processing",
@@ -175,7 +175,7 @@ export const h1bExtension: BlogPost = {
     },
     {
       q: "How long does an H-1B extension take in 2026?",
-      a: "USCIS's posted time was 11.5 months for 80% of cases in data checked November 24, 2026. With premium processing, USCIS takes action within 15 business days.",
+      a: "USCIS's posted time was 12 months for 80% of cases in data checked December 19, 2026. With premium processing, USCIS takes action within 15 business days.",
     },
     {
       q: "What if my extension is still pending after 240 days?",

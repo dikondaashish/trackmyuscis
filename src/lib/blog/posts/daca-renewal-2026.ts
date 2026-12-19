@@ -26,7 +26,7 @@
  *   stay for existing recipients; remands to the district court. USCIS's pages read today describe no
  *   Texas-only change to renewals, so the post says only that and points to the DACA page.
  * - Case Status Online page (receipt number format, last five actions in an online account).
- * Processing times: our monthly snapshots (src/lib/processing-times-data, checked December 8, 2026) have no
+ * Processing times: our monthly snapshots (src/lib/processing-times-data, checked December 19, 2026) have no
  * I-821D or (c)(33) row, so no 80% figure is quoted. The (c)(33) medians come from USCIS's historical page as
  * saved in src/lib/processing-times-history.ts (read November 28, 2026; the page refuses curl, so not re-read).
  * Demand: "daca renewal" 10K to 100K a month in Keyword Planner.

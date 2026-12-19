@@ -2,7 +2,7 @@
  * Facts read 2026-11-28: USCIS Form N-400 page (updated 06/16/2026, fees $760 paper / $710 online /
  * $380 reduced) and "10 steps to naturalization" (updated 09/10/2025). Which civics test version
  * applies wasn't confirmed, so the post doesn't say. Processing times: saved USCIS data checked
- * 2026-11-24 (90 field offices, 11 to 20 months). Demand: "n400 case status" 100–1K a month, and
+ * 2026-12-19 (90 field offices, 12 to 20.5 months). Demand: "n400 case status" 100–1K a month, and
  * "uscis naturalization case status" is one of the largest searches; Search Console shows "how to
  * check naturalization status" at position 10 and "n400 processing time san jose" at 9.
  */
@@ -19,17 +19,17 @@ export const n400CaseStatus: BlogPost = {
   topic: "Citizenship",
   published: "2026-11-28",
   author: "charlie",
-  updated: "2026-12-02",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A woman holds a small folded certificate and smiles at a five-step progress tracker on her laptop, with a study booklet and a pen on the desk",
   },
   answer:
-    "To check your N-400 status, enter the 13-character receipt number from your receipt notice in USCIS Case Status Online, or sign in to the USCIS online account you filed with. A citizenship case moves through five points: receipt, biometrics, interview and test, decision, and the oath ceremony. USCIS's posted N-400 processing times ranged from 11 to 20 months depending on the field office when we checked on November 24, 2026.",
+    "To check your N-400 status, enter the 13-character receipt number from your receipt notice in USCIS Case Status Online, or sign in to the USCIS online account you filed with. A citizenship case moves through five points: receipt, biometrics, interview and test, decision, and the oath ceremony. USCIS's posted N-400 processing times ranged from 12 to 20.5 months depending on the field office when we checked on December 19, 2026.",
   takeaways: [
     "Use your receipt number in Case Status Online, or your USCIS online account.",
     "The steps are receipt, biometrics, interview with the English and civics test, decision, oath.",
-    "Posted processing times ran from **11 to 20 months** by field office on November 24, 2026.",
+    "Posted processing times ran from **12 to 20.5 months** by field office on December 19, 2026.",
     "Your N-400 receipt notice extends your green card for 2 years from its \"Card Expires\" date.",
     "You aren't a citizen until you take the Oath of Allegiance.",
   ],
@@ -63,24 +63,24 @@ export const n400CaseStatus: BlogPost = {
       id: "processing-times",
       heading: "N-400 processing times by field office",
       blocks: [
-        "USCIS posts a separate time for each field office. These are examples from the data published November 20, 2026:",
+        "USCIS posts a separate time for each field office. These are examples from the data published December 15, 2026:",
         {
           kind: "table",
           caption: "N-400 processing time, 80% of cases finished within",
           head: ["Field office", "Months"],
           rows: [
-            ["New York City, NY", "11.5"],
-            ["Houston, TX", "12.5"],
-            ["Miami, FL", "13"],
-            ["Seattle, WA", "14"],
-            ["Los Angeles, CA", "14.5"],
-            ["Chicago, IL", "14.5"],
-            ["Dallas, TX", "14.5"],
-            ["Atlanta, GA", "15.5"],
-            ["San Francisco, CA", "16"],
-            ["San Jose, CA", "17"],
+            ["New York City, NY", "12.5"],
+            ["Houston, TX", "13"],
+            ["Miami, FL", "14"],
+            ["Seattle, WA", "14.5"],
+            ["Chicago, IL", "15"],
+            ["Los Angeles, CA", "15.5"],
+            ["Dallas, TX", "15.5"],
+            ["San Francisco, CA", "16.5"],
+            ["Atlanta, GA", "17"],
+            ["San Jose, CA", "17.5"],
           ],
-          note: "Across all 90 offices the range was 11 months (Montgomery, AL) to 20 months (Lawrence, MA). Checked November 24, 2026. Find your office on our [N-400 processing time page](/processing-times/n-400).",
+          note: "Across all 90 offices the range was 12 months (Burlington, VT; Charleston, SC; Montgomery, AL; San Juan, PR) to 20.5 months (Lawrence, MA). Checked December 19, 2026. Find your office on our [N-400 processing time page](/processing-times/n-400).",
         },
       ],
     },
@@ -136,7 +136,7 @@ export const n400CaseStatus: BlogPost = {
     },
     {
       q: "How long does the N-400 take in 2026?",
-      a: "It depends on your field office. USCIS's posted times ranged from 11 to 20 months for 80% of cases in data published November 20, 2026.",
+      a: "It depends on your field office. USCIS's posted times ranged from 12 to 20.5 months for 80% of cases in data published December 15, 2026.",
     },
     {
       q: "What does \"continued\" mean after my citizenship interview?",

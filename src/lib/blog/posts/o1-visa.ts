@@ -37,8 +37,8 @@
  * - USCIS Policy Manual, Volume 6, Part F, Chapter 5 (current as of December 9, 2026): an EB-2 national interest
  *   waiver petitioner may self-petition.
  * From the site's stored data:
- * - USCIS processing times published November 20, 2026, saved 2026-12-08 (src/lib/processing-times-data):
- *   I-129 "O - Extraordinary ability", Service Center Operations, 16 months; case-inquiry receipt date May 5, 2025.
+ * - USCIS processing times published December 15, 2026, saved 2026-12-19 (src/lib/processing-times-data):
+ *   I-129 "O - Extraordinary ability", Service Center Operations, 17 months; case-inquiry receipt date March 28, 2025.
  * Not quoted: approval or denial rates or counts (no official O-specific data file read); Department of State visa
  * fees and consular wait times; the O-2 and P categories beyond a line; any judgment of how strong a given record is.
  * Demand: "o1 visa" 10K–100K a month; "o1a", "o1b" (rising) and "o1 to green card" 1K–10K.
@@ -61,13 +61,13 @@ export const o1Visa: BlogPost = {
   topic: "Employment-based",
   published: "2026-12-11",
   author: "charlie",
-  updated: "2026-12-11",
+  updated: "2026-12-19",
   cover: {
     src: cover,
     alt: "A researcher presents to a small audience in a bright conference room, pointing to an abstract chart on a large screen",
   },
   answer:
-    "The O-1 is a temporary work visa for people with extraordinary ability: O-1A covers the sciences, education, business and athletics, and O-1B covers the arts and film or TV. A U.S. employer or agent files Form I-129 with proof of a major award or at least 3 of the listed criteria, plus a written advisory opinion from a peer group or expert. The filing fee is $1,055 on paper or $1,005 online plus a $600 Asylum Program Fee for most employers; premium processing ($2,965) gets action within 15 business days, while USCIS's figures published November 20, 2026 show 16 months for 80% of O petitions.",
+    "The O-1 is a temporary work visa for people with extraordinary ability: O-1A covers the sciences, education, business and athletics, and O-1B covers the arts and film or TV. A U.S. employer or agent files Form I-129 with proof of a major award or at least 3 of the listed criteria, plus a written advisory opinion from a peer group or expert. The filing fee is $1,055 on paper or $1,005 online plus a $600 Asylum Program Fee for most employers; premium processing ($2,965) gets action within 15 business days, while USCIS's figures published December 15, 2026 show 17 months for 80% of O petitions.",
   takeaways: [
     "O-1A is for the sciences, education, business and athletics. O-1B is for the arts, and for film and TV.",
     "You need a major award, or evidence meeting at least 3 criteria (8 for O-1A, 6 for O-1B). USCIS then looks at the whole record.",
@@ -339,12 +339,12 @@ export const o1Visa: BlogPost = {
           head: ["Option", "Time", "What it means"],
           rows: [
             ["Premium processing", "15 business days", "USCIS must approve, deny, send a request for evidence (RFE) or notice of intent to deny, or open a fraud investigation within this time, or refund the fee."],
-            ["Regular processing", "16 months", "80% of O petitions were finished within this time at Service Center Operations, over May to October 2026."],
+            ["Regular processing", "17 months", "80% of O petitions were finished within this time at Service Center Operations, over June to November 2026."],
           ],
-          note: "Sources: USCIS premium processing page (updated November 10, 2026) and USCIS processing times published November 20, 2026, saved December 8, 2026. See [I-129 processing times](/processing-times/i-129) for the latest numbers.",
+          note: "Sources: USCIS premium processing page (updated November 10, 2026) and USCIS processing times published December 15, 2026, saved December 19, 2026. See [I-129 processing times](/processing-times/i-129) for the latest numbers.",
         },
         "If USCIS sends an RFE, the 15-day premium clock stops and starts again when it receives the response. If the petition is already pending with a receipt number starting with IOE, the petitioner can add premium processing online.",
-        "Without premium processing, USCIS's case-inquiry date for O petitions was May 5, 2025. If yours was received before that, you can ask USCIS about it. See [how to ask USCIS about a delayed case](/answers/contact-uscis-about-delayed-case).",
+        "Without premium processing, USCIS's case-inquiry date for O petitions was March 28, 2025. If yours was received before that, you can ask USCIS about it. See [how to ask USCIS about a delayed case](/answers/contact-uscis-about-delayed-case).",
       ],
     },
     {
@@ -383,7 +383,7 @@ export const o1Visa: BlogPost = {
     },
     {
       q: "How long does an O-1 visa take in 2026?",
-      a: "With premium processing, USCIS must act on the I-129 within 15 business days. Without it, USCIS's processing times published November 20, 2026 show 16 months for 80% of O petitions. People outside the U.S. then apply for the visa at a U.S. consulate.",
+      a: "With premium processing, USCIS must act on the I-129 within 15 business days. Without it, USCIS's processing times published December 15, 2026 show 17 months for 80% of O petitions. People outside the U.S. then apply for the visa at a U.S. consulate.",
     },
     {
       q: "How much does an O-1 visa cost?",
