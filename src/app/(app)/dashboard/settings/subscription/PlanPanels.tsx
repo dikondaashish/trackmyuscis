@@ -1,3 +1,4 @@
+import { nextRenewal as earliestRenewal } from "@/lib/billing/renewal";
 import Link from "next/link";
 import { BellOff, BellRing, Check, CircleArrowUp, CreditCard, Repeat, Ticket, type LucideIcon } from "lucide-react";
 import { MAX_CASES, caseTitle, shortDate } from "@/lib/cases";
@@ -131,7 +132,7 @@ export function PlanPanels({
   const passesUsed = passes.length - unused.length;
   const latest = (dates: (string | null)[]) => dates.filter((d): d is string => !!d).sort().at(-1) ?? null;
   const coveredUntil = latest(passes.map((r) => r.expires));
-  const nextRenewal = latest(livePaid.map((r) => r.renews));
+  const nextRenewal = earliestRenewal(livePaid.map((r) => r.renews));
 
   const stats: [string, string][] = [];
   if (livePaid.length) {

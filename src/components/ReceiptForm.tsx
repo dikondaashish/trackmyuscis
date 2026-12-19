@@ -1,9 +1,10 @@
 "use client";
 
+import { signupStep } from "@/lib/signup-events";
 import { useId, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, CircleCheck } from "lucide-react";
-import { savePendingReceipt } from "@/lib/pending-receipt";
+import { clearPendingReceipt, savePendingReceipt } from "@/lib/pending-receipt";
 import { checkReceipt, type ReceiptCheck } from "@/lib/receipt";
 import { btnPrimary, focusRing } from "@/lib/ui";
 
@@ -74,6 +75,14 @@ export function ReceiptForm({
         3 letters and 10 digits, found at the top of your USCIS receipt notice (Form I‑797C).
       </p>
 
+      {!result?.ok && !value.trim() && (
+        <p className="text-small text-slate">
+          No receipt handy?{" "}
+          <Link href="/sign-up" onClick={() => { clearPendingReceipt(); signupStep("Add later"); }} className={nextLink}>
+            Create a free account and add it later
+          </Link>
+        </p>
+      )}
       <div id={messageId} aria-live="polite" className="text-small">
         {result?.ok === false && (
           <p key={result.error} className="swap mt-3 flex items-start gap-2 text-red">
@@ -86,7 +95,7 @@ export function ReceiptForm({
             <p className="flex items-start gap-2">
               <CircleCheck aria-hidden className="pop mt-0.5 size-4 shrink-0 text-teal" style={{ animationDelay: "200ms" }} />
               <span>
-                <span className="font-semibold tabular-nums">{result.receipt}</span> is a valid receipt number
+                <span className="font-semibold tabular-nums">{result.receipt}</span> matches the receipt number format
                 {result.office ? ` from ${result.office}` : ""}
                 {result.fiscalYear ? `, received in fiscal year ${result.fiscalYear}` : ""}.
               </span>
@@ -95,7 +104,7 @@ export function ReceiptForm({
               Save it in a free account to see its status. We check it with USCIS about once a day and keep the history.
             </p>
             <div className="mt-3 ml-6 flex flex-wrap items-center gap-x-6 gap-y-1">
-              <Link href="/sign-up" onClick={() => savePendingReceipt(result.receipt)} className={btnPrimary}>
+              <Link href="/sign-up" onClick={() => { savePendingReceipt(result.receipt); signupStep("Save case"); }} className={btnPrimary}>
                 Save my case for free
                 <ArrowRight aria-hidden className="size-4" />
               </Link>

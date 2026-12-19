@@ -109,7 +109,7 @@ export async function POST(request: Request) {
       }[plan];
   const independent = `${COMPANY.product} is independent and not affiliated with USCIS.`;
   const terms = monthly
-    ? `Cancel any time from your case page. ${independent}`
+    ? `Cancel anytime from your case page. You keep access through the paid month. ${independent}`
     : `${replacesMonthly ? "Your Monthly plan for this case stops when you pay; the month already paid is not refunded. " : ""}Full refund of this payment if you ask within ${REFUND_DAYS} days. ${independent}`;
 
   const params: Stripe.Checkout.SessionCreateParams = {

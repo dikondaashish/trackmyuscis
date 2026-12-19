@@ -4,15 +4,32 @@ export type Signup = Activity & {
   signup_landing_path: string | null;
   signup_referrer: string | null;
   signup_utm_medium: string | null;
+  signup_utm_source?: string | null;
 };
 
 export const DAY = 86_400_000;
 
+// Never display raw tags or referring hosts. Share tags describe the button used,
+ // not necessarily the app where the recipient ultimately opened the link.
+const channels = new Map([
+  ["whatsapp", "WhatsApp"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"],
+  ["x", "X"], ["email", "Email"], ["copy", "Copied link"], ["native", "Device share"],
+  ["reddit", "Reddit"], ["telegram", "Telegram"], ["youtube", "YouTube"], ["instagram", "Instagram"],
+]);
+
 function source(s: Signup) {
   const medium = s.signup_utm_medium?.toLowerCase();
-  if (medium && medium !== "organic") return "Tagged campaign";
+  const tag = s.signup_utm_source?.toLowerCase();
+  if (tag || (medium && medium !== "organic")) {
+    const name = tag && channels.get(tag);
+    return name ? (medium === "share" ? "Share · " : "Campaign · ") + name : "Tagged campaign";
+  }
   if (!s.signup_referrer) return "Unknown";
-  if (s.signup_referrer === "direct") return "Direct";
+  if (s.signup_referrer === "direct") return "No referrer";
+  const host = s.signup_referrer.toLowerCase();
+  for (const [domain, label] of [["reddit.com","Reddit"],["facebook.com","Facebook"],["chatgpt.com","ChatGPT"],["youtube.com","YouTube"],["instagram.com","Instagram"]]) {
+    if (host === domain || host.endsWith("." + domain)) return label;
+  }
   return /^(www[.])?google[.](com|[a-z]{2}|co[.][a-z]{2}|com[.][a-z]{2})$/i.test(s.signup_referrer)
     ? "Google referral" : "Other referral";
 }
@@ -20,6 +37,8 @@ function source(s: Signup) {
 function landing(path: string | null) {
   if (!path) return "Unknown";
   if (path === "/") return "Home";
+  if (path === "/sign-up") return "Signup";
+  if (path.startsWith("/processing-times/") && path.split("/").length === 3) return "Processing times";
   if (path.startsWith("/visa-bulletin") || path.endsWith("-visa-bulletin")) return "Visa Bulletin";
   if (/^[/]processing-times[/](n-400|i-485)[/]/.test(path)) return "Field offices";
   if (path.startsWith("/blog/") && /opt|ead-|i-765/.test(path)) return "OPT & work permits";
@@ -91,4 +110,20 @@ export function acquisition(signups: Signup[], cases: Activity[], checkouts: Act
     rows.set(key, row);
   }
   return { pending, rows: [...rows.values()].sort((a, b) => b.buyers - a.buyers || b.accounts - a.accounts) };
+}
+
+/** Immediate acquisition counts only. Leave conversions in the mature 14-day view. */
+export function dailySignups(signups: Signup[]) {
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/New_York" });
+  const groups = new Map<string, { date: string; channel: string; page: string; count: number }>();
+  for (const signup of signups) {
+    const date = day.format(new Date(signup.created_at));
+    const channel = source(signup);
+    const page = topics.get(signup.signup_landing_path ?? "") ?? landing(signup.signup_landing_path);
+    const key = [date, channel, page].join("|");
+    const row = groups.get(key) ?? { date, channel, page, count: 0 };
+    row.count++;
+    groups.set(key, row);
+  }
+  return [...groups.values()].sort((a,b) => b.date.localeCompare(a.date) || b.count - a.count);
 }

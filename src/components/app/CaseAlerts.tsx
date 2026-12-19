@@ -16,14 +16,14 @@ const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", y
 const on = (iso: string | null) => (iso ? day.format(new Date(iso)) : null);
 
 /** The Case Pass line while a welcome price is on. */
-export const passWelcomeDetail = `${welcomePrice} once (normally ${planPrice("pass")}), until USCIS decides this case`;
+export const passWelcomeDetail = `${welcomePrice} once (normally ${planPrice("pass")}). No renewal. Until a decision, up to ${PASS_MONTHS} months`;
 
 /** The Case Pass line for a premium-processing work permit case, which has its own lower price. */
-export const passPremiumDetail = `${premiumCasePrice} once for a premium-processing case (normally ${planPrice("pass")}), until USCIS decides it`;
+export const passPremiumDetail = `${premiumCasePrice} once for premium processing. No renewal. Until a decision, up to ${PREMIUM_CASE.months} months`;
 
 export const CHOICES: { id: Extract<PlanId, "monthly" | "pass">; label: string; detail: string }[] = [
-  { id: "pass", label: PLANS.pass.name, detail: `${planPrice("pass")} once, until USCIS decides this case` },
-  { id: "monthly", label: PLANS.monthly.name, detail: `${planPrice("monthly")} a month, cancel any time` },
+  { id: "pass", label: PLANS.pass.name, detail: `${planPrice("pass")} once. No renewal. Until a decision, up to ${PASS_MONTHS} months` },
+  { id: "monthly", label: PLANS.monthly.name, detail: `${planPrice("monthly")} per case each month. Renews until a decision or cancellation. Cancel anytime and keep the rest of your paid month.` },
 ];
 
 /**

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { RenewalCheck } from "@/components/admin/RenewalCheck";
 import { Acquisition } from "@/components/admin/Acquisition";
 import { AdminOnly } from "@/components/admin/AdminOnly";
 import { TestWelcomeEmail } from "@/components/admin/TestWelcomeEmail";
@@ -19,6 +20,7 @@ type LogRow = { created_at: string; action: string; target_type: string; target_
 /** One admin change as a plain sentence, with where it links to (if anywhere). */
 function describe(r: LogRow, lawyerName: Map<string, string>, reviewLawyer: Map<string, string>, accountEmail: Map<string, string>) {
   const d = r.details ?? {};
+  if (r.action === "billing.renewals_checked") return { text: `Checked monthly plans against Stripe. Updated ${d.updated} renewal records.`, href: null };
   if (r.target_type === "account") {
     const who = (r.target_id && accountEmail.get(r.target_id)) || "an account";
     const text =
@@ -278,6 +280,7 @@ async function Overview() {
       <Suspense fallback={<div className="skeleton h-48 rounded-xl" />}>
         <Acquisition />
       </Suspense>
+      <RenewalCheck />
       <Suspense fallback={<div className="skeleton h-48 rounded-xl" />}>
         <RemovedCases />
       </Suspense>

@@ -19,9 +19,3 @@ export function stripe() {
   if (!key) throw new Error("Stripe is not configured");
   return (client ??= new Stripe(key));
 }
-
-/** When the paid month ends. Stripe keeps it on the subscription's (only) item. */
-export function periodEnd(sub: Stripe.Subscription): string | null {
-  const end = sub.items?.data?.[0]?.current_period_end;
-  return end ? new Date(end * 1000).toISOString() : null;
-}

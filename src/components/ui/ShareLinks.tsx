@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Check, Link2, Mail, Share2 } from "lucide-react";
+import { shareUrl } from "@/lib/share-url";
 import { focusRing } from "@/lib/ui";
 
 /*
@@ -59,27 +60,27 @@ export function ShareLinks({ url, title, text, compact = false }: { url: string;
     return () => clearTimeout(t);
   }, [copied]);
 
-  const u = encodeURIComponent(url);
+  const copyUrl = shareUrl(url, "copy");
   const message = text ?? title;
   const links: { glyph: Glyph; href: string }[] = [
-    { glyph: FACEBOOK, href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
-    { glyph: LINKEDIN, href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
-    { glyph: X, href: `https://x.com/intent/post?url=${u}&text=${encodeURIComponent(message)}` },
-    { glyph: WHATSAPP, href: `https://wa.me/?text=${encodeURIComponent(`${message} ${url}`)}` },
+    { glyph: FACEBOOK, href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl(url, "facebook"))}` },
+    { glyph: LINKEDIN, href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl(url, "linkedin"))}` },
+    { glyph: X, href: `https://x.com/intent/post?url=${encodeURIComponent(shareUrl(url, "x"))}&text=${encodeURIComponent(message)}` },
+    { glyph: WHATSAPP, href: `https://wa.me/?text=${encodeURIComponent(`${message} ${shareUrl(url, "whatsapp")}`)}` },
   ];
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(copyUrl);
       setCopied(true);
     } catch {
-      window.prompt("Copy this link", url);
+      window.prompt("Copy this link", copyUrl);
     }
   }
 
   async function shareNative() {
     try {
-      await navigator.share({ title, text: message, url });
+      await navigator.share({ title, text: message, url: shareUrl(url, "native") });
     } catch {
       // Closed the share sheet; nothing to do.
     }
@@ -104,7 +105,7 @@ export function ShareLinks({ url, title, text, compact = false }: { url: string;
         ))}
         <li>
           <a
-            href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${message}\n\n${url}`)}`}
+            href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${message}\n\n${shareUrl(url, "email")}`)}`}
             className={square}
             aria-label="Share by email"
             title="Share by email"

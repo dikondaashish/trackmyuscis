@@ -45,7 +45,9 @@ export function planEmail(input: PlanEmailInput) {
   const next = "We check USCIS for you about once a day. There is nothing else to set up.";
 
   const covers = monthly
-    ? `Renews every month${on(input.renewsOn) ? `, next on ${on(input.renewsOn)}` : ""}. Stops by itself once USCIS decides the case.`
+    ? input.coveredUntil
+      ? `Your paid month ends on ${on(input.coveredUntil)}. Your plan will not renew.`
+      : `Renews every month${on(input.renewsOn) ? `, next on ${on(input.renewsOn)}` : ""}. Stops by itself once USCIS decides the case.`
     : `Until USCIS decides ${family ? "each case" : "the case"}${on(input.coveredUntil) ? `, up to ${on(input.coveredUntil)}` : `, up to ${PASS_MONTHS} months`}.`;
   const rows: [string, string][] = [
     ["Plan", name],

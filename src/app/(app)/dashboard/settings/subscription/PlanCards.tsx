@@ -20,14 +20,14 @@ const ESTIMATE = "A predicted decision date and recent decisions, where we have 
 const CARDS: { id: PlanId; unit: string; points: string[]; action: string }[] = [
   {
     id: "pass",
-    unit: "once, for one case",
+    unit: "once for one case, no renewal",
     points: ["Email when a daily check detects a status change", ESTIMATE, "What to do if the case runs late, step by step", PASS_COVER, `Full refund within ${REFUND_DAYS} days`],
     action: `Get ${PLANS.pass.name}`,
   },
   {
     id: "monthly",
     unit: "a month, for one case",
-    points: ["Email when a daily check detects a status change", ESTIMATE, "What to do if the case runs late, step by step", "Cancel any time", "Stops by itself once USCIS decides"],
+    points: ["Email when a daily check detects a status change", ESTIMATE, "What to do if the case runs late, step by step", "Renews monthly until a decision or cancellation", "Cancel anytime and keep the rest of your paid month"],
     action: `Start ${PLANS.monthly.name}`,
   },
   {

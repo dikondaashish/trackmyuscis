@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChartColumn, Check, Clock, RefreshCw, ShieldCheck } from "lucide-react";
 import { FaqList } from "@/components/FaqList";
+import { ShareLinks } from "@/components/ui/ShareLinks";
 import { ReceiptForm } from "@/components/ReceiptForm";
 import { TrackBand } from "@/components/TrackBand";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -338,6 +339,10 @@ export default function Home() {
       <section aria-label="Track your case" className={`bg-white pb-16 sm:pb-20`}>
         <div className={container}>
           <TrackBand />
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-small text-slate">Share the free tracker. Only the homepage link is shared.</p>
+            <ShareLinks compact url="https://trackmyuscis.com/" title="Track a USCIS case for free" />
+          </div>
         </div>
       </section>
     </>

@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { rememberSignInMethod, useLastSignInMethod } from "@/lib/last-sign-in";
 import { LastUsedBadge } from "./LastUsedBadge";
 import { GoogleLogo } from "@/components/ui/GoogleLogo";
+import { signupStep } from "@/lib/signup-events";
 import { visitSource } from "@/lib/visit-source";
 
 type Props = { clientId: string; next: string; context?: "signin" | "signup"; onError: (message: string) => void };
@@ -43,6 +44,15 @@ function GoogleIdentityButton({ clientId, next, context = "signin", onError, onL
   const [ready, setReady] = useState(false);
   const [finishing, setFinishing] = useState(false);
 
+  // Some in-app browsers silently block Google's script without firing onError.
+  const fallback = useRef(onLoadFailed);
+  useEffect(() => { fallback.current = onLoadFailed; }, [onLoadFailed]);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => fallback.current(), 8000);
+    return () => clearTimeout(timer);
+  }, [ready]);
+
   const initialize = useCallback(async () => {
     const gis = window.google?.accounts.id;
     if (!gis || initialized.current) return;
@@ -58,20 +68,29 @@ function GoogleIdentityButton({ clientId, next, context = "signin", onError, onL
         context,
         callback: async ({ credential }) => {
           setFinishing(true);
-          const { error } = await createClient().auth.signInWithIdToken({ provider: "google", token: credential, nonce });
-          if (error) {
-            onError(authErrorMessage(error));
+          if (context === "signup") signupStep("Google popup returned");
+          try {
+            const { error } = await createClient().auth.signInWithIdToken({ provider: "google", token: credential, nonce });
+            if (error) {
+              if (context === "signup") signupStep("Google error");
+              onError(authErrorMessage(error));
+              setFinishing(false);
+              return;
+            }
+            // Supabase keeps only Google's full name; save the separate first and last names
+            // from Google's token so the server can fill an empty profile name with them.
+            const names = googleNames(credential);
+            if (names) await createClient().auth.updateUser({ data: names });
+            if (context === "signup") signupStep("Google authenticated");
+            rememberSignInMethod("google");
+            // The server records consent for a new account, then redirects with the new session cookie.
+            if (sourceRef.current) sourceRef.current.value = JSON.stringify(visitSource());
+            formRef.current?.requestSubmit();
+          } catch {
+            if (context === "signup") signupStep("Google error");
             setFinishing(false);
-            return;
+            onError("Google sign-in was interrupted. Try again or use email.");
           }
-          // Supabase keeps only Google's full name; save the separate first and last names
-          // from Google's token so the server can fill an empty profile name with them.
-          const names = googleNames(credential);
-          if (names) await createClient().auth.updateUser({ data: names });
-          rememberSignInMethod("google");
-          // The server records consent for a new account, then redirects with the new session cookie.
-          if (sourceRef.current) sourceRef.current.value = JSON.stringify(visitSource());
-          formRef.current?.requestSubmit();
         },
       });
       setReady(true);
@@ -138,11 +157,12 @@ function googleNames(credential: string): { given_name?: string; family_name?: s
 }
 
 /** Fallback: "Continue with Google" that leaves for Google and comes back to /auth/callback. */
-function GoogleRedirectButton({ next, onError }: Props) {
+function GoogleRedirectButton({ next, onError, context }: Props) {
   const [busy, setBusy] = useState(false);
 
   async function signIn() {
     setBusy(true);
+    if (context === "signup") signupStep("Google redirect");
     rememberSignInMethod("google");
     const callback = new URL("/auth/callback", window.location.origin);
     callback.searchParams.set("next", next);
@@ -154,13 +174,18 @@ function GoogleRedirectButton({ next, onError }: Props) {
       options: { redirectTo: callback.toString() },
     });
     if (error) {
+      if (context === "signup") signupStep("Google error");
       onError(authErrorMessage(error));
       setBusy(false);
     }
   }
 
   return (
-    <button type="button" onClick={signIn} disabled={busy} className={`${btnSecondary} w-full disabled:opacity-60`}>
+    <button type="button" onClick={() => void signIn().catch(() => {
+      setBusy(false);
+      if (context === "signup") signupStep("Google error");
+      onError("Could not open Google. Try again or use email.");
+    })} disabled={busy} className={`${btnSecondary} w-full disabled:opacity-60`}>
       <GoogleLogo />
       {busy ? (
             <>

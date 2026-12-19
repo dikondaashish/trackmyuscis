@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { acquisition, DAY, type Activity, type Signup } from "@/lib/acquisition";
+import { acquisition, dailySignups, DAY, type Activity, type Signup } from "@/lib/acquisition";
 import { appPanel, appSectionTitle } from "@/lib/ui";
 
 /** Render only under AdminOnly. A family purchase can have five slots. Count each account once. */
@@ -8,7 +8,7 @@ async function loadAcquisition() {
   const now = Date.now();
   const since = new Date(now - 42 * DAY).toISOString();
   const [signups, cases, checkouts] = await Promise.all([
-    db.from("profiles").select("user_id,created_at,signup_referrer,signup_utm_medium,signup_landing_path", { count: "exact" })
+    db.from("profiles").select("user_id,created_at,signup_referrer,signup_utm_source,signup_utm_medium,signup_landing_path", { count: "exact" })
       .gte("created_at", since).returns<Signup[]>(),
     db.from("cases").select("user_id,created_at", { count: "exact" }).gte("created_at", since).returns<Activity[]>(),
     db.from("alert_plans").select("user_id,created_at", { count: "exact" })
@@ -19,7 +19,7 @@ async function loadAcquisition() {
     return null;
   }
   const args = [signups.data!, cases.data!, checkouts.data!, now] as const;
-  return { ...acquisition(...args), weekly: acquisition(...args, true).rows };
+  return { ...acquisition(...args), daily: dailySignups(signups.data!), weekly: acquisition(...args, true).rows };
 }
 
 export async function Acquisition() {
@@ -29,6 +29,20 @@ export async function Acquisition() {
   return (
     <section className={appPanel}>
       <h2 className={appSectionTitle}>From signup to checkout</h2>
+      <details className="my-3">
+        <summary className="cursor-pointer text-small font-semibold text-blue">Daily signup sources and landing pages</summary>
+        <p className="mt-2 text-caption text-slate">Last 42 days, Eastern time. Today and the first day may be partial. No referrer includes private shares. Unknown means the source was unavailable. Share labels identify the link used.</p>
+        <div className="mt-2 max-h-80 overflow-auto">
+          <table className="w-full text-left text-small whitespace-nowrap tabular-nums">
+            <thead className="sticky top-0 bg-white"><tr>{["Date", "Source", "First page", "Signups"].map(h =>
+              <th key={h} scope="col" className="border-b border-border py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
+            <tbody>{report.daily.map(r =>
+              <tr key={[r.date,r.channel,r.page].join("|")} className="border-b border-border">
+                <td className="py-2 pr-4">{r.date}</td><td className="pr-4">{r.channel}</td><td className="pr-4">{r.page}</td><td>{r.count}</td>
+              </tr>)}</tbody>
+          </table>
+        </div>
+      </details>
       <p className="mt-1 text-small text-slate">
         Accounts created 14 to 42 days ago, grouped by signup visit. Each account counts once in its first 14 days.
         Another {pending} recent accounts are still in that window.

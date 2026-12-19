@@ -1,7 +1,8 @@
 "use client";
 
+import { signupStep } from "@/lib/signup-events";
 import { visitSource } from "@/lib/visit-source";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Check, Circle } from "lucide-react";
@@ -31,6 +32,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
   // Where to go after the account is made: back to the page that sent them here (checked by safeNext).
   const next = safeNext(useSearchParams().get("next"));
   const ids = { first: useId(), last: useId(), email: useId(), rules: useId(), terms: useId(), code: useId() };
+  const started = useRef(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,11 +52,24 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
     return () => clearTimeout(t);
   }, [wait]);
 
+  function formAction(action: (e: React.FormEvent) => Promise<void>) {
+    return async (e: React.FormEvent) => {
+      try {
+        await action(e);
+      } catch {
+        setBusy(false);
+        signupStep(step === "code" ? "Code error" : "Email error");
+        setError("We couldn't reach the sign-in service. Check your connection and try again.");
+      }
+    };
+  }
+
   async function onSignUp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!passwordOk(password)) return setError("Your password needs at least 8 characters, a letter and a number.");
     if (!agreed) return setError("Please agree to the Terms of Service and Privacy Policy to continue.");
+    signupStep("Email submitted");
     setBusy(true);
     const callback = new URL("/auth/callback", window.location.origin);
     callback.searchParams.set("next", next);
@@ -67,17 +82,20 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
       },
     });
     setBusy(false);
-    if (error) return setError(authErrorMessage(error));
+    if (error) { signupStep("Email error"); return setError(authErrorMessage(error)); }
     // Supabase returns a user with no identities when the email is already registered.
     if (data.user && data.user.identities?.length === 0) {
+      signupStep("Email error");
       return setError("An account with this email already exists. Sign in instead.");
     }
     if (data.session) {
       // Email confirmation is off: signed in already.
       await recordConsent();
+      signupStep("Email verified");
       rememberSignInMethod("email");
       return window.location.assign(next);
     }
+    signupStep("Code requested");
     setStep("code");
     setWait(RESEND_AFTER);
   }
@@ -89,10 +107,12 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
     setBusy(true);
     const { error } = await createClient().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" });
     if (error) {
+      signupStep("Code error");
       setBusy(false);
       return setError(authErrorMessage(error));
     }
     await recordConsent();
+    signupStep("Email verified");
     rememberSignInMethod("email");
     window.location.assign(next);
   }
@@ -108,7 +128,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
 
   if (step === "code") {
     return (
-      <form onSubmit={onVerify} className="flex flex-col gap-4">
+      <form onSubmit={formAction(onVerify)} className="flex flex-col gap-4">
         <p className="text-body text-slate">
           We sent a code to <strong className="font-semibold text-midnight">{email.trim()}</strong>. Enter it below,
           or open the link in that email.
@@ -153,7 +173,7 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
           </button>
           <button
             type="button"
-            onClick={resend}
+            onClick={formAction(resend)}
             disabled={wait > 0}
             className={`inline-flex min-h-11 cursor-pointer items-center rounded font-semibold text-blue disabled:cursor-default disabled:text-slate ${focusRing}`}
           >
@@ -173,7 +193,12 @@ export function SignUpForm({ googleClientId }: { googleClientId: string }) {
         <Link href="/privacy" className={inlineLink}>Privacy Policy</Link>.
       </p>
       <OrDivider />
-      <form onSubmit={onSignUp} className="flex flex-col gap-3">
+      <form onSubmit={formAction(onSignUp)} className="flex flex-col gap-3" onInput={() => {
+        if (!started.current) {
+          started.current = true;
+          signupStep("Email started");
+        }
+      }}>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor={ids.first} className={fieldLabel}>

@@ -3,7 +3,8 @@ import type Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, PREMIUM_CASE, isPlanId } from "@/lib/billing/plans";
-import { periodEnd, stripe } from "@/lib/billing/stripe";
+import { renewalFields } from "@/lib/billing/renewal";
+import { stripe } from "@/lib/billing/stripe";
 import { purchaseRows } from "@/lib/billing/entitlement";
 import { caseTitle } from "@/lib/cases";
 import { planEmail, type PlanEmailInput } from "@/lib/email/plan-email";
@@ -144,7 +145,7 @@ export async function POST(request: Request) {
           source,
           slot,
           stripe_subscription_id: subscriptionId,
-          current_period_end: sub ? periodEnd(sub) : null,
+          ...(sub ? renewalFields(sub) : { current_period_end: null, cancel_at_period_end: false }),
           expires_at,
         }));
         // A retry finds the rows already there and changes nothing.
@@ -160,8 +161,8 @@ export async function POST(request: Request) {
             plan,
             paidCents,
             onCase: onCase ? { id: c.id, title: caseTitle(c), receiptNumber: c.receipt_number } : null,
-            coveredUntil: expires_at,
-            renewsOn: rows[0].current_period_end,
+            coveredUntil: rows[0].cancel_at_period_end ? rows[0].current_period_end : expires_at,
+            renewsOn: rows[0].cancel_at_period_end ? null : rows[0].current_period_end,
             casesLeft: PLANS[plan].cases - (onCase ? 1 : 0),
           });
         }
@@ -170,11 +171,14 @@ export async function POST(request: Request) {
 
       case "customer.subscription.updated":
       case "customer.subscription.deleted": {
-        const sub = event.data.object;
+        // An older webhook can arrive after a cancellation or a resumption.
+        const sub = event.type === "customer.subscription.updated"
+          ? await stripe().subscriptions.retrieve(event.data.object.id)
+          : event.data.object;
         const active = event.type !== "customer.subscription.deleted" && ["active", "trialing", "past_due"].includes(sub.status);
         const { error } = await admin
           .from("alert_plans")
-          .update({ status: active ? "active" : "ended", current_period_end: periodEnd(sub), cancel_at_period_end: sub.cancel_at_period_end })
+          .update({ status: active ? "active" : "ended", ...renewalFields(sub) })
           .eq("stripe_subscription_id", sub.id);
         if (error) throw error;
         break;
