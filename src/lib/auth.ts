@@ -44,6 +44,8 @@ export function authErrorMessage(error: { message?: string; code?: string } | nu
     return "An account with this email already exists. Sign in instead.";
   if (raw.includes("rate limit") || raw.includes("over_email_send_rate_limit") || raw.includes("too many"))
     return "Too many attempts. Wait a few minutes and try again.";
+  if (raw.includes("insufficient_aal") || raw.includes("aal2"))
+    return "Your account uses two-step sign-in. Enter the code from your authenticator app, then try again.";
   if (raw.includes("expired") || raw.includes("otp") || raw.includes("token"))
     return "That code is wrong or has expired. Check the latest email or send a new code.";
   if (raw.includes("provider is not enabled") || raw.includes("unsupported provider"))
