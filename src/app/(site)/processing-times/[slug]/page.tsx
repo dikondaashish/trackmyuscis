@@ -272,6 +272,7 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
                   {localOffices.length} field offices · {localOffices[0].category.name}. Checked {longDate(PT_CHECKED)} against the{" "}
                   <a className="text-blue underline" href={USCIS_PROCESSING_TIMES}>USCIS processing time tool</a>.
                 </p>
+                <Link className="inline-block py-3 text-blue underline" href={`/field-office-data#${f.slug}`}>Compare {f.form} inquiry dates across offices and download the CSV</Link>
                 {movements.length > 0 ? (
                   <>
                     <p className="mt-3 font-semibold text-midnight">Largest changes between available USCIS publications</p>

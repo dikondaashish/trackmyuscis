@@ -94,6 +94,7 @@ export default function ProcessingTimesPage() {
             })}
           </ul>
 
+          <Link className="mt-6 inline-block text-blue underline" href="/field-office-data">Compare field office inquiry dates and download the N-400 and I-485 data</Link>
           <h2 className="mt-16 text-h2 text-midnight">How to read the number</h2>
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {PROCESSING_TIPS.map((t, i) => {
