@@ -23,7 +23,7 @@ export const optPremiumProcessing2026: BlogPost = {
   takeaways: [
     "The fee is $1,780, up from $1,685 on March 1, 2026. It's paid separately from the $470 or $520 filing fee.",
     "USCIS must take action within 30 business days, or refund the premium fee.",
-    "“Action” can be an approval, a denial or a request for evidence. A request for evidence stops the clock, and a new 30 business days start when USCIS gets your reply.",
+    "“Action” can be an approval, a denial or a request for evidence. A request for evidence stops the clock, and a new 30 business days start when USCIS gets your reply. A DHS proposal from December 15, 2026 would also stop the clock for a biometrics or interview notice; it isn't final ([details](/blog/premium-processing-proposed-rule)).",
     "You can add premium processing to an OPT or STEM OPT application that's already pending.",
     "Premium processing sets a time for USCIS to act. It does not guarantee approval or a card delivery date.",
   ],
@@ -161,6 +161,7 @@ export const optPremiumProcessing2026: BlogPost = {
     { href: "/answers/what-is-uscis-premium-processing", label: "What is USCIS premium processing?" },
     { href: "/blog/opt-processing-time-2026", label: "OPT processing time in 2026" },
     { href: "/blog/stem-opt-extension-2026", label: "STEM OPT extension in 2026" },
+    { href: "/blog/premium-processing-proposed-rule", label: "DHS's proposed premium processing changes" },
     { href: "/forms/i-765", label: "Form I-765: apply for a work permit" },
   ],
 };

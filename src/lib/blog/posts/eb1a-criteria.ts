@@ -59,7 +59,7 @@ export const eb1aCriteria: BlogPost = {
   takeaways: [
     "No job offer and no PERM labor certification. You can file the I-140 for yourself.",
     "Meeting 3 of the 10 criteria is only step one. The officer then weighs everything together to decide if you're at the very top of your field.",
-    "Premium processing costs $2,965 and gets action in 15 business days. Without it, USCIS's figures published December 15, 2026 show 36 months for 80% of EB-1A petitions.",
+    "Premium processing costs $2,965 and gets action in 15 business days. Without it, USCIS's figures published December 15, 2026 show 36 months for 80% of EB-1A petitions. A December 15, 2026 DHS proposal would make premium 30 business days; it isn't final ([what it says](/blog/premium-processing-proposed-rule)).",
     "A self-petitioner pays $715 on paper (or $665 online) plus a $300 Asylum Program Fee.",
     "In the December 2026 Visa Bulletin, EB-1 is current for every country except India (February 1, 2023) and China (August 1, 2023).",
     "From October 2025 to September 2026, USCIS denied 10,769 EB-1A petitions and approved 6,434.",
@@ -449,6 +449,7 @@ export const eb1aCriteria: BlogPost = {
   ],
   links: [
     { href: "/forms/i-140", label: "Form I-140: petition for a worker" },
+    { href: "/blog/premium-processing-proposed-rule", label: "DHS's proposed premium processing changes" },
     { href: "/processing-times/i-140", label: "I-140 processing times" },
     {
       href: "/visa-bulletin/eb1-india",
