@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
-import { displayedQuote, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, type PlanId } from "@/lib/billing/plans";
+import { displayedQuote, PLANS, REFUND_DAYS, type PlanId } from "@/lib/billing/plans";
 import { appBtnPrimary, appBtnSecondary, focusRing } from "@/lib/ui";
+import { useCheckout, checkoutLabel, CheckoutTerms } from "./Checkout";
 import { Spinner } from "@/components/ui/Spinner";
 import { PlanOptions } from "./PlanOptions";
-import { welcomePrice } from "@/lib/billing/welcome";
 import { WelcomePriceNote } from "./WelcomePriceNote";
 import { planEvent } from "@/lib/plan-events";
 
@@ -63,10 +63,9 @@ export function AlertsStep({
   onSeeCase?: () => void;
 }) {
   const [plan, setPlan] = useState<PlanId>("pass");
-  const [busy, setBusy] = useState(false);
+  const { busy, error, start } = useCheckout("after_adding");
   const [on, setOn] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const welcome = Boolean(welcomeUntil);
   const hasPrediction = Boolean(prediction);
 
@@ -80,20 +79,9 @@ export function AlertsStep({
       name: "Payment opened",
       place: "after_adding",
       plan: body.useFamilyCase ? "family_case" : plan,
-      welcome: welcome && !body.useFamilyCase,
+      welcome: plan === "pass" && !premiumPrice && welcome && !body.useFamilyCase,
     });
-    setBusy(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const data = (await response.json().catch(() => ({}))) as { url?: string; ok?: boolean; error?: string };
-      if (data.url) return window.location.assign(data.url);
-      if (data.ok) setOn(true);
-      else setError(data.error ?? "Something went wrong. Please try again.");
-    } catch {
-      setError("We couldn't reach the server. Please try again.");
-    }
-    setBusy(false);
+    await start(body, () => setOn(true));
   }
 
   if (on) {
@@ -167,16 +155,14 @@ export function AlertsStep({
         ))}
       </ul>
       {!prediction && <p className="mt-2 text-caption text-slate">{REAL_CASES_NOTE}</p>}
-      {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
+      {plan === "pass" && !premiumPrice && welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
       <PlanOptions name="new-case-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} premium={premiumPrice} />
       {message}
       <button type="button" disabled={busy} onClick={() => send({ caseId, plan, quote: displayedQuote(plan, premiumPrice, welcomeUntil) })} className={`${appBtnPrimary} mt-4 w-full`}>
         {busy && <Spinner />}
-        {busy ? "Opening payment…" : `${prediction ? "See my prediction" : "Turn on alerts"} · ${plan !== "pass" ? planPrice(plan) : premiumPrice ? premiumCasePrice : welcomeUntil ? welcomePrice : planPrice(plan)}`}
+        {busy ? "Opening Stripe…" : checkoutLabel(plan, premiumPrice, welcomeUntil)}
       </button>
-      <p className="mt-2 text-center text-caption text-slate">
-        You pay on Stripe&apos;s secure page. A pass covers up to {premiumPrice && plan === "pass" ? PREMIUM_CASE.months : PASS_MONTHS} months.
-      </p>
+      <CheckoutTerms plan={plan} />
       <div className="mt-3 border-t border-border pt-2 text-center">
         <button
           type="button"

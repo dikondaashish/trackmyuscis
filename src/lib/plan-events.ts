@@ -25,7 +25,20 @@ export const renewalReasons = [
   "Another reason",
 ] as const;
 
+export const checkoutReasons = [
+  "I was comparing cases or plans",
+  "The price was too high",
+  "I wasn’t sure what was included",
+  "My payment method was missing",
+  "The payment page didn’t work",
+  "I’ll decide later",
+] as const;
+
 export type PlanEvent =
+  | { name: "Checkout ready"; place: PlanPlace | "billing"; resumed: boolean }
+  | { name: "Checkout interrupted"; place: PlanPlace | "billing"; stage: "network" | "server" | "redirect" | "timeout" }
+  | { name: "Checkout return"; place: PlanPlace | "billing"; via: "back" | "cancel" }
+  | { name: "Checkout feedback"; reason: typeof checkoutReasons[number] }
   | { name: "Renewal feedback"; reason: typeof renewalReasons[number] }
   | { name: "Checkout started"; place: "billing"; plan: "monthly" | "pass" | "family" }
   | { name: "Plan selected"; place: "pricing"; plan: "monthly" | "pass" | "family" }

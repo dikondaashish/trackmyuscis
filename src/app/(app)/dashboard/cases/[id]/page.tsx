@@ -1,3 +1,4 @@
+import { isPlanId } from "@/lib/billing/plans";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -571,7 +572,17 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
   // What sits beside the plan: the decision date and what to do. A case with neither shows the side panels on their own.
   const hasMain = Boolean(outlook || recentCard || oddsLocked || purposeOpen || officeOpen || hasActions);
   // Every "Unlock" on the page opens one pop-up with the plans for this case.
-  const offer = canBuy && alerts?.state.kind === "off" ? { caseId: c.id, familyCasesLeft: alerts.state.familyCasesLeft, welcomeUntil: alerts.welcomeUntil, premiumPrice, included, pitch } : null;
+  const returned = (await searchParams).checkout;
+  const offer = canBuy && alerts?.state.kind === "off" ? {
+    caseId: c.id,
+    caseLabel: `${c.form_type ?? "case"} ••••${c.receipt_number.slice(-4)}`,
+    returnedPlan: isPlanId(returned) ? returned : undefined,
+    familyCasesLeft: alerts.state.familyCasesLeft,
+    welcomeUntil: alerts.welcomeUntil,
+    premiumPrice,
+    included,
+    pitch,
+  } : null;
   const startOpen = Boolean(offer) && (await searchParams).unlock === "1";
   const hasSide = Boolean(alerts || hasDetails);
   // Refresh (a USCIS lookup now) comes with a paid plan on this case. Without one it shows locked where a plan

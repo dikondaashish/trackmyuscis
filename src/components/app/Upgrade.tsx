@@ -3,18 +3,20 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Lock } from "lucide-react";
-import { displayedQuote, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, planPrice, premiumCasePrice, type PlanId } from "@/lib/billing/plans";
-import { welcomePrice } from "@/lib/billing/welcome";
+import { displayedQuote, PLANS, type PlanId } from "@/lib/billing/plans";
 import { appBtnPrimary } from "@/lib/ui";
 import { planEvent } from "@/lib/plan-events";
+import { useCheckout, checkoutLabel, CheckoutTerms, CheckoutReturn } from "./Checkout";
 import { Spinner } from "@/components/ui/Spinner";
 import { Dialog } from "./Dialog";
 import { PlanOptions } from "./PlanOptions";
-import { WelcomePriceNote } from "./WelcomePriceNote";
+import { welcomeEnds } from "@/lib/billing/welcome";
 
 /** What can be bought for the case on this page. */
 export type UpgradeOffer = {
   caseId: string;
+  returnedPlan?: PlanId;
+  caseLabel: string;
   /** Unused Family Pass cases the person already paid for. */
   familyCasesLeft: number;
   /** A new account's welcome price on a Case Pass ends then; null when there is none. */
@@ -51,6 +53,7 @@ export function UpgradeProvider({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(startOpen && Boolean(offer));
+  const [returned, setReturned] = useState(startOpen && !!offer?.returnedPlan);
   const [what, setWhat] = useState<string | null>(null);
   const welcome = Boolean(offer?.welcomeUntil);
   const prediction = Boolean(offer?.pitch && offer.included.some((item) => /predict/i.test(item)));
@@ -72,6 +75,7 @@ export function UpgradeProvider({
   const close = (aside = true) => {
     if (open && aside) planEvent({ name: "Plans put aside", place: "popup" });
     setOpen(false);
+    setReturned(false);
     // Drop "?unlock=1" so a reload or the back button doesn't open the plans again.
     if (startOpen && window.location.search) window.history.replaceState(null, "", window.location.pathname);
   };
@@ -83,16 +87,12 @@ export function UpgradeProvider({
         <Dialog
           open={open}
           onClose={() => close()}
-          title={pitch?.title ?? "Unlock this case"}
-          description={
-            what && (!pitch || what !== PREDICTION)
-              ? `${what} comes with a plan for this case, along with everything below.`
-              : pitch
-                ? `${pitch.text} One plan opens it, with everything below.`
-                : "One plan opens every locked part of this page."
-          }
+          title={`Unlock ${offer.caseLabel}`}
+          description={returned ? undefined : what && what !== PREDICTION
+            ? `${what} is included in each plan.`
+            : pitch?.text ?? "Choose a plan for this case."}
         >
-          <UpgradeChoice offer={offer} onDone={() => close(false)} />
+          <UpgradeChoice offer={offer} returned={returned} onDone={() => close(false)} />
         </Dialog>
       )}
     </UpgradeContext.Provider>
@@ -125,29 +125,14 @@ export function UnlockButton({ what, className = appBtnPrimary, children }: { wh
   );
 }
 
-function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => void }) {
+function UpgradeChoice({ offer, onDone, returned }: { offer: UpgradeOffer; returned: boolean; onDone: () => void }) {
   const router = useRouter();
-  const [plan, setPlan] = useState<PlanId>("pass");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [plan, setPlan] = useState<PlanId>(offer.returnedPlan ?? "pass");
+  const { busy, error, start } = useCheckout("popup");
   const { caseId, familyCasesLeft, welcomeUntil, included, premiumPrice = false } = offer;
 
   async function send(body: Record<string, unknown>) {
-    setBusy(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const data = (await response.json().catch(() => ({}))) as { url?: string; ok?: boolean; error?: string };
-      if (data.url) return window.location.assign(data.url);
-      if (data.ok) {
-        router.refresh();
-        return onDone();
-      }
-      setError(data.error ?? "Something went wrong. Please try again.");
-    } catch {
-      setError("We couldn't reach the server. Please try again.");
-    }
-    setBusy(false);
+    await start(body, () => { router.refresh(); onDone(); });
   }
 
   const list = included.length > 0 && (
@@ -194,25 +179,33 @@ function UpgradeChoice({ offer, onDone }: { offer: UpgradeOffer; onDone: () => v
 
   return (
     <div>
-      {list}
-      {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
+      {returned && <CheckoutReturn place="popup" />}
+      {list && (
+        <details className="mb-3 text-small text-midnight">
+          <summary className="cursor-pointer font-medium text-blue">What’s included in every plan?</summary>
+          {list}
+        </details>
+      )}
+      {plan === "pass" && !premiumPrice && welcomeUntil && (
+        <p className="mb-2 text-caption font-medium text-teal">Welcome discount applied until {welcomeEnds(welcomeUntil)} UTC.</p>
+      )}
       <PlanOptions name="unlock-plan" value={plan} onChange={setPlan} disabled={busy} welcome={Boolean(welcomeUntil)} premium={premiumPrice} />
-      {message}
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => {
-          planEvent({ name: "Payment opened", place: "popup", plan, welcome: Boolean(welcomeUntil) });
-          send({ caseId, plan, quote: displayedQuote(plan, premiumPrice, welcomeUntil) });
-        }}
-        className={`${appBtnPrimary} mt-4 w-full`}
-      >
-        {busy && <Spinner />}
-        {busy ? "Opening payment…" : `Unlock this case · ${plan !== "pass" ? planPrice(plan) : premiumPrice ? premiumCasePrice : welcomeUntil ? welcomePrice : planPrice(plan)}`}
-      </button>
-      <p className="mt-2 text-center text-caption text-slate">
-        You pay on Stripe&apos;s secure page. A pass covers up to {premiumPrice && plan === "pass" ? PREMIUM_CASE.months : PASS_MONTHS} months, with a full refund if you ask within {REFUND_DAYS} days.
-      </p>
+      <div className="mt-3 border-t border-border pt-3">
+        {message}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            planEvent({ name: "Payment opened", place: "popup", plan, welcome: plan === "pass" && !premiumPrice && Boolean(welcomeUntil) });
+            send({ caseId, plan, quote: displayedQuote(plan, premiumPrice, welcomeUntil) });
+          }}
+          className={`${appBtnPrimary} w-full`}
+        >
+          {busy && <Spinner />}
+          {busy ? "Opening Stripe…" : checkoutLabel(plan, premiumPrice, welcomeUntil)}
+        </button>
+        <CheckoutTerms plan={plan} />
+      </div>
     </div>
   );
 }

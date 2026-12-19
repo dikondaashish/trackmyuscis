@@ -66,6 +66,14 @@ export function billingPath(plan: PlanId, caseId?: string | null): string {
   return `${BILLING_PATH}?${query}`;
 }
 
+/** Use one validated selection for both the Stripe cancel link and browser history. */
+export function checkoutReturnPath(plan: PlanId, caseId: string | undefined, fromBilling: boolean) {
+  if (!fromBilling && caseId && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(caseId)) {
+    return `/dashboard/cases/${caseId}?unlock=1&checkout=${plan}`;
+  }
+  return `${billingPath(plan, caseId)}&checkout=returned`;
+}
+
 /** "$14.99". */
 export const planPrice = (id: PlanId) => `$${(PLANS[id].cents / 100).toFixed(2)}`;
 

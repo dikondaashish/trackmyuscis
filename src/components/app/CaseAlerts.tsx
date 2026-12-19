@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
@@ -10,6 +10,7 @@ import { planEvent, renewalReasons } from "@/lib/plan-events";
 import { WelcomePriceNote } from "./WelcomePriceNote";
 import type { UpgradePitch } from "./Upgrade";
 import { appBtnPrimary, appBtnSecondary, appLink, appPanel, focusRing } from "@/lib/ui";
+import { useCheckout, checkoutLabel, CheckoutTerms } from "./Checkout";
 import { Spinner } from "@/components/ui/Spinner";
 
 const subscribe = () => () => {};
@@ -48,7 +49,7 @@ export const passPremiumDetail = `${premiumCasePrice} once for premium processin
 
 export const CHOICES: { id: Extract<PlanId, "monthly" | "pass">; label: string; detail: string }[] = [
   { id: "pass", label: PLANS.pass.name, detail: `${planPrice("pass")} once. No renewal. Until a decision, up to ${PASS_MONTHS} months` },
-  { id: "monthly", label: PLANS.monthly.name, detail: `${planPrice("monthly")} per case each month. Renews until a decision or cancellation. Cancel anytime and keep the rest of your paid month.` },
+  { id: "monthly", label: PLANS.monthly.name, detail: `${planPrice("monthly")} per case each month. Cancel anytime. Keep access through your paid month.` },
 ];
 
 /**
@@ -85,26 +86,22 @@ export function CaseAlerts({
 }) {
   const router = useRouter();
   const [plan, setPlan] = useState<PlanId>("pass");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, start } = useCheckout("panel");
+
+  // The success redirect can beat the webhook. Wait for the account's actual entitlement.
+  const confirming = justPaid && state.kind === "off";
+  useEffect(() => {
+    if (!confirming) return;
+    const timers = [1500, 4500, 10000].map(ms => window.setTimeout(() => router.refresh(), ms));
+    return () => timers.forEach(id => window.clearTimeout(id));
+  }, [confirming, router]);
 
   async function send(path: string, body: Record<string, unknown>) {
     if (path === "/api/billing/checkout") {
       const chosen = body.useFamilyCase ? "family_case" : (body.plan as PlanId);
       planEvent({ name: "Payment opened", place: "panel", plan: chosen, welcome: Boolean(welcomeUntil) && chosen === "pass" });
     }
-    setBusy(true);
-    setError(null);
-    try {
-      const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const data = (await response.json().catch(() => ({}))) as { url?: string; ok?: boolean; error?: string };
-      if (data.url) return window.location.assign(data.url);
-      if (data.ok) return router.refresh();
-      setError(data.error ?? "Something went wrong. Please try again.");
-    } catch {
-      setError("We couldn't reach the server. Please try again.");
-    }
-    setBusy(false);
+    await start(body, () => router.refresh(), path === "/api/billing/portal");
   }
 
   const title = (
@@ -197,8 +194,8 @@ export function CaseAlerts({
     return (
       <section aria-labelledby="alerts-title" className={appPanel}>
         {title}
-        <p className="mt-2 text-small font-semibold text-midnight">Payment received</p>
-        <p className="mt-1 text-small text-slate">Your plan is being set up. This usually takes a few seconds.</p>
+        <p className="mt-2 text-small font-semibold text-midnight">Checking payment status</p>
+        <p className="mt-1 text-small text-slate">Please wait while we check your plan. If Stripe sent a receipt, don’t pay again.</p>
         <button type="button" onClick={() => router.refresh()} className={`${appBtnSecondary} mt-3 w-full`}>
           Refresh
         </button>
@@ -233,7 +230,7 @@ export function CaseAlerts({
         </>
       ) : (
         <>
-          {welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
+          {plan === "pass" && !premiumPrice && welcomeUntil && <WelcomePriceNote until={welcomeUntil} />}
           <fieldset className="mt-3 flex flex-col gap-2">
             <legend className="sr-only">Choose a plan</legend>
             {CHOICES.map((choice) => (
@@ -241,7 +238,7 @@ export function CaseAlerts({
                 key={choice.id}
                 className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${plan === choice.id ? "border-blue bg-ice" : "border-border bg-white hover:bg-cloud"}`}
               >
-                <input type="radio" name="alert-plan" value={choice.id} checked={plan === choice.id} onChange={() => setPlan(choice.id)} className="mt-1 accent-blue" />
+                <input type="radio" autoComplete="off" name="alert-plan" value={choice.id} checked={plan === choice.id} onChange={() => setPlan(choice.id)} className="mt-1 accent-blue" />
                 <span className="min-w-0">
                   <span className="block text-small font-semibold text-midnight">{choice.label}</span>
                   <span className="block text-caption text-slate">
@@ -253,11 +250,9 @@ export function CaseAlerts({
           </fieldset>
           <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan, quote: displayedQuote(plan, premiumPrice, welcomeUntil) })} className={`${appBtnPrimary} mt-3 w-full`}>
             {busy && <Spinner />}
-            {busy ? "Opening payment…" : `${list ? "Unlock this case" : "Turn on alerts"} · ${plan !== "pass" ? planPrice(plan) : premiumPrice ? premiumCasePrice : welcomeUntil ? welcomePrice : planPrice(plan)}`}
+            {busy ? "Opening Stripe…" : checkoutLabel(plan, premiumPrice, welcomeUntil)}
           </button>
-          <p className="mt-2 text-caption text-slate">
-            You pay on Stripe&apos;s secure page. A pass covers up to {premiumPrice ? PREMIUM_CASE.months : PASS_MONTHS} months.
-          </p>
+          <CheckoutTerms plan={plan} />
           <button type="button" disabled={busy} onClick={() => send("/api/billing/checkout", { caseId, plan: "family" })} className={`${appLink} mt-1 cursor-pointer text-left`}>
             Several cases? {PLANS.family.name}: {PLANS.family.cases} cases for {planPrice("family")}
           </button>

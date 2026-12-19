@@ -82,7 +82,7 @@ export function PlanCards({
               Which case is it for?
             </label>
             <div className="relative sm:w-64">
-              <select id={id} value={chosen?.caseId ?? ""} onChange={(e) => setCaseId(e.target.value)} className={`${appField} cursor-pointer appearance-none pr-9`}>
+              <select autoComplete="off" id={id} value={chosen?.caseId ?? ""} onChange={(e) => setCaseId(e.target.value)} className={`${appField} cursor-pointer appearance-none pr-9`}>
                 <option value="">{selected === "family" ? "Assign cases later" : "Choose a case"}</option>
                 {cases.map((c) => (
                   <option key={c.caseId} value={c.caseId}>

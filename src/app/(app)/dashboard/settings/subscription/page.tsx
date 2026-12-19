@@ -1,3 +1,4 @@
+import { CheckoutReturn } from "@/components/app/Checkout";
 import { Suspense } from "react";
 import { getAccount } from "@/lib/account";
 import { caseTitle, MAX_CASES } from "@/lib/cases";
@@ -20,7 +21,7 @@ export const metadata = pageMetadata({
   noindex: true,
 });
 
-type Search = Promise<{ changed?: string; plan?: string | string[]; case?: string | string[] }>;
+type Search = Promise<{ checkout?: string; changed?: string; plan?: string | string[]; case?: string | string[] }>;
 
 export default function SubscriptionPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -77,16 +78,19 @@ async function Subscription({ searchParams }: { searchParams: Search }) {
   const initialCase = open.find((item) => item.caseId === preferred)?.caseId;
 
   return (
-    <PlanPanels
-      selected={selected}
-      welcomeUntil={welcomePriceUntil(account.createdAt, plans ?? [])}
-      initialCase={initialCase}
-      full={(cases?.length ?? 0) >= MAX_CASES}
-      rows={rows}
-      hasPayments={(plans ?? []).some((p) => p.stripe_customer_id)}
-      premium={account.plan === "premium"}
-      changes={{ ...changes, open }}
-      justChanged={query.changed === "1"}
-    />
+    <>
+      {query.checkout === "returned" && <CheckoutReturn place="billing" />}
+      <PlanPanels
+        selected={selected}
+        welcomeUntil={welcomePriceUntil(account.createdAt, plans ?? [])}
+        initialCase={initialCase}
+        full={(cases?.length ?? 0) >= MAX_CASES}
+        rows={rows}
+        hasPayments={(plans ?? []).some((p) => p.stripe_customer_id)}
+        premium={account.plan === "premium"}
+        changes={{ ...changes, open }}
+        justChanged={query.changed === "1"}
+      />
+    </>
   );
 }

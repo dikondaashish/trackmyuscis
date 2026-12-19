@@ -16,7 +16,7 @@ export function ChangedNotice() {
     <div role="status" className="flex items-start gap-3 rounded-xl border border-teal/25 bg-teal/10 px-4 py-3">
       <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" />
       <p className="text-small text-midnight">
-        <span className="font-semibold">Payment received.</span> Your plan updates within a few seconds. Refresh this page if it hasn&apos;t changed.
+        <span className="font-semibold">Back from Stripe.</span> Your plan may take a few seconds to update. If you received a receipt, refresh before making another payment.
       </p>
     </div>
   );

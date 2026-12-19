@@ -8,7 +8,7 @@ const perCase = (PLANS.family.cents / PLANS.family.cases / 100).toFixed(2);
 const OPTIONS: { id: PlanId; label: string; detail: string; tag?: string }[] = [
   { ...CHOICES[0], tag: "Recommended" },
   ...CHOICES.slice(1),
-  { id: "family", label: PLANS.family.name, detail: `${planPrice("family")} once, covers ${PLANS.family.cases} cases`, tag: `$${perCase} a case` },
+  { id: "family", label: PLANS.family.name, detail: `${planPrice("family")} once, covers ${PLANS.family.cases} cases`, tag: `$${perCase} each for 5` },
 ];
 
 /**
@@ -34,21 +34,22 @@ export function PlanOptions({
   premium?: boolean;
 }) {
   return (
-    <fieldset className="mt-4 flex flex-col gap-2">
+    <fieldset className="mt-2 flex flex-col gap-2">
       <legend className="sr-only">Choose a plan</legend>
       {OPTIONS.map((option) => (
         <label
           key={option.id}
-          className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${value === option.id ? "border-blue bg-ice" : "border-border bg-white hover:bg-cloud"}`}
+          className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${value === option.id ? "border-blue bg-ice" : "border-border bg-white hover:bg-cloud"}`}
         >
           <input
             type="radio"
+            autoComplete="off"
             name={name}
             value={option.id}
             checked={value === option.id}
             onChange={() => onChange(option.id)}
             disabled={disabled}
-            data-autofocus={option.id === "pass" ? true : undefined}
+            data-autofocus={option.id === value ? true : undefined}
             className="mt-1 accent-blue"
           />
           <span className="min-w-0 flex-1">

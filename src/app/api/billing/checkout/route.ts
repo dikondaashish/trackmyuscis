@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, billingPath, isPlanId, type PlanId } from "@/lib/billing/plans";
+import { FAMILY_UPGRADE, PASS_MONTHS, PLANS, PREMIUM_CASE, REFUND_DAYS, checkoutReturnPath, isPlanId, type PlanId } from "@/lib/billing/plans";
 import { PRICE_COLUMNS, premiumPriced, type PricedCase } from "@/lib/billing/premium-price";
+import { openCheckout } from "@/lib/billing/checkout-session";
 import { billingEnabled, stripe } from "@/lib/billing/stripe";
 import { PLAN_COLUMNS, assignFamilyCase, covers, planForCase, type AlertPlanRow } from "@/lib/billing/entitlement";
 import { caseFinished } from "@/lib/case-finished";
@@ -101,24 +102,27 @@ export async function POST(request: Request) {
   const description = upgrade
     ? `Turns your Case Pass into a Family Pass: email alerts for ${FAMILY_UPGRADE.cases} more cases, ${until} You choose the cases from each case page.`
     : {
-        pass: `Email alerts for case ${receipt}: we email you each time USCIS changes its status, until USCIS decides the case (up to ${premium ? PREMIUM_CASE.months : PASS_MONTHS} months). One payment, no renewal.`,
+        pass: `One payment for ${receipt}. No renewal. Includes status emails, recent decisions and a decision estimate when enough similar cases are available. Covers this case until a decision, up to ${premium ? PREMIUM_CASE.months : PASS_MONTHS} months.`,
         family: receipt
           ? `Email alerts for ${PLANS.family.cases} cases, starting with ${receipt}: we email you each time USCIS changes a status, ${until}`
           : `Email alerts for ${PLANS.family.cases} cases: we email you each time USCIS changes a status, ${until} You choose the cases from each case page.`,
-        monthly: `Email alerts for case ${receipt}: we email you each time USCIS changes its status. Renews every month until you cancel, and stops by itself once USCIS decides the case.`,
+        monthly: `Status emails for ${receipt}, recent decisions and an estimate when enough similar cases are available. Renews monthly until a decision or cancellation.`,
       }[plan];
   const independent = `${COMPANY.product} is independent and not affiliated with USCIS.`;
   const terms = monthly
     ? `Cancel anytime from your case page. You keep access through the paid month. ${independent}`
     : `${replacesMonthly ? "Your Monthly plan for this case stops when you pay; the month already paid is not refunded. " : ""}Full refund of this payment if you ask within ${REFUND_DAYS} days. ${independent}`;
 
+  const basePrice = upgrade ? FAMILY_UPGRADE.cents : premium ? PREMIUM_CASE.cents : PLANS[plan].cents;
+  // Both Stripe's cancel link and browser Back must restore the server-validated choice.
+  const returnPath = checkoutReturnPath(plan, c?.id, body?.fromBilling === true);
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: monthly ? "subscription" : "payment",
     client_reference_id: user.id,
     metadata,
     success_url: c ? `${back}?alerts=on` : `${billing}?changed=1`,
     custom_text: { submit: { message: terms } },
-    cancel_url: body?.fromBilling === true ? `${siteUrl()}${billingPath(plan, c?.id)}` : back,
+    cancel_url: siteUrl() + returnPath,
     // Shows "Add promotion code" on Stripe's page. Codes are made in the Stripe dashboard.
     allow_promotion_codes: true,
     line_items: [
@@ -126,7 +130,7 @@ export async function POST(request: Request) {
         quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: upgrade ? FAMILY_UPGRADE.cents : premium ? PREMIUM_CASE.cents : PLANS[plan].cents,
+          unit_amount: basePrice,
           product_data: {
             name: `${COMPANY.product} ${PLANS[plan].name}${upgrade ? " upgrade" : ""}`,
             description,
@@ -144,32 +148,27 @@ export async function POST(request: Request) {
 
   // A new account's first Case Pass comes with the welcome price already applied.
   // Not on the premium-case price, which is already lower than the welcome price.
-  const welcome = plan === "pass" && !upgrade && !premium && welcomePriceUntil(user.created_at, mine ?? []) ? await welcomePromotion() : null;
-
-  // Never silently replace the price displayed in billing with a higher price.
+  const eligible = plan === "pass" && !upgrade && !premium && !!welcomePriceUntil(user.created_at, mine ?? []);
+  const welcome = eligible ? await welcomePromotion() : null;
   const changedPrice = () => fail("We couldn't confirm the displayed price. Refresh the page and review the price before continuing.", 409);
+  if (eligible && !welcome) return changedPrice();
   if (body?.quote === "welcome" && !welcome && !premium) return changedPrice();
   if (body?.quote === "premium" && !premium) return changedPrice();
 
   try {
-    let session: Stripe.Checkout.Session;
-    try {
-      session = await stripe().checkout.sessions.create(
-        // Stripe takes either a set discount or the promotion-code box, not both.
-        welcome ? { ...params, allow_promotion_codes: undefined, discounts: [{ promotion_code: welcome }] } : params,
-      );
-    } catch (error) {
-      if (!welcome) throw error;
-      if (body?.quote === "welcome") return changedPrice();
-      // Stripe can refuse it (say, the customer has paid before): charge the normal price.
-      console.error("Welcome price refused:", error instanceof Error ? error.message : "unknown error");
-      session = await stripe().checkout.sessions.create(params);
-    }
-    if (!session.url) throw new Error("No checkout URL");
-    return NextResponse.json({ url: session.url });
+    const checkout = await openCheckout(
+      stripe().checkout.sessions,
+      welcome ? { ...params, allow_promotion_codes: undefined, discounts: [{ promotion_code: welcome }] } : params,
+      welcome ? WELCOME_PRICE.cents : basePrice,
+    );
+    if (!checkout) return fail("Checkout already completed. Refresh your case to check activation before trying again.", 409);
+    return NextResponse.json({ ...checkout, returnPath }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    console.error("Checkout failed:", error instanceof Error ? error.message : "unknown error");
-    return fail("We couldn't start the payment. Please try again.", 502);
+    // Never log Stripe parameters or retry a refused discount at full price.
+    const code = error instanceof Error && "code" in error ? error.code : null;
+    if (welcome && (code === "promotion_code_invalid" || code === "resource_missing")) return changedPrice();
+    console.error("Checkout unavailable", { plan, code: typeof code === "string" ? code : "unknown" });
+    return fail("We couldn’t open Stripe. Please try again or return to Plans and billing.", 502);
   }
 }
 
