@@ -9,6 +9,7 @@ import { FORMS, type UscisForm } from "@/lib/content";
 import { longDate } from "@/lib/seo";
 import snapshot20261124 from "@/lib/processing-times-data/2026-11-24.json";
 import snapshot20261208 from "@/lib/processing-times-data/2026-12-08.json";
+import snapshot20261219 from "@/lib/processing-times-data/2026-12-19.json";
 
 export type PtOffice = {
   code: string;
@@ -33,7 +34,11 @@ export type PtSnapshot = {
 };
 
 /** Newest first. */
-const SNAPSHOTS: PtSnapshot[] = [snapshot20261208 as PtSnapshot, snapshot20261124 as PtSnapshot];
+const SNAPSHOTS: PtSnapshot[] = [
+  snapshot20261219 as PtSnapshot,
+  snapshot20261208 as PtSnapshot,
+  snapshot20261124 as PtSnapshot,
+];
 
 export const PT_LATEST = SNAPSHOTS[0];
 export const PT_CHECKED = PT_LATEST.checked;

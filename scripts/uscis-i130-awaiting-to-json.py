@@ -64,7 +64,7 @@ def main(path):
     as_of = bulletin = None
     for r in rows:
         line = " ".join(r)
-        m = re.search(r"As of (\w+) (\d{1,2}), (\d{4})", line)
+        m = re.search(r"(?:As of|Through) (\w+) (\d{1,2}), (\d{4})", line)  # "Through …" from FY2026 Q4
         if m and not as_of:
             as_of = f"{m.group(3)}-{MONTHS.index(m.group(1).lower()) + 1:02d}-{int(m.group(2)):02d}"
             label = f"{m.group(1)} {int(m.group(2))}, {m.group(3)}"
@@ -72,7 +72,7 @@ def main(path):
         if m:
             bulletin = m.group(1)
     if not as_of:
-        sys.exit("No 'As of …' line found.")
+        sys.exit("No 'As of …' or 'Through …' line found.")
 
     header = next(r for r in rows if r and r[0].startswith("Beneficiary"))
     codes = [re.match(r"(F\d[AB]?|TOTAL)", h.strip()).group(1) for h in header[1:] if h.strip()]

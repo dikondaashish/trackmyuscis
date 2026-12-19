@@ -7,7 +7,7 @@
  * Never estimate a fee; if one can't be read, leave the row out and the page links to the Fee Schedule.
  */
 
-export const FORM_FACTS_CHECKED = "2026-11-24";
+export const FORM_FACTS_CHECKED = "2026-12-19";
 /**
  * The edition date printed on the Fee Schedule the fees were read from. 11/30/26 changed only EB-5
  * fees and added Form I-527; every row below was compared with it on 2026-12-03 and matched.
@@ -131,7 +131,8 @@ export const FORM_FACTS: Record<string, FormFacts> = {
         "Form N-648 if a disability keeps you from meeting the English or civics requirement",
       ],
     },
-    edition: "01/20/25",
+    edition: "01/30/26",
+    editionNote: "USCIS published this edition on December 17, 2026. Starting January 19, 2027, it accepts only this edition; until then the 01/20/25 edition is also accepted.",
   },
   "i-129": {
     who: "The employer, called the petitioner, files it for the worker.",

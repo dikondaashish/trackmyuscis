@@ -39,20 +39,20 @@ export type UscisNumbers = {
   quarters: QuarterRow[];
 };
 
-/** Our I-765 category values to the codes in USCIS's file (which carry footnote digits, like A055 for (a)(5)). */
+/** Our I-765 category values to the codes in USCIS's file (USCIS dropped the footnote digits, like A055 for (a)(5), in FY2026 Q4; the import joins the old codes in). */
 const I765_CODES: Record<string, string[]> = {
   c3b: ["C03B"],
   c3c: ["C03C"],
   c3a: ["C03A"],
   c9: ["C09"],
-  c8: ["C086"],
-  "c8-renewal": ["C086"],
-  a5: ["A055"],
+  c8: ["C08"],
+  "c8-renewal": ["C08"],
+  a5: ["A05"],
   a3: ["A03"],
   c26: ["C26"],
-  a18: ["A185"],
-  a17: ["A175"],
-  tps: ["A125", "C19"],
+  a18: ["A18"],
+  a17: ["A17"],
+  tps: ["A12", "C19"],
   c11: ["C11"],
   c33: ["C33"],
   c10: ["C10"],
