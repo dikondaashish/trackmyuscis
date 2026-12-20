@@ -313,7 +313,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
           ],
           "We don't ask for, and can't see, your Google password, contacts, Gmail, Drive, Calendar or any other Google data.",
           "We use this information only to create your account, sign you in, show your name and profile picture in your account and contact you about your account. We don't use it for advertising, we don't sell it, and we don't use it to train AI or machine-learning models. We share it only with the service providers that run our sign-in and database (see section 6), who may use it only to provide that service to us, or when the law requires it.",
-          "We keep it for as long as your account is open and delete it as described in section 8 when you delete your account. You can also remove TrackMyUSCIS's access at any time from your [Google Account connections](https://myaccount.google.com/connections). That stops Google sign-in but doesn't delete your TrackMyUSCIS account, so email us if you want that too.",
+          "We keep it for as long as your account is open and delete it as described in section 8 when you delete your account. You can also remove TrackMyUSCIS's access at any time from your [Google Account connections](https://myaccount.google.com/connections). That stops Google sign-in but doesn't delete your TrackMyUSCIS account; to do that too, use Delete account in Settings.",
           "TrackMyUSCIS's use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.",
         ],
       },
@@ -410,7 +410,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
             "delete your information",
             "stop sending you emails (every email about a saved case and every Visa Bulletin email has a link that stops them)",
           ],
-          `To make a request, including deleting your account and everything in it, email ${email.privacy} from the address linked to your account, or see [Your Privacy Choices](/privacy-choices). You can also remove any saved case yourself from your dashboard at any time. We will confirm it's you before acting, and reply within 45 days. You may use an authorized agent. If we turn down your request, you can appeal by replying to our answer. We will never treat you differently for using these rights.`,
+          `You can delete your account and everything in it yourself at any time: Settings, then Account, then Delete account. To make any other request, email ${email.privacy} from the address linked to your account, or see [Your Privacy Choices](/privacy-choices). You can also remove any saved case yourself from your dashboard at any time. We will confirm it's you before acting, and reply within 45 days. You may use an authorized agent. If we turn down your request, you can appeal by replying to our answer. We will never treat you differently for using these rights.`,
         ],
       },
       {
@@ -548,7 +548,8 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         id: "requests",
         heading: "See, correct or delete your information",
         body: [
-          `Email ${email.privacy} with the subject "Privacy request", from the email address linked to your account if you have one. Tell us what you'd like us to do. We'll confirm it's you and reply within 45 days.`,
+          "To delete your account and everything in it, use Delete account in Settings, under Account. It takes effect at once.",
+          `For anything else, email ${email.privacy} with the subject "Privacy request", from the email address linked to your account if you have one. Tell us what you'd like us to do. We'll confirm it's you and reply within 45 days.`,
           "Someone you authorize can make a request for you. We'll ask for proof that they have your permission.",
         ],
       },
