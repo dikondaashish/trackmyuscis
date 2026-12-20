@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Info, MapPin, Minus } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { OfficeTimes } from "@/components/OfficeTimes";
 import { TimeCheck } from "@/components/TimeCheck";
-import { TrackCard } from "@/components/TrackCard";
+import { TRACK_TEXT, TrackCard, trackTitle } from "@/components/TrackCard";
 import { LinkRows } from "@/components/ui/LinkRows";
 import { Questions } from "@/components/ui/Questions";
 import { SourceNote } from "@/components/ui/SourceNote";
@@ -333,7 +333,7 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
                 forms={[timeCheckForm(o.p, { category: o.category.code, office: o.office.code })]}
                 checked={longDate(PT_CHECKED)}
                 link="none"
-                showTracker={pilot}
+                showTracker
                 trackBeside
               />
             </div>
@@ -564,12 +564,10 @@ export default async function OfficeProcessingTimePage({ params }: PageProps<"/p
             </p>
           </div>
 
-          <aside className={pilot ? "hidden lg:block lg:pt-1" : "lg:pt-1"}>
+          {/* Phones get the receipt check inside "Check your case" near the top; this copy is for wide screens. */}
+          <aside className="hidden lg:block lg:pt-1">
             <div className="lg:sticky lg:top-28">
-              <TrackCard
-                title={pilot ? `Track my ${f.form} case for free` : `Waiting on Form ${f.form}?`}
-                text={pilot ? "Check your receipt number, then save it for daily status checks. Your inquiry date stays in this browser." : undefined}
-              />
+              <TrackCard title={trackTitle(f.form)} text={TRACK_TEXT} />
             </div>
           </aside>
         </div>

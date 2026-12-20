@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ReceiptForm } from "@/components/ReceiptForm";
+import { TRACK_TEXT, trackTitle } from "@/components/TrackCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { TimeCheckForm } from "@/lib/processing-times";
 import { card, field, fieldLabel, textLink } from "@/lib/ui";
@@ -80,7 +81,7 @@ export function TimeCheck({
   link?: "form" | "office" | "none";
   /** The page already shows the receipt check beside this on desktop, so ours is for phones only. */
   trackBeside?: boolean;
-  /** On selected offices the date is optional even before the first result. */
+  /** Show the receipt check before a date is entered, not only after a result. */
   showTracker?: boolean;
   /** Inside the dashboard: no receipt check (cases are saved there already) and links stay in the dashboard. */
   inApp?: boolean;
@@ -250,10 +251,8 @@ export function TimeCheck({
         {/* Not keyed with the answer above, so a typed receipt number survives a changed date. */}
         {(showTracker || verdict?.kind === "ok") && !inApp && (
           <section aria-label="Track this case" className={`no-print mt-3 rounded-xl bg-white p-4 sm:p-5 ${trackBeside ? "lg:hidden" : ""}`}>
-            <p className="text-body font-semibold text-midnight">Track my {form.code} case for free</p>
-            <p className="mt-1 mb-4 text-small text-slate">
-              The date stays in your browser. Check your receipt number below, then save it in a free account for daily status checks.
-            </p>
+            <p className="text-body font-semibold text-midnight">{trackTitle(form.code)}</p>
+            <p className="mt-1 mb-4 text-small text-slate">{TRACK_TEXT}</p>
             <ReceiptForm stacked />
           </section>
         )}
