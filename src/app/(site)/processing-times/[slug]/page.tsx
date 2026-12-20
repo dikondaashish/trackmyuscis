@@ -5,7 +5,7 @@ import { ArrowRight, Info } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { OfficeTimes } from "@/components/OfficeTimes";
 import { TimeCheck } from "@/components/TimeCheck";
-import { TrackCard } from "@/components/TrackCard";
+import { TRACK_TEXT, TrackCard, trackTitle } from "@/components/TrackCard";
 import { LinkRows } from "@/components/ui/LinkRows";
 import { Questions } from "@/components/ui/Questions";
 import { SectionTabs } from "@/components/ui/SectionTabs";
@@ -244,7 +244,7 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
               whether it is past USCIS&apos;s own case inquiry date.
             </p>
             <div className="mt-6">
-              <TimeCheck forms={[timeCheckForm(p)]} checked={longDate(PT_CHECKED)} trackBeside />
+              <TimeCheck forms={[timeCheckForm(p)]} checked={longDate(PT_CHECKED)} showTracker trackBeside />
             </div>
 
             {["i-130", "i-485", "i-765", "i-140"].includes(f.slug) && (
@@ -469,9 +469,10 @@ export default async function FormProcessingTimePage({ params }: PageProps<"/pro
             </p>
           </div>
 
-          <aside className="lg:pt-1">
+          {/* Phones get the receipt check inside "Check your case" near the top; this copy is for wide screens. */}
+          <aside className="hidden lg:block lg:pt-1">
             <div className="lg:sticky lg:top-36">
-              <TrackCard title={`Waiting on Form ${f.form}?`} />
+              <TrackCard title={trackTitle(f.form)} text={TRACK_TEXT} />
             </div>
           </aside>
         </div>

@@ -1,6 +1,10 @@
 import { ReceiptForm } from "@/components/ReceiptForm";
 import { card } from "@/lib/ui";
 
+/** The heading and line for a receipt check beside a form's processing times. */
+export const trackTitle = (form: string) => `Track my ${form} case for free`;
+export const TRACK_TEXT = "Save your receipt number. We check it with USCIS every day and keep its history.";
+
 /**
  * The receipt check, sized for a side column or the end of a page. The visitor starts
  * tracking right where they are instead of being sent to another page first.
