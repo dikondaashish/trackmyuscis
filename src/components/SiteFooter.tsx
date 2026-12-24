@@ -26,6 +26,16 @@ export function SiteFooter() {
             <p className="mt-3 max-w-xs text-small leading-6 text-ice/80">
               Understand your USCIS case in plain English: receipt numbers, case statuses, processing times and legal help.
             </p>
+            {/* Text, not their badge image: twelve.tools answers image requests from other sites with a security check, so it shows as broken. */}
+            <a
+              href="https://twelve.tools"
+              target="_blank"
+              rel="noopener"
+              className={`mt-3 inline-flex min-h-11 items-center rounded text-small text-ice/80 transition-colors duration-200 hover:text-white md:min-h-8 ${focusRing}`}
+            >
+              Featured on Twelve Tools
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
 
           <nav
