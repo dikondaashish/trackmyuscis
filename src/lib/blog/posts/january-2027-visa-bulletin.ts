@@ -14,8 +14,8 @@
  * The past-January moves are worked out from the bulletin data by src/lib/visa-bulletin-outlook.ts.
  * The sentences around that table were written from its rows. The February post reuses WATCHED_JANUARY_2027.
  *
- * Left to do: add `out: "<today>"` to `bulletin` below. That emails the Visa Bulletin list within the
- * hour of the deploy, with `answer` as the body, so set it only once the page is right.
+ * Marked out on 2026-12-24 (`out` in `bulletin` below), which emailed the Visa Bulletin list with
+ * `answer` as the body.
  */
 import cover from "@/assets/blog/january-2027-visa-bulletin.jpg";
 import { cutoffAt, moveShort } from "@/lib/visa-bulletin";
@@ -131,7 +131,7 @@ export const januaryVisaBulletin2027: BlogPost = {
   description:
     "The January 2027 Visa Bulletin is out. See every final action and filing date, what moved since December, and the chart USCIS accepts.",
   topic: "Visa Bulletin",
-  bulletin: { month: "January 2027" },
+  bulletin: { month: "January 2027", out: "2026-12-24" },
   published: "2026-11-24",
   author: "surya",
   updated: "2026-12-24",
