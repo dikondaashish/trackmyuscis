@@ -24,6 +24,8 @@ import { USCIS_PROCESSING_TIMES, officialFormUrl, statusId } from "@/lib/content
 import { pageMetadata } from "@/lib/seo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CheckOnUscisButton, CopyButton, EditRemoveButtons, RecheckButton, type RefreshState } from "@/components/app/CaseActions";
+import { NEW_NUMBER_HELP, ReplaceNumber } from "@/components/app/ReplaceNumber";
+import { mayHaveNewNumber } from "@/lib/new-receipt";
 import { CaseSkeleton } from "@/components/app/Skeletons";
 import { StatusTimeline } from "@/components/app/StatusTimeline";
 import { CasePurpose } from "@/components/app/CasePurpose";
@@ -615,6 +617,7 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
             <span className="text-small text-slate tabular-nums tracking-wide">{c.receipt_number}</span>
             <CopyButton value={c.receipt_number} />
           </div>
+          {autoChecks && mayHaveNewNumber(c) && <ReplaceNumber caseId={c.id} receipt={c.receipt_number} hasPlan={hasPlan} />}
         </div>
         <EditRemoveButtons
           existing={{ id: c.id, receipt_number: c.receipt_number, label: c.label, form_type: c.form_type }}
@@ -668,6 +671,14 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               <p className="mt-2 max-w-prose text-small text-midnight">
                 Check {c.receipt_number} against your receipt notice (Form I-797C). If it&apos;s wrong, remove this case and add the right number.
               </p>
+              {mayHaveNewNumber(c) && (
+                <p className="mt-1.5 max-w-prose text-small text-slate">
+                  Filed Form I-130 or I-751? USCIS may have given you a new number that starts with IOE.{" "}
+                  <Link href={NEW_NUMBER_HELP} className="font-medium text-blue hover:underline">
+                    How to find it
+                  </Link>
+                </p>
+              )}
               <p className="mt-1.5 max-w-prose text-small text-slate">
                 {c.checks_stopped
                   ? "We stopped checking it automatically after two weeks. If the number is right, check again."
@@ -930,12 +941,6 @@ async function CaseDetail({ params, searchParams }: { params: Promise<{ id: stri
               <dt className="text-caption text-slate">Office</dt>
               <dd className="font-medium text-midnight">{facts.office ?? `Office code ${facts.prefix}`}</dd>
             </div>
-            {facts.online && (
-              <div>
-                <dt className="text-caption text-slate">Filed</dt>
-                <dd className="font-medium text-midnight">Online, in a USCIS account</dd>
-              </div>
-            )}
             {facts.fiscalYear !== null && (
               <div>
                 <dt className="text-caption text-slate">Fiscal year in the number</dt>

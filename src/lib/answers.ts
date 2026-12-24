@@ -136,7 +136,7 @@ export const ANSWERS: Answer[] = [
       {
         heading: "If you track your case here",
         body: [
-          "Save the new number as a new case in your TrackMyUSCIS account. We only check numbers you save, so we can't find the new one for you. A paid plan stays with the number it was used on, so [contact us](/contact) before you remove a case that has one.",
+          "Open the case in your TrackMyUSCIS account, choose “New number from USCIS?” and enter the new one. If the case has a plan, the plan stays on it. We only check numbers you give us, so we can't find the new one for you.",
         ],
       },
     ],

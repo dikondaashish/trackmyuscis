@@ -1,13 +1,14 @@
 /**
  * USCIS receipt number helpers.
  * Format: 3-letter office prefix + 10 digits (e.g. IOE0912345678, MSC2190123456).
- * Paper filings: digits 1–2 = fiscal year, 3–5 = computer workday, 6–10 = case sequence.
- * Online filings (IOE) don't follow that: their digits carry no year (2026 numbers start
- * with 90–98 or 09), so we never read a year from them.
+ * Most numbers: digits 1–2 = fiscal year, 3–5 = computer workday, 6–10 = case sequence.
+ * IOE numbers don't follow that: their digits carry no year (2026 numbers start with 90–98 or
+ * 09), so we never read a year from them. IOE means USCIS's electronic system (ELIS), which holds
+ * online filings and some paper forms, so it doesn't tell us how a case was filed.
  */
 
 export const SERVICE_CENTERS: Record<string, string> = {
-  IOE: "USCIS online filing (ELIS)",
+  IOE: "USCIS electronic system (ELIS)",
   EAC: "Vermont Service Center",
   VSC: "Vermont Service Center",
   WAC: "California Service Center",
@@ -49,10 +50,7 @@ export function checkReceipt(raw: string): ReceiptCheck {
   };
 }
 
-/** Online-filed receipt numbers (IOE) carry no year in their digits. */
-export const isOnlineReceipt = (receipt: string) => receipt.startsWith("IOE");
-
-/** The fiscal year in a paper-filed receipt number, or null for online (IOE) ones. */
+/** The fiscal year in a receipt number, or null for IOE numbers, which carry none. */
 export function receiptFiscalYear(receipt: string): number | null {
-  return isOnlineReceipt(receipt) ? null : 2000 + Number(receipt.slice(3, 5));
+  return receipt.startsWith("IOE") ? null : 2000 + Number(receipt.slice(3, 5));
 }
