@@ -9,8 +9,7 @@
  * - What moved: compared cell by cell with NOVEMBER_2026.
  * Still from 2026-11-24: November 2025 and December 2025 bulletins, the index showing "Coming soon".
  *
- * The January post reuses WATCHED_DECEMBER_2026. When January's bulletin is out, follow
- * docs/blog-content-plan.md ("Visa Bulletin release day").
+ * 2026-12-24: the lines about January now say its bulletin is out.
  */
 import cover from "@/assets/blog/december-2026-visa-bulletin.jpg";
 import type { BlogPost } from "../types";
@@ -67,7 +66,7 @@ export const DECEMBER_2026 = {
   ],
 };
 
-/** December 2026 dates (final action, dates for filing) for the categories people search for most. Shared with the January post. */
+/** December 2026 dates (final action, dates for filing) for the categories people search for most. */
 export const WATCHED_DECEMBER_2026 = [
   ["EB-1 India", "01FEB23", "01JUL24"],
   ["EB-1 China", "01AUG23", "01JUL24"],
@@ -95,7 +94,7 @@ export const decemberVisaBulletin2026: BlogPost = {
   bulletin: { month: "December 2026", out: "2026-11-24" },
   published: "2026-11-24",
   author: "karthik",
-  updated: "2026-12-01",
+  updated: "2026-12-24",
   cover: {
     src: cover,
     alt: "A woman at a kitchen table checks a chart of dates on her laptop while a wall calendar page turns and an update envelope arrives",
@@ -115,7 +114,7 @@ export const decemberVisaBulletin2026: BlogPost = {
       heading: "Is the December 2026 Visa Bulletin out?",
       blocks: [
         "Yes. The State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) lists December 2026 as the current bulletin. The [bulletin itself](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html) is dated November 13, 2026, although the State Department's page still showed “Coming soon” when we checked on November 24. Its dates apply for the whole month of December.",
-        "The January 2027 bulletin isn't out yet: the same page shows it as “Coming soon”. We follow it on our [January 2027 Visa Bulletin page](/blog/january-2027-visa-bulletin).",
+        "The January 2027 bulletin is out too. Its dates apply from January 1, and they're all on our [January 2027 Visa Bulletin page](/blog/january-2027-visa-bulletin).",
       ],
     },
     {
@@ -269,10 +268,10 @@ export const decemberVisaBulletin2026: BlogPost = {
     },
     {
       id: "predictions",
-      heading: "Are there official predictions for January?",
+      heading: "Did this bulletin say anything about January?",
       blocks: [
         "No. The State Department doesn't publish forecasts for upcoming bulletins. When it expects big changes, it sometimes adds a note to the bulletin itself. The December 2026 bulletin has no notes about how dates will move in the months ahead.",
-        "Predictions you see online are guesses, and a wrong guess can push someone to rush a filing that gets rejected, or to wait when they didn't need to. We don't guess. Our [January 2027 page](/blog/january-2027-visa-bulletin#outlook) shows what each line did in the last three Januaries and the range a repeat would give, as history rather than a forecast.",
+        "Predictions you see online are guesses, and a wrong guess can push someone to rush a filing that gets rejected, or to wait when they didn't need to. We don't guess. January's bulletin has since come out, and our [January 2027 page](/blog/january-2027-visa-bulletin) has every date.",
         "What does decide the dates is set out in law and in the bulletin:",
         [
           "**Yearly limits:** at least 226,000 family preference green cards and at least 140,000 employment preference green cards each fiscal year.",
@@ -351,8 +350,8 @@ export const decemberVisaBulletin2026: BlogPost = {
       a: "C means current: anyone who qualifies can move ahead, whatever their priority date. U means unauthorized: no visas can be issued in that category that month.",
     },
     {
-      q: "Are there official predictions for the January 2027 Visa Bulletin?",
-      a: "No. The State Department doesn't publish forecasts, and the December 2026 bulletin has no notes about how dates will move in coming months.",
+      q: "Is the January 2027 Visa Bulletin out?",
+      a: "Yes. Its dates apply from January 1, 2027. Every date and what moved is on our January 2027 Visa Bulletin page.",
     },
     {
       q: "What happens if my date moves back after I file?",
@@ -362,7 +361,7 @@ export const decemberVisaBulletin2026: BlogPost = {
   sources: [SRC.december, SRC.charts, SRC.index, SRC.november, SRC.dec2025, SRC.nov2025],
   links: [
     { href: "/green-card-wait-time-calculator", label: "Green card wait time estimate" },
-    { href: "/blog/january-2027-visa-bulletin", label: "January 2027 Visa Bulletin: release date and what to watch" },
+    { href: "/blog/january-2027-visa-bulletin", label: "January 2027 Visa Bulletin: every date and what moved" },
     { href: "/blog/november-2026-visa-bulletin", label: "November 2026 Visa Bulletin: what moved and which chart to use" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },
     { href: "/forms/i-140", label: "Form I-140: petition for a worker" },

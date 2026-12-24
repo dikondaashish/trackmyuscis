@@ -9,10 +9,8 @@
  *   family and employment).
  * - Past February moves: src/lib/visa-bulletin-outlook.ts over the stored bulletins (Feb 2023 to 2026).
  *
- * The outlook table (where each line lands if February repeats past moves) starts from January's
- * dates, so it appears by itself once January 2027 is added to the bulletin data (JANUARY_IN below).
- * When that happens, reread the "outlook" sentences and the "dates to compare against" section,
- * which still show December's dates, and bump `updated`.
+ * Updated 2026-12-24, when January 2027 came out: the outlook table starts from January's dates, and the
+ * status, comparison dates and FAQs name January. The February facts above are unchanged.
  *
  * On release day (around January 12, 2027): run scripts/visa-bulletin-charts.py on the saved February
  * and January pages, follow docs/blog-content-plan.md ("Visa Bulletin release day"), take
@@ -20,13 +18,10 @@
  */
 import cover from "@/assets/blog/february-2027-visa-bulletin.jpg";
 import { pastMoveHead, pastMoveRows, outlookRows, heldEveryTime, type OutlookLine } from "@/lib/visa-bulletin-outlook";
-import { VB_MONTHS } from "@/lib/visa-bulletin";
 import type { BlogPost, Block } from "../types";
-import { WATCHED_DECEMBER_2026 } from "./december-2026-visa-bulletin";
+import { WATCHED_JANUARY_2027 } from "./january-2027-visa-bulletin";
 
 const TARGET = "2027-02";
-/** The outlook starts from January's dates, so it can only be shown once January 2027 is in the data. */
-const JANUARY_IN = VB_MONTHS.includes("2027-01");
 
 const WATCHED: OutlookLine[] = [
   { label: "EB-1 India", category: "EB1", country: "india" },
@@ -52,7 +47,7 @@ const BASE = "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bu
 
 const SRC = {
   index: { label: "U.S. Department of State: The Visa Bulletin", href: `${BASE}.html` },
-  december: { label: "U.S. Department of State: Visa Bulletin for December 2026", href: `${BASE}/2027/visa-bulletin-for-december-2026.html` },
+  january: { label: "U.S. Department of State: Visa Bulletin for January 2027", href: `${BASE}/2027/visa-bulletin-for-january-2027.html` },
   feb2026: { label: "U.S. Department of State: Visa Bulletin for February 2026", href: `${BASE}/2026/visa-bulletin-for-february-2026.html` },
   feb2025: { label: "U.S. Department of State: Visa Bulletin for February 2025", href: `${BASE}/2025/visa-bulletin-for-february-2025.html` },
   feb2024: { label: "U.S. Department of State: Visa Bulletin for February 2024", href: `${BASE}/2024/visa-bulletin-for-february-2024.html` },
@@ -67,25 +62,17 @@ const SRC = {
   },
 };
 
-/** Shown only once January's dates are in the data; until then the section says when it will appear. */
-const outlookBlocks: Block[] = JANUARY_IN
-  ? [
-      {
-        kind: "table",
-        caption: "Final action dates if February 2027 moves like past Februaries",
-        head: ["Category", "January 2027", "February 2027 if repeated"],
-        rows: outlookRows(WATCHED, TARGET),
-        note: "How it's worked out: January 2027's date moved by the smallest and by the largest of the February moves in the next table, to the nearest day the bulletin uses (the 1st, 8th, 15th or 22nd). “No move” means the line held in at least one past February.",
-      },
-    ]
-  : [
-      {
-        kind: "callout",
-        tone: "info",
-        title: "The range appears when January is out",
-        text: "Where each line would land is worked out from January 2027's dates, and January's bulletin isn't published yet. The day it is, this section adds a table with the range for every line below. The past moves don't change, so they're already here.",
-      },
-    ];
+/** Where each line would land if February repeats a past February, from January's dates. */
+const outlookBlocks: Block[] = [
+  {
+    kind: "table",
+    caption: "Final action dates if February 2027 moves like past Februaries",
+    head: ["Category", "January 2027", "February 2027 if repeated"],
+    rows: outlookRows(WATCHED, TARGET),
+    note: "How it's worked out: January 2027's date moved by the smallest and by the largest of the February moves in the table above, to the nearest day the bulletin uses (the 1st, 8th, 15th or 22nd). “No move” means the line held in at least one past February. “Current” means the largest move would pass February 1, 2027.",
+  },
+  "January's bulletin also warns that dates may have to move back in the coming months. This table can't show that, because none of these lines moved back in the last four Februaries. See [the warning on our January page](/blog/january-2027-visa-bulletin#coming-months).",
+];
 
 export const februaryVisaBulletin2027: BlogPost = {
   slug: "february-2027-visa-bulletin",
@@ -97,28 +84,28 @@ export const februaryVisaBulletin2027: BlogPost = {
   bulletin: { month: "February 2027" },
   published: "2026-12-10",
   author: "surya",
-  updated: "2026-12-18",
+  updated: "2026-12-24",
   cover: {
     src: cover,
     alt: "A woman at a desk by a frosted window studies a bar chart on her laptop beside a small desk calendar",
   },
   answer:
-    "The February 2027 Visa Bulletin isn't out yet: the January 2027 bulletin comes first, and on December 18, 2026 it was still listed as “coming soon”. The last four February bulletins were all online by January 12 or 13, so expect February's around mid-January 2027. February is usually a quiet month: in February 2023 to 2026, most lines we watch held, and the ones that moved went forward one month or less, except F2A's three-month move in 2024.",
+    "The February 2027 Visa Bulletin isn't out yet. The newest one is January 2027's, which we read on December 24, 2026. The last four February bulletins were all online by January 12 or 13, so expect February's around mid-January 2027. February is usually a quiet month: in February 2023 to 2026, most lines we watch held, and the ones that moved went forward one month or less, except F2A's three-month move in 2024.",
   takeaways: [
-    "Not out yet. The January 2027 bulletin comes first and was still “coming soon” on December 18, 2026.",
+    "Not out yet. January 2027's bulletin is the newest one.",
     "The February 2023, 2024, 2025 and 2026 bulletins were online by January 13, 13, 13 and 12. Expect February 2027's around mid-January.",
     `February is quiet. ${HELD} held their final action dates in all four of the last Februaries.`,
     "The biggest February move we watch was F2A for most countries: three months in February 2024. EB-3 for most countries moved one month in 2024 and 2026.",
     "USCIS accepted the Dates for Filing chart for family and employment cases in February 2026.",
-    "There are no official predictions. Everything here is what past bulletins did, not a forecast.",
+    "There are no official predictions, but January's bulletin warns that dates may have to move back in the coming months. Everything here is what past bulletins did, not a forecast.",
   ],
   sections: [
     {
       id: "status",
       heading: "Is the February 2027 Visa Bulletin out?",
       blocks: [
-        "No. Bulletins come out about a month ahead, so January 2027's comes first. We checked the State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) on December 18, 2026: it lists December 2026 as current and the next one as “Coming soon”.",
-        "While you wait, the latest dates are on our [December 2026 Visa Bulletin page](/blog/december-2026-visa-bulletin), and January's will be on our [January 2027 page](/blog/january-2027-visa-bulletin) the day it's out.",
+        "No. We checked the State Department's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) on December 24, 2026: December 2026 is the current bulletin and January 2027 is the upcoming one.",
+        "While you wait, every January date and what moved is on our [January 2027 Visa Bulletin page](/blog/january-2027-visa-bulletin).",
         {
           kind: "callout",
           tone: "info",
@@ -180,13 +167,13 @@ export const februaryVisaBulletin2027: BlogPost = {
       id: "dates-now",
       heading: "The dates to compare against",
       blocks: [
-        "Until January's bulletin is out, December 2026's dates are the latest official ones. These are the categories people search for most:",
+        "January 2027's dates are the latest official ones. These are the categories people search for most:",
         {
           kind: "table",
-          caption: "December 2026 dates for the most-watched categories",
+          caption: "January 2027 dates for the most-watched categories",
           head: ["Category", "Final action", "Dates for filing"],
-          rows: WATCHED_DECEMBER_2026,
-          note: "Dates are written as the bulletin writes them: 15MAR26 is March 15, 2026, and C means current. Most countries means every country except China (mainland born), India, Mexico and the Philippines. Source: [Visa Bulletin for December 2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html).",
+          rows: WATCHED_JANUARY_2027,
+          note: "Dates are written as the bulletin writes them: 15AUG26 is August 15, 2026, and C means current. Most countries means every country except China (mainland born), India, Mexico and the Philippines. Source: [Visa Bulletin for January 2027](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html).",
         },
         "To check your own priority date, or to see every bulletin since 2023 for your category and country, use the [Visa Bulletin priority date checker](/visa-bulletin).",
       ],
@@ -205,6 +192,7 @@ export const februaryVisaBulletin2027: BlogPost = {
             ["October 2026", "Dates for Filing", "Dates for Filing"],
             ["November 2026", "Dates for Filing", "Dates for Filing"],
             ["December 2026", "Dates for Filing", "Dates for Filing"],
+            ["January 2027", "Dates for Filing", "Dates for Filing"],
             ["February 2027", "Not announced yet", "Not announced yet"],
           ],
         },
@@ -242,7 +230,7 @@ export const februaryVisaBulletin2027: BlogPost = {
   faq: [
     {
       q: "Is the February 2027 Visa Bulletin out?",
-      a: "Not yet. The January 2027 bulletin comes first, and on December 18, 2026 the State Department still listed it as “coming soon”. We'll add every February date here the day it's out.",
+      a: "Not yet. On December 24, 2026 the newest bulletin was January 2027. We'll add every February date here the day it's out.",
     },
     {
       q: "When is the February 2027 Visa Bulletin coming out?",
@@ -254,18 +242,18 @@ export const februaryVisaBulletin2027: BlogPost = {
     },
     {
       q: "Will EB-2 India move in February 2027?",
-      a: "No one outside the government knows. EB-2 India held in three of the last four Februaries and moved two weeks in February 2025. Its January 2027 date will be the starting point; check our January 2027 page once it's out.",
+      a: "No one outside the government knows. EB-2 India held in three of the last four Februaries and moved two weeks in February 2025. Its January 2027 date, the starting point, is March 1, 2014.",
     },
     {
       q: "Will USCIS use the Dates for Filing chart in February 2027?",
-      a: "USCIS will say within about a week of the bulletin. It used Dates for Filing for both family and employment cases in February 2026, and in October, November and December 2026.",
+      a: "USCIS will say within about a week of the bulletin. It used Dates for Filing for both family and employment cases in February 2026, and in every month from October 2026 to January 2027.",
     },
   ],
-  sources: [SRC.index, SRC.december, SRC.feb2026, SRC.feb2025, SRC.feb2024, SRC.feb2023, SRC.charts, SRC.archive],
+  sources: [SRC.index, SRC.january, SRC.feb2026, SRC.feb2025, SRC.feb2024, SRC.feb2023, SRC.charts, SRC.archive],
   links: [
     { href: "/blog/march-2027-visa-bulletin", label: "March 2027 release status and historical movement" },
     { href: "/visa-bulletin", label: "Visa Bulletin priority date checker" },
-    { href: "/blog/january-2027-visa-bulletin", label: "January 2027 Visa Bulletin: release date and what past Januaries show" },
+    { href: "/blog/january-2027-visa-bulletin", label: "January 2027 Visa Bulletin: every date and what moved" },
     { href: "/blog/december-2026-visa-bulletin", label: "December 2026 Visa Bulletin: every date and what moved" },
     { href: "/green-card-wait-time-calculator", label: "Green card wait time estimate" },
     { href: "/forms/i-485", label: "Form I-485: apply for a green card from inside the U.S." },
