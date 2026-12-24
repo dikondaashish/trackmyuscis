@@ -70,6 +70,32 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   const calendar = p.slug === "opt-premium-processing-2026" ? "premium" : p.slug === "stem-opt-pending-180-days" ? "stem" : null;
   const shortFirst = form || calendar || p.slug === "opt-biometrics" || p.slug === "uscis-phone-number-live-person";
 
+  // Biometrics readers have usually filed already, so that post puts the receipt check first and the day counter after it.
+  const biometrics = p.slug === "opt-biometrics";
+  const trackCard = !form && (
+    <TrackCard
+      id="track-receipt"
+      title={workPermit ? "Track my pending I-765 for free" : FILED_TITLE}
+      text={workPermit ? "Check your I-765 receipt number here. Save it in a free account to follow your status and see the official processing time." : filedText(p.topic)}
+      stacked={false}
+      note={
+        workPermit && (
+          <div className="text-small text-slate">
+            {p.slug === "opt-premium-processing-2026" && PAID_PLANS_LIVE && (
+              <p>Our optional {premiumCasePrice} Case Pass tracks one premium-processing I-765 until a decision, up to {PREMIUM_CASE.months} months. It does not pay a USCIS fee or speed up your application.</p>
+            )}
+            <div className="flex flex-wrap gap-x-4">
+              {p.slug !== "ead-status-check" && <Link href="/blog/ead-status-check" className={textLink}>Check EAD status</Link>}
+              {p.slug !== "opt-premium-processing-2026" && <Link href="/blog/opt-premium-processing-2026" className={textLink}>OPT premium processing</Link>}
+              {p.slug !== "stem-opt-pending-180-days" && <Link href="/blog/stem-opt-pending-180-days" className={textLink}>STEM OPT pending after 180 days</Link>}
+            </div>
+          </div>
+        )
+      }
+      className="mt-6 scroll-mt-28"
+    />
+  );
+
   return (
     <>
       <JsonLd
@@ -124,7 +150,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               <p id={shortFirst ? "short-answer" : undefined} className="mt-4 max-w-2xl text-body text-slate">{shortFirst ? p.answer : p.description}</p>
             )}
             {calendar && <OptCalendar kind={calendar} />}
-            {p.slug === "opt-biometrics" && <OptMilestones />}
+            {biometrics && <div className="max-w-3xl">{trackCard}</div>}
             {p.slug === "uscis-phone-number-live-person" && <ContactHours />}
             {form && (
               <TrackCard
@@ -192,29 +218,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
                 </div>
               )}
 
-              {!form && (
-                <TrackCard
-                  id="track-receipt"
-                  title={workPermit ? "Track my pending I-765 for free" : FILED_TITLE}
-                  text={workPermit ? "Check your I-765 receipt number here. Save it in a free account to follow your status and see the official processing time." : filedText(p.topic)}
-                  stacked={false}
-                  note={
-                    workPermit && (
-                      <div className="text-small text-slate">
-                        {p.slug === "opt-premium-processing-2026" && PAID_PLANS_LIVE && (
-                          <p>Our optional {premiumCasePrice} Case Pass tracks one premium-processing I-765 until a decision, up to {PREMIUM_CASE.months} months. It does not pay a USCIS fee or speed up your application.</p>
-                        )}
-                        <div className="flex flex-wrap gap-x-4">
-                          {p.slug !== "ead-status-check" && <Link href="/blog/ead-status-check" className={textLink}>Check EAD status</Link>}
-                          {p.slug !== "opt-premium-processing-2026" && <Link href="/blog/opt-premium-processing-2026" className={textLink}>OPT premium processing</Link>}
-                          {p.slug !== "stem-opt-pending-180-days" && <Link href="/blog/stem-opt-pending-180-days" className={textLink}>STEM OPT pending after 180 days</Link>}
-                        </div>
-                      </div>
-                    )
-                  }
-                  className="mt-6 scroll-mt-28"
-                />
-              )}
+              {biometrics ? <OptMilestones /> : trackCard}
 
               <div className="mt-6 rounded-2xl border border-border bg-white p-5 sm:p-7">
                 <h2 className="flex items-center gap-3 text-title text-midnight">

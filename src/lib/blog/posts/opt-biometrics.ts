@@ -1,4 +1,8 @@
 /**
+ * Read again 2026-12-24, unchanged: the biometrics appointment page, Policy Manual Vol. 1, Part C, Ch. 2, Policy
+ * Alert PA-2025-29 and the I-765 instructions. The alert applies to requests filed on or after December 12, 2025.
+ * The "who gets one" table is what the photo rule allows, not a promise: USCIS decides, and publishes no counts.
+ * USCIS doesn't explain the "code" on an appointment notice, so the page doesn't either.
  * Facts read 2026-12-10 (all fetched that day):
  * - USCIS "Preparing for Your Biometric Services Appointment" (updated 04/30/2026): USCIS schedules an ASC
  *   appointment "if you need to provide your fingerprints, photograph, or signature"; I-797C has date, time
@@ -40,9 +44,8 @@
  * - ICE "Travel" for F and M students (updated 07/08/2025): re-entry while OPT is pending is allowed with
  *   caution; RFEs and the EAD go to the U.S. address; EAD in hand to re-enter once approved. It doesn't
  *   mention biometrics.
- * Processing time: saved USCIS data published December 15, 2026, checked December 19, 2026
- * (src/lib/processing-times-data/2026-12-19.json): I-765 (c)(3), Service Center Operations, 6.5 months;
- * receipt date for a case inquiry May 18, 2026.
+ * Processing time and inquiry date: I-765 (c)(3), Service Center Operations, from the newest USCIS snapshot
+ * (src/lib/processing-times.ts), so the monthly refresh keeps this page current.
  * Status names are the ones in src/lib/statuses.ts.
  * NOT confirmed, so left out: how often (c)(3) cases get an appointment versus none; any USCIS rule on reusing
  * FINGERPRINTS for OPT or STEM OPT (USCIS publishes only the photo rule; a 2020 reuse program for EAD
@@ -53,6 +56,8 @@
  * Demand: "opt biometrics" 100–1K a month (US), up 900% year on year (Keyword Planner).
  */
 import cover from "@/assets/blog/opt-biometrics.jpg";
+import { formatTime, getPtForm, PT_CHECKED } from "@/lib/processing-times";
+import { longDate } from "@/lib/seo";
 import type { BlogPost } from "../types";
 import { OPT_SRC } from "./opt-sources";
 
@@ -90,66 +95,73 @@ const SRC = {
   caseStatus: { label: "USCIS: Checking your case status online", href: "https://www.uscis.gov/tools/checking-your-case-status-online" },
 };
 
+const C3 = getPtForm("i-765")?.categories.find((c) => c.code === "147-C3")?.offices[0];
+if (!C3?.inquiry) throw new Error("No processing time for I-765 (c)(3)");
+const TIME = formatTime(C3);
+const INQUIRY = longDate(C3.inquiry);
+const CHECKED = longDate(PT_CHECKED);
+
 export const optBiometrics: BlogPost = {
   slug: "opt-biometrics",
-  title: "OPT biometrics: do you need an appointment, and what happens after?",
-  seoTitle: "OPT Biometrics: Appointment, Reuse and What Happens Next",
+  title: "OPT biometrics appointment: who needs one, and what happens next",
+  seoTitle: "OPT Biometrics Appointment (2026): Who Needs One and Why",
   description:
-    "Do OPT and STEM OPT applicants need biometrics? What USCIS says about reuse, the I-797C notice, what to bring, rescheduling, and how long OPT takes after.",
+    "USCIS no longer uses the photos you send in, so you may need a biometrics appointment for OPT or STEM OPT. Who gets one, what to bring and what's next.",
   topic: "Students & OPT",
   published: "2026-12-10",
   author: "kiran",
-  updated: "2026-12-19",
+  updated: "2026-12-24",
   cover: {
     src: cover,
     alt: "A graduate student waits in a quiet, bright waiting room, holding a plain envelope on her lap",
   },
-  answer: "Check your USCIS notice to see whether you have an appointment or your fingerprints will be reused. If you already attended, count the days since your appointment below and check your I-765 for updates.",
+  answer:
+    "You may need one. For applications filed since December 12, 2025, USCIS doesn't use the photos you send in for your card. It needs a photo it took at a biometrics appointment in the 3 years before you filed. If you've never had an appointment, watch for a notice by mail.",
   takeaways: [
-    "USCIS doesn't publish a rule that every OPT or STEM OPT application gets a biometrics appointment. You get one only if USCIS sends a notice.",
-    "USCIS publishes a reuse rule only for photos: a photo taken at a biometrics appointment can be reused if it's no more than 3 years old when you file. It publishes no fingerprint reuse rule for OPT.",
-    "Bring your I-797C appointment notice and a valid photo ID, such as your passport.",
-    "Reschedule through your USCIS online account, before the appointment and at least 12 hours ahead, and give a good reason.",
-    "There's no separate biometrics fee for OPT. The I-765 fee is $470 online or $520 on paper.",
-    "USCIS's processing time for OPT work permits, category (c)(3), was 6.5 months for 80% of cases (data published December 15, 2026, checked December 19).",
+    "USCIS can reuse a photo from an earlier biometrics appointment if it was no more than 3 years old when you filed. It can still ask for a new one.",
+    "Go only if USCIS sends you a notice (Form I-797C). You can't book an appointment yourself.",
+    "Bring the notice and a valid photo ID, such as your passport.",
+    "Can't make it? Reschedule in your USCIS online account at least 12 hours before. Missing it can end your OPT application.",
+    `USCIS finishes 80% of OPT and STEM OPT applications within **${TIME}** of receiving them (checked ${CHECKED}).`,
   ],
   sections: [
     {
       id: "do-you-need-it",
-      heading: "Do you need biometrics for OPT?",
+      heading: "Who needs a biometrics appointment for OPT?",
       blocks: [
-        "Maybe. USCIS doesn't say that every F-1 student filing Form I-765 gets an appointment. It says it may ask for one, and it decides case by case.",
-        [
-          "**The I-765 instructions:** USCIS \"may require you to appear for an interview or provide biometrics\" to verify your identity and run background checks. \"If we determine that a biometric services appointment is necessary, we will send you an appointment notice.\"",
-          "**The Policy Manual:** to grant a work permit, USCIS must verify who you are, and it \"may therefore require\" you to go to an Application Support Center (ASC) for biometrics.",
-          "**Your photos can trigger one.** USCIS's OPT and STEM OPT pages warn that mounted or retouched photos delay the case and may lead USCIS to ask you to visit an ASC to verify your identity.",
-        ],
-        "The rules are the same for post-completion OPT, category (c)(3)(B), and the STEM OPT extension, category (c)(3)(C). USCIS doesn't publish a separate biometrics rule for either one.",
+        "It mostly comes down to your photo. On December 12, 2025, USCIS stopped using photos that applicants send in, and shortened how long it can reuse its own.",
+        {
+          kind: "table",
+          compact: true,
+          caption: "What the photo rule means for you",
+          head: ["Your last USCIS photo", "What to expect"],
+          rows: [
+            ["Never taken", "Watch for a notice"],
+            ["Over 3 years old when you filed", "USCIS can't reuse it"],
+            ["3 years old or less when you filed", "USCIS may reuse it"],
+          ],
+          note: "Only a photo taken at a biometrics appointment counts, not a visa or passport photo you sent in. Source: [USCIS policy alert](https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20251212-PhotographReuse.pdf).",
+        },
+        "USCIS makes the final call. It can ask for a new photo even when it could reuse your old one, and it doesn't publish how many OPT applicants get an appointment. The rule is the same for OPT and the STEM OPT extension.",
         {
           kind: "callout",
           tone: "info",
-          title: "No notice? Nothing to do",
-          text: "USCIS doesn't publish how many OPT cases get an appointment. If no notice comes, you don't need to book anything. USCIS schedules appointments, so there's nothing for you to book.",
+          title: "Still send your two passport photos",
+          text: "The Form I-765 instructions still ask for them, even though USCIS won't print them on your card. Don't edit or mount them: USCIS says that delays your case and may lead to an appointment.",
         },
       ],
     },
     {
       id: "reuse",
-      heading: "Does USCIS reuse biometrics for OPT or STEM OPT?",
+      heading: "Will USCIS reuse my fingerprints?",
       blocks: [
-        "This is what USCIS says in writing, and nothing more:",
-        [
-          "**Photos:** USCIS may reuse a photo taken at an earlier biometrics appointment if no more than 36 months (3 years) have passed since it was taken, counted on the day you file. This applies to Form I-765. The exceptions are Forms N-400, N-600, I-90 and I-485, which always need a new photo.",
-          "**USCIS can still ask for a new one.** Its December 2025 policy alert says USCIS has the discretion to require a new photo instead of reusing one, and won't reuse photos you sent in yourself.",
-          "**Fingerprints:** the Policy Manual's section on fingerprints is marked \"Reserved\". USCIS doesn't publish a rule on when it reuses fingerprints for an OPT or STEM OPT application.",
-          "**Storage:** the regulation, 8 CFR 103.16(a), lets DHS store biometrics \"for present or future use\".",
-        ],
-        "So there's no official answer to \"will my biometrics from my last application be reused?\" In practice, the notice is the answer: if USCIS needs you, it sends an I-797C. Keep mailing the two passport photos the I-765 instructions ask for either way.",
+        "USCIS doesn't say. Its published reuse rule covers photos only, and the fingerprint section of its Policy Manual is marked \"Reserved\".",
+        "Your notice is the answer. If USCIS needs your fingerprints, photo or signature again, it sends an I-797C, even if you gave them for an earlier application.",
       ],
     },
     {
       id: "notice",
-      heading: "The appointment notice (Form I-797C)",
+      heading: "How you find out: the I-797C notice",
       blocks: [
         "If USCIS needs your biometrics, it mails a Form I-797C, Notice of Action, with the date, time and location of your appointment at a local Application Support Center. USCIS uses the same I-797C type for receipt notices, so read the heading to see which one you have.",
         "Your case status may change too. Our status page explains [Biometrics Appointment Was Scheduled](/status-explained/biometrics-appointment-was-scheduled).",
@@ -158,7 +170,7 @@ export const optBiometrics: BlogPost = {
     },
     {
       id: "what-to-bring",
-      heading: "What to bring and what happens there",
+      heading: "What to bring to your appointment",
       blocks: [
         {
           kind: "table",
@@ -217,6 +229,27 @@ export const optBiometrics: BlogPost = {
       ],
     },
     {
+      id: "after",
+      heading: "How long after biometrics is OPT approved?",
+      blocks: [
+        `USCIS doesn't publish a time from biometrics to approval. It publishes one time for the whole case: 80% of OPT applications are finished within ${TIME}, counted from the day USCIS received yours, not from your appointment.`,
+        "After the appointment, USCIS runs background and security checks, including an FBI criminal history check. Then your case waits for an approval, a request for evidence or a denial. See [what happens after biometrics](/guides/what-happens-after-biometrics).",
+        {
+          kind: "table",
+          caption: "Form I-765 for F-1 students, category (c)(3)",
+          head: ["What", "Number"],
+          rows: [
+            ["80% of cases finished within", TIME],
+            ["Receipt date for a case inquiry", `${INQUIRY}. If your receipt date is earlier, you can ask USCIS about your case.`],
+            ["Premium processing", "$1,780 extra; USCIS takes action within 30 business days. You can add it to a pending case."],
+            ["Card after approval", "Usually produced within two weeks, then mailed. USCIS asks you to allow 30 days from approval before contacting it."],
+          ],
+          note: `Service Center Operations, checked ${CHECKED}. Category (c)(3) covers pre-completion OPT, post-completion OPT and STEM OPT. See [all I-765 processing times](/processing-times/i-765).`,
+        },
+        "If your case is past the inquiry date, see [what to do about a delayed case](/answers/contact-uscis-about-delayed-case). Our [OPT processing time guide](/blog/opt-processing-time-2026) and [OPT premium processing guide](/blog/opt-premium-processing-2026) go into the wait in more detail.",
+      ],
+    },
+    {
       id: "status",
       heading: "What your case status says before and after",
       blocks: [
@@ -244,27 +277,6 @@ export const optBiometrics: BlogPost = {
       ],
     },
     {
-      id: "after",
-      heading: "What happens after biometrics, and how long OPT takes",
-      blocks: [
-        "USCIS uses your fingerprints, photo and signature to confirm who you are, run background and security checks, including an FBI criminal history check, and print your card. Then your case waits for a decision: an approval, a request for evidence or a denial. See [what happens after biometrics](/guides/what-happens-after-biometrics).",
-        "USCIS doesn't publish a time from biometrics to decision. It publishes one processing time for the whole case, counted from the day it received your I-765.",
-        {
-          kind: "table",
-          caption: "Form I-765 for F-1 students, category (c)(3)",
-          head: ["What", "Number"],
-          rows: [
-            ["80% of cases finished within", "6.5 months"],
-            ["Receipt date for a case inquiry", "May 18, 2026. If your receipt date is earlier, you can ask USCIS about your case."],
-            ["Premium processing", "$1,780 extra; USCIS takes action within 30 business days. You can add it to a pending case."],
-            ["Card after approval", "Usually produced within two weeks, then mailed. USCIS asks you to allow 30 days from approval before contacting it."],
-          ],
-          note: "Service Center Operations. USCIS data published December 15, 2026, checked December 19, 2026. Category (c)(3) covers pre-completion OPT, post-completion OPT and STEM OPT. See the current number on our [I-765 processing time page](/processing-times/i-765).",
-        },
-        "If your case is past the inquiry date, see [what to do about a delayed case](/answers/contact-uscis-about-delayed-case). Our [OPT processing time guide](/blog/opt-processing-time-2026) and [OPT premium processing guide](/blog/opt-premium-processing-2026) go into the wait in more detail.",
-      ],
-    },
-    {
       id: "work-travel",
       heading: "Working and traveling while your OPT is pending",
       blocks: [
@@ -280,7 +292,7 @@ export const optBiometrics: BlogPost = {
       id: "track",
       heading: "Keep an eye on your I-765",
       blocks: [
-        "The biometrics notice, a request for evidence and the approval each come with a status change, and missing one can cost you time you don't have. [Save your I-765 receipt number with us](/sign-up) and we check it with USCIS about once a day, explain each status in plain English and show how long cases like yours usually take. With a plan, we email you as soon as the status changes.",
+        "The biometrics notice, a request for evidence and the approval each come with a status change, and missing one can cost you time you don't have. [Save your I-765 receipt number with us](/sign-up) and we check it with USCIS about once a day, explain each status in plain English and show how long cases like yours usually take. With a plan, we also email you when the status changes.",
         {
           kind: "callout",
           tone: "tip",
@@ -293,15 +305,19 @@ export const optBiometrics: BlogPost = {
   faq: [
     {
       q: "Do I need biometrics for OPT?",
-      a: "Only if USCIS sends you an appointment notice. USCIS says it may require biometrics for Form I-765 and will send an I-797C if it decides an appointment is needed. It doesn't publish a rule that every OPT or STEM OPT applicant gets one.",
+      a: "Only if USCIS sends you a notice. It no longer uses photos you send in, so if it has no photo of you from a biometrics appointment in the 3 years before you filed, be ready for one.",
     },
     {
       q: "Does USCIS reuse biometrics for OPT or STEM OPT?",
-      a: "USCIS publishes a reuse rule only for photos: it may reuse a photo taken at a biometrics appointment if it's no more than 3 years old when you file, and it can still ask for a new one. It publishes no rule on reusing fingerprints for OPT. If USCIS needs new biometrics, you'll get a notice.",
+      a: "It can reuse a photo taken at a biometrics appointment if it was no more than 3 years old when you filed, and it can still ask for a new one. It publishes no rule on reusing fingerprints.",
+    },
+    {
+      q: "Why is USCIS asking for my biometrics again?",
+      a: "It may be the photo rule: USCIS can't reuse a photo that was more than 3 years old when you filed. It can also ask for a new one even if yours is newer. Follow the notice, even if you went before.",
     },
     {
       q: "How long after biometrics is OPT approved?",
-      a: "USCIS doesn't publish a time from biometrics to decision. Its processing time for category (c)(3) was 6.5 months for 80% of cases, counted from the day it received the application (data published December 15, 2026, checked December 19).",
+      a: `USCIS doesn't publish a time from biometrics to approval. It finishes 80% of OPT and STEM OPT applications within ${TIME}, counted from the day it received the application (checked ${CHECKED}).`,
     },
     {
       q: "How do I reschedule my OPT biometrics appointment?",
