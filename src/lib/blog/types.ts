@@ -17,7 +17,7 @@ export type Block =
   /** Numbered steps with a short title each. */
   | { kind: "steps"; items: { title: string; text: string }[] }
   /** A data table. The first column is the row label. */
-  | { kind: "table"; caption: string; head: string[]; rows: string[][]; note?: string }
+  | { kind: "table"; caption: string; head: string[]; rows: string[][]; note?: string; /** Short cells only: fits a phone without sideways scrolling. */ compact?: boolean }
   /** A highlighted note: info (blue), warning (amber) or tip (teal). */
   | { kind: "callout"; tone: "info" | "warning" | "tip"; title: string; text: string };
 

@@ -54,17 +54,18 @@ export function BlogBlocks({ blocks }: { blocks: Block[] }) {
           );
         }
         if (b.kind === "table") {
+          const pad = b.compact ? "px-3 sm:px-4" : "px-4";
           return (
             <figure key={i}>
               <div className="overflow-x-auto rounded-xl border border-border bg-white">
-                <table className="w-full min-w-[32rem] border-collapse text-left text-small">
-                  <caption className="border-b border-border bg-cloud px-4 py-3 text-left text-small font-semibold text-midnight">
+                <table className={`w-full border-collapse text-left text-small ${b.compact ? "" : "min-w-[32rem]"}`}>
+                  <caption className={`border-b border-border bg-cloud ${pad} py-3 text-left text-small font-semibold text-midnight`}>
                     {b.caption}
                   </caption>
                   <thead>
                     <tr className="border-b border-border">
                       {b.head.map((h) => (
-                        <th key={h} scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap text-midnight">
+                        <th key={h} scope="col" className={`${pad} py-2.5 font-semibold whitespace-nowrap text-midnight`}>
                           {h}
                         </th>
                       ))}
@@ -75,11 +76,11 @@ export function BlogBlocks({ blocks }: { blocks: Block[] }) {
                       <tr key={r.join("|")} className="border-b border-border last:border-0 even:bg-cloud/50">
                         {r.map((c, j) =>
                           j === 0 ? (
-                            <th key={j} scope="row" className={`px-4 py-2.5 font-semibold text-midnight ${fits(c, 28) ? "whitespace-nowrap" : "min-w-40"}`}>
+                            <th key={j} scope="row" className={`${pad} py-2.5 font-semibold text-midnight ${b.compact ? "" : fits(c, 28) ? "whitespace-nowrap" : "min-w-40"}`}>
                               <RichText text={c} />
                             </th>
                           ) : (
-                            <td key={j} className={`px-4 py-2.5 ${fits(c, 32) ? "whitespace-nowrap" : "min-w-56"} ${c === "C" ? "font-semibold text-teal" : "text-slate"}`}>
+                            <td key={j} className={`${pad} py-2.5 ${fits(c, 32) ? "whitespace-nowrap" : "min-w-56"} ${c === "C" ? "font-semibold text-teal" : "text-slate"}`}>
                               {c === "C" ? "Current" : <RichText text={c} />}
                             </td>
                           ),

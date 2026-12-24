@@ -130,7 +130,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
               <TrackCard
                 id="track-receipt"
                 title={pendingAdjustment ? "Check my pending I-485" : `Check my ${form} status`}
-                text={`Enter the receipt number on your ${form} notice. Check for free, then save the case to follow its history.`}
+                text={`Enter the receipt number on your ${form} notice and save it in a free account to see its status and history.`}
                 stacked={false}
                 className="mt-5 max-w-3xl scroll-mt-28"
                 note={<div className="flex flex-wrap gap-x-5 text-small">
