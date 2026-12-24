@@ -1,104 +1,135 @@
 /**
- * Facts checked 2026-11-24 against the USCIS premium processing page, the January 9, 2026 premium
- * fee alert, the fee calculator and the processing times tool (see opt-sources.ts).
+ * Facts read 2026-12-24:
+ * - USCIS fee schedule G-1055, edition 11/30/26 (PDF): I-907 for I-765 (OPT and STEM OPT) $1,780, paper or online;
+ *   I-907 for I-539 to F, J or M $2,075; I-765 general filing $520 paper / $470 online.
+ * - USCIS premium processing page (updated 11/10/2026): 30 business days for Form I-765; (c)(3)(A), (B) and (C);
+ *   action = approval, denial, notice of intent to deny, RFE, or a fraud investigation; RFE/NOID stops and resets the
+ *   clock; clock starts at a properly completed I-907 at the correct address; pending cases file I-907 online or with
+ *   the Chicago lockbox; a single payment for both forms may be rejected; no fee waiver; expedite requests generally
+ *   not available; card within two weeks of approval, allow 30 days; phone 866-315-5718 after filing.
+ * - Form I-907 instructions, edition 04/01/24 (the current one): I-765 timeframe runs "after all prerequisites are met"
+ *   (USCIS doesn't list them for OPT); fee refunded if late "but we will continue to process the case", except in
+ *   a fraud investigation.
+ * - Premium fee alert, January 9, 2026: $1,685 to $1,780 on March 1, 2026.
+ * - Federal Register search: no final rule on the proposed OPT fees or the proposed premium changes.
+ * The standard time comes from the newest snapshot (src/lib/processing-times.ts).
+ * Not claimed: how long premium cases really take. USCIS doesn't publish it, and we have too few shared cases (13).
+ * Demand (Search Console, Nov 24 to Dec 22): nearly every query is about the fee ("opt premium processing fee"),
+ * so the title, answer and first section lead with it. The calculator stays for "30 business days" searches.
  */
 import cover from "@/assets/blog/opt-premium-processing-2026.jpg";
+import { formatTime, getPtForm, PT_CHECKED } from "@/lib/processing-times";
+import { longDate } from "@/lib/seo";
 import type { BlogPost } from "../types";
 import { OPT_SRC } from "./opt-sources";
 
+const C3 = getPtForm("i-765")?.categories.find((c) => c.code === "147-C3")?.offices[0];
+if (!C3) throw new Error("No processing time for I-765 (c)(3)");
+const TIME = formatTime(C3);
+const CHECKED = longDate(PT_CHECKED);
+
+const INSTRUCTIONS = {
+  label: "USCIS: Instructions for Form I-907, edition 04/01/24 (PDF)",
+  href: "https://www.uscis.gov/sites/default/files/document/forms/i-907instr.pdf",
+};
+const FEE_SCHEDULE = { label: "USCIS: Fee schedule, Form G-1055 (edition 11/30/26)", href: "https://www.uscis.gov/g-1055" };
+
 export const optPremiumProcessing2026: BlogPost = {
   slug: "opt-premium-processing-2026",
-  title: "OPT premium processing calculator and the $1,780 fee",
-  seoTitle: "OPT Premium Processing Calculator | 30 Business Days",
-  description: "Calculate an estimated 30th business day for OPT or STEM OPT. See the 2026 I-907 fee, federal holidays and what happens when USCIS requests evidence.",
+  title: "OPT premium processing: the $1,780 fee and how long it takes",
+  seoTitle: "OPT Premium Processing Fee 2026: $1,780 + Time Calculator",
+  description:
+    "OPT premium processing costs $1,780 on top of the $470 or $520 filing fee. See your total, how the 30 business days are counted and if it's worth it.",
   topic: "Students & OPT",
   published: "2026-11-20",
   author: "kiran",
-  updated: "2026-12-19",
+  updated: "2026-12-24",
   cover: {
     src: cover,
     alt: "An application envelope speeds along a blue express lane past slower envelopes, beside a stopwatch, while a student checks his phone",
   },
-  answer: "USCIS charges $1,780 for eligible OPT and STEM OPT premium requests in 2026, in addition to the I-765 fee. Estimate when USCIS should act. An evidence request can also count as action.",
+  answer:
+    "Premium processing for OPT and STEM OPT costs $1,780, on top of the filing fee. That's $2,250 in total if you file online, or $2,300 on paper. USCIS then has 30 business days, about six weeks, to act on your case.",
   takeaways: [
-    "The fee is $1,780, up from $1,685 on March 1, 2026. It's paid separately from the $470 or $520 filing fee.",
-    "USCIS must take action within 30 business days, or refund the premium fee.",
-    "“Action” can be an approval, a denial or a request for evidence. A request for evidence stops the clock, and a new 30 business days start when USCIS gets your reply. A DHS proposal from December 15, 2026 would also stop the clock for a biometrics or interview notice; it isn't final ([details](/blog/premium-processing-proposed-rule)).",
-    "You can add premium processing to an OPT or STEM OPT application that's already pending.",
-    "Premium processing sets a time for USCIS to act. It does not guarantee approval or a card delivery date.",
+    "The fee is **$1,780** for OPT and STEM OPT, online or on paper. It was $1,685 before March 1, 2026.",
+    "USCIS acts within **30 business days** or refunds the premium fee. Weekends and federal holidays don't count.",
+    "You can add it after you apply, while your case is pending.",
+    "Acting isn't always approving. A request for evidence also counts, and the clock starts over when USCIS gets your reply.",
+    "Paying doesn't improve your chances of approval.",
   ],
   sections: [
     {
-      id: "counting",
-      heading: "How to count the 30 business days",
-      blocks: [
-        "Start with the premium processing date USCIS gives you. If you upgraded an existing I-765, your original filing date may be much earlier. Confirm that USCIS has everything it requires to start the clock.",
-        "For example, if your clock starts Friday, November 20, 2026, Monday the 23rd is the first business day in this estimate. Thursday the 26th is Thanksgiving. Friday the 27th counts as day four.",
-        "If USCIS asks for evidence or issues a notice of intent to deny, set aside the original estimate. Check your response receipt and confirm when a new period begins before using the calculator again.",
-      ],
-    },
-    {
-      id: "what-you-get",
-      heading: "What premium processing gets you",
-      blocks: [
-        "Premium processing is an optional, paid service. For OPT and STEM OPT applications, USCIS guarantees it will take “adjudicative action” within 30 business days. If it doesn't, it refunds the premium fee.",
-        "Because OPT can use premium processing, USCIS says ordinary expedite requests generally aren't available for it. Premium processing is the official way to go faster.",
-        "Adjudicative action means a decision or a request: approval, denial, a request for evidence (RFE) or a notice of intent to deny. If USCIS asks for more evidence, the 30 business days stop, and a new 30-business-day period starts when USCIS receives your response.",
-        "After approval, USCIS says your card is usually produced within two weeks and then mailed. Premium processing doesn't speed up the card printing or the mail.",
-      ],
-    },
-    {
       id: "fee",
-      heading: "How much it costs in 2026",
+      heading: "How much is OPT premium processing?",
       blocks: [
         {
           kind: "table",
-          caption: "Premium processing fees for students",
-          head: ["Application", "Before March 1, 2026", "Now"],
+          compact: true,
+          caption: "What you pay in total",
+          head: ["Fee", "Online", "On paper"],
           rows: [
-            ["Form I-765 for OPT or STEM OPT", "$1,685", "$1,780"],
-            ["Form I-539 to change to F-1 or F-2 status", "$1,965", "$2,075"],
+            ["Form I-765", "$470", "$520"],
+            ["Premium (Form I-907)", "$1,780", "$1,780"],
+            ["Total", "$2,250", "$2,300"],
           ],
-          note: "Sources: USCIS [premium fee alert](https://www.uscis.gov/newsroom/alerts/uscis-to-increase-premium-processing-fees) and [fee calculator](https://www.uscis.gov/feecalculator), checked November 24, 2026.",
+          note: "The same for OPT and STEM OPT. Source: [USCIS fee schedule](https://www.uscis.gov/g-1055), edition 11/30/26.",
         },
-        "The premium fee is in addition to the Form I-765 filing fee, $470 online or $520 on paper, and USCIS wants it paid separately. A single payment for both can get the forms rejected.",
+        [
+          "**Pay the two fees separately.** USCIS may reject both forms if you send one payment.",
+          "**Already applied?** You only pay the $1,780 now.",
+          "**There's no fee waiver** for premium processing.",
+        ],
+        "You may have read about a $70,000 OPT fee. It's a proposal, it isn't in effect, and schools would pay it. See [the proposed OPT fee](/blog/proposed-opt-fee-2026).",
       ],
     },
     {
-      id: "who-can",
-      heading: "Who can use it",
+      id: "counting",
+      heading: "How long does it take?",
       blocks: [
-        "Premium processing is available for every F-1 student work permit category for practical training:",
-        [
-          "**(c)(3)(A):** pre-completion OPT",
-          "**(c)(3)(B):** post-completion OPT",
-          "**(c)(3)(C):** the 24-month STEM OPT extension",
-        ],
-        "Other student work permit categories, such as severe economic hardship, aren't on USCIS's premium processing list.",
+        "USCIS has 30 business days to act. That's about six weeks, or a little longer with holidays. Use the [calculator](#calculator) to find your date.",
+        {
+          kind: "steps",
+          items: [
+            {
+              title: "The clock starts",
+              text: "It starts once USCIS has your completed Form I-907 at the right address and everything else it needs for your case. If you add premium later, count from then, not from the day you filed your I-765.",
+            },
+            {
+              title: "USCIS acts",
+              text: "It approves or denies your case, asks for more evidence, or sends a notice that it plans to deny. If it opens a fraud investigation, it can keep the fee and take longer.",
+            },
+            {
+              title: "If USCIS asks for something",
+              text: "The clock stops. A new 30 business days start when USCIS gets your reply.",
+            },
+            {
+              title: "Your card arrives",
+              text: "After approval, your card is usually made within two weeks and then mailed. Premium processing doesn't cover this part. USCIS asks you to allow 30 days from approval before contacting it.",
+            },
+          ],
+        },
+        "Late? USCIS refunds the $1,780 and keeps working on your case.",
+        "DHS has proposed pausing the clock for biometrics and interviews too. That isn't final. See [the proposed premium processing changes](/blog/premium-processing-proposed-rule).",
       ],
     },
     {
       id: "how",
-      heading: "How to request it",
+      heading: "How to add it, before or after you apply",
       blocks: [
         {
           kind: "steps",
           items: [
             {
-              title: "When you file",
-              text: "File Form I-907 with your Form I-765, online in your USCIS account or by mail. Pay the two fees separately.",
+              title: "Applying now",
+              text: "File Form I-907 together with your Form I-765, online or by mail.",
             },
             {
-              title: "After you've filed",
-              text: "File Form I-907 online, or mail it to the USCIS Chicago lockbox. Include your I-765 receipt number so USCIS can match the two. If it can't, it rejects the I-907.",
+              title: "Already applied",
+              text: "File Form I-907 in your USCIS online account, or mail it to the Chicago lockbox. Use your I-765 receipt number. USCIS rejects the request if it can't match the two.",
             },
             {
-              title: "Watch the clock",
-              text: "The 30 business days start when USCIS receives a properly completed Form I-907 at the correct address.",
-            },
-            {
-              title: "Contact USCIS if needed",
-              text: "Once you've filed Form I-907, call 866-315-5718 with your receipt number, or send a secure message in your USCIS account if you filed online.",
+              title: "Need to ask about it?",
+              text: "After you file Form I-907, call 866-315-5718 with your receipt number. If you filed online, you can also send a secure message in your USCIS account.",
             },
           ],
         },
@@ -106,56 +137,70 @@ export const optPremiumProcessing2026: BlogPost = {
     },
     {
       id: "worth-it",
-      heading: "Is it worth $1,780?",
+      heading: "Is premium processing worth it for OPT?",
       blocks: [
         {
           kind: "table",
-          caption: "Standard versus premium for OPT",
-          head: ["", "Standard", "Premium"],
+          compact: true,
+          caption: "Regular or premium",
+          head: ["", "Regular", "Premium"],
           rows: [
-            ["Decision time", "6.5 months for 80% of cases", "Action within 30 business days"],
+            ["Time", TIME, "30 business days"],
             ["Extra cost", "$0", "$1,780"],
             ["Approval chances", "Same", "Same"],
           ],
-          note: "Standard time from USCIS's [processing times tool](https://egov.uscis.gov/processing-times/), category (c)(3), checked December 19, 2026.",
+          note: `Regular: 80% of cases finish within this time, from [USCIS processing times](/processing-times/i-765) checked ${CHECKED}. Premium: the time USCIS has to act.`,
         },
-        "It's most often worth it when waiting would cost more than the fee:",
+        "It can be worth it if waiting would cost you more than the fee:",
         [
-          "You have a job offer with a start date you'd otherwise miss.",
-          "Your unemployment days would keep adding up while you wait.",
-          "On STEM OPT, your case is getting close to the end of the 180-day work extension.",
+          "You have a job offer and could miss the start date.",
+          "You're using up your unemployment days while you wait.",
+          "Your STEM OPT case is close to [180 days pending](/blog/stem-opt-pending-180-days).",
         ],
-        "It's less useful if you filed early and your start date is still months away, or if your application has a problem that's likely to trigger a request for evidence, because that resets the clock anyway.",
+        "You may not need it if you filed early and your start date is still months away.",
+      ],
+    },
+    {
+      id: "who-can",
+      heading: "Who can use it",
+      blocks: [
+        "Every kind of F-1 OPT:",
+        [
+          "**(c)(3)(A):** OPT before you finish your program",
+          "**(c)(3)(B):** OPT after you finish your program",
+          "**(c)(3)(C):** the 24-month STEM OPT extension",
+        ],
+        "Other student work permits, such as severe economic hardship, aren't on USCIS's list.",
       ],
     },
   ],
   faq: [
     {
       q: "How much is premium processing for OPT in 2026?",
-      a: "$1,780 for Form I-765 OPT and STEM OPT applications, since March 1, 2026. Before that it was $1,685.",
+      a: "$1,780, on top of the Form I-765 fee. The total is $2,250 online or $2,300 on paper. The premium fee was $1,685 before March 1, 2026.",
     },
     {
-      q: "How long does OPT premium processing take?",
-      a: "USCIS must take action within 30 business days of receiving your premium request. If it sends a request for evidence, a new 30-business-day period starts when it gets your response.",
+      q: "How much is premium processing for STEM OPT?",
+      a: "The same as for OPT: $1,780, plus $470 online or $520 on paper for Form I-765.",
     },
     {
-      q: "Can I add premium processing after filing OPT?",
-      a: "Yes. File Form I-907 online or by mail to the Chicago lockbox, with your I-765 receipt number.",
+      q: "Is OPT premium processing 30 days or 30 business days?",
+      a: "30 business days. Weekends and federal holidays don't count, so it's about six weeks.",
     },
     {
-      q: "Does premium processing guarantee approval?",
-      a: "No. It only guarantees that USCIS takes action within 30 business days. The decision itself follows the same rules.",
+      q: "Can I pay for premium processing after applying for OPT?",
+      a: "Yes, while your case is pending. File Form I-907 online or by mail to the Chicago lockbox, with your I-765 receipt number. You pay only the $1,780.",
+    },
+    {
+      q: "Can I expedite OPT without paying?",
+      a: "Usually not. USCIS says expedite requests generally aren't available for cases that can use premium processing.",
     },
     {
       q: "What happens if USCIS misses the 30 business days?",
-      a: "USCIS refunds the $1,780 premium processing fee. Your application stays in line for a decision.",
-    },
-    {
-      q: "Is premium processing available for STEM OPT?",
-      a: "Yes. It covers pre-completion OPT, post-completion OPT and STEM OPT extensions, categories (c)(3)(A), (B) and (C).",
+      a: "It refunds the $1,780 and keeps working on your case. The exception is a fraud investigation, when USCIS may keep the fee.",
     },
   ],
-  sources: [OPT_SRC.premium, OPT_SRC.premiumFeeAlert, OPT_SRC.fees, OPT_SRC.times, OPT_SRC.i765],
+  sources: [OPT_SRC.premium, INSTRUCTIONS, FEE_SCHEDULE, OPT_SRC.premiumFeeAlert, OPT_SRC.times, OPT_SRC.i765],
   fill: "i-765",
   links: [
     { href: "/answers/what-is-uscis-premium-processing", label: "What is USCIS premium processing?" },

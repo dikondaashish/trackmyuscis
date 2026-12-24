@@ -35,7 +35,7 @@ export function OptCalendar({ kind }: { kind: "premium" | "stem" }) {
       <h2 id="calendar-title" className="text-title text-midnight">{stem ? "STEM OPT 180-day countdown" : "OPT premium processing calculator"}</h2>
       <p className="mt-2 text-small text-slate">{stem
         ? "For a timely filed STEM extension that is still pending. Day one is the day after your current OPT card expires. The automatic extension ends earlier if USCIS decides the case."
-        : "Estimate the 30th business day for an eligible OPT or STEM OPT I-765. Use the latest confirmed premium clock start, including any restart after a response to USCIS."}</p>
+        : "Find your 30th business day. If USCIS asked for something and you replied, use the date it got your reply."}</p>
       <form className="mt-4" onSubmit={event => {
         event.preventDefault();
         const now = new Date();

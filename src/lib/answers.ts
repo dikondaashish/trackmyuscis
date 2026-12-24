@@ -476,6 +476,7 @@ export const ANSWERS: Answer[] = [
         heading: "How long it takes",
         body: [
           "15 business days for most categories, 30 business days for Form I-765 and some Form I-539 requests, and 45 business days for certain Form I-140 categories.",
+          "Applied for OPT or STEM OPT? See [the OPT premium processing fee and time](/blog/opt-premium-processing-2026).",
         ],
       },
       {
