@@ -4,6 +4,7 @@
  * checked 2026-11-24. USCIS's own notes say preference-category times reflect visa limits and that it
  * prioritizes petitions with a visa available. Demand: "i 130 case status" 100–1K a month, "i130
  * processing time" 10K–100K; Search Console shows "how long is the processing time for i 130" at 21.
+ * New IOE receipt numbers: alert on USCIS Case Status Online, read 2026-12-24.
  */
 import cover from "@/assets/blog/i-130-case-status.jpg";
 import type { BlogPost } from "../types";
@@ -18,7 +19,7 @@ export const i130CaseStatus: BlogPost = {
   topic: "Green card",
   published: "2026-11-28",
   author: "kiran",
-  updated: "2026-12-19",
+  updated: "2026-12-24",
   cover: {
     src: cover,
     alt: "A man on a video call with his mother and sister on a tablet, beside a laptop showing a case timeline and a framed family photo on the desk",
@@ -38,6 +39,12 @@ export const i130CaseStatus: BlogPost = {
       heading: "How to check your I-130 status",
       blocks: [
         checkSteps("I-130", "the petitioner"),
+        {
+          kind: "callout",
+          tone: "info",
+          title: "If your number doesn't start with IOE",
+          text: "USCIS may have given your I-130 a new receipt number that starts with IOE, and it won't send a new receipt notice. See [how to find the new number](/answers/did-my-uscis-receipt-number-change).",
+        },
         {
           kind: "callout",
           tone: "tip",

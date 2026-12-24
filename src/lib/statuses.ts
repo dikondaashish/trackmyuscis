@@ -68,6 +68,7 @@ const SRC = {
 
 const R = {
   receipt: { href: "/answers/what-is-a-uscis-receipt-number", title: "What is a USCIS receipt number?" },
+  receiptChanged: { href: "/answers/did-my-uscis-receipt-number-change", title: "Did my USCIS receipt number change?" },
   i797: { href: "/answers/what-is-form-i-797", title: "What is Form I-797, Notice of Action?" },
   notChanged: { href: "/answers/why-has-my-uscis-case-status-not-changed", title: "Why hasn't my USCIS case status changed?" },
   delayed: { href: "/answers/contact-uscis-about-delayed-case", title: "How do I contact USCIS about a delayed case?" },
@@ -490,7 +491,7 @@ export const STATUS_PAGES: StatusPage[] = [
       {
         heading: "What it means",
         body: [
-          "USCIS moves cases between offices, often to balance workload or because another office handles the next step, such as an interview. Your receipt number stays the same, even though its first three letters name the office that first received the case.",
+          "USCIS moves cases between offices, often to balance workload or because another office handles the next step, such as an interview. The transfer doesn't change your receipt number, even though its first three letters name the office that first received the case.",
           "A transfer is not a decision and does not mean something is wrong with your case.",
         ],
       },
@@ -519,11 +520,11 @@ export const STATUS_PAGES: StatusPage[] = [
       },
       {
         q: "Does my receipt number change after a transfer?",
-        a: "No. You keep the same receipt number for the whole case.",
+        a: "No, a transfer doesn't change it. Separately, USCIS may have given some Form I-130 and I-751 cases a new number that starts with IOE, without sending a new receipt notice.",
       },
     ],
     sources: [SRC.i797, SRC.processingTimes, SRC.caseStatus],
-    related: [R.times, R.receipt, R.i797, R.notChanged],
+    related: [R.times, R.receiptChanged, R.i797, R.notChanged],
   },
   {
     name: "Case Was Approved",

@@ -328,14 +328,14 @@ export const getForm = (slug: string) => FORMS.find((f) => f.slug === slug);
 
 /** Answer and guide pages worth reading next for each form (paths; the form page looks up the titles). */
 export const FORM_RELATED: Record<string, string[]> = {
-  "i-130": ["/answers/what-is-a-uscis-receipt-number", "/answers/what-is-a-request-for-evidence", "/answers/how-long-does-uscis-take"],
+  "i-130": ["/answers/what-is-a-uscis-receipt-number", "/answers/did-my-uscis-receipt-number-change", "/answers/what-is-a-request-for-evidence", "/answers/how-long-does-uscis-take"],
   "i-485": ["/guides/how-long-does-i-485-take", "/guides/what-happens-after-biometrics", "/guides/case-is-being-actively-reviewed", "/answers/what-is-a-request-for-evidence"],
   "i-765": ["/answers/how-long-does-uscis-take", "/answers/what-is-uscis-premium-processing", "/answers/uscis-case-approved-what-next"],
   "i-131": ["/answers/uscis-biometrics-appointment", "/answers/how-long-does-uscis-take", "/answers/contact-uscis-about-delayed-case"],
   "n-400": ["/answers/uscis-biometrics-appointment", "/guides/what-happens-after-biometrics", "/answers/why-has-my-uscis-case-status-not-changed"],
   "i-129": ["/answers/what-is-uscis-premium-processing", "/answers/what-is-a-request-for-evidence", "/answers/what-is-form-i-797"],
   "i-140": ["/answers/what-is-uscis-premium-processing", "/answers/what-is-a-request-for-evidence", "/answers/how-long-does-uscis-take"],
-  "i-751": ["/answers/uscis-biometrics-appointment", "/answers/why-has-my-uscis-case-status-not-changed", "/answers/how-to-change-address-with-uscis"],
+  "i-751": ["/answers/uscis-biometrics-appointment", "/answers/why-has-my-uscis-case-status-not-changed", "/answers/did-my-uscis-receipt-number-change", "/answers/how-to-change-address-with-uscis"],
   "i-90": ["/answers/uscis-biometrics-appointment", "/answers/uscis-case-approved-what-next", "/answers/how-to-change-address-with-uscis"],
 };
 export const officialFormUrl = (f: UscisForm) => `https://www.uscis.gov/${f.slug}`;
