@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { clearPendingReceipt, readPendingReceipt } from "@/lib/pending-receipt";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Check, Copy, Lock, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -10,6 +11,7 @@ import { appBtnDanger, appBtnPrimary, appBtnSecondary, appIconBtn, appLink, focu
 import { Dialog } from "./Dialog";
 
 import { CaseForm, type AfterAdd } from "./CaseForm";
+import { NEW_NUMBER_HELP } from "./ReplaceNumber";
 import { PurposeForm } from "./CasePurpose";
 import { AlertsStep } from "./AlertsStep";
 import { purposesFor } from "@/lib/filing-category";
@@ -201,6 +203,14 @@ function NotFoundStep({
         If you filed in the last few days, it may not be in USCIS&apos;s system yet. Keep it and we&apos;ll try again a few
         times over the next two weeks.
       </p>
+      {!found.receipt.startsWith("IOE") && (
+        <p className="mt-2 text-small text-slate">
+          Filed Form I-130 or I-751? USCIS may have given you a new number that starts with IOE.{" "}
+          <Link href={NEW_NUMBER_HELP} className="font-medium text-blue hover:underline">
+            How to find it
+          </Link>
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-3 text-small text-red">
           {error}

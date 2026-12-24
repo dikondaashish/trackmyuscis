@@ -1,5 +1,5 @@
 import { FORMS, STATUSES, type Tone } from "@/lib/content";
-import { SERVICE_CENTERS, isOnlineReceipt, receiptFiscalYear } from "@/lib/receipt";
+import { SERVICE_CENTERS, receiptFiscalYear } from "@/lib/receipt";
 import { asksFilingCategory, categoryFor } from "@/lib/filing-category";
 
 export const MAX_CASES = 10;
@@ -61,8 +61,7 @@ export function receiptFacts(receipt: string) {
   return {
     prefix,
     office: SERVICE_CENTERS[prefix] ?? null,
-    online: isOnlineReceipt(receipt),
-    // Only paper-filed numbers carry a year. USCIS fiscal year N runs October 1 of N-1 to
+    // IOE numbers carry no year. USCIS fiscal year N runs October 1 of N-1 to
     // September 30 of N.
     fiscalYear: fy,
     fiscalRange: fy === null ? null : `${monthYear.format(Date.UTC(fy - 1, 9, 1))} – ${monthYear.format(Date.UTC(fy, 8, 30))}`,
