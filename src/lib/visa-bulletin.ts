@@ -59,7 +59,7 @@ export const VB_CHECKED = SERIES.checked;
  * Which chart USCIS accepts for adjustment of status (Form I-485) filed in a month. USCIS posts
  * this on its filing-charts page, usually within a week of the bulletin. Update it by hand each month.
  */
-export const USCIS_CHART = { month: "2026-12", family: "filing" as Chart, employment: "filing" as Chart, checked: "2026-11-27" };
+export const USCIS_CHART = { month: "2027-01", family: "filing" as Chart, employment: "filing" as Chart, checked: "2026-12-23" };
 
 export const getCategory = (id: string) => VB_CATEGORIES.find((c) => c.id === id);
 export const getCountry = (id: string) => VB_COUNTRIES.find((c) => c.id === id);
