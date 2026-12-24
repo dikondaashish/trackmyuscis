@@ -3,6 +3,14 @@
  * then a little detail and the official source. This is the format people find through
  * Google and AI assistants. Facts checked against uscis.gov on 2026-11-20.
  *
+ * Receipt numbers rechecked 2026-12-24:
+ * - Case Status Online (egov.uscis.gov) alert: Form I-130 and I-751 cases whose number doesn't start with
+ *   IOE may have been given a new IOE number, with no new receipt notice. It gives no start date and says
+ *   nothing about received dates or processing time.
+ * - USCIS Contact Center page (updated 10/13/2026): some paper forms have IOE numbers, so IOE doesn't
+ *   always mean "filed online".
+ * - A transfer between offices keeps the original number (USCIS workload transfer pages, now archived).
+ *
  * Inline syntax: [link text](/path or https://…); a string[] in `body` is a bullet list.
  */
 import { SERVICE_CENTERS } from "@/lib/receipt";
@@ -25,7 +33,7 @@ export type Answer = {
   related: string[];
 };
 
-export const ANSWERS_UPDATED = "2026-12-01";
+export const ANSWERS_UPDATED = "2026-12-24";
 export const TOPICS: AnswerTopic[] = ["Receipt numbers and status", "Notices and appointments", "Delays and contacting USCIS"];
 
 const SRC = {
@@ -48,7 +56,9 @@ const SRC = {
   ar11: { label: "Form AR-11", href: "https://www.uscis.gov/ar-11" },
 };
 
-const PREFIXES = Object.entries(SERVICE_CENTERS).map(([code, office]) => `${code}: ${office}`);
+const PREFIXES = Object.entries({ ...SERVICE_CENTERS, IOE: "USCIS's electronic system (ELIS), for online filings and some paper forms" }).map(
+  ([code, office]) => `${code}: ${office}`,
+);
 
 export const ANSWERS: Answer[] = [
   /* ---------------------------------------------------- receipt numbers & status */
@@ -65,7 +75,7 @@ export const ANSWERS: Answer[] = [
         heading: "Where to find it",
         body: [
           "Look for “Receipt Number” near the top left of the receipt notice USCIS mailed after you filed. If you filed online, it is also shown in your USCIS online account.",
-          "Every notice for that case, including appointment notices and the approval notice, shows the same number.",
+          "Notices for that case, including appointment notices and the approval notice, show its receipt number. Some Form I-130 and I-751 cases may have been given a new one. [Did my receipt number change?](/answers/did-my-uscis-receipt-number-change)",
         ],
       },
       {
@@ -82,13 +92,56 @@ export const ANSWERS: Answer[] = [
       {
         heading: "What the parts mean",
         body: [
-          "The three letters show which office or system received your case. On paper filings, the first two digits are usually the fiscal year USCIS received it; online (IOE) numbers don't include the year. [What do the three letters mean?](/answers/uscis-receipt-number-letters)",
+          "The three letters show which office or system received your case. The first two digits are usually the fiscal year USCIS received it, but numbers that start with IOE don't include the year. [What do the three letters mean?](/answers/uscis-receipt-number-letters)",
           "You can [check a receipt number here](/#track) to see its office and confirm the format.",
         ],
       },
     ],
     sources: [SRC.caseStatus, SRC.i797],
-    related: ["uscis-receipt-number-letters", "how-to-check-uscis-case-status", "what-is-form-i-797"],
+    related: ["uscis-receipt-number-letters", "did-my-uscis-receipt-number-change", "how-to-check-uscis-case-status"],
+  },
+  {
+    slug: "did-my-uscis-receipt-number-change",
+    question: "Did my USCIS receipt number change?",
+    seoTitle: "USCIS Receipt Number Changed to IOE? I-130 and I-751",
+    topic: "Receipt numbers and status",
+    description:
+      "USCIS may have replaced your I-130 or I-751 receipt number with a new one that starts with IOE, without sending a notice. How to find it and which one to use.",
+    short:
+      "It may have, if you filed Form I-130 or I-751 and your receipt number doesn't start with IOE. USCIS may have given your case a new number that starts with IOE, and it won't send you a new receipt notice.",
+    sections: [
+      {
+        heading: "Who this affects",
+        body: [
+          "USCIS's alert names two forms: [Form I-130](/forms/i-130) and [Form I-751](/forms/i-751). It says your case “may” have a new number, so not every case does. If your number already starts with IOE, the alert isn't about you.",
+        ],
+      },
+      {
+        heading: "How to find your new number",
+        body: [
+          [
+            "Check [USCIS Case Status Online](https://egov.uscis.gov/).",
+            "Sign in to your [USCIS online account](https://my.uscis.gov/).",
+            "Call the USCIS Contact Center at 800-375-5283 and give your original receipt number.",
+          ],
+        ],
+      },
+      {
+        heading: "Which number to use",
+        body: [
+          "Use the new IOE number whenever you act on your case, such as uploading evidence or sending an inquiry.",
+          "Keep your original receipt notice. The alert doesn't say that the new number changes your received date or how long your case takes.",
+        ],
+      },
+      {
+        heading: "If you track your case here",
+        body: [
+          "Save the new number as a new case in your TrackMyUSCIS account. We only check numbers you save, so we can't find the new one for you. A paid plan stays with the number it was used on, so [contact us](/contact) before you remove a case that has one.",
+        ],
+      },
+    ],
+    sources: [SRC.caseStatusTool, SRC.contactCenter],
+    related: ["uscis-receipt-number-letters", "how-to-check-uscis-case-status", "what-is-a-uscis-receipt-number"],
   },
   {
     slug: "uscis-receipt-number-letters",
@@ -96,9 +149,9 @@ export const ANSWERS: Answer[] = [
     seoTitle: "USCIS Receipt Number Prefixes Explained: IOE, MSC, EAC",
     topic: "Receipt numbers and status",
     description:
-      "What the three letters in a USCIS receipt number mean: IOE is online filing, EAC, WAC, LIN and SRC are service centers, MSC is the National Benefits Center.",
+      "What the letters in a USCIS receipt number mean: IOE is the electronic system, EAC, WAC, LIN and SRC are service centers, MSC is the National Benefits Center.",
     short:
-      "The three letters show which USCIS office or system received your case. IOE means it was filed online, EAC, WAC, LIN and SRC are the four service centers, and MSC and NBC are the National Benefits Center.",
+      "The three letters show which USCIS office or system received your case. IOE is USCIS's electronic system, used for online filings and some paper forms. EAC, WAC, LIN and SRC are the four service centers, and MSC and NBC are the National Benefits Center.",
     sections: [
       { heading: "Every prefix", body: [PREFIXES] },
       {
@@ -109,11 +162,14 @@ export const ANSWERS: Answer[] = [
       },
       {
         heading: "If your case is moved",
-        body: ["USCIS sometimes transfers a case to another office to balance work. You get a transfer notice, and your receipt number stays the same."],
+        body: [
+          "USCIS sometimes transfers a case to another office to balance work. You get a transfer notice, and the transfer doesn't change your receipt number.",
+          "Separately, USCIS may have given your Form I-130 or I-751 case a new number that starts with IOE. [Did my receipt number change?](/answers/did-my-uscis-receipt-number-change)",
+        ],
       },
     ],
-    sources: [SRC.caseStatus, SRC.processingTimes],
-    related: ["what-is-a-uscis-receipt-number", "how-long-does-uscis-take", "how-to-check-uscis-case-status"],
+    sources: [SRC.caseStatus, SRC.contactCenter, SRC.processingTimes],
+    related: ["what-is-a-uscis-receipt-number", "did-my-uscis-receipt-number-change", "how-to-check-uscis-case-status"],
   },
   {
     slug: "how-to-check-uscis-case-status",
@@ -131,6 +187,7 @@ export const ANSWERS: Answer[] = [
             "[USCIS Case Status Online](https://egov.uscis.gov/): type your receipt number, with no dashes, and select Check Status.",
             "[USCIS online account](https://my.uscis.gov/): shows your cases and notices, and can send you automatic case alerts.",
           ],
+          "Filed Form I-130 or I-751, and your number doesn't start with IOE? It [may have been replaced](/answers/did-my-uscis-receipt-number-change).",
         ],
       },
       {
