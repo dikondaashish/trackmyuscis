@@ -75,6 +75,7 @@ const R = {
   address: { href: "/answers/how-to-change-address-with-uscis", title: "How do I change my address with USCIS?" },
   biometrics: { href: "/answers/uscis-biometrics-appointment", title: "What happens at a USCIS biometrics appointment?" },
   afterBiometrics: { href: "/guides/what-happens-after-biometrics", title: "What happens after biometrics" },
+  optBiometrics: { href: "/blog/opt-biometrics", title: "OPT biometrics: who needs an appointment" },
   reviewed: { href: "/guides/case-is-being-actively-reviewed", title: "What “Case Is Being Actively Reviewed” means" },
   rfe: { href: "/answers/what-is-a-request-for-evidence", title: "What is a USCIS Request for Evidence (RFE)?" },
   approved: { href: "/answers/uscis-case-approved-what-next", title: "My USCIS case was approved. What happens next?" },
@@ -194,7 +195,7 @@ export const STATUS_PAGES: StatusPage[] = [
       },
     ],
     sources: [SRC.biometrics, SRC.i797, SRC.delivery],
-    related: [R.biometrics, R.afterBiometrics, R.address],
+    related: [R.biometrics, R.afterBiometrics, R.optBiometrics, R.address],
   },
   {
     name: "Fingerprints Were Taken",

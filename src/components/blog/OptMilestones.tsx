@@ -11,8 +11,8 @@ export function OptMilestones() {
   const [message, setMessage] = useState("");
   return (
     <section id="milestones" className="mt-5 max-w-3xl scroll-mt-28 rounded-2xl border border-blue/20 bg-ice p-5 sm:p-6">
-      <h2 className="text-title text-midnight">Your OPT timeline after biometrics</h2>
-      <p className="my-2 text-small text-slate">Count time since filing and since your appointment separately. Leave the appointment blank if USCIS reused your fingerprints. We don’t have enough verified appointment dates to publish a reliable filing-month average.</p>
+      <h2 className="text-title text-midnight">Count your days since biometrics</h2>
+      <p className="my-2 text-small text-slate">See how many days it has been. Leave the appointment blank if you didn’t have one.</p>
       <form onChange={()=>setMessage("")} onSubmit={e=>{
         e.preventDefault();
         const filed = calendarDay(filedInput.current?.value ?? "");

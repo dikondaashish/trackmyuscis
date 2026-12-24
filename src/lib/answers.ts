@@ -374,7 +374,7 @@ export const ANSWERS: Answer[] = [
       },
       {
         heading: "What happens next",
-        body: ["USCIS runs its checks and your status may change to “Fingerprints Were Taken”. [What happens after biometrics](/guides/what-happens-after-biometrics)."],
+        body: ["USCIS runs its checks and your status may change to “Fingerprints Were Taken”. [What happens after biometrics](/guides/what-happens-after-biometrics).", "Applied for OPT or STEM OPT? See [who needs a biometrics appointment for OPT](/blog/opt-biometrics)."],
       },
     ],
     sources: [SRC.biometrics],
